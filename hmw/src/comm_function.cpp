@@ -3,14 +3,14 @@
 #include <unistd.h>
 #include <iostream>
 
-#include "dds/dds.h"
-#include "dds/types.h"
+#include "hmw/hmw.h"
+#include "hmw/types.h"
 
 inline std::string get_plugin_path() {
   const char* root_dir = getenv("PLUGIN_PATH");
   std::string path;
   if (root_dir == nullptr || std::string(root_dir).empty()) {
-    path = "./libdds_fastdds.so";
+    path = "./libhmw_fastdds.so";
   } else {
     path = root_dir;
   }
@@ -19,7 +19,7 @@ inline std::string get_plugin_path() {
     return path;
   }
 
-  std::cerr << "ERROR: DDS impl plugin path is invalid." << std::endl;
+  std::cerr << "ERROR: hmw impl plugin path is invalid." << std::endl;
   exit(1);
 }
 
@@ -70,7 +70,7 @@ static struct PluginHandle {
    return reinterpret_cast<return_type (*)(type)>(func_handle)(arg); \
 }
 
-COMM_FUNCTION_ARG_0(dds_1, void)
-COMM_FUNCTION_ARG_1(dds_2, int, int)
-COMM_FUNCTION_ARG_1(dds_3, struct dds_ds *, void)
-COMM_FUNCTION_ARG_2(dds_4, int, int, void)
+COMM_FUNCTION_ARG_0(hmw_1, void)
+COMM_FUNCTION_ARG_1(hmw_2, int, int)
+COMM_FUNCTION_ARG_1(hmw_3, struct hmw_ds *, void)
+COMM_FUNCTION_ARG_2(hmw_4, int, int, void)

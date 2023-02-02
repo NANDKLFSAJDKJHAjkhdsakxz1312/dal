@@ -1,6 +1,6 @@
 #include "stdio.h"
 
-#include "dds/init.h"
+#include "hmw/init.h"
 
 void print_something()
 {

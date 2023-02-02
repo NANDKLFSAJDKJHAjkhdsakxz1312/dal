@@ -7,7 +7,7 @@ extern "C"
 #endif
 
 // Data Structures
-struct dds_ds
+struct hmw_ds
 {
     int _a;
     int _b;
