@@ -51,6 +51,24 @@ hmw_create_subscriber(
 hmw_ret_t
 hmw_destroy_subscriber(hmw_subscriber_t * subscriber);
 
+// DATAWRITER
+hmw_datawriter_t
+hmw_create_datawriter(
+    hmw_publisher_t * publisher
+    hmw_topic_t * topic);
+
+hmw_ret_t
+hmw_destroy_datawriter(hmw_datawriter_t * datawriter);
+
+// DATAREADER
+hmw_datareader_t
+hmw_create_datareader(
+    hmw_subscriber_t * subscriber
+    hmw_topic_t * topic);
+
+hmw_ret_t
+hmw_destroy_datareader(hmw_datareader_t * datareader);
+
 
 #ifdef __cplusplus
 }

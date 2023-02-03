@@ -23,6 +23,12 @@ void hmw_publisher_free(hmw_publisher_t * ptr);
 hmw_subscriber_t * hmw_subscriber_allocate();
 void hmw_subscriber_free(hmw_subscriber_t * ptr);
 
+hmw_datawriter_t * hmw_datawriter_allocate();
+void hmw_datawriter_free(hmw_datawriter_t * ptr);
+
+hmw_datareader_t * hmw_datareader_allocate();
+void hmw_datareader_free(hmw_datareader_t * ptr);
+
 
 #ifdef __cplusplus
 }

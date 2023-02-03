@@ -64,3 +64,27 @@ void hmw_subscriber_free(hmw_subscriber_t * ptr)
 {
     rmw_free(ptr);
 }
+
+hmw_datawriter_t * hmw_datawriter_allocate()
+{
+    hmw_utils_allocator_t allocator = hmw_utils_get_allocator();
+    return (hmw_datawriter_t *)
+        hmw_allocate(sizeof(hmw_datawriter_t));
+}
+
+void hmw_datawriter_free(hmw_datawriter_t * ptr)
+{
+    rmw_free(ptr);
+}
+
+hmw_datareader_t * hmw_datareader_allocate()
+{
+    hmw_utils_allocator_t allocator = hmw_utils_get_allocator();
+    return (hmw_datareader_t *)
+        hmw_allocate(sizeof(hmw_datareader_t));
+}
+
+void hmw_datareader_free(hmw_datareader_t * ptr)
+{
+    rmw_free(ptr);
+}

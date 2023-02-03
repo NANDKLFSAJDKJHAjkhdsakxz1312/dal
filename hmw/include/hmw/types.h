@@ -131,6 +131,7 @@ typedef struct hmw_datawriter_s
     void * data;
     void * qos;
     hmw_datawriter_listener_t * listener;
+    hmw_publisher_t * publisher;
 } hmw_datawriter_t;
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -161,6 +162,7 @@ typedef struct hmw_datareader_s
     void * data;
     void * qos;
     hmw_datareader_listener_t * listener;
+    hmw_subscriber_t * subscriber;
 } hmw_datareader_t;
 
 /////////////////////////////////////////////////////////////////////////////////////////

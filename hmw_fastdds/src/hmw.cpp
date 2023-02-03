@@ -68,7 +68,7 @@ hmw_create_topic(
     type->register_type(participant->data);
 
     topic->name = name;
-    topic->data = participant->data->create_topic(topic->name, type, TOPIC_QOS_DEFAULT);
+    topic->data = participant->data->create_topic(topic->name, "HelloWorld", TOPIC_QOS_DEFAULT);
     topic->participant = participant;
 
     return topic;
@@ -118,5 +118,131 @@ hmw_ret_t
 hmw_destroy_subscriber(hmw_subscriber_t * subscriber)
 {
     subscriber->participant->delete_subscriber((Subscriber *)subscriber->data);
+    return HMW_RET_OK;
+}
+
+// DATAWRITER
+class PubListener : public DataWriterListener
+{
+public:
+
+    PubListener()
+        : matched_(0)
+    {
+    }
+
+    ~PubListener() override
+    {
+    }
+
+    void on_publication_matched(
+            DataWriter*,
+            const PublicationMatchedStatus& info) override
+    {
+        if (info.current_count_change == 1)
+        {
+            matched_ = info.total_count;
+            std::cout << "Publisher matched." << std::endl;
+        }
+        else if (info.current_count_change == -1)
+        {
+            matched_ = info.total_count;
+            std::cout << "Publisher unmatched." << std::endl;
+        }
+        else
+        {
+            std::cout << info.current_count_change
+                    << " is not a valid value for PublicationMatchedStatus current count change." << std::endl;
+        }
+    }
+
+    std::atomic_int matched_;
+
+};
+
+PubListener pubListener;
+
+hmw_datawriter_t
+hmw_create_datawriter(
+    hmw_publisher_t * publisher
+    hmw_topic_t * topic)
+{
+    hmw_datawriter_t * datawriter = hmw_datawriter_allocate();
+    datawriter->data = (DataWriter *)(publisher->data)->create_datawriter(
+        (Topic *)(topic->data), DATAWRITER_QOS_DEFAULT, &pubListener);
+    
+    return datawriter;
+}
+
+hmw_ret_t
+hmw_destroy_datawriter(hmw_datawriter_t * datawriter)
+{
+    datawriter->publisher->delete_datawriter((DataWriter *)datawriter->data);
+    return HMW_RET_OK;
+}
+
+// DATAREADER
+class SubListener : public DataReaderListener
+{
+public:
+
+    SubListener():samples_(0){}
+
+    ~SubListener() override {}
+
+    void on_subscription_matched(
+            DataReader*,
+            const SubscriptionMatchedStatus& info) override
+    {
+        if (info.current_count_change == 1)
+        {
+            std::cout << "Subscriber matched." << std::endl;
+        }
+        else if (info.current_count_change == -1)
+        {
+            std::cout << "Subscriber unmatched." << std::endl;
+        }
+        else
+        {
+            std::cout << info.current_count_change
+                    << " is not a valid value for SubscriptionMatchedStatus current count change" << std::endl;
+        }
+    }
+
+    void on_data_available(
+            DataReader* reader) override
+    {
+        SampleInfo info;
+        if (reader->take_next_sample(&hello_, &info) == ReturnCode_t::RETCODE_OK)
+        {
+            if (info.valid_data)
+            {
+                std::cout << "Message: " << hello_.message() << " with index: " << hello_.index()
+                            << " RECEIVED." << std::endl;
+            }
+        }
+    }
+
+    HelloWorld hello_;
+};
+
+SubListener sub_listener;
+
+hmw_datareader_t
+hmw_create_datareader(
+    hmw_subscriber_t * subscriber
+    hmw_topic_t * topic)
+{
+    hmw_datareader_t * datareader = hmw_datareader_allocate();
+    datareader->data = (DataReader *)(subscriber->data)->create_datareader(
+        (Topic *)(topic->data), DATAREADER_QOS_DEFAULT, &sub_listener);
+    
+    return datareader;
+}
+
+hmw_ret_t
+hmw_destroy_datareader(hmw_datareader_t * datareader)
+{
+    datareader->subscriber->delete_datareader((DataReader *)datareader->data);
     return HMW_RET_OK;
 }
