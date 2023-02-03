@@ -10,8 +10,6 @@ add_library(hmw SHARED
     src/init.c
     src/comm_function.cpp)
 
-target_include_directories(${PROJECT_NAME} PUBLIC
-  "${CMAKE_CURRENT_SOURCE_DIR}/include/")
 target_link_libraries(hmw dl)
 
 install(TARGETS hmw

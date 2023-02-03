@@ -70,7 +70,11 @@ static struct PluginHandle {
    return reinterpret_cast<return_type (*)(type)>(func_handle)(arg); \
 }
 
+//for test
 COMM_FUNCTION_ARG_0(hmw_1, void)
 COMM_FUNCTION_ARG_1(hmw_2, int, int)
 COMM_FUNCTION_ARG_1(hmw_3, struct hmw_ds *, void)
 COMM_FUNCTION_ARG_2(hmw_4, int, int, void)
+
+// API definition
+COMM_FUNCTION_ARG_1(hmw_create_domain_participant, hmw_domain_participant_t *, int16_t);

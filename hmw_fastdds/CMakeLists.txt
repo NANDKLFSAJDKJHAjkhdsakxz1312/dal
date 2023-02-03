@@ -5,7 +5,7 @@ project(hmw_fastdds)
 add_library(hmw_fastdds SHARED
     src/hmw.cpp)
 
+target_link_libraries(hmw_fastdds fastrtps)
+
 install(TARGETS hmw_fastdds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
-
-
