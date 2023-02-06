@@ -17,8 +17,3 @@ add_library(hmw SHARED
     src/utils.c)
 
 target_link_libraries(hmw PUBLIC dl Threads::Threads)
-
-install(TARGETS hmw
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
-
-install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} FILES_MATCHING PATTERN "*.h")

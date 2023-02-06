@@ -11,5 +11,6 @@ include_directories(${PROJECT_SOURCE_DIR}/hmw/include)
 
 add_subdirectory(hmw)
 add_subdirectory(hmw_fastdds)
+add_subdirectory(TestCases)
 
 
