@@ -6,13 +6,17 @@ project(hmw)
 # So set it manually.
 set(CMAKE_INSTALL_INCLUDEDIR include) 
 
+# To use std::thread in lib which is opened by dlopen, add this.
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 add_library(hmw SHARED
     src/init.c
-    src/comm_function.c
+    src/comm_function.cpp
     src/allocators.c
     src/utils.c)
 
-target_link_libraries(hmw dl)
+target_link_libraries(hmw PUBLIC dl Threads::Threads)
 
 install(TARGETS hmw
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})

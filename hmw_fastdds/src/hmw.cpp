@@ -7,6 +7,14 @@
 
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
 #include <fastdds/dds/domain/DomainParticipant.hpp>
+#include <fastdds/dds/topic/TypeSupport.hpp>
+#include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/publisher/DataWriter.hpp>
+#include <fastdds/dds/publisher/DataWriterListener.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
+#include <fastdds/dds/subscriber/DataReader.hpp>
+#include <fastdds/dds/subscriber/DataReaderListener.hpp>
+#include <fastdds/dds/subscriber/SampleInfo.hpp>
 
 #include "HelloWorldPubSubTypes.h"
 
@@ -43,8 +51,8 @@ hmw_create_domain_participant(
     hmw_domain_participant_t * participant = hmw_domain_participant_allocate();
 
     DomainParticipantQos participantQos;
-    participant->data = 
-        DomainParticipantFactory::get_instance()->create_participant(domain_id, participantQos);
+    auto factory = DomainParticipantFactory::get_instance();
+    participant->data = factory->create_participant(domain_id, participantQos);
 
     return participant;
 }
@@ -60,15 +68,16 @@ hmw_destroy_domain_participant(hmw_domain_participant_t * participant)
 hmw_topic_t *
 hmw_create_topic(
     hmw_domain_participant_t * participant,
-    char * name)
+    const char * name)
 {
     hmw_topic_t * topic = hmw_topic_allocate();
 
-    TypeSupport * type = new HelloWorldPubSubType();
-    type->register_type(participant->data);
+    TypeSupport type = (TypeSupport)new HelloWorldPubSubType();
+    type.register_type((DomainParticipant *)(participant->data));
 
-    topic->name = name;
-    topic->data = participant->data->create_topic(topic->name, "HelloWorld", TOPIC_QOS_DEFAULT);
+    topic->topic_name = name;
+    topic->data = ((DomainParticipant *)(participant->data))->create_topic(
+        topic->topic_name, "HelloWorld", TOPIC_QOS_DEFAULT);
     topic->participant = participant;
 
     return topic;
@@ -77,18 +86,19 @@ hmw_create_topic(
 hmw_ret_t
 hmw_destroy_topic(hmw_topic_t * topic)
 {
-    topic->participant->delete_topic((Topic *)topic->data);
+    ((DomainParticipant *)(topic->participant))->delete_topic(
+        (Topic *)topic->data);
     return HMW_RET_OK;
 }
 
 // PUBLISHER
-hmw_publisher_t
+hmw_publisher_t *
 hmw_create_publisher(
-    hmw_domain_participant_t * participant
+    hmw_domain_participant_t * participant,
     hmw_qos_descriptor_t * qos)
 {
     hmw_publisher_t * publisher = hmw_publisher_allocate();
-    publisher->data = (DomainParticipant *)(participant->data)->create_publisher(
+    publisher->data = ((DomainParticipant *)(participant->data))->create_publisher(
         PUBLISHER_QOS_DEFAULT, nullptr);
 
     return publisher;
@@ -97,18 +107,19 @@ hmw_create_publisher(
 hmw_ret_t
 hmw_destroy_publisher(hmw_publisher_t * publisher)
 {
-    publisher->participant->delete_publisher((Publisher *)publisher->data);
+    ((DomainParticipant *)(publisher->participant))->delete_publisher(
+        (Publisher *)publisher->data);
     return HMW_RET_OK;
 }
 
 // SUBSCRIBER
-hmw_subscriber_t
+hmw_subscriber_t *
 hmw_create_subscriber(
-    hmw_domain_participant_t * participant
+    hmw_domain_participant_t * participant,
     hmw_qos_descriptor_t * qos)
 {
     hmw_subscriber_t * subscriber = hmw_subscriber_allocate();
-    subscriber->data = (DomainParticipant *)(participant->data)->create_subscriber(
+    subscriber->data = ((DomainParticipant *)(participant->data))->create_subscriber(
         SUBSCRIBER_QOS_DEFAULT, nullptr);
 
     return subscriber;
@@ -117,7 +128,8 @@ hmw_create_subscriber(
 hmw_ret_t
 hmw_destroy_subscriber(hmw_subscriber_t * subscriber)
 {
-    subscriber->participant->delete_subscriber((Subscriber *)subscriber->data);
+    ((DomainParticipant *)(subscriber->participant))->delete_subscriber(
+        (Subscriber *)(subscriber->data));
     return HMW_RET_OK;
 }
 
@@ -162,13 +174,13 @@ public:
 
 PubListener pubListener;
 
-hmw_datawriter_t
+hmw_datawriter_t *
 hmw_create_datawriter(
-    hmw_publisher_t * publisher
+    hmw_publisher_t * publisher,
     hmw_topic_t * topic)
 {
     hmw_datawriter_t * datawriter = hmw_datawriter_allocate();
-    datawriter->data = (DataWriter *)(publisher->data)->create_datawriter(
+    datawriter->data = ((Publisher *)(publisher->data))->create_datawriter(
         (Topic *)(topic->data), DATAWRITER_QOS_DEFAULT, &pubListener);
     
     return datawriter;
@@ -177,7 +189,20 @@ hmw_create_datawriter(
 hmw_ret_t
 hmw_destroy_datawriter(hmw_datawriter_t * datawriter)
 {
-    datawriter->publisher->delete_datawriter((DataWriter *)datawriter->data);
+    ((Publisher *)(datawriter->publisher))->delete_datawriter(
+        (DataWriter *)(datawriter->data));
+    return HMW_RET_OK;
+}
+
+hmw_ret_t
+hmw_write(hmw_datawriter_t * datawriter)
+{
+    HelloWorld hello_;
+    hello_.index(555);
+    hello_.message("hahaha");
+    ((DataWriter *)(datawriter->data))->write(&hello_);
+    std::cout << "[writer] write..." << std::endl;
+
     return HMW_RET_OK;
 }
 
@@ -186,7 +211,7 @@ class SubListener : public DataReaderListener
 {
 public:
 
-    SubListener():samples_(0){}
+    SubListener() {}
 
     ~SubListener() override {}
 
@@ -217,7 +242,7 @@ public:
         {
             if (info.valid_data)
             {
-                std::cout << "Message: " << hello_.message() << " with index: " << hello_.index()
+                std::cout << "[reader] Message: " << hello_.message() << " with index: " << hello_.index()
                             << " RECEIVED." << std::endl;
             }
         }
@@ -228,13 +253,13 @@ public:
 
 SubListener sub_listener;
 
-hmw_datareader_t
+hmw_datareader_t *
 hmw_create_datareader(
-    hmw_subscriber_t * subscriber
+    hmw_subscriber_t * subscriber,
     hmw_topic_t * topic)
 {
     hmw_datareader_t * datareader = hmw_datareader_allocate();
-    datareader->data = (DataReader *)(subscriber->data)->create_datareader(
+    datareader->data = ((Subscriber *)(subscriber->data))->create_datareader(
         (Topic *)(topic->data), DATAREADER_QOS_DEFAULT, &sub_listener);
     
     return datareader;
@@ -243,6 +268,7 @@ hmw_create_datareader(
 hmw_ret_t
 hmw_destroy_datareader(hmw_datareader_t * datareader)
 {
-    datareader->subscriber->delete_datareader((DataReader *)datareader->data);
+    ((Subscriber *)(datareader->subscriber))->delete_datareader(
+        (DataReader *)(datareader->data));
     return HMW_RET_OK;
 }

@@ -25,7 +25,7 @@ inline std::string get_plugin_path() {
 static struct PluginHandle {
   void* handle_;
   PluginHandle() {
-    handle_ = dlopen(get_plugin_path().c_str(), RTLD_LAZY);
+    handle_ = dlopen(get_plugin_path().c_str(), RTLD_NOW);
     if (handle_ == nullptr) {
       std::cerr << "ERROR: Unable to open plugin: " << dlerror() << std::endl;
       exit(1);
@@ -92,7 +92,7 @@ COMM_FUNCTION_ARG_1(hmw_destroy_domain_participant, \
 
 COMM_FUNCTION_ARG_2(hmw_create_topic, \
 	hmw_domain_participant_t *,
-	char *, \
+	const char *, \
   hmw_topic_t *)
 
 COMM_FUNCTION_ARG_1(hmw_destroy_topic, \

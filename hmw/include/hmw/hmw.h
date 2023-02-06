@@ -28,7 +28,7 @@ hmw_destroy_domain_participant(hmw_domain_participant_t * participant);
 hmw_topic_t *
 hmw_create_topic(
     hmw_domain_participant_t * participant,
-    char * name);
+    const char * name);
 
 hmw_ret_t
 hmw_destroy_topic(hmw_topic_t * topic);
