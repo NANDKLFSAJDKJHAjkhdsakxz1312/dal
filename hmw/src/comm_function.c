@@ -4,7 +4,6 @@
 #include <iostream>
 
 #include "hmw/hmw.h"
-#include "hmw/types.h"
 
 inline std::string get_plugin_path() {
   const char* root_dir = getenv("PLUGIN_PATH");
@@ -70,6 +69,11 @@ static struct PluginHandle {
    return reinterpret_cast<return_type (*)(type)>(func_handle)(arg); \
 }
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
 //for test
 COMM_FUNCTION_ARG_0(hmw_1, void)
 COMM_FUNCTION_ARG_1(hmw_2, int, int)
@@ -77,4 +81,64 @@ COMM_FUNCTION_ARG_1(hmw_3, struct hmw_ds *, void)
 COMM_FUNCTION_ARG_2(hmw_4, int, int, void)
 
 // API definition
-COMM_FUNCTION_ARG_1(hmw_create_domain_participant, hmw_domain_participant_t *, int16_t);
+COMM_FUNCTION_ARG_2(hmw_create_domain_participant, \
+    int16_t, \
+    hmw_qos_descriptor_t *, \
+    hmw_domain_participant_t *)
+
+COMM_FUNCTION_ARG_1(hmw_destroy_domain_participant, \
+  	hmw_domain_participant_t *, \
+    hmw_ret_t)
+
+COMM_FUNCTION_ARG_2(hmw_create_topic, \
+	hmw_domain_participant_t *,
+	char *, \
+  hmw_topic_t *)
+
+COMM_FUNCTION_ARG_1(hmw_destroy_topic, \
+	hmw_topic_t *, \
+  hmw_ret_t)
+
+COMM_FUNCTION_ARG_2(hmw_create_publisher, \
+	hmw_domain_participant_t *, \
+	hmw_qos_descriptor_t *, \
+  hmw_publisher_t *)
+
+COMM_FUNCTION_ARG_1(hmw_destroy_publisher, \
+	hmw_publisher_t *, \
+  hmw_ret_t)
+
+COMM_FUNCTION_ARG_2(hmw_create_subscriber, \
+	hmw_domain_participant_t *, \
+	hmw_qos_descriptor_t *, \
+  hmw_subscriber_t *)
+
+COMM_FUNCTION_ARG_1(hmw_destroy_subscriber, \
+	hmw_subscriber_t *, \
+  hmw_ret_t)
+
+COMM_FUNCTION_ARG_2(hmw_create_datawriter, \
+	hmw_publisher_t *, \
+	hmw_topic_t *, \
+  hmw_datawriter_t *)
+
+COMM_FUNCTION_ARG_1(hmw_destroy_datawriter, \
+	hmw_datawriter_t *, \
+  hmw_ret_t)
+
+COMM_FUNCTION_ARG_1(hmw_write, \
+	hmw_datawriter_t *, \
+  hmw_ret_t)
+
+COMM_FUNCTION_ARG_2(hmw_create_datareader, \
+	hmw_subscriber_t *, \
+	hmw_topic_t *, \
+  hmw_datareader_t *)
+
+COMM_FUNCTION_ARG_1(hmw_destroy_datareader, \
+	hmw_datareader_t *, \
+  hmw_ret_t)
+
+#ifdef __cplusplus
+}
+#endif

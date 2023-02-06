@@ -1,24 +1,27 @@
-#include "hmw/allocator.h"
+#include <stdlib.h>
+
+#include "hmw/utils.h"
+#include "hmw/allocators.h"
 
 static void * _default_allocate(size_t size)
 {
-  return malloc(size);
+    return malloc(size);
 }
 
 static void _default_deallocate(void * pointer)
 {
-  free(pointer);
+    free(pointer);
 }
 
 static void * _default_reallocate(void * pointer, size_t size)
 {
-  return realloc(pointer, size);
+    return realloc(pointer, size);
 }
 
 static void *
-__default_zero_allocate(size_t number_of_elements, size_t size_of_element)
+_default_zero_allocate(size_t number_of_elements, size_t size_of_element)
 {
-  return calloc(number_of_elements, size_of_element);
+    return calloc(number_of_elements, size_of_element);
 }
 
 hmw_utils_allocator_t hmw_utils_get_allocator()

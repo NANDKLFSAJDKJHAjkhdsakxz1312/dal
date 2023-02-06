@@ -8,6 +8,7 @@ extern "C"
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 
 #include "hmw/localhost.h"
 #include "hmw/ret_types.h"
@@ -24,12 +25,12 @@ struct hmw_ds
 ///////////    PARTICIPANT                                                    ///////////
 ///////////                                                                   ///////////
 /////////////////////////////////////////////////////////////////////////////////////////
-enum class hmw_publishing_mode_t
-{
-    ASYNCHRONOUS,  // Asynchronous publishing mode
-    SYNCHRONOUS,   // Synchronous publishing mode
-    AUTO           // Use publishing mode set in XML file or default
-};
+// enum class hmw_publishing_mode_t
+// {
+//     ASYNCHRONOUS,  // Asynchronous publishing mode
+//     SYNCHRONOUS,   // Synchronous publishing mode
+//     AUTO           // Use publishing mode set in XML file or default
+// };
 
 typedef struct hmw_participant_listener_s
 {
@@ -44,7 +45,7 @@ typedef struct hmw_domain_participant_s
     void * data;
     void * qos;
     hmw_participant_listener_t * listener;
-    hmw_publishing_mode_t publishing_mode;
+    // hmw_publishing_mode_t publishing_mode;
 } hmw_domain_participant_t;
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -117,7 +118,7 @@ typedef struct hmw_publisher_s
 {
     void * data;
     void * qos;
-    hmw_pub_listener_s * listener;
+    hmw_pub_listener_t * listener;
     hmw_domain_participant_t * participant;
 } hmw_publisher_t;
 

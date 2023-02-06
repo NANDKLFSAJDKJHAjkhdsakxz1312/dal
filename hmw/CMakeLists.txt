@@ -8,7 +8,9 @@ set(CMAKE_INSTALL_INCLUDEDIR include)
 
 add_library(hmw SHARED
     src/init.c
-    src/comm_function.cpp)
+    src/comm_function.c
+    src/allocators.c
+    src/utils.c)
 
 target_link_libraries(hmw dl)
 
