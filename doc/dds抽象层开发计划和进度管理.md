@@ -40,9 +40,10 @@
 2. 将dds规范中所有DS和API整理成表，记录当前已经抽象的部分（TODO）
 3. 完成qos，status，listener的抽象（condition，waitset的抽象）
 
+
+
 今日完成：
 
 1. 讨论qos，status，condition，waitset，listener的抽象方式
-
 2. 罗刚：完成qos，status的抽象（2/10完成）
 3. 马嘉：完成listener的抽象（2/10完成）
