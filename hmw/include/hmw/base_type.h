@@ -30,10 +30,13 @@ typedef uint8_t boolean;
         type value[capacity];    \
     }
 
+#define HANDLE_TYPE_NATIVE long
+typedef HANDLE_TYPE_NATIVE InstanceHandle_t;
+
+#define STRING SEQUENCE(char, 255)
+
 #ifdef __cplusplus
 }
 #endif
-#define HANDLE_TYPE_NATIVE long
-typedef HANDLE_TYPE_NATIVE InstanceHandle_t;
 
 #endif // __HMW_BASE_TYPE__
