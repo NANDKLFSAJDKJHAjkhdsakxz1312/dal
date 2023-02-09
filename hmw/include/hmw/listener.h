@@ -45,7 +45,7 @@ typedef struct hmw_topic_listener_s
         InconsistentTopicStatus *) = NULL;
 } hmw_topic_listener_t;
 
-typedef struct hmw_pub_listener_s
+typedef struct hmw_publisher_listener_s
 {
     void * handle_ = NULL;
     void (* on_offered_deadline_missed)(hmw_datawriter_t *,
@@ -56,7 +56,7 @@ typedef struct hmw_pub_listener_s
         LivelinessLostStatus *) = NULL;
     void (* on_publication_matched)(hmw_datawriter_t *,
         PublicationMatchedStatus *) = NULL;
-} hmw_pub_listener_t;
+} hmw_publisher_listener_t;
 
 typedef struct hmw_datawriter_listener_s
 {
@@ -71,7 +71,7 @@ typedef struct hmw_datawriter_listener_s
         PublicationMatchedStatus *) = NULL;
 } hmw_datawriter_listener_t;
 
-typedef struct hmw_sub_listener_s
+typedef struct hmw_subscriber_listener_s
 {
     void * handle_ = NULL;
     void (* on_data_on_readers)(hmw_subscriber_t *) = NULL;
@@ -88,7 +88,7 @@ typedef struct hmw_sub_listener_s
         SubscriptionMatchedStatus *) = NULL;
     void (* on_sample_lost)(hmw_datareader_t *,
         SampleLostStatus *) = NULL;
-} hmw_sub_listener_t;
+} hmw_subscriber_listener_t;
 
 typedef struct hmw_datareader_listener_s
 {

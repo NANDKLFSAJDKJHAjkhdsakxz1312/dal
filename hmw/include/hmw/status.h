@@ -8,6 +8,18 @@ extern "C"
 {
 #endif
 
+typedef unsigned long StatusMask;
+
+typedef unsigned long SampleStateMask;
+const SampleStateMask ANY_SAMPLE_STATE = 0xffff;
+
+typedef unsigned long ViewStateMask;
+const ViewStateMask ANY_VIEW_STATE = 0xffff;
+
+typedef unsigned long InstanceStateMask;
+const InstanceStateMask ANY_INSTANCE_STATE = 0xffff;
+const InstanceStateMask NOT_ALIVE_INSTANCE_STATE = 0x006;
+
 struct InconsistentTopicStatus
 {
     long total_count;

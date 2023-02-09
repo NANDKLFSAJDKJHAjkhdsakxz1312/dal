@@ -13,127 +13,191 @@ typedef SEQUENCE(Data, 1024) DataSeq;
 typedef SEQUENCE(SampleInfo, 1024) SampleInfoSeq;
 typedef SEQUENCE(DataReaderInfo, 1024) DataReaderSeq;
 
-// struct Entity
-// {
-//     // ReturnCode_t set_qos(
-//     // in EntityQos qos);
-//     // ReturnCode_t get_qos(
-//     // inout EntityQos qos);
-//     // ReturnCode_t set_listener(
-//     // in Listener l,
-//     // in StatusMask mask);
-//     // Listener get_listener();
-//     void* handle = NULL;
-// };
-// ReturnCode_t Entity_enable(Entity* entity);
-// StatusCondition Entity_get_statuscondition(Entity* entity);
-// StatusMask Entity_get_status_changes(Entity* entity);
-// InstanceHandle_t Entity_get_instance_handle(Entity* entity);
-
-struct DomainParticipant
+typedef struct hmw_domain_participant_s
 {
     void * handle_ = NULL;
-};
-ReturnCode_t DomainParticipant_enable(Entity* entity);
-StatusCondition DomainParticipant_get_statuscondition(Entity* entity);
-StatusMask DomainParticipant_get_status_changes(Entity* entity);
-InstanceHandle_t DomainParticipant_get_instance_handle(Entity* entity);
+} hmw_domain_participant_t;
+ReturnCode_t hmw_domain_participant_enable(hmw_domain_participant_t * entity);
+StatusCondition hmw_domain_participant_get_statuscondition(hmw_domain_participant_t * entity);
+StatusMask hmw_domain_participant_get_status_changes(hmw_domain_participant_t * entity);
+InstanceHandle_t hmw_domain_participant_get_instance_handle(hmw_domain_participant_t * entity);
 // Factory interfaces
-Publisher DomainParticipant_create_publisher(DomainParticipant* part, PublisherQos qos, PublisherListener a_listener, StatusMask mask);
-ReturnCode_t DomainParticipant_delete_publisher(DomainParticipant* part, Publisher p);
-Subscriber DomainParticipant_create_subscriber(DomainParticipant* part, SubscriberQos qos, SubscriberListener a_listener, StatusMask mask);
-ReturnCode_t DomainParticipant_delete_subscriber(DomainParticipant* part, Subscriber s);
-
-Subscriber DomainParticipant_get_builtin_subscriber(DomainParticipant* part);
-
-Topic DomainParticipant_create_topic(STRING topic_name, STRING type_name, TopicQos qos, TopicListener a_listener, StatusMask mask);
-ReturnCode_t DomainParticipant_delete_topic(DomainParticipant* part, Topic a_topic);
-Topic DomainParticipant_find_topic(DomainParticipant* part, STRING topic_name, Duration_t timeout);
-TopicDescription DomainParticipant_lookup_topicdescription(DomainParticipant* part, STRING name);
-
-ContentFilteredTopic DomainParticipant_create_contentfilteredtopic(DomainParticipant* part, STRING name, Topic related_topic, 
-    STRING filter_expression, SEQUENCE(STRING, 255) expression_parameters);
-ReturnCode_t DomainParticipant_delete_contentfilteredtopic(DomainParticipant* part, ContentFilteredTopic a_contentfilteredtopic);
-
-MultiTopic DomainParticipant_create_multitopic(DomainParticipant* part, STRING name, STRING type_name, 
-    STRING subscription_expression, SEQUENCE(STRING, 255) expression_parameters);
-ReturnCode_t DomainParticipant_delete_multitopic(DomainParticipant* part, MultiTopic a_multitopic);
-
-ReturnCode_t DomainParticipant_delete_contained_entities(DomainParticipant* part);
-
-ReturnCode_t DomainParticipant_set_qos(DomainParticipant* part, DomainParticipantQos qos);
-ReturnCode_t DomainParticipant_get_qos(DomainParticipantQos* qos);
-
-ReturnCode_t DomainParticipant_set_listener(DomainParticipant* part, DomainParticipantListener a_listener, StatusMask mask);
-DomainParticipantListener DomainParticipant_get_listener(DomainParticipant* part);
-
-ReturnCode_t DomainParticipant_ignore_participant(DomainParticipant* part, InstanceHandle_t handle);
-ReturnCode_t DomainParticipant_ignore_topic(DomainParticipant* part, InstanceHandle_t handle);
-ReturnCode_t DomainParticipant_ignore_publication(DomainParticipant* part, InstanceHandle_t handle);
-ReturnCode_t DomainParticipant_ignore_subscription(DomainParticipant* part, InstanceHandle_t handle);
-
-DomainId_t DomainParticipant_get_domain_id(DomainParticipant* part);
-
-ReturnCode_t DomainParticipant_assert_liveliness(DomainParticipant* part);
-
-ReturnCode_t DomainParticipant_set_default_publisher_qos(DomainParticipant* part, PublisherQos qos);
-ReturnCode_t DomainParticipant_get_default_publisher_qos(DomainParticipant* part, PublisherQos* qos);
-ReturnCode_t DomainParticipant_set_default_subscriber_qos(DomainParticipant* part, SubscriberQos qos);
-ReturnCode_t DomainParticipant_get_default_subscriber_qos(DomainParticipant* part, SubscriberQos* qos);
-ReturnCode_t DomainParticipant_set_default_topic_qos(DomainParticipant* part, TopicQos qos);
-ReturnCode_t DomainParticipant_get_default_topic_qos(DomainParticipant* part, TopicQos* qos);
-
-ReturnCode_t DomainParticipant_get_discovered_participants(DomainParticipant* part, InstanceHandleSeq* participant_handles);
-ReturnCode_t DomainParticipant_get_discovered_participant_data(DomainParticipant* part, ParticipantBuiltinTopicData* participant_data,
+hmw_publisher_t hmw_domain_participant_create_publisher(
+    hmw_domain_participant_t * participant,
+    PublisherQos qos,
+    hmw_publisher_listener_t * listener,
+    StatusMask mask);
+ReturnCode_t hmw_domain_participant_delete_publisher(
+    hmw_domain_participant_t * participant,
+    hmw_publisher_t pub);
+hmw_subscriber_t * hmw_domain_participant_create_subscriber(
+    hmw_domain_participant_t * participant,
+    SubscriberQos qos,
+    hmw_subscriber_listener_t * sub_listener,
+    StatusMask mask);
+ReturnCode_t hmw_domain_participant_delete_subscriber(
+    hmw_domain_participant_t * participant,
+    hmw_subscriber_t * sub);
+hmw_subscriber_t * hmw_domain_participant_get_builtin_subscriber(hmw_domain_participant_t * part);
+hmw_topic_t * hmw_domain_participant_create_topic(
+    STRING topic_name,
+    STRING type_name,
+    TopicQos qos,
+    hmw_topic_listener_t * listener,
+    StatusMask mask);
+ReturnCode_t hmw_domain_participant_delete_topic(
+    hmw_domain_participant_t * participant,
+    hmw_topic_t * topic);
+hmw_topic_t * hmw_domain_participant_find_topic(hmw_domain_participant_t * participant,
+    STRING topic_name,
+    Duration_t timeout);
+TopicDescription hmw_domain_participant_lookup_topicdescription(
+    hmw_domain_participant_t * participant,
+    STRING name);
+ContentFilteredTopic hmw_domain_participant_create_contentfilteredtopic(
+    hmw_domain_participant_t * participant,
+    STRING name,
+    hmw_topic_t * related_topic, 
+    STRING filter_expression,
+    SEQUENCE(STRING, 255) expression_parameters);
+ReturnCode_t hmw_domain_participant_delete_contentfilteredtopic(
+    hmw_domain_participant_t * participant,
+    ContentFilteredTopic contentfilteredtopic);
+MultiTopic hmw_domain_participant_create_multitopic(
+    hmw_domain_participant_t * participant,
+    STRING name,
+    STRING type_name, 
+    STRING subscription_expression,
+    SEQUENCE(STRING, 255) expression_parameters);
+ReturnCode_t hmw_domain_participant_delete_multitopic(
+    hmw_domain_participant_t * participant,
+    MultiTopic multitopic);
+ReturnCode_t hmw_domain_participant_delete_contained_entities(hmw_domain_participant_t * part);
+ReturnCode_t hmw_domain_participant_set_qos(
+    hmw_domain_participant_t * participant,
+    DomainParticipantQos qos);
+ReturnCode_t hmw_domain_participant_get_qos(DomainParticipantQos * qos);
+ReturnCode_t hmw_domain_participant_set_listener(
+    hmw_domain_participant_t * participant,
+    hmw_domain_participant_listener_t * listener,
+    StatusMask mask);
+hmw_domain_participant_listener_t * hmw_domain_participant_get_listener(hmw_domain_participant_t * part);
+ReturnCode_t hmw_domain_participant_ignore_participant(
+    hmw_domain_participant_t * participant,
+    InstanceHandle_t handle);
+ReturnCode_t hmw_domain_participant_ignore_topic(
+    hmw_domain_participant_t * participant,
+    InstanceHandle_t handle);
+ReturnCode_t hmw_domain_participant_ignore_publication(
+    hmw_domain_participant_t * participant,
+    InstanceHandle_t handle);
+ReturnCode_t hmw_domain_participant_ignore_subscription(
+    hmw_domain_participant_t * participant,
+    InstanceHandle_t handle);
+DomainId_t hmw_domain_participant_get_domain_id(hmw_domain_participant_t * part);
+ReturnCode_t hmw_domain_participant_assert_liveliness(hmw_domain_participant_t * part);
+ReturnCode_t hmw_domain_participant_set_default_publisher_qos(
+    hmw_domain_participant_t * participant,
+    PublisherQos qos);
+ReturnCode_t hmw_domain_participant_get_default_publisher_qos(
+    hmw_domain_participant_t * participant,
+    PublisherQos * qos);
+ReturnCode_t hmw_domain_participant_set_default_subscriber_qos(
+    hmw_domain_participant_t * participant,
+    SubscriberQos qos);
+ReturnCode_t hmw_domain_participant_get_default_subscriber_qos(
+    hmw_domain_participant_t * participant,
+    SubscriberQos * qos);
+ReturnCode_t hmw_domain_participant_set_default_topic_qos(
+    hmw_domain_participant_t * participant,
+    TopicQos qos);
+ReturnCode_t hmw_domain_participant_get_default_topic_qos(
+    hmw_domain_participant_t * participant,
+    TopicQos * qos);
+ReturnCode_t hmw_domain_participant_get_discovered_participants(
+    hmw_domain_participant_t * participant,
+    InstanceHandleSeq * participant_handles);
+ReturnCode_t hmw_domain_participant_get_discovered_participant_data(
+    hmw_domain_participant_t * participant,
+    ParticipantBuiltinTopicData * participant_data,
     InstanceHandle_t participant_handle);
-ReturnCode_t DomainParticipant_get_discovered_topics(DomainParticipant* part, InstanceHandleSeq topic_handles);
-ReturnCode_t DomainParticipant_get_discovered_topic_data(DomainParticipant* part, TopicBuiltinTopicData* topic_data, InstanceHandle_t* topic_handle);
+ReturnCode_t hmw_domain_participant_get_discovered_topics(
+    hmw_domain_participant_t * participant,
+    InstanceHandleSeq topic_handles);
+ReturnCode_t hmw_domain_participant_get_discovered_topic_data(
+    hmw_domain_participant_t * participant,
+    TopicBuiltinTopicData * topic_data,
+    InstanceHandle_t * topic_handle);
+boolean hmw_domain_participant_contains_entity(
+    hmw_domain_participant_t * participant,
+    InstanceHandle_t a_handle);
+ReturnCode_t hmw_domain_participant_get_current_time(
+    hmw_domain_participant_t * participant,
+    Time_t * current_time);
 
-boolean DomainParticipant_contains_entity(DomainParticipant* part, InstanceHandle_t a_handle);
-ReturnCode_t DomainParticipant_get_current_time(DomainParticipant* part, Time_t* current_time);
 
-struct DomainParticipantFactory
+typedef struct hmw_domain_participant_factory_s
 {
-    void* handle_ = NULL;
-};
+    void * handle_ = NULL;
+} hmw_domain_participant_factory_t;
 
-DomainParticipant DPFactory_create_participant(DomainId_t domain_id, DomainParticipantQos qos, DomainParticipantListener a_listener, StatusMask mask);
-ReturnCode_t DPFactory_delete_participant(DomainParticipant a_participant);
-DomainParticipant DPFactory_lookup_participant(DomainId_t domain_id);
+hmw_domain_participant_t * hmw_domain_participant_factory_create_participant(
+    hmw_domain_participant_factory_t * factory,
+    DomainId_t domain_id, DomainParticipantQos qos,
+    hmw_domain_participant_listener_t * listener,
+    StatusMask mask);
+ReturnCode_t hmw_domain_participant_factory_delete_participant(
+    hmw_domain_participant_factory_t * factory,
+    hmw_domain_participant_t * a_participant);
+hmw_domain_participant_t * hmw_domain_participant_factory_lookup_participant(
+    hmw_domain_participant_factory_t * factory,
+    DomainId_t domain_id);
+ReturnCode_t hmw_domain_participant_factory_set_default_participant_qos(
+    hmw_domain_participant_factory_t * factory,
+    DomainParticipantQos qos);
+ReturnCode_t hmw_domain_participant_factory_get_default_participant_qos(
+    hmw_domain_participant_factory_t * factory,
+    DomainParticipantQos * qos);
+ReturnCode_t hmw_domain_participant_factory_set_qos(
+    hmw_domain_participant_factory_t * factory,
+    DomainParticipantFactoryQos qos);
+ReturnCode_t hmw_domain_participant_factory_get_qos(
+    hmw_domain_participant_factory_t * factory,
+    DomainParticipantFactoryQos * qos);
 
-ReturnCode_t DPFactory_set_default_participant_qos(DomainParticipantQos qos);
-ReturnCode_t DPFactory_get_default_participant_qos(DomainParticipantQos* qos);
-ReturnCode_t DPFactory_set_qos(DomainParticipantFactoryQos qos);
-ReturnCode_t DPFactory_get_qos(DomainParticipantFactoryQos* qos);
-
-struct TypeSupport
+typedef struct hmw_type_support_s
 {
     void * handle_;
-};
-ReturnCode_t TypeSupport_register_type(DomainParticipant domain, STRING type_name);
-STRING TypeSupport_get_type_name();
+} hmw_type_support_t;
 
-struct TopicDescription
+ReturnCode_t hmw_type_support_register_type(
+    hmw_type_support_t * ts,
+    hmw_domain_participant_t * participant,
+    STRING type_name);
+STRING hmw_type_support_get_type_name(hmw_type_support_t * ts);
+
+struct hmw_topic_description_s
 {
     STRING type_name;
     STRING name;
-    DomainParticipant participant;
-};
+    hmw_domain_participant_t * participant;
+} hmw_topic_description_t;
 
-struct Topic
+struct hmw_topic_s
 {
-    struct TopiTopic_cDescription desc;
-};
-ReturnCode_t Topic_enable(Entity* entity);
-StatusCondition Topic_get_statuscondition(Entity* entity);
-StatusMask Topic_get_status_changes(Entity* entity);
-InstanceHandle_t Topic_get_instance_handle(Entity* entity);
-ReturnCode_t Topic_set_qos(Topic* topic, TopicQos qos);
-ReturnCode_t Topic_get_qos(Topic* topic, TopicQos* qos);
-ReturnCode_t Topic_set_listener(Topic* topic, TopicListener a_listener, StatusMask mask);
-TopicListener Topic_get_listener(Topic* topic);
+    hmw_topic_description_t * desc;
+} hmw_topic_t;
+
+ReturnCode_t hmw_topic_enable(hmw_topic_t * topic);
+StatusCondition hmw_topic_get_statuscondition(hmw_topic_t * topic);
+StatusMask hmw_topic_get_status_changes(hmw_topic_t * topic);
+InstanceHandle_t hmw_topic_get_instance_handle(hmw_topic_t * topic);
+ReturnCode_t hmw_topic_set_qos(hmw_topic_t * topic, TopicQos qos);
+ReturnCode_t hmw_topic_get_qos(hmw_topic_t * topic, TopicQos * qos);
+ReturnCode_t hmw_topic_set_listener(hmw_topic_t * topic, hmw_topic_listener_t * listener, StatusMask mask);
+hmw_topic_listener_t * hmw_topic_get_listener(hmw_topic_t * topic);
 // Access the status
-ReturnCode_t Topic_get_inconsistent_topic_status(Topic* topic, InconsistentTopicStatus* a_status);
+ReturnCode_t hmw_topic_get_inconsistent_topic_status(hmw_topic_t * topic, InconsistentTopicStatus * a_status);
 
 // interface ContentFilteredTopic : TopicDescription
 // {
@@ -153,167 +217,346 @@ ReturnCode_t Topic_get_inconsistent_topic_status(Topic* topic, InconsistentTopic
 //         in StringSeq expression_parameters);
 // };
 // ----------------------------------------------------------------------
-struct Publisher
+typedef struct hmw_publisher_s
 {
     void * handle = NULL;
-};
-ReturnCode_t Publisher_enable(Publisher* pub);
-StatusCondition Publisher_get_statuscondition(Publisher* pub);
-StatusMask Publisher_get_status_changes(Publisher* pub);
-InstanceHandle_t Publisher_get_instance_handle(Publisher* pub);
-DataWriter Publisher_create_datawriter(Publisher* pub, Topic a_topic, 
-    DataWriterQos qos, DataWriterListener a_listener, StatusMask mask);
-ReturnCode_t Publisher_delete_datawriter(Publisher* pub, DataWriter a_datawriter);
-DataWriter Publisher_lookup_datawriter(Publisher* pub, STRING topic_name);
+} hmw_publisher_t;
 
-ReturnCode_t Publisher_delete_contained_entities(Publisher* pub);
-
-ReturnCode_t Publisher_set_qos(Publisher* pub, PublisherQos qos);
-ReturnCode_t Publisher_get_qos(Publisher* pub, PublisherQos* qos);
-
-ReturnCode_t Publisher_set_listener(Publisher* pub, PublisherListener a_listener,
+ReturnCode_t hmw_publisher_enable(hmw_publisher_t * pub);
+StatusCondition * hmw_publisher_get_statuscondition(hmw_publisher_t * pub);
+StatusMask hmw_publisher_get_status_changes(hmw_publisher_t * pub);
+InstanceHandle_t hmw_publisher_get_instance_handle(hmw_publisher_t * pub);
+hmw_datawriter_t * hmw_publisher_create_datawriter(
+    hmw_publisher_t * pub,
+    hmw_topic_t * topic, 
+    DataWriterQos qos,
+    hmw_datawriter_listener_t * listener,
     StatusMask mask);
-PublisherListener Publisher_get_listener(Publisher* pub);
+ReturnCode_t hmw_publisher_delete_datawriter(
+    hmw_publisher_t * pub,
+    hmw_datawriter_t writer);
+hmw_datawriter_t * hmw_publisher_lookup_datawriter(
+    hmw_publisher_t * pub,
+    STRING topic_name);
 
-ReturnCode_t Publisher_suspend_publications(Publisher pubv);
-ReturnCode_t Publisher_resume_publications(Publisher* pub);
-ReturnCode_t Publisher_begin_coherent_changes(Publisher* pub);
-ReturnCode_t Publisher_end_coherent_changes(Publisher* pub);
-ReturnCode_t Publisher_wait_for_acknowledgments(Publisher* pub, Duration_t max_wait);
-DomainParticipant Publisher_get_participant(Publisher* pub);
-ReturnCode_t Publisher_set_default_datawriter_qos(Publisher* pub, DataWriterQos qos);
-ReturnCode_t Publisher_get_default_datawriter_qos(Publisher* pub, DataWriterQos* qos);
-ReturnCode_t Publisher_copy_from_topic_qos(Publisher* pub, DataWriterQos* a_datawriter_qos,
+ReturnCode_t hmw_publisher_delete_contained_entities(hmw_publisher_t * pub);
+ReturnCode_t hmw_publisher_set_qos(hmw_publisher_t * pub, PublisherQos * qos);
+ReturnCode_t hmw_publisher_get_qos(hmw_publisher_t * pub, PublisherQos * qos);
+ReturnCode_t hmw_publisher_set_listener(
+    hmw_publisher_t * pub,
+    hmw_publisher_listener_t listener,
+    StatusMask mask);
+hmw_publisher_listener_t * hmw_publisher_get_listener(hmw_publisher_t * pub);
+ReturnCode_t hmw_publisher_suspend_publications(hmw_publisher_t * pub);
+ReturnCode_t hmw_publisher_resume_publications(hmw_publisher_t * pub);
+ReturnCode_t hmw_publisher_begin_coherent_changes(hmw_publisher_t * pub);
+ReturnCode_t hmw_publisher_end_coherent_changes(hmw_publisher_t * pub);
+ReturnCode_t hmw_publisher_wait_for_acknowledgments(
+    hmw_publisher_t * pub,
+    Duration_t max_wait);
+hmw_domain_participant_t * hmw_publisher_get_participant(hmw_publisher_t * pub);
+ReturnCode_t hmw_publisher_set_default_datawriter_qos(
+    hmw_publisher_t * pub,
+    DataWriterQos qos);
+ReturnCode_t hmw_publisher_get_default_datawriter_qos(
+    hmw_publisher_t * pub,
+    DataWriterQos * qos);
+ReturnCode_t hmw_publisher_copy_from_topic_qos(
+    hmw_publisher_t * pub,
+    DataWriterQos * writer_qos,
     TopicQos a_topic_qos);
 
-struct DataWriter
+struct hmw_datawriter_s
 {
-    void* handle_ = NULL;
-};
-ReturnCode_t DataWriter_enable(DataWriter* writer);
-StatusCondition DataWriter_get_statuscondition(DataWriter* writer);
-StatusMask DataWriter_get_status_changes(DataWriter* writer);
-InstanceHandle_t DataWriter_get_instance_handle(DataWriter* writer);
-// InstanceHandle_t register_instance(
-// in Data instance_data);
-// InstanceHandle_t register_instance_w_timestamp(
-// in Data instance_data,
-// in Time_t source_timestamp);
-// ReturnCode_t unregister_instance(
-// in Data instance_data,
-// in InstanceHandle_t handle);
-// ReturnCode_t unregister_instance_w_timestamp(
-// in Data instance_data,
-// in InstanceHandle_t handle,
-// in Time_t source_timestamp);
-ReturnCode_t DataWriter_write(DataWriter* writer, void* instance_data, InstanceHandle_t handle);
-// ReturnCode_t write_w_timestamp(
-// in Data instance_data,
-// in InstanceHandle_t handle,
-// in Time_t source_timestamp);
-// ReturnCode_t dispose(
-// in Data instance_data,
-// in InstanceHandle_t instance_handle);
-// ReturnCode_t dispose_w_timestamp(
-// in Data instance_data,
-// in InstanceHandle_t instance_handle,
-// in Time_t source_timestamp);
-// ReturnCode_t get_key_value(
-// inout Data key_holder,
-// in InstanceHandle_t handle);
-// InstanceHandle_t lookup_instance(
-// in Data instance_data);
-ReturnCode_t DataWriter_set_qos(DataWriter* writer, DataWriterQos qos);
-ReturnCode_t DataWriter_get_qos(DataWriter* writer, DataWriterQos* qos);
+    void * handle_ = NULL;
+} hmw_datawriter_t;
 
-ReturnCode_t DataWriter_set_listener(DataWriter* writer, DataWriterListener a_listener,
+ReturnCode_t hmw_datawriter_enable(hmw_datawriter_t * writer);
+StatusCondition hmw_datawriter_get_statuscondition(hmw_datawriter_t * writer);
+StatusMask hmw_datawriter_get_status_changes(hmw_datawriter_t * writer);
+InstanceHandle_t hmw_datawriter_get_instance_handle(hmw_datawriter_t * writer);
+InstanceHandle_t hmw_datawriter_register_instance(
+    hmw_datawriter_t * writer,
+    Data instance_data);
+InstanceHandle_t hmw_datawriter_register_instance_w_timestamp(
+    hmw_datawriter_t * writer,
+    Data instance_data,
+    Time_t * source_timestamp);
+ReturnCode_t hmw_datawriter_hmw_datawriter_unregister_instance(
+    hmw_datawriter_t * writer,
+    Data instance_data,
+    InstanceHandle_t handle);
+ReturnCode_t hmw_datawriter_unregister_instance_w_timestamp(
+    hmw_datawriter_t * writer,
+    Data instance_data,
+    InstanceHandle_t handle,
+    Time_t * source_timestamp);
+ReturnCode_t hmw_datawriter_write(
+    hmw_datawriter_t * writer,
+    Data instance_data,
+    InstanceHandle_t handle);
+ReturnCode_t hmw_datawriter_write_w_timestamp(
+    hmw_datawriter_t * writer,
+    Data instance_data,
+    InstanceHandle_t handle,
+    Time_t * source_timestamp);
+ReturnCode_t hmw_datawriter_dispose(
+    hmw_datawriter_t * writer,
+    Data instance_data,
+    InstanceHandle_t instance_handle);
+ReturnCode_t hmw_datawriter_dispose_w_timestamp(
+    hmw_datawriter_t * writer,
+    Data instance_data,
+    InstanceHandle_t instance_handle,
+    Time_t * source_timestamp);
+ReturnCode_t hmw_datawriter_get_key_value(
+    hmw_datawriter_t * writer,
+    Data key_holder,
+    InstanceHandle_t handle);
+InstanceHandle_t hmw_datawriter_lookup_instance(
+    hmw_datawriter_t * writer,
+    Data instance_data);
+ReturnCode_t hmw_datawriter_set_qos(
+    hmw_datawriter_t * writer,
+    DataWriterQos qos);
+ReturnCode_t hmw_datawriter_get_qos(
+    hmw_datawriter_t * writer,
+    DataWriterQos * qos);
+ReturnCode_t hmw_datawriter_set_listener(
+    hmw_datawriter_t * writer,
+    hmw_datawriter_listener_t * listener,
     StatusMask mask);
-DataWriterListener DataWriter_get_listener(DataWriter* writer);
-
-Topic DataWriter_get_topic(DataWriter* writer);
-
-Publisher DataWriter_get_publisher(DataWriter* writer);
-
-ReturnCode_t DataWriter_wait_for_acknowledgments(DataWriter* writer, 
-    Duration_t max_wait);
+hmw_datawriter_listener_t * hmw_datawriter_get_listener(hmw_datawriter_t * writer);
+hmw_topic_t * hmw_datawriter_get_topic(hmw_datawriter_t * writer);
+hmw_publisher_t hmw_datawriter_get_publisher(hmw_datawriter_t * writer);
+ReturnCode_t hmw_datawriter_wait_for_acknowledgments(
+    hmw_datawriter_t * writer,
+    Duration_t * max_wait);
 // Access the status
-ReturnCode_t DataWriter_get_liveliness_lost_status(DataWriter* writer, 
-    LivelinessLostStatus* status);
-ReturnCode_t DataWriter_get_offered_deadline_missed_status(DataWriter* writer, OfferedDeadlineMissedStatus* status);
-ReturnCode_t DataWriter_get_offered_incompatible_qos_status(DataWriter* writer, OfferedIncompatibleQosStatus* status);
-ReturnCode_t DataWriter_get_publication_matched_status(DataWriter* writer, PublicationMatchedStatus* status);
-ReturnCode_t DataWriter_assert_liveliness(DataWriter* writer);
-ReturnCode_t DataWriter_get_matched_subscriptions(DataWriter* writer, InstanceHandleSeq* subscription_handles);
-ReturnCode_t DataWriter_get_matched_subscription_data(DataWriter* writer, SubscriptionBuiltinTopicData* subscription_data,
+ReturnCode_t hmw_datawriter_get_liveliness_lost_status(
+    hmw_datawriter_t * writer,
+    LivelinessLostStatus * status);
+ReturnCode_t hmw_datawriter_get_offered_deadline_missed_status(
+    hmw_datawriter_t * writer,
+    OfferedDeadlineMissedStatus * status);
+ReturnCode_t hmw_datawriter_get_offered_incompatible_qos_status(
+    hmw_datawriter_t * writer,
+    OfferedIncompatibleQosStatus * status);
+ReturnCode_t hmw_datawriter_get_publication_matched_status(
+    hmw_datawriter_t * writer,
+    PublicationMatchedStatus * status);
+ReturnCode_t hmw_datawriter_get_matched_subscriptions(
+    hmw_datawriter_t * writer,
+    InstanceHandleSeq * subscription_handles);
+ReturnCode_t hmw_datawriter_get_matched_subscription_data(
+    hmw_datawriter_t * writer,
+    SubscriptionBuiltinTopicData * subscription_data,
     InstanceHandle_t subscription_handle);
+ReturnCode_t hmw_datawriter_assert_liveliness(hmw_datawriter_t * writer);
 
 
-typedef struct Subscriber {
+typedef struct hmw_subscriber_s {
+    void * handle_ = NULL;
+} hmw_subscriber_t;
+
+ReturnCode_t hmw_subscriber_enable(hmw_subscriber_t * sub);
+StatusCondition hmw_subscriber_get_statuscondition(hmw_subscriber_t * sub);
+StatusMask hmw_subscriber_get_status_changes(hmw_subscriber_t * sub);
+InstanceHandle_t hmw_subscriber_get_instance_handle(hmw_subscriber_t * sub);
+hmw_datareader_t * hmw_subscriber_create_datareader(
+    hmw_subscriber_t * sub,
+    hmw_topic_description_t * topic,
+    DataReaderQos * qos,
+    hmw_datareader_listener_t * listener,
+    StatusMask mask);
+ReturnCode_t hmw_subscriber_delete_datareader(
+    hmw_subscriber_t * sub,
+    hmw_datareader_t * datareader);
+ReturnCode_t hmw_subscriber_delete_contained_entities(hmw_subscriber_t * sub);
+hmw_datareader_t * hmw_subscriber_lookup_datareader(
+    hmw_subscriber_t * sub,
+    STRING topic_name); // TODO
+ReturnCode_t hmw_subscriber_get_datareaders(
+    hmw_subscriber_t * sub,
+    DataReaderSeq readers,
+    SampleStateMask sample_states,
+    ViewStateMask view_states,
+    InstanceStateMask instance_states);
+ReturnCode_t hmw_subscriber_notify_datareaders(hmw_subscriber_t * sub);
+ReturnCode_t hmw_subscriber_set_qos(
+    hmw_subscriber_t * sub,
+    SubscriberQos * qos);
+ReturnCode_t hmw_subscriber_get_qos(
+    hmw_subscriber_t * sub,
+    SubscriberQos * qos);
+ReturnCode_t hmw_subscriber_set_listener(
+    hmw_subscriber_t * sub,
+    hmw_subscriber_listener_t * listener,
+    StatusMask mask);
+hmw_subscriber_listener_t * hmw_subscriber_get_listener(hmw_subscriber_t * sub);
+ReturnCode_t hmw_subscriber_begin_access(hmw_subscriber_t * sub);
+ReturnCode_t hmw_subscriber_end_access(hmw_subscriber_t * sub);
+hmw_domain_participant_t * hmw_subscriber_get_participant(hmw_subscriber_t * sub);
+ReturnCode_t hmw_subscriber_set_default_datareader_qos(
+    hmw_subscriber_t * sub,
+    DataReaderQos * qos);
+ReturnCode_t hmw_subscriber_get_default_datareader_qos(
+    hmw_subscriber_t * sub,
+    DataReaderQos * qos);
+ReturnCode_t hmw_subscriber_copy_from_topic_qos(
+    hmw_subscriber_t * sub,
+    DataReaderQos * datareader_qos,
+    TopicQos * topic_qos);
+
+typedef struct hmw_datareader {
     void * handle_ = NULL;
 };
-ReturnCode_t Subscriber_enable(Subscriber* sub);
-StatusCondition Subscriber_get_statuscondition(Subscriber* sub);
-StatusMask Subscriber_get_status_changes(Subscriber* sub);
-InstanceHandle_t Subscriber_get_instance_handle(Subscriber* sub);
-DataReader * Subscriber_create_datareader(Subscriber * sub, TopicDescription * topic, DataReaderQos * qos, DataReaderListener * listener, StatusMask mask);
-ReturnCode_t Subscriber_delete_datareader(Subscriber * sub, DataReader * datareader);
-ReturnCode_t Subscriber_delete_contained_entities(Subscriber * sub);
-DataReader * Subscriber_lookup_datareader(Subscriber * sub, STRING topic_name); // TODO
-ReturnCode_t Subscriber_get_datareaders(Subscriber * sub, DataReaderSeq readers, SampleStateMask sample_states, ViewStateMask view_states, InstanceStateMask instance_states);
-ReturnCode_t Subscriber_notify_datareaders(Subscriber * sub);
-ReturnCode_t Subscriber_set_qos(Subscriber * sub, SubscriberQos * qos);
-ReturnCode_t Subscriber_get_qos(Subscriber * sub, SubscriberQos * qos);
-ReturnCode_t Subscriber_set_listener(Subscriber * sub, SubscriberListener * listener, StatusMask mask);
-SubscriberListener * Subscriber_get_listener(Subscriber * sub);
-ReturnCode_t Subscriber_begin_access(Subscriber * sub);
-ReturnCode_t Subscriber_end_access(Subscriber * sub);
-DomainParticipant * Subscriber_get_participant(Subscriber * sub);
-ReturnCode_t Subscriber_set_default_datareader_qos(Subscriber * sub, DataReaderQos * qos);
-ReturnCode_t Subscriber_get_default_datareader_qos(Subscriber * sub, DataReaderQos * qos);
-ReturnCode_t Subscriber_copy_from_topic_qos(Subscriber * sub, DataReaderQos * datareader_qos, TopicQos * topic_qos);
 
-typedef struct DataReader {
-    void * handle_ = NULL;
-};
-ReturnCode_t DataReader_enable(DataReader* reader);
-StatusCondition DataReader_get_statuscondition(DataReader* reader);
-StatusMask DataReader_get_status_changes(DataReader* reader);
-InstanceHandle_t DataReader_get_instance_handle(DataReader* reader);
-ReturnCode_t DataReader_read(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, SampleStateMask sample_states, ViewStateMask view_states, InstanceStateMask instance_states);
-ReturnCode_t DataReader_take(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, SampleStateMask sample_states, ViewStateMask view_states, InstanceStateMask instance_states);
-ReturnCode_t DataReader_read_w_condition(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, ReadCondition a_condition);
-ReturnCode_t DataReader_take_w_condition(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, ReadCondition a_condition);
-ReturnCode_t DataReader_read_next_sample(DataReader * reader, Data data_values, SampleInfo sample_info);
-ReturnCode_t DataReader_take_next_sample(DataReader * reader, Data data_values, SampleInfo sample_info);
-ReturnCode_t DataReader_read_instance(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, InstanceHandle_t a_handle, SampleStateMask sample_states, ViewStateMask view_states, InstanceStateMask instance_states);
-ReturnCode_t DataReader_take_instance(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, InstanceHandle_t a_handle, SampleStateMask sample_states, ViewStateMask view_states, InstanceStateMask instance_states);
-ReturnCode_t DataReader_read_next_instance(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, InstanceHandle_t previous_handle, SampleStateMask sample_states, ViewStateMask view_states, InstanceStateMask instance_states);
-ReturnCode_t DataReader_take_next_instance(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, InstanceHandle_t previous_handle, SampleStateMask sample_states, ViewStateMask view_states, InstanceStateMask instance_states);
-ReturnCode_t DataReader_read_next_instance_w_condition(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, InstanceHandle_t previous_handle, ReadCondition a_condition);
-ReturnCode_t DataReader_take_next_instance_w_condition(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos, long max_samples, InstanceHandle_t previous_handle, ReadCondition a_condition);
-ReturnCode_t DataReader_return_loan(DataReader * reader, DataSeq datas, SampleInfoSeq sample_infos);
-ReturnCode_t DataReader_get_key_value(DataReader * reader, Data key_holder, InstanceHandle_t handle);
-instanceHandle_t DataReader_lookup_instance(DataReader * reader, Data instance_data);
-ReadCondition DataReader_create_readcondition(DataReader * reader, SampleStateMask sample_states, ViewStateMask view_states, InstanceStateMask instance_states);
-QueryCondition DataReader_create_querycondition(DataReader * reader, SampleStateMask sample_states, ViewStateMask view_states, InstanceStateMask instance_states, string query_expression, StringSeq query_parameters);
-ReturnCode_t DataReader_delete_readcondition(DataReader * reader, ReadCondition a_condition);
-ReturnCode_t DataReader_delete_contained_entities(DataReader * reader);
-ReturnCode_t DataReader_set_qos(DataReader * reader, DataReaderQos qos);
-ReturnCode_t DataReader_get_qos(DataReader * reader, DataReaderQos qos);
-ReturnCode_t DataReader_set_listener(DataReader * reader, DataReaderListener a_listener, StatusMask mask);
-DataReaderListener DataReader_get_listener(DataReader * reader);
-TopicDescription DataReader_get_topicdescription(DataReader * reader);
-Subscriber DataReader_get_subscriber(DataReader * reader);
-ReturnCode_t DataReader_get_sample_rejected_status(DataReader * reader, SampleRejectedStatus status);
-ReturnCode_t DataReader_get_liveliness_changed_status(DataReader * reader, LivelinessChangedStatus status);
-ReturnCode_t DataReader_get_requested_deadline_missed_status(DataReader * reader, RequestedDeadlineMissedStatus status);
-ReturnCode_t DataReader_get_requested_incompatible_qos_status(DataReader * reader, RequestedIncompatibleQosStatus status);
-ReturnCode_t DataReader_get_subscription_matched_status(DataReader * reader, SubscriptionMatchedStatus status);
-ReturnCode_t DataReader_get_sample_lost_status(DataReader * reader, SampleLostStatus status);
-ReturnCode_t DataReader_wait_for_historical_data(DataReader * reader, Duration_t max_wait);
-ReturnCode_t DataReader_get_matched_publications(DataReader * reader, InstanceHandleSeq publication_handles);
-ReturnCode_t DataReader_get_matched_publication_data(DataReader * reader, PublicationBuiltinTopicData publication_data, InstanceHandle_t publication_handle);
-
+ReturnCode_t hmw_datareader_enable(hmw_datareader_t * reader);
+StatusCondition hmw_datareader_get_statuscondition(hmw_datareader_t * reader);
+StatusMask hmw_datareader_get_status_changes(hmw_datareader_t * reader);
+InstanceHandle_t hmw_datareader_get_instance_handle(hmw_datareader_t * reader);
+ReturnCode_t hmw_datareader_read(
+    hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    SampleStateMask sample_states,
+    ViewStateMask view_states,
+    InstanceStateMask instance_states);
+ReturnCode_t hmw_datareader_take(hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    SampleStateMask sample_states,
+    ViewStateMask view_states,
+    InstanceStateMask instance_states);
+ReturnCode_t hmw_datareader_read_w_condition(
+    hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    ReadCondition a_condition);
+ReturnCode_t hmw_datareader_take_w_condition(
+    hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    ReadCondition a_condition);
+ReturnCode_t hmw_datareader_read_next_sample(
+    hmw_datareader_t * reader,
+    Data data_values,
+    SampleInfo sample_info);
+ReturnCode_t hmw_datareader_take_next_sample(
+    hmw_datareader_t * reader,
+    Data data_values,
+    SampleInfo sample_info);
+ReturnCode_t hmw_datareader_read_instance(hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    InstanceHandle_t a_handle,
+    SampleStateMask sample_states,
+    ViewStateMask view_states,
+    InstanceStateMask instance_states);
+ReturnCode_t hmw_datareader_take_instance(hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    InstanceHandle_t a_handle,
+    SampleStateMask sample_states,
+    ViewStateMask view_states,
+    InstanceStateMask instance_states);
+ReturnCode_t hmw_datareader_read_next_instance(hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    InstanceHandle_t previous_handle,
+    SampleStateMask sample_states,
+    ViewStateMask view_states,
+    InstanceStateMask instance_states);
+ReturnCode_t hmw_datareader_take_next_instance(hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    InstanceHandle_t previous_handle,
+    SampleStateMask sample_states,
+    ViewStateMask view_states,
+    InstanceStateMask instance_states);
+ReturnCode_t hmw_datareader_read_next_instance_w_condition(hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    InstanceHandle_t previous_handle,
+    ReadCondition a_condition);
+ReturnCode_t hmw_datareader_take_next_instance_w_condition(hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos,
+    long max_samples,
+    InstanceHandle_t previous_handle,
+    ReadCondition a_condition);
+ReturnCode_t hmw_datareader_return_loan(hmw_datareader_t * reader,
+    DataSeq datas,
+    SampleInfoSeq sample_infos);
+ReturnCode_t hmw_datareader_get_key_value(hmw_datareader_t * reader,
+    Data key_holder,
+    InstanceHandle_t handle);
+instanceHandle_t hmw_datareader_lookup_instance(hmw_datareader_t * reader,
+    Data instance_data);
+ReadCondition hmw_datareader_create_readcondition(hmw_datareader_t * reader,
+    SampleStateMask sample_states,
+    ViewStateMask view_states,
+    InstanceStateMask instance_states);
+QueryCondition hmw_datareader_create_querycondition(hmw_datareader_t * reader,
+    SampleStateMask sample_states,
+    ViewStateMask view_states,
+    InstanceStateMask instance_states,
+    string query_expression,
+    StringSeq query_parameters);
+ReturnCode_t hmw_datareader_delete_readcondition(hmw_datareader_t * reader,
+    ReadCondition a_condition);
+ReturnCode_t hmw_datareader_delete_contained_entities(hmw_datareader_t * reader);
+ReturnCode_t hmw_datareader_set_qos(
+    hmw_datareader_t * reader,
+    DataReaderQos qos);
+ReturnCode_t hmw_datareader_get_qos(
+    hmw_datareader_t * reader,
+    DataReaderQos qos);
+ReturnCode_t hmw_datareader_set_listener(
+    hmw_datareader_t * reader,
+    hmw_datareader_listener_t * listener,
+    StatusMask mask);
+hmw_datareader_listener_t * hmw_datareader_get_listener(hmw_datareader_t * reader);
+hmw_topic_description_t * hmw_datareader_get_topicdescription(hmw_datareader_t * reader);
+hmw_subscriber_t * hmw_datareader_get_subscriber(hmw_datareader_t * reader);
+ReturnCode_t hmw_datareader_get_sample_rejected_status(
+    hmw_datareader_t * reader,
+    SampleRejectedStatus status);
+ReturnCode_t hmw_datareader_get_liveliness_changed_status(
+    hmw_datareader_t * reader,
+    LivelinessChangedStatus status);
+ReturnCode_t hmw_datareader_get_requested_deadline_missed_status(
+    hmw_datareader_t * reader,
+    RequestedDeadlineMissedStatus status);
+ReturnCode_t hmw_datareader_get_requested_incompatible_qos_status(
+    hmw_datareader_t * reader,
+    RequestedIncompatibleQosStatus status);
+ReturnCode_t hmw_datareader_get_subscription_matched_status(
+    hmw_datareader_t * reader,
+    SubscriptionMatchedStatus status);
+ReturnCode_t hmw_datareader_get_sample_lost_status(
+    hmw_datareader_t * reader,
+    SampleLostStatus status);
+ReturnCode_t hmw_datareader_wait_for_historical_data(
+    hmw_datareader_t * reader,
+    Duration_t * max_wait);
+ReturnCode_t hmw_datareader_get_matched_publications(
+    hmw_datareader_t * reader,
+    InstanceHandleSeq publication_handles);
+ReturnCode_t hmw_datareader_get_matched_publication_data(
+    hmw_datareader_t * reader,
+    PublicationBuiltinTopicData * publication_data,
+    InstanceHandle_t publication_handle);
 
 #ifdef __cplusplus
 }
