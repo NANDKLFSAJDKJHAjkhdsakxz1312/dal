@@ -1,7 +1,7 @@
 #ifndef __HMW_STATUS__
 #define __HMW_STATUS__
 
-#include "base_type.h"
+#include "rmw/base_type.h"
 
 #ifdef __cplusplus
 extern "C"

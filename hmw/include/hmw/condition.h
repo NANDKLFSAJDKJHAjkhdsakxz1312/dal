@@ -8,7 +8,6 @@ extern "C"
 
 #include "rmw/base_type.h"
 #include "rmw/status.h"
-#include "rmw/entites.h"
 
 typedef struct hmw_guard_condition_s {
     void * handle_ = NULL;
