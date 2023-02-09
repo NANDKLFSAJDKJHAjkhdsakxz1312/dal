@@ -53,6 +53,11 @@ typedef struct hmw_domain_participant_s
 ///////////    TOPIC                                                          ///////////
 ///////////                                                                   ///////////
 /////////////////////////////////////////////////////////////////////////////////////////
+typedef struct hmw_topic_listener_s
+{
+    void * data;
+} hmw_topic_listener_t;
+
 typedef struct hmw_topic_s
 {
     const char * topic_name;
