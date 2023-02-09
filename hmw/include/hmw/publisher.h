@@ -8,6 +8,7 @@ extern "C"
 
 #include "rmw/return_type.h"
 #include "rmw/base_type.h"
+#include "rmw/status.h"
 
 typedef SEQUENCE(InstanceHandle_t, 1024) InstanceHandleSeq;
 
@@ -15,6 +16,11 @@ typedef struct hmw_publisher_s
 {
     void * handle = NULL;
 } hmw_publisher_t;
+
+struct hmw_datawriter_s
+{
+    void * handle_ = NULL;
+} hmw_datawriter_t;
 
 typedef struct hmw_publisher_listener_s
 {
@@ -46,6 +52,7 @@ ReturnCode_t hmw_publisher_enable(hmw_publisher_t * pub);
 StatusCondition * hmw_publisher_get_statuscondition(hmw_publisher_t * pub);
 StatusMask hmw_publisher_get_status_changes(hmw_publisher_t * pub);
 InstanceHandle_t hmw_publisher_get_instance_handle(hmw_publisher_t * pub);
+
 hmw_datawriter_t * hmw_publisher_create_datawriter(
     hmw_publisher_t * pub,
     hmw_topic_t * topic, 
@@ -86,10 +93,6 @@ ReturnCode_t hmw_publisher_copy_from_topic_qos(
     DataWriterQos * writer_qos,
     TopicQos a_topic_qos);
 
-struct hmw_datawriter_s
-{
-    void * handle_ = NULL;
-} hmw_datawriter_t;
 
 ReturnCode_t hmw_datawriter_enable(hmw_datawriter_t * writer);
 StatusCondition hmw_datawriter_get_statuscondition(hmw_datawriter_t * writer);

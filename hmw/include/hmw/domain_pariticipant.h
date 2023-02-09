@@ -8,6 +8,10 @@ extern "C"
 
 #include "rmw/return_type.h"
 #include "rmw/base_type.h"
+#include "rmw/status.h"
+#include "rmw/topic.h"
+#include "rmw/publisher.h"
+#include "rmw/subscriber.h"
 
 typedef SEQUENCE(InstanceHandle_t, 1024) InstanceHandleSeq;
 
@@ -49,7 +53,7 @@ ReturnCode_t hmw_domain_participant_enable(hmw_domain_participant_t * entity);
 StatusCondition hmw_domain_participant_get_statuscondition(hmw_domain_participant_t * entity);
 StatusMask hmw_domain_participant_get_status_changes(hmw_domain_participant_t * entity);
 InstanceHandle_t hmw_domain_participant_get_instance_handle(hmw_domain_participant_t * entity);
-// Factory interfaces
+
 hmw_publisher_t hmw_domain_participant_create_publisher(
     hmw_domain_participant_t * participant,
     PublisherQos qos,
@@ -78,7 +82,7 @@ ReturnCode_t hmw_domain_participant_delete_topic(
     hmw_topic_t * topic);
 hmw_topic_t * hmw_domain_participant_find_topic(hmw_domain_participant_t * participant,
     STRING topic_name,
-    Duration_t timeout);
+    Duration_t * timeout);
 TopicDescription hmw_domain_participant_lookup_topicdescription(
     hmw_domain_participant_t * participant,
     STRING name);

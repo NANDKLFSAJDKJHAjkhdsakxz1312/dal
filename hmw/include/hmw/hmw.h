@@ -6,7 +6,6 @@ extern "C"
 {
 #endif
 
-#include "hmw/types.h"
 #include "hmw/ret_types.h"
 
 // APIs

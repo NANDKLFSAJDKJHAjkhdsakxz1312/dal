@@ -9,6 +9,7 @@ extern "C"
 #include "rmw/base_type.h"
 #include "rmw/status.h"
 
+// GUARD CONDITION
 typedef struct hmw_guard_condition_s {
     void * handle_ = NULL;
 } hmw_guard_condition_t;
@@ -17,6 +18,7 @@ ReturnCode_t hmw_guard_condition_set_trigger_value(
     hmw_guard_condition_t * gc,
     boolean value);
 
+// STATUS CONDITION
 typedef struct hmw_status_condition_s {
     void * handle_ = NULL;
 } hmw_status_condition_t;
@@ -26,6 +28,7 @@ ReturnCode_t hmw_status_condition_set_enabled_statuses(
     hmw_status_condition_t * sc,
     StatusMask mask);
 
+// READ CONDITION
 typedef struct hmw_read_condition_s {
     void * handle_ = NULL;
 } hmw_read_condition_t;

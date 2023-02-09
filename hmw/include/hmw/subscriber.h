@@ -8,6 +8,7 @@ extern "C"
 
 #include "rmw/return_type.h"
 #include "rmw/base_type.h"
+#include "rmw/status.h"
 
 typedef SEQUENCE(InstanceHandle_t, 1024) InstanceHandleSeq;
 typedef SEQUENCE(Data, 1024) DataSeq;
@@ -17,6 +18,10 @@ typedef SEQUENCE(DataReaderInfo, 1024) DataReaderSeq;
 typedef struct hmw_subscriber_s {
     void * handle_ = NULL;
 } hmw_subscriber_t;
+
+typedef struct hmw_datareader {
+    void * handle_ = NULL;
+};
 
 typedef struct hmw_subscriber_listener_s
 {
@@ -59,6 +64,7 @@ ReturnCode_t hmw_subscriber_enable(hmw_subscriber_t * sub);
 StatusCondition hmw_subscriber_get_statuscondition(hmw_subscriber_t * sub);
 StatusMask hmw_subscriber_get_status_changes(hmw_subscriber_t * sub);
 InstanceHandle_t hmw_subscriber_get_instance_handle(hmw_subscriber_t * sub);
+
 hmw_datareader_t * hmw_subscriber_create_datareader(
     hmw_subscriber_t * sub,
     hmw_topic_description_t * topic,
@@ -103,10 +109,6 @@ ReturnCode_t hmw_subscriber_copy_from_topic_qos(
     hmw_subscriber_t * sub,
     DataReaderQos * datareader_qos,
     TopicQos * topic_qos);
-
-typedef struct hmw_datareader {
-    void * handle_ = NULL;
-};
 
 ReturnCode_t hmw_datareader_enable(hmw_datareader_t * reader);
 StatusCondition hmw_datareader_get_statuscondition(hmw_datareader_t * reader);
