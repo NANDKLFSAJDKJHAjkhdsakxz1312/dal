@@ -29,6 +29,23 @@ void hmw_datawriter_free(hmw_datawriter_t * ptr);
 hmw_datareader_t * hmw_datareader_allocate();
 void hmw_datareader_free(hmw_datareader_t * ptr);
 
+hmw_participant_listener_t * hmw_participant_listener_allocate();
+void hmw_participant_listener_free(hmw_participant_listener_t * ptr);
+
+hmw_topic_listener_t * hmw_topic_listener_allocate();
+void hmw_topic_listener_free(hmw_topic_listener_t * ptr);
+
+hmw_pub_listener_t * hmw_pub_listener_allocate();
+void hmw_pub_listener_free(hmw_pub_listener_t * ptr);
+
+hmw_datawriter_listener_t * hmw_datawriter_listener_allocate();
+void hmw_datawriter_listener_free(hmw_datawriter_listener_t * ptr);
+
+hmw_sub_listener_t * hmw_sub_listener_allocate();
+void hmw_sub_listener_free(hmw_sub_listener_t * ptr);
+
+hmw_datareader_listener_t * hmw_datareader_listener_allocate();
+void hmw_datareader_listener_free(hmw_datareader_listener_t * ptr);
 
 #ifdef __cplusplus
 }
