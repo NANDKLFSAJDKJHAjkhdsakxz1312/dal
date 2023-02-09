@@ -11,101 +11,101 @@ extern "C"
 
 typedef struct hmw_domain_participant_listener_s
 {
-    void * data;
+    void * handle_ = NULL;
     void (* on_inconsistent_topic)(hmw_topic_t *,
-        InconsistentTopicStatus *);
+        InconsistentTopicStatus *) = NULL;
     void (* on_liveliness_lost)(hmw_datawriter_t *,
-        LivelinessLostStatus *);
+        LivelinessLostStatus *) = NULL;
     void (* on_offered_deadline_missed)(hmw_datawriter_t *,
-        OfferedDeadlineMissedStatus *);
+        OfferedDeadlineMissedStatus *) = NULL;
     void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
-        OfferedIncompatibleQosStatus *);
-    void (* on_data_on_readers)(hmw_subscriber_t *);
+        OfferedIncompatibleQosStatus *) = NULL;
+    void (* on_data_on_readers)(hmw_subscriber_t *) = NULL;
     void (* on_sample_lost)(hmw_datareader_t *,
-        SampleLostStatus *);
-    void (* on_data_available)(hmw_datareader_t *);
+        SampleLostStatus *) = NULL;
+    void (* on_data_available)(hmw_datareader_t *) = NULL;
     void (* on_sample_rejected)(hmw_datareader_t *,
-        SampleRejectedStatus *);
+        SampleRejectedStatus *) = NULL;
     void (* on_liveliness_changed)(hmw_datareader_t *,
-        LivelinessChangedStatus *);
+        LivelinessChangedStatus *) = NULL;
     void (* on_requested_deadline_missed)(hmw_datareader_t *,
-        RequestedDeadlineMissedStatus *);
+        RequestedDeadlineMissedStatus *) = NULL;
     void (* on_requested_incompatible_qos)(hmw_datareader_t *,
-        RequestedIncompatibleQosStatus *);
+        RequestedIncompatibleQosStatus *) = NULL;
     void (* on_publication_matched)(hmw_datawriter_t *,
-        PublicationMatchedStatus *);
+        PublicationMatchedStatus *) = NULL;
     void (* on_subscription_matched)(hmw_datareader_t *,
-        SubscriptionMatchedStatus *);
+        SubscriptionMatchedStatus *) = NULL;
 } hmw_domain_participant_listener_t;
 
 typedef struct hmw_topic_listener_s
 {
-    void * data;
+    void * handle_ = NULL;
     void (* on_inconsistent_topic)(hmw_topic_t *,
-        InconsistentTopicStatus *);
+        InconsistentTopicStatus *) = NULL;
 } hmw_topic_listener_t;
 
 typedef struct hmw_pub_listener_s
 {
-    void * data;
+    void * handle_ = NULL;
     void (* on_offered_deadline_missed)(hmw_datawriter_t *,
-        OfferedDeadlineMissedStatus *);
+        OfferedDeadlineMissedStatus *) = NULL;
     void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
-        OfferedIncompatibleQosStatus *);
+        OfferedIncompatibleQosStatus *) = NULL;
     void (* on_liveliness_lost)(hmw_datawriter_t *,
-        LivelinessLostStatus *);
+        LivelinessLostStatus *) = NULL;
     void (* on_publication_matched)(hmw_datawriter_t *,
-        PublicationMatchedStatus *);
+        PublicationMatchedStatus *) = NULL;
 } hmw_pub_listener_t;
 
 typedef struct hmw_datawriter_listener_s
 {
-    void * data;
+    void * handle_ = NULL;
     void (* on_offered_deadline_missed)(hmw_datawriter_t *,
-        OfferedDeadlineMissedStatus *);
+        OfferedDeadlineMissedStatus *) = NULL;
     void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
-        OfferedIncompatibleQosStatus *);
+        OfferedIncompatibleQosStatus *) = NULL;
     void (* on_liveliness_lost)(hmw_datawriter_t *,
-        LivelinessLostStatus *);
+        LivelinessLostStatus *) = NULL;
     void (* on_publication_matched)(hmw_datawriter_t *,
-        PublicationMatchedStatus *);
+        PublicationMatchedStatus *) = NULL;
 } hmw_datawriter_listener_t;
 
 typedef struct hmw_sub_listener_s
 {
-    void * data;
-    void (* on_data_on_readers)(hmw_subscriber_t *);
+    void * handle_ = NULL;
+    void (* on_data_on_readers)(hmw_subscriber_t *) = NULL;
     void (* on_requested_deadline_missed)(hmw_datareader_t *,
-        RequestedDeadlineMissedStatus *);
+        RequestedDeadlineMissedStatus *) = NULL;
     void (* on_requested_incompatible_qos)(hmw_datareader_t *,
-        RequestedIncompatibleQosStatus *);
+        RequestedIncompatibleQosStatus *) = NULL;
     void (* on_sample_rejected)(hmw_datareader_t *,
-        SampleRejectedStatus *);
+        SampleRejectedStatus *) = NULL;
     void (* on_liveliness_changed)(hmw_datareader_t *,
-        LivelinessChangedStatus *);
-    void (* on_data_available)(hmw_datareader_t *);
+        LivelinessChangedStatus *) = NULL;
+    void (* on_data_available)(hmw_datareader_t *) = NULL;
     void (* on_subscription_matched)(hmw_datareader_t *,
-        SubscriptionMatchedStatus *);
+        SubscriptionMatchedStatus *) = NULL;
     void (* on_sample_lost)(hmw_datareader_t *,
-        SampleLostStatus *);
+        SampleLostStatus *) = NULL;
 } hmw_sub_listener_t;
 
 typedef struct hmw_datareader_listener_s
 {
-    void * data;
+    void * handle_ = NULL;
     void (* on_requested_deadline_missed)(hmw_datareader_t *,
-        RequestedDeadlineMissedStatus *);
+        RequestedDeadlineMissedStatus *) = NULL;
     void (* on_requested_incompatible_qos)(hmw_datareader_t *,
-        RequestedIncompatibleQosStatus *);
+        RequestedIncompatibleQosStatus *) = NULL;
     void (* on_sample_rejected)(hmw_datareader_t *,
-        SampleRejectedStatus *);
+        SampleRejectedStatus *) = NULL;
     void (* on_liveliness_changed)(hmw_datareader_t *,
-        LivelinessChangedStatus *);
-    void (* on_data_available)(hmw_datareader_t *);
+        LivelinessChangedStatus *) = NULL;
+    void (* on_data_available)(hmw_datareader_t *) = NULL;
     void (* on_subscription_matched)(hmw_datareader_t *,
-        SubscriptionMatchedStatus *);
+        SubscriptionMatchedStatus *) = NULL;
     void (* on_sample_lost)(hmw_datareader_t *,
-        SampleLostStatus *);
+        SampleLostStatus *) = NULL;
 } hmw_datareader_listener_t;
 
 #ifdef __cplusplus
