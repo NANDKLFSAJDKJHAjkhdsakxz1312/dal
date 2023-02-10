@@ -50,81 +50,81 @@ struct TransportPriorityQosPolicy {
     long value;
 };
 struct LifespanQosPolicy {
-    Duration_t duration;
+    hmw_duration_t duration;
 };
-enum DurabilityQosPolicyKind {
+typedef enum DurabilityQosPolicyKind {
     VOLATILE_DURABILITY_QOS,
     TRANSIENT_LOCAL_DURABILITY_QOS,
     TRANSIENT_DURABILITY_QOS,
     PERSISTENT_DURABILITY_QOS
-};
+} DurabilityQosPolicyKind;
 
 struct DurabilityQosPolicy {
     DurabilityQosPolicyKind kind;
 };
 
-enum PresentationQosPolicyAccessScopeKind {
+typedef enum PresentationQosPolicyAccessScopeKind {
     INSTANCE_PRESENTATION_QOS,
     TOPIC_PRESENTATION_QOS,
     GROUP_PRESENTATION_QOS
-};
+} PresentationQosPolicyAccessScopeKind;
 struct PresentationQosPolicy {
     PresentationQosPolicyAccessScopeKind access_scope;
     boolean coherent_access;
     boolean ordered_access;
 };
 struct DeadlineQosPolicy {
-    Duration_t period;
+    hmw_duration_t period;
 };
 struct LatencyBudgetQosPolicy {
-    Duration_t duration;
+    hmw_duration_t duration;
 };
-enum OwnershipQosPolicyKind {
+typedef enum OwnershipQosPolicyKind {
     SHARED_OWNERSHIP_QOS,
     EXCLUSIVE_OWNERSHIP_QOS
-};
+} OwnershipQosPolicyKind;
 struct OwnershipQosPolicy {
     OwnershipQosPolicyKind kind;
 };
 struct OwnershipStrengthQosPolicy {
     long value;
 };
-enum LivelinessQosPolicyKind {
+typedef enum LivelinessQosPolicyKind {
     AUTOMATIC_LIVELINESS_QOS,
     MANUAL_BY_PARTICIPANT_LIVELINESS_QOS,
     MANUAL_BY_TOPIC_LIVELINESS_QOS
-};
+} LivelinessQosPolicyKind;
 struct LivelinessQosPolicy {
     LivelinessQosPolicyKind kind;
-    Duration_t lease_duration;
+    hmw_duration_t lease_duration;
 };
 struct TimeBasedFilterQosPolicy {
-    Duration_t minimum_separation;
+    hmw_duration_t minimum_separation;
 };
 struct PartitionQosPolicy {
     STRING name;
 };
 
-enum ReliabilityQosPolicyKind {
+typedef enum ReliabilityQosPolicyKind {
     BEST_EFFORT_RELIABILITY_QOS,
     RELIABLE_RELIABILITY_QOS
-};
+} ReliabilityQosPolicyKind;
 
 struct ReliabilityQosPolicy {
     ReliabilityQosPolicyKind kind;
-    Duration_t max_blocking_time;
+    hmw_duration_t max_blocking_time;
 };
-enum DestinationOrderQosPolicyKind {
+typedef enum DestinationOrderQosPolicyKind {
     BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS,
     BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS
-};
+} DestinationOrderQosPolicyKind;
 struct DestinationOrderQosPolicy {
     DestinationOrderQosPolicyKind kind;
 };
-enum HistoryQosPolicyKind {
+typedef enum HistoryQosPolicyKind {
     KEEP_LAST_HISTORY_QOS,
     KEEP_ALL_HISTORY_QOS
-};
+} HistoryQosPolicyKind;
 struct HistoryQosPolicy {
     HistoryQosPolicyKind kind;
     long depth;
@@ -141,11 +141,11 @@ struct WriterDataLifecycleQosPolicy {
     boolean autodispose_unregistered_instances;
 };
 struct ReaderDataLifecycleQosPolicy {
-    Duration_t autopurge_nowriter_samples_delay;
-    Duration_t autopurge_disposed_samples_delay;
+    hmw_duration_t autopurge_nowriter_samples_delay;
+    hmw_duration_t autopurge_disposed_samples_delay;
 };
 struct DurabilityServiceQosPolicy {
-    Duration_t service_cleanup_delay;
+    hmw_duration_t service_cleanup_delay;
     HistoryQosPolicyKind history_kind;
     long history_depth;
     long max_samples;
@@ -153,78 +153,78 @@ struct DurabilityServiceQosPolicy {
     long max_samples_per_instance;
 };
 
-struct DomainParticipantFactoryQos
+typedef struct DomainParticipantFactoryQos_t
 {
-    EntityFactoryQosPolicy entity_factory;
-};
-struct DomainParticipantQos
+    struct EntityFactoryQosPolicy entity_factory;
+} DomainParticipantFactoryQos_t;
+typedef struct DomainParticipantQos_t
 {
-    UserDataQosPolicy user_data;
-    EntityFactoryQosPolicy entity_factory;
-};
-struct TopicQos
+    struct UserDataQosPolicy user_data;
+    struct EntityFactoryQosPolicy entity_factory;
+} DomainParticipantQos_t;
+typedef struct TopicQos_t
 {
-    TopicDataQosPolicy topic_data;
-    DurabilityQosPolicy durability;
-    DurabilityServiceQosPolicy durability_service;
-    DeadlineQosPolicy deadline;
-    LatencyBudgetQosPolicy latency_budget;
-    LivelinessQosPolicy liveliness;
-    ReliabilityQosPolicy reliability;
-    DestinationOrderQosPolicy destination_order;
-    HistoryQosPolicy history;
-    ResourceLimitsQosPolicy resource_limits;
-    TransportPriorityQosPolicy transport_priority;
-    LifespanQosPolicy lifespan;
-    OwnershipQosPolicy ownership;
-};
-struct DataWriterQos
+    struct TopicDataQosPolicy topic_data;
+    struct DurabilityQosPolicy durability;
+    struct DurabilityServiceQosPolicy durability_service;
+    struct DeadlineQosPolicy deadline;
+    struct LatencyBudgetQosPolicy latency_budget;
+    struct LivelinessQosPolicy liveliness;
+    struct ReliabilityQosPolicy reliability;
+    struct DestinationOrderQosPolicy destination_order;
+    struct HistoryQosPolicy history;
+    struct ResourceLimitsQosPolicy resource_limits;
+    struct TransportPriorityQosPolicy transport_priority;
+    struct LifespanQosPolicy lifespan;
+    struct OwnershipQosPolicy ownership;
+} TopicQos_t;
+typedef struct DataWriterQos_t
 {
-    DurabilityQosPolicy durability;
-    DurabilityServiceQosPolicy durability_service;
-    DeadlineQosPolicy deadline;
-    LatencyBudgetQosPolicy latency_budget;
-    LivelinessQosPolicy liveliness;
-    ReliabilityQosPolicy reliability;
-    DestinationOrderQosPolicy destination_order;
-    HistoryQosPolicy history;
-    ResourceLimitsQosPolicy resource_limits;
-    TransportPriorityQosPolicy transport_priority;
-    LifespanQosPolicy lifespan;
-    UserDataQosPolicy user_data;
-    OwnershipQosPolicy ownership;
-    OwnershipStrengthQosPolicy ownership_strength;
-    WriterDataLifecycleQosPolicy writer_data_lifecycle;
-};
-struct PublisherQos
+    struct DurabilityQosPolicy durability;
+    struct DurabilityServiceQosPolicy durability_service;
+    struct DeadlineQosPolicy deadline;
+    struct LatencyBudgetQosPolicy latency_budget;
+    struct LivelinessQosPolicy liveliness;
+    struct ReliabilityQosPolicy reliability;
+    struct DestinationOrderQosPolicy destination_order;
+    struct HistoryQosPolicy history;
+    struct ResourceLimitsQosPolicy resource_limits;
+    struct TransportPriorityQosPolicy transport_priority;
+    struct LifespanQosPolicy lifespan;
+    struct UserDataQosPolicy user_data;
+    struct OwnershipQosPolicy ownership;
+    struct OwnershipStrengthQosPolicy ownership_strength;
+    struct WriterDataLifecycleQosPolicy writer_data_lifecycle;
+} DataWriterQos_t;
+typedef struct PublisherQos_t
 {
-    PresentationQosPolicy presentation;
-    PartitionQosPolicy partition;
-    GroupDataQosPolicy group_data;
-    EntityFactoryQosPolicy entity_factory;
-};
-struct DataReaderQos
+    struct PresentationQosPolicy presentation;
+    struct PartitionQosPolicy partition;
+    struct GroupDataQosPolicy group_data;
+    struct EntityFactoryQosPolicy entity_factory;
+} PublisherQos_t;
+typedef struct DataReaderQos_t
 {
-    DurabilityQosPolicy durability;
-    DeadlineQosPolicy deadline;
-    LatencyBudgetQosPolicy latency_budget;
-    LivelinessQosPolicy liveliness;
-    ReliabilityQosPolicy reliability;
-    DestinationOrderQosPolicy destination_order;
-    HistoryQosPolicy history;
-    ResourceLimitsQosPolicy resource_limits;
-    UserDataQosPolicy user_data;
-    OwnershipQosPolicy ownership;
-    TimeBasedFilterQosPolicy time_based_filter;
-    ReaderDataLifecycleQosPolicy reader_data_lifecycle;
-};
-struct SubscriberQos
+    struct DurabilityQosPolicy durability;
+    struct DeadlineQosPolicy deadline;
+    struct LatencyBudgetQosPolicy latency_budget;
+    struct LivelinessQosPolicy liveliness;
+    struct ReliabilityQosPolicy reliability;
+    struct DestinationOrderQosPolicy destination_order;
+    struct HistoryQosPolicy history;
+    struct ResourceLimitsQosPolicy resource_limits;
+    struct UserDataQosPolicy user_data;
+    struct OwnershipQosPolicy ownership;
+    struct TimeBasedFilterQosPolicy time_based_filter;
+    struct ReaderDataLifecycleQosPolicy reader_data_lifecycle;
+} DataReaderQos_t;
+typedef struct SubscriberQos_t
 {
-    PresentationQosPolicy presentation;
-    PartitionQosPolicy partition;
-    GroupDataQosPolicy group_data;
-    EntityFactoryQosPolicy entity_factory;
-};
+    struct PresentationQosPolicy presentation;
+    struct PartitionQosPolicy partition;
+    struct GroupDataQosPolicy group_data;
+    struct EntityFactoryQosPolicy entity_factory;
+} SubscriberQos_t;
 
 #ifdef __cplusplus
 }

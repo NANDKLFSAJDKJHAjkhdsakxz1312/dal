@@ -20,7 +20,7 @@ typedef enum ReturnCode_e {
     RETCODE_TIMEOUT = 10,
     RETCODE_NO_DATA = 11,
     RETCODE_ILLEGAL_OPERATION = 12
-} ReturnCode_t;
+} hmw_ReturnCode_t;
 
 #ifdef __cplusplus
 }

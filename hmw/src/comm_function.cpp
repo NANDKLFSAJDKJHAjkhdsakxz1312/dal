@@ -5,6 +5,9 @@
 
 #include "hmw/hmw.h"
 #include "hmw/domain_participant.h"
+#include "hmw/topic.h"
+#include "hmw/publisher.h"
+#include "hmw/subscriber.h"
 
 inline std::string get_plugin_path() {
   const char* root_dir = getenv("PLUGIN_PATH");
@@ -94,6 +97,30 @@ static struct PluginHandle {
      (func_handle)(arg1, arg2, arg3, arg4);                              \
 }
 
+#define COMM_FUNCTION_ARG_5(func, type1, type2, type3, type4, type5, return_type)\
+ return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4, type5 arg5) {      \
+   static void* func_handle = dlsym(plugin_handle.handle_, #func);       \
+   if (func_handle == nullptr) {                                         \
+     std::cerr << "ERROR: Unable to find symbol '" << #func              \
+               << "': " << dlerror() << std::endl;                       \
+     exit(1);                                                            \
+   }                                                                     \
+   return reinterpret_cast<return_type (*)(type1, type2, type3, type4, type5)>  \
+     (func_handle)(arg1, arg2, arg3, arg4, arg5);                              \
+}
+
+#define COMM_FUNCTION_ARG_6(func, type1, type2, type3, type4, type5, type6, return_type)\
+ return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4, type5 arg5, type6 arg6) {      \
+   static void* func_handle = dlsym(plugin_handle.handle_, #func);       \
+   if (func_handle == nullptr) {                                         \
+     std::cerr << "ERROR: Unable to find symbol '" << #func              \
+               << "': " << dlerror() << std::endl;                       \
+     exit(1);                                                            \
+   }                                                                     \
+   return reinterpret_cast<return_type (*)(type1, type2, type3, type4, type5, type6)>  \
+     (func_handle)(arg1, arg2, arg3, arg4, arg5, arg6);                              \
+}
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -107,15 +134,79 @@ COMM_FUNCTION_ARG_2(hmw_4, int, int, void)
 
 // API definition
 COMM_FUNCTION_ARG_4(hmw_create_domain_participant,
-  DomainId_t,
-  DomainParticipantQos *,
+  hmw_domain_id,
+  DomainParticipantQos_t *,
   hmw_domain_participant_listener_t *,
-  StatusMask,
+  StatusMask_t,
   hmw_domain_participant_t *)
 
 COMM_FUNCTION_ARG_1(hmw_delete_domain_participant,
   hmw_domain_participant_t *,
-  ReturnCode_t)
+  hmw_ReturnCode_t)
+
+COMM_FUNCTION_ARG_6(hmw_domain_participant_create_topic,
+  hmw_domain_participant_t *,
+  STRING,
+  STRING,
+  TopicQos_t *,
+  hmw_topic_listener_t *,
+  StatusMask_t,
+  hmw_topic_t *)
+
+COMM_FUNCTION_ARG_2(hmw_domain_participant_delete_topic,
+  hmw_domain_participant_t *,
+  hmw_topic_t *,
+  hmw_ReturnCode_t)
+
+COMM_FUNCTION_ARG_4(hmw_domain_participant_create_publisher,
+  hmw_domain_participant_t *,
+  PublisherQos_t *,
+  hmw_publisher_listener_t *,
+  StatusMask_t,
+  hmw_publisher_t *)
+
+COMM_FUNCTION_ARG_2(hmw_domain_participant_delete_publisher,
+  hmw_domain_participant_t *,
+  hmw_publisher_t *,
+  hmw_ReturnCode_t)
+
+COMM_FUNCTION_ARG_4(hmw_domain_participant_create_subscriber,
+  hmw_domain_participant_t *,
+  SubscriberQos_t *,
+  hmw_subscriber_listener_t *,
+  StatusMask_t,
+  hmw_subscriber_t *)
+
+COMM_FUNCTION_ARG_2(hmw_domain_participant_delete_subscriber,
+  hmw_domain_participant_t *,
+  hmw_subscriber_t *,
+  hmw_ReturnCode_t)
+
+COMM_FUNCTION_ARG_5(hmw_publisher_create_datawriter,
+  hmw_publisher_t *,
+  hmw_topic_t *,
+  DataWriterQos_t *,
+  hmw_datawriter_listener_t *,
+  StatusMask_t,
+  hmw_datawriter_t *)
+
+COMM_FUNCTION_ARG_2(hmw_publisher_delete_datawriter,
+  hmw_publisher_t *,
+  hmw_datawriter_t *,
+  hmw_ReturnCode_t)
+
+COMM_FUNCTION_ARG_5(hmw_subscriber_create_datareader,
+  hmw_subscriber_t *,
+  hmw_topic_description_t *,
+  DataReaderQos_t *,
+  hmw_datareader_listener_t *,
+  StatusMask_t,
+  hmw_datareader_t *)
+
+COMM_FUNCTION_ARG_2(hmw_subscriber_delete_datareader,
+  hmw_subscriber_t *,
+  hmw_datareader_t *,
+  hmw_ReturnCode_t)
 
 #ifdef __cplusplus
 }

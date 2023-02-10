@@ -1,7 +1,6 @@
 #include <stdlib.h>
 
 #include "hmw/utils.h"
-#include "hmw/allocator.h"
 
 static void * _default_allocate(size_t size)
 {

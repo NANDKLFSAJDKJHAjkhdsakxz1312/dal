@@ -10,18 +10,32 @@ extern "C"
 #include "hmw/ret_type.h"
 #include "hmw/status.h"
 
-struct Time_t;
-struct Duration_t;
-struct hmw_topic_t;
-struct hmw_datawriter_t;
-struct hmw_datareader_t;
-struct hmw_publisher_t;
-struct hmw_subscriber_t;
-struct hmw_publisher_listener_t;
-struct hmw_subscriber_listener_t;
-struct hmw_topic_description_t;
-struct hmw_topic_listener_t;
-struct hmw_status_condition_t;
+#ifndef __HMW_BASE_TYPE__
+typedef struct Time_s Time_t;
+typedef struct hmw_duration_s hmw_duration_t;
+#endif
+
+#ifndef HMW_TOPIC_H_
+typedef struct hmw_topic_s hmw_topic_t;
+typedef struct hmw_topic_description_s hmw_topic_description_t;
+typedef struct hmw_topic_listener_s hmw_topic_listener_t;
+#endif
+
+#ifndef HMW_PUBLISHER_H_
+typedef struct hmw_datawriter_s hmw_datawriter_t;
+typedef struct hmw_publisher_s hmw_publisher_t;
+typedef struct hmw_publisher_listener_s hmw_publisher_listener_t;
+#endif
+
+#ifndef HMW_SUBSCRIBER_H_
+typedef struct hmw_subscriber_s hmw_subscriber_t;
+typedef struct hmw_datareader_s hmw_datareader_t;
+typedef struct hmw_subscriber_listener_s hmw_subscriber_listener_t;
+#endif
+
+#ifndef HMW_CONDITION_H_
+typedef struct hmw_status_condition_s hmw_status_condition_t;
+#endif
 
 typedef struct hmw_domain_participant_s
 {
@@ -32,65 +46,66 @@ typedef struct hmw_domain_participant_listener_s
 {
     void * handle_;
     void (* on_inconsistent_topic)(hmw_topic_t *,
-        InconsistentTopicStatus *);
+        InconsistentTopicStatus_t *);
     void (* on_liveliness_lost)(hmw_datawriter_t *,
-        LivelinessLostStatus *);
+        LivelinessLostStatus_t *);
     void (* on_offered_deadline_missed)(hmw_datawriter_t *,
-        OfferedDeadlineMissedStatus *);
+        OfferedDeadlineMissedStatus_t *);
     void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
-        OfferedIncompatibleQosStatus *);
+        OfferedIncompatibleQosStatus_t *);
     void (* on_data_on_readers)(hmw_subscriber_t *);
     void (* on_sample_lost)(hmw_datareader_t *,
-        SampleLostStatus *);
+        SampleLostStatus_t *);
     void (* on_data_available)(hmw_datareader_t *);
     void (* on_sample_rejected)(hmw_datareader_t *,
-        SampleRejectedStatus *);
+        SampleRejectedStatus_t *);
     void (* on_liveliness_changed)(hmw_datareader_t *,
-        LivelinessChangedStatus *);
+        LivelinessChangedStatus_t *);
     void (* on_requested_deadline_missed)(hmw_datareader_t *,
-        RequestedDeadlineMissedStatus *);
+        RequestedDeadlineMissedStatus_t *);
     void (* on_requested_incompatible_qos)(hmw_datareader_t *,
-        RequestedIncompatibleQosStatus *);
+        RequestedIncompatibleQosStatus_t *);
     void (* on_publication_matched)(hmw_datawriter_t *,
-        PublicationMatchedStatus *);
+        PublicationMatchedStatus_t *);
     void (* on_subscription_matched)(hmw_datareader_t *,
-        SubscriptionMatchedStatus *);
+        SubscriptionMatchedStatus_t *);
 } hmw_domain_participant_listener_t;
 
-ReturnCode_t hmw_domain_participant_enable(hmw_domain_participant_t * entity);
+hmw_ReturnCode_t hmw_domain_participant_enable(hmw_domain_participant_t * entity);
 hmw_status_condition_t * hmw_domain_participant_get_statuscondition(hmw_domain_participant_t * entity);
-StatusMask hmw_domain_participant_get_status_changes(hmw_domain_participant_t * entity);
+StatusMask_t hmw_domain_participant_get_status_changes(hmw_domain_participant_t * entity);
 InstanceHandle_t hmw_domain_participant_get_instance_handle(hmw_domain_participant_t * entity);
 
-hmw_publisher_t hmw_domain_participant_create_publisher(
+hmw_publisher_t * hmw_domain_participant_create_publisher(
     hmw_domain_participant_t * participant,
-    PublisherQos qos,
+    PublisherQos_t * qos,
     hmw_publisher_listener_t * listener,
-    StatusMask mask);
-ReturnCode_t hmw_domain_participant_delete_publisher(
+    StatusMask_t mask);
+hmw_ReturnCode_t hmw_domain_participant_delete_publisher(
     hmw_domain_participant_t * participant,
-    hmw_publisher_t pub);
+    hmw_publisher_t * pub);
 hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     hmw_domain_participant_t * participant,
-    SubscriberQos qos,
+    SubscriberQos_t * qos,
     hmw_subscriber_listener_t * sub_listener,
-    StatusMask mask);
-ReturnCode_t hmw_domain_participant_delete_subscriber(
+    StatusMask_t mask);
+hmw_ReturnCode_t hmw_domain_participant_delete_subscriber(
     hmw_domain_participant_t * participant,
     hmw_subscriber_t * sub);
 hmw_subscriber_t * hmw_domain_participant_get_builtin_subscriber(hmw_domain_participant_t * part);
 hmw_topic_t * hmw_domain_participant_create_topic(
+    hmw_domain_participant_t * participant,
     STRING topic_name,
     STRING type_name,
-    TopicQos qos,
+    TopicQos_t * qos,
     hmw_topic_listener_t * listener,
-    StatusMask mask);
-ReturnCode_t hmw_domain_participant_delete_topic(
+    StatusMask_t mask);
+hmw_ReturnCode_t hmw_domain_participant_delete_topic(
     hmw_domain_participant_t * participant,
     hmw_topic_t * topic);
 hmw_topic_t * hmw_domain_participant_find_topic(hmw_domain_participant_t * participant,
     STRING topic_name,
-    Duration_t * timeout);
+    hmw_duration_t * timeout);
 hmw_topic_description_t * hmw_domain_participant_lookup_topicdescription(
     hmw_domain_participant_t * participant,
     STRING name);
@@ -100,7 +115,7 @@ ContentFilteredTopic hmw_domain_participant_create_contentfilteredtopic(
     hmw_topic_t * related_topic, 
     STRING filter_expression,
     STRINGSeq expression_parameters);
-ReturnCode_t hmw_domain_participant_delete_contentfilteredtopic(
+hmw_ReturnCode_t hmw_domain_participant_delete_contentfilteredtopic(
     hmw_domain_participant_t * participant,
     ContentFilteredTopic contentfilteredtopic);
 MultiTopic hmw_domain_participant_create_multitopic(
@@ -109,79 +124,79 @@ MultiTopic hmw_domain_participant_create_multitopic(
     STRING type_name, 
     STRING subscription_expression,
     STRINGSeq expression_parameters);
-ReturnCode_t hmw_domain_participant_delete_multitopic(
+hmw_ReturnCode_t hmw_domain_participant_delete_multitopic(
     hmw_domain_participant_t * participant,
     MultiTopic multitopic);
-ReturnCode_t hmw_domain_participant_delete_contained_entities(hmw_domain_participant_t * part);
-ReturnCode_t hmw_domain_participant_set_qos(
+hmw_ReturnCode_t hmw_domain_participant_delete_contained_entities(hmw_domain_participant_t * part);
+hmw_ReturnCode_t hmw_domain_participant_set_qos(
     hmw_domain_participant_t * participant,
-    DomainParticipantQos * qos);
-ReturnCode_t hmw_domain_participant_get_qos(DomainParticipantQos * qos);
-ReturnCode_t hmw_domain_participant_set_listener(
+    DomainParticipantQos_t * qos);
+hmw_ReturnCode_t hmw_domain_participant_get_qos(DomainParticipantQos_t * qos);
+hmw_ReturnCode_t hmw_domain_participant_set_listener(
     hmw_domain_participant_t * participant,
     hmw_domain_participant_listener_t * listener,
-    StatusMask mask);
+    StatusMask_t mask);
 hmw_domain_participant_listener_t * hmw_domain_participant_get_listener(hmw_domain_participant_t * part);
-ReturnCode_t hmw_domain_participant_ignore_participant(
+hmw_ReturnCode_t hmw_domain_participant_ignore_participant(
     hmw_domain_participant_t * participant,
     InstanceHandle_t handle);
-ReturnCode_t hmw_domain_participant_ignore_topic(
+hmw_ReturnCode_t hmw_domain_participant_ignore_topic(
     hmw_domain_participant_t * participant,
     InstanceHandle_t handle);
-ReturnCode_t hmw_domain_participant_ignore_publication(
+hmw_ReturnCode_t hmw_domain_participant_ignore_publication(
     hmw_domain_participant_t * participant,
     InstanceHandle_t handle);
-ReturnCode_t hmw_domain_participant_ignore_subscription(
+hmw_ReturnCode_t hmw_domain_participant_ignore_subscription(
     hmw_domain_participant_t * participant,
     InstanceHandle_t handle);
-DomainId_t hmw_domain_participant_get_domain_id(hmw_domain_participant_t * part);
-ReturnCode_t hmw_domain_participant_assert_liveliness(hmw_domain_participant_t * part);
-ReturnCode_t hmw_domain_participant_set_default_publisher_qos(
+hmw_domain_id hmw_domain_participant_get_domain_id(hmw_domain_participant_t * part);
+hmw_ReturnCode_t hmw_domain_participant_assert_liveliness(hmw_domain_participant_t * part);
+hmw_ReturnCode_t hmw_domain_participant_set_default_publisher_qos(
     hmw_domain_participant_t * participant,
-    PublisherQos qos);
-ReturnCode_t hmw_domain_participant_get_default_publisher_qos(
+    PublisherQos_t qos);
+hmw_ReturnCode_t hmw_domain_participant_get_default_publisher_qos(
     hmw_domain_participant_t * participant,
-    PublisherQos * qos);
-ReturnCode_t hmw_domain_participant_set_default_subscriber_qos(
+    PublisherQos_t * qos);
+hmw_ReturnCode_t hmw_domain_participant_set_default_subscriber_qos(
     hmw_domain_participant_t * participant,
-    SubscriberQos qos);
-ReturnCode_t hmw_domain_participant_get_default_subscriber_qos(
+    SubscriberQos_t qos);
+hmw_ReturnCode_t hmw_domain_participant_get_default_subscriber_qos(
     hmw_domain_participant_t * participant,
-    SubscriberQos * qos);
-ReturnCode_t hmw_domain_participant_set_default_topic_qos(
+    SubscriberQos_t * qos);
+hmw_ReturnCode_t hmw_domain_participant_set_default_topic_qos(
     hmw_domain_participant_t * participant,
-    TopicQos qos);
-ReturnCode_t hmw_domain_participant_get_default_topic_qos(
+    TopicQos_t qos);
+hmw_ReturnCode_t hmw_domain_participant_get_default_topic_qos(
     hmw_domain_participant_t * participant,
-    TopicQos * qos);
-ReturnCode_t hmw_domain_participant_get_discovered_participants(
+    TopicQos_t * qos);
+hmw_ReturnCode_t hmw_domain_participant_get_discovered_participants(
     hmw_domain_participant_t * participant,
     InstanceHandleSeq participant_handles);
-ReturnCode_t hmw_domain_participant_get_discovered_participant_data(
+hmw_ReturnCode_t hmw_domain_participant_get_discovered_participant_data(
     hmw_domain_participant_t * participant,
     ParticipantBuiltinTopicData participant_data,
     InstanceHandle_t participant_handle);
-ReturnCode_t hmw_domain_participant_get_discovered_topics(
+hmw_ReturnCode_t hmw_domain_participant_get_discovered_topics(
     hmw_domain_participant_t * participant,
     InstanceHandleSeq topic_handles);
-ReturnCode_t hmw_domain_participant_get_discovered_topic_data(
+hmw_ReturnCode_t hmw_domain_participant_get_discovered_topic_data(
     hmw_domain_participant_t * participant,
     TopicBuiltinTopicData topic_data,
     InstanceHandle_t topic_handle);
 boolean hmw_domain_participant_contains_entity(
     hmw_domain_participant_t * participant,
     InstanceHandle_t a_handle);
-ReturnCode_t hmw_domain_participant_get_current_time(
+hmw_ReturnCode_t hmw_domain_participant_get_current_time(
     hmw_domain_participant_t * participant,
     Time_t * current_time);
 
 
 hmw_domain_participant_t * hmw_create_domain_participant(
-    DomainId_t domain_id,
-    DomainParticipantQos * qos,
+    hmw_domain_id domain_id,
+    DomainParticipantQos_t * qos,
     hmw_domain_participant_listener_t * listener,
-    StatusMask mask);
-ReturnCode_t hmw_delete_domain_participant(
+    StatusMask_t mask);
+hmw_ReturnCode_t hmw_delete_domain_participant(
     hmw_domain_participant_t * a_participant);
 
 

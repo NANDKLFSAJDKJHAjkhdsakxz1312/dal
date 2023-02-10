@@ -9,7 +9,7 @@ extern "C"
 {
 #endif
 
-typedef unsigned long StatusMask;
+typedef unsigned long StatusMask_t;
 
 typedef unsigned long SampleStateMask;
 const SampleStateMask ANY_SAMPLE_STATE = 0xffff;
@@ -21,90 +21,91 @@ typedef unsigned long InstanceStateMask;
 const InstanceStateMask ANY_INSTANCE_STATE = 0xffff;
 const InstanceStateMask NOT_ALIVE_INSTANCE_STATE = 0x006;
 
-struct InconsistentTopicStatus
+typedef struct InconsistentTopicStatus_t
 {
     long total_count;
     long total_count_change;
-};
-struct SampleLostStatus
+} InconsistentTopicStatus_t;
+typedef struct SampleLostStatus_t
 {
     long total_count;
     long total_count_change;
-};
-enum SampleRejectedStatusKind
+} SampleLostStatus_t;
+typedef enum SampleRejectedStatusKind
 {
     NOT_REJECTED,
     REJECTED_BY_INSTANCES_LIMIT,
     REJECTED_BY_SAMPLES_LIMIT,
     REJECTED_BY_SAMPLES_PER_INSTANCE_LIMIT
-};
-struct SampleRejectedStatus
+} SampleRejectedStatusKind;
+typedef struct SampleRejectedStatus_t
 {
     long total_count;
     long total_count_change;
     SampleRejectedStatusKind last_reason;
     InstanceHandle_t last_instance_handle;
-};
-struct LivelinessLostStatus
+} SampleRejectedStatus_t;
+typedef struct LivelinessLostStatus_t
 {
     long total_count;
     long total_count_change;
-};
-struct LivelinessChangedStatus
+} LivelinessLostStatus_t;
+typedef struct LivelinessChangedStatus_t
 {
     long alive_count;
     long not_alive_count;
     long alive_count_change;
     long not_alive_count_change;
     InstanceHandle_t last_publication_handle;
-};
-struct OfferedDeadlineMissedStatus
+} LivelinessChangedStatus_t;
+typedef struct OfferedDeadlineMissedStatus_t
 {
     long total_count;
     long total_count_change;
     InstanceHandle_t last_instance_handle;
-};
-struct RequestedDeadlineMissedStatus
+} OfferedDeadlineMissedStatus_t;
+typedef struct RequestedDeadlineMissedStatus_t
 {
     long total_count;
     long total_count_change;
     InstanceHandle_t last_instance_handle;
-};
+} RequestedDeadlineMissedStatus_t;
 struct QosPolicyCount
 {
-    QosPolicyId_t policy_id;
+    enum QosPolicyId_t policy_id;
     long count;
 };
-struct OfferedIncompatibleQosStatus
+typedef struct OfferedIncompatibleQosStatus_t
 {
     long total_count;
     long total_count_change;
-    QosPolicyId_t last_policy_id;
+    enum QosPolicyId_t last_policy_id;
     QosPolicyCountSeq policies;
-};
-struct RequestedIncompatibleQosStatus
+} OfferedIncompatibleQosStatus_t;
+typedef struct RequestedIncompatibleQosStatus_t
 {
     long total_count;
     long total_count_change;
-    QosPolicyId_t last_policy_id;
+    enum QosPolicyId_t last_policy_id;
     QosPolicyCountSeq policies;
-};
-struct PublicationMatchedStatus
+} RequestedIncompatibleQosStatus_t;
+typedef struct PublicationMatchedStatus_t
 {
     long total_count;
     long total_count_change;
     long current_count;
     long current_count_change;
     InstanceHandle_t last_subscription_handle;
-};
-struct SubscriptionMatchedStatus
+} PublicationMatchedStatus_t;
+typedef struct SubscriptionMatchedStatus_t
 {
     long total_count;
     long total_count_change;
     long current_count;
     long current_count_change;
     InstanceHandle_t last_publication_handle;
-};
+} SubscriptionMatchedStatus_t;
+
 #ifdef __cplusplus
 }
 #endif

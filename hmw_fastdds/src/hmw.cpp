@@ -3,21 +3,6 @@
 #include "hmw/init.h"
 #include "hmw/hmw.h"
 
-// #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
-// #include <fastdds/dds/domain/DomainParticipant.hpp>
-// #include <fastdds/dds/topic/TypeSupport.hpp>
-// #include <fastdds/dds/publisher/Publisher.hpp>
-// #include <fastdds/dds/publisher/DataWriter.hpp>
-// #include <fastdds/dds/publisher/DataWriterListener.hpp>
-// #include <fastdds/dds/subscriber/Subscriber.hpp>
-// #include <fastdds/dds/subscriber/DataReader.hpp>
-// #include <fastdds/dds/subscriber/DataReaderListener.hpp>
-// #include <fastdds/dds/subscriber/SampleInfo.hpp>
-
-// #include "HelloWorldPubSubTypes.h"
-
-// using namespace eprosima::fastdds::dds;
-
 void hmw_1(void)
 {
     std::cout << "hmw_1" << std::endl;
@@ -48,7 +33,7 @@ void hmw_4(int a, int b)
 // {
 //     hmw_domain_participant_t * participant = hmw_domain_participant_allocate();
 
-//     DomainParticipantQos participantQos;
+//     DomainParticipantQos_t participantQos;
 //     auto factory = DomainParticipantFactory::get_instance();
 //     participant->data = factory->create_participant(domain_id, participantQos);
 
@@ -236,7 +221,7 @@ void hmw_4(int a, int b)
 //             DataReader* reader) override
 //     {
 //         SampleInfo info;
-//         if (reader->take_next_sample(&hello_, &info) == ReturnCode_t::RETCODE_OK)
+//         if (reader->take_next_sample(&hello_, &info) == hmw_ReturnCode_t::RETCODE_OK)
 //         {
 //             if (info.valid_data)
 //             {

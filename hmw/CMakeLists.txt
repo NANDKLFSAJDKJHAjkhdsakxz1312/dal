@@ -13,7 +13,7 @@ find_package(Threads REQUIRED)
 add_library(hmw SHARED
     src/init.c
     src/comm_function.cpp
-    src/allocators.c
+    src/allocator.c
     src/utils.c)
 
 target_link_libraries(hmw PUBLIC dl Threads::Threads)
