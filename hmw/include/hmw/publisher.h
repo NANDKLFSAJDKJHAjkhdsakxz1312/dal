@@ -6,46 +6,44 @@ extern "C"
 {
 #endif
 
-#include "rmw/return_type.h"
-#include "rmw/base_type.h"
-#include "rmw/status.h"
-
-typedef SEQUENCE(InstanceHandle_t, 1024) InstanceHandleSeq;
+#include "hmw/ret_type.h"
+#include "hmw/base_type.h"
+#include "hmw/status.h"
 
 typedef struct hmw_publisher_s
 {
-    void * handle = NULL;
+    void * handle;
 } hmw_publisher_t;
 
-struct hmw_datawriter_s
+typedef struct hmw_datawriter_s
 {
-    void * handle_ = NULL;
+    void * handle_;
 } hmw_datawriter_t;
 
 typedef struct hmw_publisher_listener_s
 {
-    void * handle_ = NULL;
+    void * handle_;
     void (* on_offered_deadline_missed)(hmw_datawriter_t *,
-        OfferedDeadlineMissedStatus *) = NULL;
+        OfferedDeadlineMissedStatus *);
     void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
-        OfferedIncompatibleQosStatus *) = NULL;
+        OfferedIncompatibleQosStatus *);
     void (* on_liveliness_lost)(hmw_datawriter_t *,
-        LivelinessLostStatus *) = NULL;
+        LivelinessLostStatus *);
     void (* on_publication_matched)(hmw_datawriter_t *,
-        PublicationMatchedStatus *) = NULL;
+        PublicationMatchedStatus *);
 } hmw_publisher_listener_t;
 
 typedef struct hmw_datawriter_listener_s
 {
-    void * handle_ = NULL;
+    void * handle_;
     void (* on_offered_deadline_missed)(hmw_datawriter_t *,
-        OfferedDeadlineMissedStatus *) = NULL;
+        OfferedDeadlineMissedStatus *);
     void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
-        OfferedIncompatibleQosStatus *) = NULL;
+        OfferedIncompatibleQosStatus *);
     void (* on_liveliness_lost)(hmw_datawriter_t *,
-        LivelinessLostStatus *) = NULL;
+        LivelinessLostStatus *);
     void (* on_publication_matched)(hmw_datawriter_t *,
-        PublicationMatchedStatus *) = NULL;
+        PublicationMatchedStatus *);
 } hmw_datawriter_listener_t;
 
 ReturnCode_t hmw_publisher_enable(hmw_publisher_t * pub);

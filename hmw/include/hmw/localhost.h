@@ -8,9 +8,9 @@ extern "C"
 
 typedef enum hmw_localhost_only_e
 {
-  RMW_LOCALHOST_ONLY_DEFAULT = 0,
-  RMW_LOCALHOST_ONLY_ENABLED = 1,
-  RMW_LOCALHOST_ONLY_DISABLED = 2,
+  HMW_LOCALHOST_ONLY_DEFAULT = 0,
+  HMW_LOCALHOST_ONLY_ENABLED = 1,
+  HMW_LOCALHOST_ONLY_DISABLED = 2,
 } hmw_localhost_only_t;
 
 #ifdef __cplusplus

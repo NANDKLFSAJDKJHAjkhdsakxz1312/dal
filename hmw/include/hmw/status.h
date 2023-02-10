@@ -1,7 +1,8 @@
 #ifndef __HMW_STATUS__
 #define __HMW_STATUS__
 
-#include "rmw/base_type.h"
+#include "hmw/base_type.h"
+#include "hmw/qos_policy.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -74,7 +75,6 @@ struct QosPolicyCount
     QosPolicyId_t policy_id;
     long count;
 };
-typedef SEQUENCE(QosPolicyCount, 255) QosPolicyCountSeq;
 struct OfferedIncompatibleQosStatus
 {
     long total_count;

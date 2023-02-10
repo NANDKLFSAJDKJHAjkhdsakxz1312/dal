@@ -1,8 +1,6 @@
 #ifndef HMW_ALLOCATORS_H_
 #define HMW_ALLOCATORS_H_
 
-#include "hmw/types.h"
-
 #ifdef __cplusplus
 extern "C"
 {

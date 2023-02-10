@@ -6,58 +6,53 @@ extern "C"
 {
 #endif
 
-#include "rmw/return_type.h"
-#include "rmw/base_type.h"
-#include "rmw/status.h"
-
-typedef SEQUENCE(InstanceHandle_t, 1024) InstanceHandleSeq;
-typedef SEQUENCE(Data, 1024) DataSeq;
-typedef SEQUENCE(SampleInfo, 1024) SampleInfoSeq;
-typedef SEQUENCE(DataReaderInfo, 1024) DataReaderSeq;
+#include "hmw/ret_type.h"
+#include "hmw/base_type.h"
+#include "hmw/status.h"
 
 typedef struct hmw_subscriber_s {
-    void * handle_ = NULL;
+    void * handle_;
 } hmw_subscriber_t;
 
 typedef struct hmw_datareader {
-    void * handle_ = NULL;
+    void * handle_;
 };
 
 typedef struct hmw_subscriber_listener_s
 {
-    void * handle_ = NULL;
-    void (* on_data_on_readers)(hmw_subscriber_t *) = NULL;
+    void * handle_;
+    void (* on_data_on_readers)(hmw_subscriber_t *);
     void (* on_requested_deadline_missed)(hmw_datareader_t *,
-        RequestedDeadlineMissedStatus *) = NULL;
+        RequestedDeadlineMissedStatus *);
     void (* on_requested_incompatible_qos)(hmw_datareader_t *,
-        RequestedIncompatibleQosStatus *) = NULL;
+        RequestedIncompatibleQosStatus *);
     void (* on_sample_rejected)(hmw_datareader_t *,
-        SampleRejectedStatus *) = NULL;
+        SampleRejectedStatus *);
     void (* on_liveliness_changed)(hmw_datareader_t *,
-        LivelinessChangedStatus *) = NULL;
-    void (* on_data_available)(hmw_datareader_t *) = NULL;
+        LivelinessChangedStatus *);
+    void (* on_data_available)(hmw_datareader_t *);
     void (* on_subscription_matched)(hmw_datareader_t *,
-        SubscriptionMatchedStatus *) = NULL;
+        SubscriptionMatchedStatus *);
     void (* on_sample_lost)(hmw_datareader_t *,
-        SampleLostStatus *) = NULL;
+        SampleLostStatus *);
 } hmw_subscriber_listener_t;
 
 typedef struct hmw_datareader_listener_s
 {
-    void * handle_ = NULL;
+    void * handle_;
     void (* on_requested_deadline_missed)(hmw_datareader_t *,
-        RequestedDeadlineMissedStatus *) = NULL;
+        RequestedDeadlineMissedStatus *);
     void (* on_requested_incompatible_qos)(hmw_datareader_t *,
-        RequestedIncompatibleQosStatus *) = NULL;
+        RequestedIncompatibleQosStatus *);
     void (* on_sample_rejected)(hmw_datareader_t *,
-        SampleRejectedStatus *) = NULL;
+        SampleRejectedStatus *);
     void (* on_liveliness_changed)(hmw_datareader_t *,
-        LivelinessChangedStatus *) = NULL;
-    void (* on_data_available)(hmw_datareader_t *) = NULL;
+        LivelinessChangedStatus *);
+    void (* on_data_available)(hmw_datareader_t *);
     void (* on_subscription_matched)(hmw_datareader_t *,
-        SubscriptionMatchedStatus *) = NULL;
+        SubscriptionMatchedStatus *);
     void (* on_sample_lost)(hmw_datareader_t *,
-        SampleLostStatus *) = NULL;
+        SampleLostStatus *);
 } hmw_datareader_listener_t;
 
 ReturnCode_t hmw_subscriber_enable(hmw_subscriber_t * sub);

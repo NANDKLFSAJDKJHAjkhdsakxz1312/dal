@@ -38,13 +38,13 @@ enum QosPolicyId_t
 };
 
 struct UserDataQosPolicy {
-    SEQUENCE(octet, 255) value;
+    STRING value;
 };
 struct TopicDataQosPolicy {
-    SEQUENCE(octet, 255) value;
+    STRING value;
 };
 struct GroupDataQosPolicy {
-    SEQUENCE(octet, 255) value;
+    STRING value;
 };
 struct TransportPriorityQosPolicy {
     long value;
@@ -102,7 +102,7 @@ struct TimeBasedFilterQosPolicy {
     Duration_t minimum_separation;
 };
 struct PartitionQosPolicy {
-    SEQUENCE(char, 255) name;
+    STRING name;
 };
 
 enum ReliabilityQosPolicyKind {

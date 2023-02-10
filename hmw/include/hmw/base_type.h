@@ -23,17 +23,27 @@ typedef struct Time_t
 typedef uint8_t octet;
 typedef uint8_t boolean;
 
-#define SEQUENCE(type, capacity) \
-    struct SEQUENCE_##type       \
-    {                            \
-        uint64_t len = 0;        \
-        type value[capacity];    \
-    }
-
 #define HANDLE_TYPE_NATIVE long
 typedef HANDLE_TYPE_NATIVE InstanceHandle_t;
 
-#define STRING SEQUENCE(char, 255)
+#define DOMAINID_TYPE_NATIVE long
+typedef DOMAINID_TYPE_NATIVE DomainId_t;
+
+// #define NULL ((void *)0)
+
+// TODO
+#define UNDEFINED_TYPE_NATIVE long
+typedef UNDEFINED_TYPE_NATIVE STRING;
+typedef UNDEFINED_TYPE_NATIVE STRINGSeq;
+
+typedef UNDEFINED_TYPE_NATIVE ParticipantBuiltinTopicData;
+typedef UNDEFINED_TYPE_NATIVE TopicBuiltinTopicData;
+typedef UNDEFINED_TYPE_NATIVE InstanceHandleSeq;
+
+typedef UNDEFINED_TYPE_NATIVE ContentFilteredTopic;
+typedef UNDEFINED_TYPE_NATIVE MultiTopic;
+
+typedef UNDEFINED_TYPE_NATIVE QosPolicyCountSeq;
 
 #ifdef __cplusplus
 }

@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "hmw/hmw.h"
+#include "hmw/domain_participant.h"
 
 inline std::string get_plugin_path() {
   const char* root_dir = getenv("PLUGIN_PATH");
@@ -35,18 +36,6 @@ static struct PluginHandle {
   ~PluginHandle() { dlclose(handle_); }
 } plugin_handle;
 
-#define COMM_FUNCTION_ARG_2(func, type1, type2, return_type)             \
- return_type func(type1 arg1, type2 arg2) {                              \
-   static void* func_handle = dlsym(plugin_handle.handle_, #func);       \
-   if (func_handle == nullptr) {                                         \
-     std::cerr << "ERROR: Unable to find symbol '" << #func              \
-               << "': " << dlerror() << std::endl;                       \
-     exit(1);                                                            \
-   }                                                                     \
-   return reinterpret_cast<return_type (*)(type1, type2)>(func_handle)(arg1, \
-                                                                  arg2); \
-}
-
 #define COMM_FUNCTION_ARG_0(func, return_type)                           \
  return_type func() {                                                    \
    static void* func_handle = dlsym(plugin_handle.handle_, #func);       \
@@ -69,6 +58,42 @@ static struct PluginHandle {
    return reinterpret_cast<return_type (*)(type)>(func_handle)(arg); \
 }
 
+#define COMM_FUNCTION_ARG_2(func, type1, type2, return_type)             \
+ return_type func(type1 arg1, type2 arg2) {                              \
+   static void* func_handle = dlsym(plugin_handle.handle_, #func);       \
+   if (func_handle == nullptr) {                                         \
+     std::cerr << "ERROR: Unable to find symbol '" << #func              \
+               << "': " << dlerror() << std::endl;                       \
+     exit(1);                                                            \
+   }                                                                     \
+   return reinterpret_cast<return_type (*)(type1, type2)>                \
+     (func_handle)(arg1, arg2);                                          \
+}
+
+#define COMM_FUNCTION_ARG_3(func, type1, type2, type3, return_type)      \
+ return_type func(type1 arg1, type2 arg2, type3 arg3) {                  \
+   static void* func_handle = dlsym(plugin_handle.handle_, #func);       \
+   if (func_handle == nullptr) {                                         \
+     std::cerr << "ERROR: Unable to find symbol '" << #func              \
+               << "': " << dlerror() << std::endl;                       \
+     exit(1);                                                            \
+   }                                                                     \
+   return reinterpret_cast<return_type (*)(type1, type2, type3)>         \
+     (func_handle)(arg1, arg2, arg3);                                    \
+}
+
+#define COMM_FUNCTION_ARG_4(func, type1, type2, type3, type4, return_type)\
+ return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4) {      \
+   static void* func_handle = dlsym(plugin_handle.handle_, #func);       \
+   if (func_handle == nullptr) {                                         \
+     std::cerr << "ERROR: Unable to find symbol '" << #func              \
+               << "': " << dlerror() << std::endl;                       \
+     exit(1);                                                            \
+   }                                                                     \
+   return reinterpret_cast<return_type (*)(type1, type2, type3, type4)>  \
+     (func_handle)(arg1, arg2, arg3, arg4);                              \
+}
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -81,63 +106,16 @@ COMM_FUNCTION_ARG_1(hmw_3, struct hmw_ds *, void)
 COMM_FUNCTION_ARG_2(hmw_4, int, int, void)
 
 // API definition
-COMM_FUNCTION_ARG_2(hmw_create_domain_participant, \
-    int16_t, \
-    hmw_qos_descriptor_t *, \
-    hmw_domain_participant_t *)
+COMM_FUNCTION_ARG_4(hmw_create_domain_participant,
+  DomainId_t,
+  DomainParticipantQos *,
+  hmw_domain_participant_listener_t *,
+  StatusMask,
+  hmw_domain_participant_t *)
 
-COMM_FUNCTION_ARG_1(hmw_destroy_domain_participant, \
-  	hmw_domain_participant_t *, \
-    hmw_ret_t)
-
-COMM_FUNCTION_ARG_2(hmw_create_topic, \
-	hmw_domain_participant_t *,
-	const char *, \
-  hmw_topic_t *)
-
-COMM_FUNCTION_ARG_1(hmw_destroy_topic, \
-	hmw_topic_t *, \
-  hmw_ret_t)
-
-COMM_FUNCTION_ARG_2(hmw_create_publisher, \
-	hmw_domain_participant_t *, \
-	hmw_qos_descriptor_t *, \
-  hmw_publisher_t *)
-
-COMM_FUNCTION_ARG_1(hmw_destroy_publisher, \
-	hmw_publisher_t *, \
-  hmw_ret_t)
-
-COMM_FUNCTION_ARG_2(hmw_create_subscriber, \
-	hmw_domain_participant_t *, \
-	hmw_qos_descriptor_t *, \
-  hmw_subscriber_t *)
-
-COMM_FUNCTION_ARG_1(hmw_destroy_subscriber, \
-	hmw_subscriber_t *, \
-  hmw_ret_t)
-
-COMM_FUNCTION_ARG_2(hmw_create_datawriter, \
-	hmw_publisher_t *, \
-	hmw_topic_t *, \
-  hmw_datawriter_t *)
-
-COMM_FUNCTION_ARG_1(hmw_destroy_datawriter, \
-	hmw_datawriter_t *, \
-  hmw_ret_t)
-
-COMM_FUNCTION_ARG_1(hmw_write, \
-	hmw_datawriter_t *, \
-  hmw_ret_t)
-
-COMM_FUNCTION_ARG_2(hmw_create_datareader, \
-	hmw_subscriber_t *, \
-	hmw_topic_t *, \
-  hmw_datareader_t *)
-
-COMM_FUNCTION_ARG_1(hmw_destroy_datareader, \
-	hmw_datareader_t *, \
-  hmw_ret_t)
+COMM_FUNCTION_ARG_1(hmw_delete_domain_participant,
+  hmw_domain_participant_t *,
+  ReturnCode_t)
 
 #ifdef __cplusplus
 }

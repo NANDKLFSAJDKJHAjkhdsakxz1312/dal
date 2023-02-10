@@ -45,5 +45,6 @@
 今日完成：
 
 1. 讨论qos，status，condition，waitset，listener的抽象方式
-2. 罗刚：完成qos，status的抽象（2/10完成）
-3. 马嘉：完成listener的抽象（2/10完成）
+2. 罗刚：完成qos，status的抽象
+3. 马嘉：完成listener的抽象
+

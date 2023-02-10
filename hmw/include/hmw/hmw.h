@@ -6,14 +6,16 @@ extern "C"
 {
 #endif
 
-#include "hmw/ret_types.h"
+struct hmw_ds {
+    int _a;
+    int _b;
+};
 
 // APIs
 void hmw_1(void);
 int hmw_2(int);
 void hmw_3(struct hmw_ds *);
 void hmw_4(int, int);
-
 
 #ifdef __cplusplus
 }

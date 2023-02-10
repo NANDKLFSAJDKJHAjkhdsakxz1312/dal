@@ -6,8 +6,11 @@ extern "C"
 {
 #endif
 
-#include "rmw/return_type.h"
-#include "rmw/base_type.h"
+#include "hmw/ret_type.h"
+#include "hmw/base_type.h"
+
+struct hmw_domain_participant_t;
+
 
 typedef struct hmw_type_support_s
 {
@@ -34,9 +37,9 @@ struct hmw_topic_s
 
 typedef struct hmw_topic_listener_s
 {
-    void * handle_ = NULL;
+    void * handle_;
     void (* on_inconsistent_topic)(hmw_topic_t *,
-        InconsistentTopicStatus *) = NULL;
+        InconsistentTopicStatus *);
 } hmw_topic_listener_t;
 
 ReturnCode_t hmw_topic_enable(hmw_topic_t * topic);

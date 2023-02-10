@@ -6,12 +6,12 @@ extern "C"
 {
 #endif
 
-#include "rmw/base_type.h"
-#include "rmw/status.h"
+#include "hmw/base_type.h"
+#include "hmw/status.h"
 
 // GUARD CONDITION
 typedef struct hmw_guard_condition_s {
-    void * handle_ = NULL;
+    void * handle_;
 } hmw_guard_condition_t;
 
 ReturnCode_t hmw_guard_condition_set_trigger_value(
@@ -20,7 +20,7 @@ ReturnCode_t hmw_guard_condition_set_trigger_value(
 
 // STATUS CONDITION
 typedef struct hmw_status_condition_s {
-    void * handle_ = NULL;
+    void * handle_;
 } hmw_status_condition_t;
 
 StatusMask hmw_status_condition_get_enabled_statuses(hmw_status_condition_t * sc);
@@ -30,7 +30,7 @@ ReturnCode_t hmw_status_condition_set_enabled_statuses(
 
 // READ CONDITION
 typedef struct hmw_read_condition_s {
-    void * handle_ = NULL;
+    void * handle_;
 } hmw_read_condition_t;
 
 SampleStateMask hmw_read_condition_get_sample_state_mask(hmw_read_condition_t * rc);
@@ -39,7 +39,7 @@ InstanceStateMask hmw_read_condition_get_instance_state_mask(hmw_read_condition_
 hmw_datareader_t * hmw_read_condition_get_datareader(hmw_read_condition_t * rc);
 
 typedef struct hmw_query_condition_s {
-    void * handle_ = NULL;
+    void * handle_;
 } hmw_query_condition_t;
 
 STRING get_query_expression(hmw_query_condition_t * qc);

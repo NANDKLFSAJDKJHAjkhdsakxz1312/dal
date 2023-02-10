@@ -1,8 +1,7 @@
 #include <string.h>
 
-#include "hmw/allocators.h"
+#include "hmw/allocator.h"
 #include "hmw/utils.h"
-#include "hmw/types.h"
 
 void * hmw_allocate(size_t size)
 {
@@ -14,7 +13,7 @@ void * hmw_allocate(size_t size)
     return ptr;
 }
 
-void rmw_free(void * ptr)
+void hmw_free(void * ptr)
 {
     hmw_utils_allocator_t allocator = hmw_utils_get_allocator();
     allocator.deallocate(ptr);
