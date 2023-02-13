@@ -19,8 +19,9 @@ typedef enum ReturnCode_e {
     RETCODE_ALREADY_DELETED = 9,
     RETCODE_TIMEOUT = 10,
     RETCODE_NO_DATA = 11,
-    RETCODE_ILLEGAL_OPERATION = 12
-} hmw_ReturnCode_t;
+    RETCODE_ILLEGAL_OPERATION = 12,
+    RETCODE_INVALID_ARGUMENT = 13
+} hmw_ret_t;
 
 #ifdef __cplusplus
 }

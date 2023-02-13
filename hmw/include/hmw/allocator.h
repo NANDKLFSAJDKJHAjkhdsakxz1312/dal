@@ -37,6 +37,9 @@ void hmw_datawriter_free(hmw_datawriter_t * ptr);
 hmw_datareader_t * hmw_datareader_allocate();
 void hmw_datareader_free(hmw_datareader_t * ptr);
 
+hmw_domain_participant_listener_t * hmw_domain_participant_listener_allocate();
+void hmw_domain_participant_listener_free(hmw_domain_participant_listener_t * ptr);
+
 #ifdef __cplusplus
 }
 #endif

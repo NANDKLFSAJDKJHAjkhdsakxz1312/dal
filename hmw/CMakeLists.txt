@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.5)
 
 project(hmw)
 
@@ -17,3 +17,5 @@ add_library(hmw SHARED
     src/utils.c)
 
 target_link_libraries(hmw PUBLIC dl Threads::Threads)
+
+add_subdirectory(test)

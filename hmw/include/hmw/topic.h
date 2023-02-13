@@ -20,11 +20,12 @@ typedef struct hmw_type_support_s
     void * handle_;
 } hmw_type_support_t;
 
-hmw_ReturnCode_t hmw_type_support_register_type(
+hmw_ret_t hmw_type_support_register_type(
     hmw_type_support_t * ts,
     hmw_domain_participant_t * participant,
-    STRING type_name);
-STRING hmw_type_support_get_type_name(hmw_type_support_t * ts);
+    const char * type_name);
+    
+const char * hmw_type_support_get_type_name(hmw_type_support_t * ts);
 
 typedef struct hmw_topic_description_s
 {
@@ -43,32 +44,32 @@ typedef struct hmw_topic_listener_s
         InconsistentTopicStatus_t *);
 } hmw_topic_listener_t;
 
-hmw_ReturnCode_t hmw_topic_enable(hmw_topic_t * topic);
+hmw_ret_t hmw_topic_enable(hmw_topic_t * topic);
 StatusCondition hmw_topic_get_statuscondition(hmw_topic_t * topic);
-StatusMask_t hmw_topic_get_status_changes(hmw_topic_t * topic);
+hmw_statusmask_t hmw_topic_get_status_changes(hmw_topic_t * topic);
 InstanceHandle_t hmw_topic_get_instance_handle(hmw_topic_t * topic);
-hmw_ReturnCode_t hmw_topic_set_qos(hmw_topic_t * topic, TopicQos_t qos);
-hmw_ReturnCode_t hmw_topic_get_qos(hmw_topic_t * topic, TopicQos_t * qos);
-hmw_ReturnCode_t hmw_topic_set_listener(hmw_topic_t * topic, hmw_topic_listener_t * listener, StatusMask_t mask);
+hmw_ret_t hmw_topic_set_qos(hmw_topic_t * topic, hmw_topic_qos_t qos);
+hmw_ret_t hmw_topic_get_qos(hmw_topic_t * topic, hmw_topic_qos_t * qos);
+hmw_ret_t hmw_topic_set_listener(hmw_topic_t * topic, hmw_topic_listener_t * listener, hmw_statusmask_t mask);
 hmw_topic_listener_t * hmw_topic_get_listener(hmw_topic_t * topic);
 // Access the status
-hmw_ReturnCode_t hmw_topic_get_inconsistent_topic_status(hmw_topic_t * topic, InconsistentTopicStatus_t * a_status);
+hmw_ret_t hmw_topic_get_inconsistent_topic_status(hmw_topic_t * topic, InconsistentTopicStatus_t * a_status);
 
 // interface ContentFilteredTopic : TopicDescription
 // {
 //     string get_filter_expression();
-//     hmw_ReturnCode_t get_expression_parameters(
+//     hmw_ret_t get_expression_parameters(
 //         inout StringSeq);
-//     hmw_ReturnCode_t set_expression_parameters(
+//     hmw_ret_t set_expression_parameters(
 //         in StringSeq expression_parameters);
 //     Topic get_related_topic();
 // };
 // interface MultiTopic : TopicDescription
 // {
 //     string get_subscription_expression();
-//     hmw_ReturnCode_t get_expression_parameters(
+//     hmw_ret_t get_expression_parameters(
 //         inout StringSeq);
-//     hmw_ReturnCode_t set_expression_parameters(
+//     hmw_ret_t set_expression_parameters(
 //         in StringSeq expression_parameters);
 // };
 // ----------------------------------------------------------------------

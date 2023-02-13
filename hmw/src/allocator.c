@@ -102,3 +102,15 @@ void hmw_datareader_free(hmw_datareader_t * ptr)
 {
     hmw_free(ptr);
 }
+
+hmw_domain_participant_listener_t * hmw_domain_participant_listener_allocate()
+{
+    hmw_utils_allocator_t allocator = hmw_utils_get_allocator();
+    return (hmw_domain_participant_listener_t *)
+        hmw_allocate(sizeof(hmw_domain_participant_listener_t));
+}
+
+void hmw_domain_participant_listener_free(hmw_domain_participant_listener_t * ptr)
+{
+    hmw_free(ptr);
+}

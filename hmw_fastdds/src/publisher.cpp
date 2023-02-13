@@ -53,9 +53,9 @@ PubListener pubListener;
 hmw_datawriter_t * hmw_publisher_create_datawriter(
     hmw_publisher_t * pub,
     hmw_topic_t * topic, 
-    DataWriterQos_t * qos,
+    hmw_datawriter_qos_t * qos,
     hmw_datawriter_listener_t * listener,
-    StatusMask_t mask)
+    hmw_statusmask_t mask)
 {
     hmw_datawriter_t * datawriter = hmw_datawriter_allocate();
     datawriter->handle_ = ((Publisher *)(pub->handle_))->create_datawriter(
@@ -64,7 +64,7 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
     return datawriter;
 }
 
-hmw_ReturnCode_t hmw_publisher_delete_datawriter(
+hmw_ret_t hmw_publisher_delete_datawriter(
     hmw_publisher_t * pub,
     hmw_datawriter_t * writer)
 {

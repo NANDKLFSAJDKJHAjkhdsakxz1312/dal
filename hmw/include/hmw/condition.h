@@ -14,7 +14,7 @@ typedef struct hmw_guard_condition_s {
     void * handle_;
 } hmw_guard_condition_t;
 
-hmw_ReturnCode_t hmw_guard_condition_set_trigger_value(
+hmw_ret_t hmw_guard_condition_set_trigger_value(
     hmw_guard_condition_t * gc,
     boolean value);
 
@@ -23,10 +23,10 @@ typedef struct hmw_status_condition_s {
     void * handle_;
 } hmw_status_condition_t;
 
-StatusMask_t hmw_status_condition_get_enabled_statuses(hmw_status_condition_t * sc);
-hmw_ReturnCode_t hmw_status_condition_set_enabled_statuses(
+hmw_statusmask_t hmw_status_condition_get_enabled_statuses(hmw_status_condition_t * sc);
+hmw_ret_t hmw_status_condition_set_enabled_statuses(
     hmw_status_condition_t * sc,
-    StatusMask_t mask);
+    hmw_statusmask_t mask);
 
 // READ CONDITION
 typedef struct hmw_read_condition_s {
@@ -43,10 +43,10 @@ typedef struct hmw_query_condition_s {
 } hmw_query_condition_t;
 
 STRING get_query_expression(hmw_query_condition_t * qc);
-hmw_ReturnCode_t get_query_parameters(
+hmw_ret_t get_query_parameters(
     hmw_query_condition_t * qc,
     StringSeq query_parameters);
-hmw_ReturnCode_t set_query_parameters(
+hmw_ret_t set_query_parameters(
     hmw_query_condition_t * qc
     StringSeq query_parameters);
 

@@ -9,7 +9,8 @@ extern "C"
 {
 #endif
 
-typedef unsigned long StatusMask_t;
+typedef unsigned long hmw_statusmask_t;
+const hmw_statusmask_t ANY_STATUS = 0xffff;
 
 typedef unsigned long SampleStateMask;
 const SampleStateMask ANY_SAMPLE_STATE = 0xffff;

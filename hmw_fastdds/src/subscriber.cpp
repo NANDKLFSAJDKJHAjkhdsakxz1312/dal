@@ -44,7 +44,7 @@ public:
             DataReader* reader) override
     {
         SampleInfo info;
-        if (reader->take_next_sample(&hello_, &info) == hmw_ReturnCode_t::RETCODE_OK)
+        if (reader->take_next_sample(&hello_, &info) == hmw_ret_t::RETCODE_OK)
         {
             if (info.valid_data)
             {
@@ -62,9 +62,9 @@ SubListener sub_listener;
 hmw_datareader_t * hmw_subscriber_create_datareader(
     hmw_subscriber_t * sub,
     hmw_topic_description_t * topic_desc,
-    DataReaderQos_t * qos,
+    hmw_datareader_qos_t * qos,
     hmw_datareader_listener_t * listener,
-    StatusMask_t mask)
+    hmw_statusmask_t mask)
 {
     hmw_datareader_t * datareader = hmw_datareader_allocate();
     datareader->handle_ = ((Subscriber *)(sub->handle_))->create_datareader(
@@ -73,7 +73,7 @@ hmw_datareader_t * hmw_subscriber_create_datareader(
     return datareader;
 }
 
-hmw_ReturnCode_t hmw_subscriber_delete_datareader(
+hmw_ret_t hmw_subscriber_delete_datareader(
     hmw_subscriber_t * sub,
     hmw_datareader_t * reader)
 {

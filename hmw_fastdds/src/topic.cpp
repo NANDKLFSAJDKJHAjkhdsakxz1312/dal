@@ -11,11 +11,11 @@ using namespace eprosima::fastdds::dds;
 // TOPIC
 hmw_topic_t * hmw_domain_participant_create_topic(
     hmw_domain_participant_t * participant,
-    STRING topic_name,
-    STRING type_name,
-    TopicQos_t * qos,
+    const char * topic_name,
+    const char * type_name,
+    hmw_topic_qos_t * qos,
     hmw_topic_listener_t * listener,
-    StatusMask_t mask)
+    hmw_statusmask_t mask)
 {
     hmw_topic_t * topic = hmw_topic_allocate();
 
@@ -28,7 +28,7 @@ hmw_topic_t * hmw_domain_participant_create_topic(
     return topic;
 }
 
-hmw_ReturnCode_t hmw_domain_participant_delete_topic(
+hmw_ret_t hmw_domain_participant_delete_topic(
     hmw_domain_participant_t * participant,
     hmw_topic_t * topic)
 {

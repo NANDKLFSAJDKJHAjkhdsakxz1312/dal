@@ -32,7 +32,7 @@
 
 设计抽象层Entity创建销毁的api，Entity数据结构。跑通简单的基于fastdds的HelloWorldDemo
 
-### 2023/2/8~2023/2/10  
+### 2023/2/8~2023/2/10
 
 近期计划
 
@@ -42,9 +42,37 @@
 
 
 
-今日完成：
+细节：
 
 1. 讨论qos，status，condition，waitset，listener的抽象方式
 2. 罗刚：完成qos，status的抽象
 3. 马嘉：完成listener的抽象
+
+
+
+本周已完成
+
+1. 基于dds规格，将全量数据结构和api进行抽象，遗留部分见base_types.h的TODO
+2. example_Helloworld用例中，entity创建已编译通过
+
+
+
+### 2023/2/8~2023/2/10
+
+本周计划
+
+1. 在跑通基于fastdds的HelloWorld的基础上，基于抽象的API和数据结构，继续开发fastdds实现层。范围为cyberRT依赖的内容
+   1. 马嘉：pub，datawriter
+   2. 罗刚：sub，datareader
+
+
+
+细节
+
+1. 各个Entity的Qos在c中如何表示默认值
+2. hmw_qos向fastdds_qos的转换（等待hmw中string表示完成后，再编码）
+3. hmw_listener向fastdds的listener的转换
+4. EntityQoS都是通过struct表示，
+   1. 字段为struct*：需要手动分配/释放内存
+   2. 字段为struct：使用前 初始化为0；使用时，如何判断**是没用到某个QoSPolicy，还是QoS的值为0**
 
