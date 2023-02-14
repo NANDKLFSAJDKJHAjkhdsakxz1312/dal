@@ -2,6 +2,7 @@
 #define __HMW_BASE_TYPE__
 
 #include <stdint.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C"
@@ -30,32 +31,35 @@ typedef HANDLE_TYPE_NATIVE InstanceHandle_t;
 typedef DOMAINID_TYPE_NATIVE hmw_domain_id;
 
 // #define NULL ((void *)0)
+#include "sequence_base.h"
 
+#define STRING SEQUENCE(char)
 // TODO
 #define UNDEFINED_TYPE_NATIVE long
-typedef UNDEFINED_TYPE_NATIVE STRING;
+typedef SEQUENCE(char) STRING;
 typedef UNDEFINED_TYPE_NATIVE STRINGSeq;
 
 typedef UNDEFINED_TYPE_NATIVE ParticipantBuiltinTopicData;
 typedef UNDEFINED_TYPE_NATIVE TopicBuiltinTopicData;
-typedef UNDEFINED_TYPE_NATIVE InstanceHandleSeq;
+typedef SEQUENCE(InstanceHandle_t) InstanceHandleSeq;
 typedef UNDEFINED_TYPE_NATIVE SubscriptionBuiltinTopicData;
 typedef UNDEFINED_TYPE_NATIVE PublicationBuiltinTopicData;
 
 typedef UNDEFINED_TYPE_NATIVE ContentFilteredTopic;
 typedef UNDEFINED_TYPE_NATIVE MultiTopic;
 
-typedef UNDEFINED_TYPE_NATIVE QosPolicyCountSeq;
+typedef SEQUENCE(QosPolicyCount) QosPolicyCountSeq;
 
 typedef UNDEFINED_TYPE_NATIVE Data;
-typedef UNDEFINED_TYPE_NATIVE DataSeq;
-typedef UNDEFINED_TYPE_NATIVE DataReaderSeq;
+typedef SEQUENCE(Data) DataSeq;
+typedef SEQUENCE(DataReader) DataReaderSeq;
 typedef UNDEFINED_TYPE_NATIVE StatusCondition;
 
 typedef UNDEFINED_TYPE_NATIVE ReadCondition;
 typedef UNDEFINED_TYPE_NATIVE QueryCondition;
 typedef UNDEFINED_TYPE_NATIVE SampleInfo_t;
-typedef UNDEFINED_TYPE_NATIVE SampleInfoSeq;
+typedef SEQUENCE(SampleInfo_t) SampleInfoSeq;
+
 
 #ifdef __cplusplus
 }

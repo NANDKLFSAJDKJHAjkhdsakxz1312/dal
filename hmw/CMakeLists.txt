@@ -14,7 +14,8 @@ add_library(hmw SHARED
     src/init.c
     src/comm_function.cpp
     src/allocator.c
-    src/utils.c)
+    src/utils.c
+    src/sequence_base_new.cc)
 
 target_link_libraries(hmw PUBLIC dl Threads::Threads)
 

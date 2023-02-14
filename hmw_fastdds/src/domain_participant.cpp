@@ -29,7 +29,7 @@ hmw_qos_to_fastdds_qos_participant(
         return RETCODE_OK;
     }
 
-    if (0l != hqos->user_data.value) {
+    if (0l != SIZE_SEQUENCE(char, &hqos->user_data.value)) {
         std::vector<eprosima::fastrtps::rtps::octet> vec;
         // TODO
         // put all hqos.user_data's oct to vec

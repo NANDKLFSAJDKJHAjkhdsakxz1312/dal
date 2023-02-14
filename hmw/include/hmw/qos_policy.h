@@ -38,15 +38,15 @@ enum QosPolicyId_t
 };
 
 typedef struct UserDataQosPolicy {
-    const char * value;
+    SEQUENCE(octet) value;
 } UserDataQosPolicy;
 
 typedef struct TopicDataQosPolicy {
-    const char * value;
+    SEQUENCE(octet) value;
 } TopicDataQosPolicy;
 
 typedef struct GroupDataQosPolicy {
-    const char * value;
+    SEQUENCE(octet) value;
 } GroupDataQosPolicy;
 
 typedef struct TransportPriorityQosPolicy {

@@ -76,6 +76,9 @@ struct QosPolicyCount
     enum QosPolicyId_t policy_id;
     long count;
 };
+
+typedef SEQUENCE(QosPolicyCount) QosPolicyCountSeq;
+
 typedef struct OfferedIncompatibleQosStatus_t
 {
     long total_count;
