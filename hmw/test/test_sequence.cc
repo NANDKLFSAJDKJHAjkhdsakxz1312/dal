@@ -1,0 +1,106 @@
+#include <gtest/gtest.h>
+
+#include "hmw/sequence_base.h"
+
+TEST(test_hmw_sequence_init, hmw_sequence) {
+    SEQUENCE(uint16_t) seq_int = {};
+    INIT_SEQUENCE(uint16_t, &seq_int);
+
+    EXPECT_EQ(seq_int._size, 0);
+    EXPECT_EQ(seq_int._capacity, HMW_DEFAULT_CAPACITY);
+    EXPECT_STREQ(seq_int._type_name, "uint16_t");
+    EXPECT_EQ(seq_int._element_size, sizeof(uint16_t));
+    EXPECT_NE(seq_int._handle, nullptr);
+}
+
+TEST(test_hmw_sequence_init_with_cap, hmw_sequence) {
+    SEQUENCE(uint16_t) seq_int = {};
+    INIT_SEQUENCE_WITH_CAPACITY(uint16_t, &seq_int, 100);
+
+    EXPECT_EQ(seq_int._capacity, 100);
+}
+
+TEST(test_hmw_sequence_new, hmw_sequence) {
+    SEQUENCE_BASE * seq_int_ptr = NEW_SEQUENCE(uint16_t);
+
+    EXPECT_EQ(seq_int_ptr->_size, 0);
+    EXPECT_EQ(seq_int_ptr->_capacity, HMW_DEFAULT_CAPACITY);
+    EXPECT_STREQ(seq_int_ptr->_type_name, "uint16_t");
+    EXPECT_EQ(seq_int_ptr->_element_size, sizeof(uint16_t));
+    EXPECT_NE(seq_int_ptr->_handle, nullptr);
+}
+
+TEST(test_hmw_sequence_new_with_cap, hmw_sequence) {
+    SEQUENCE_BASE * seq_int_ptr = NEW_SEQUENCE_WITH_CAPACITY(uint16_t, 100);
+
+    EXPECT_EQ(seq_int_ptr->_capacity, 100);
+}
+
+TEST(test_hmw_sequence_copy, hmw_sequence) {
+    SEQUENCE(uint16_t) seq_int_src = {};
+    INIT_SEQUENCE(uint16_t, &seq_int_src);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int_src, 10);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int_src, 20);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int_src, 30);
+
+    SEQUENCE(uint16_t) seq_int_des = {};
+    INIT_SEQUENCE(uint16_t, &seq_int_des);
+
+    COPY_SEQUENCE(uint16_t, &seq_int_des, &seq_int_src);
+
+    EXPECT_EQ(seq_int_des._size, 3);
+    EXPECT_EQ(seq_int_des._capacity, HMW_DEFAULT_CAPACITY);
+    EXPECT_STREQ(seq_int_des._type_name, "uint16_t");
+    EXPECT_EQ(seq_int_des._element_size, sizeof(uint16_t));
+    EXPECT_NE(seq_int_des._handle, nullptr);
+}
+
+TEST(test_hmw_sequence_clear, hmw_sequence) {
+    SEQUENCE(uint16_t) seq_int = {};
+    INIT_SEQUENCE(uint16_t, &seq_int);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 10);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 20);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 30);
+
+    CLEAR_SEQUENCE(uint16_t, &seq_int);
+    
+    EXPECT_EQ(seq_int._size, 0);
+}
+
+TEST(test_hmw_sequence_delete, hmw_sequence) {
+    SEQUENCE(uint16_t) seq_int = {};
+    INIT_SEQUENCE(uint16_t, &seq_int);
+
+    DELETE_SEQUENCE(uint16_t, &seq_int);
+
+    EXPECT_EQ(seq_int, nullptr);
+}
+
+TEST(test_hmw_sequence_push_pop, hmw_sequence) {
+    SEQUENCE(uint16_t) seq_int = {};
+    INIT_SEQUENCE(uint16_t, &seq_int);
+    EXPECT_EQ(SIZE_SEQUENCE(uint16_t, &seq_int), 0);
+
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 10);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 20);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 30);
+    EXPECT_EQ(SIZE_SEQUENCE(uint16_t, &seq_int), 3);
+
+    POP_BACK_SEQUENCE(uint16_t, &seq_int);
+    POP_BACK_SEQUENCE(uint16_t, &seq_int);
+    POP_BACK_SEQUENCE(uint16_t, &seq_int);
+    EXPECT_EQ(SIZE_SEQUENCE(uint16_t, &seq_int), 0);
+}
+
+TEST(test_hmw_sequence_get_set, hmw_sequence) {
+    SEQUENCE(uint16_t) seq_int = {};
+    INIT_SEQUENCE(uint16_t, &seq_int);
+
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 10);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 20);
+    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 30);
+    EXPECT_EQ(SIZE_SEQUENCE(uint16_t, &seq_int), 3);
+    EXPECT_EQ(GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 0), 10);
+    EXPECT_EQ(GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 1), 20);
+    EXPECT_EQ(GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 2), 30);
+}

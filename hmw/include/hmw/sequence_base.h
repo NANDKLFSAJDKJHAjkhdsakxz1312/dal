@@ -49,17 +49,17 @@ struct SEQUENCE_BASE *new_sequence_base(
 #define NEW_SEQUENCE(Type) \
     NEW_SEQUENCE_WITH_CAPACITY(Type, HMW_DEFAULT_CAPACITY)
 
-#define COPY_SEQUENCE(Type, desc, source)                      \
-    {                                                          \
-        desc->_size = source->_size;                           \
-        desc->_capacity = source->_capacity;                   \
-        desc->_element_size = source->_element_size;           \
-        desc->_type_name = source->_type_name;                 \
-        free(desc->_handle);                                   \
-        desc->_handle =                                        \
-            malloc(source->_capacity * source->_element_size); \
-        memcpy(desc->_handle, source->_handle,                 \
-               source->_size * source->_element_size);         \
+#define COPY_SEQUENCE(Type, desc, source)                          \
+    {                                                              \
+        (desc)->_size = (source)->_size;                           \
+        (desc)->_capacity = (source)->_capacity;                   \
+        (desc)->_element_size = (source)->_element_size;           \
+        (desc)->_type_name = (source)->_type_name;                 \
+        free((desc)->_handle);                                     \
+        (desc)->_handle = (uint8_t *)                              \
+            malloc((source)->_capacity * (source)->_element_size); \
+        memcpy((desc)->_handle, (source)->_handle,                 \
+               (source)->_size * (source)->_element_size);         \
     }
 
 #define CLEAR_SEQUENCE(Type, sequence)                            \
@@ -94,7 +94,7 @@ struct SEQUENCE_BASE *new_sequence_base(
     {                                        \
         if ((sequence)->_size > 0)           \
         {                                    \
-            ((Type *)(sequence)->_handle)--; \
+            (sequence)->_size--;             \
         }                                    \
     }
 

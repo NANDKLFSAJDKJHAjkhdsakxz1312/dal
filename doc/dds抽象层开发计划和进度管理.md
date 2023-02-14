@@ -54,10 +54,11 @@
 
 1. 基于dds规格，将全量数据结构和api进行抽象，遗留部分见base_types.h的TODO
 2. example_Helloworld用例中，entity创建已编译通过
+3. seq已编码完成，已提交
 
 
 
-### 2023/2/8~2023/2/10
+### 2023/2/13~2023/2/17
 
 本周计划
 
@@ -69,10 +70,15 @@
 
 细节
 
-1. 各个Entity的Qos在c中如何表示默认值
+1. 各个Entity的Qos在c中如何表示默认值（已解决，用宏表示NULL）
 2. hmw_qos向fastdds_qos的转换（等待hmw中string表示完成后，再编码）
 3. hmw_listener向fastdds的listener的转换
 4. EntityQoS都是通过struct表示，
-   1. 字段为struct*：需要手动分配/释放内存
+   1. 字段为struct*：需要手动分配/释放内存，操作复杂
    2. 字段为struct：使用前 初始化为0；使用时，如何判断**是没用到某个QoSPolicy，还是QoS的值为0**
+      1. 加flag：判断某项qos是否设置。通过set_xxxQoS_enable使能此项设置
+
+
+
+本周已完成
 
