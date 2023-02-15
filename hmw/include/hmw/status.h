@@ -9,18 +9,18 @@ extern "C"
 {
 #endif
 
-typedef unsigned long hmw_statusmask_t;
-const hmw_statusmask_t ANY_STATUS = 0xffff;
+typedef unsigned long hmw_status_mask_t;
+#define HMW_ANY_STATUS (hmw_status_mask_t)(0xffff)
 
-typedef unsigned long SampleStateMask;
-const SampleStateMask ANY_SAMPLE_STATE = 0xffff;
+typedef unsigned long hmw_sample_state_mask_t;
+#define HMW_ANY_SAMPLE_STATE (hmw_sample_state_mask_t)(0xffff)
 
-typedef unsigned long ViewStateMask;
-const ViewStateMask ANY_VIEW_STATE = 0xffff;
+typedef unsigned long hmw_view_state_mask_t;
+#define HMW_ANY_VIEW_STATE (hmw_view_state_mask_t)(0xffff)
 
-typedef unsigned long InstanceStateMask;
-const InstanceStateMask ANY_INSTANCE_STATE = 0xffff;
-const InstanceStateMask NOT_ALIVE_INSTANCE_STATE = 0x006;
+typedef unsigned long hmw_instance_mask_t;
+#define HMW_ANY_INSTANCE_STATE (hmw_instance_mask_t)(0xffff)
+#define HMW_NOT_ALIVE_INSTANCE_STATE (hmw_instance_mask_t)(0x006)
 
 typedef struct InconsistentTopicStatus_t
 {

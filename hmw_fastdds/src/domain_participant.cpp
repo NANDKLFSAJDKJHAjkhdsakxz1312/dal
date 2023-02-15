@@ -24,11 +24,6 @@ hmw_qos_to_fastdds_qos_participant(
     hmw_domain_participant_qos_t * hqos,
     DomainParticipantQos * fqos)
 {
-    if (HMW_PARTICIPANT_QOS_DEFAULT == hqos) {
-        (*fqos) = PARTICIPANT_QOS_DEFAULT;
-        return RETCODE_OK;
-    }
-
     if (0l != SIZE_SEQUENCE(char, &hqos->user_data.value)) {
         std::vector<eprosima::fastrtps::rtps::octet> vec;
         // TODO
@@ -51,8 +46,8 @@ hmw_listener_to_fastdds_listener_participant(
 }
 
 static hmw_ret_t
-hmw_statusmask_to_fastdds_statusmask(
-    hmw_statusmask_t hmask,
+hmw_status_mask_to_fastdds_statusmask(
+    hmw_status_mask_t hmask,
     StatusMask * fmask
 )
 {
@@ -63,7 +58,7 @@ hmw_domain_participant_t * hmw_create_domain_participant(
     hmw_domain_id domain_id,
     hmw_domain_participant_qos_t * qos,
     hmw_domain_participant_listener_t * listener,
-    hmw_statusmask_t mask)
+    hmw_status_mask_t mask)
 {
     hmw_ret_t ret = RETCODE_OK;
     hmw_domain_participant_t * participant = hmw_domain_participant_allocate();
@@ -83,7 +78,7 @@ hmw_domain_participant_t * hmw_create_domain_participant(
     }
 
     StatusMask f_mask;
-    ret = hmw_statusmask_to_fastdds_statusmask(mask, &f_mask);
+    ret = hmw_status_mask_to_fastdds_statusmask(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -116,10 +111,6 @@ hmw_qos_to_fastdds_qos_publisher(
     hmw_publisher_qos_t * hqos,
     PublisherQos * fqos)
 {
-    if (HMW_PUBLISHER_QOS_DEFAULT == hqos) {
-        (*fqos) = PUBLISHER_QOS_DEFAULT;
-        return RETCODE_OK;
-    }
 
     // TODO
     return RETCODE_OK;
@@ -138,7 +129,7 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
     hmw_domain_participant_t * participant,
     hmw_publisher_qos_t * qos,
     hmw_publisher_listener_t * listener,
-    hmw_statusmask_t mask)
+    hmw_status_mask_t mask)
 {
     hmw_ret_t ret = RETCODE_OK;
     hmw_publisher_t * publisher = hmw_publisher_allocate();
@@ -158,7 +149,7 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
     }
 
     StatusMask f_mask;
-    ret = hmw_statusmask_to_fastdds_statusmask(mask, &f_mask);
+    ret = hmw_status_mask_to_fastdds_statusmask(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -192,10 +183,6 @@ hmw_qos_to_fastdds_qos_subscriber(
     hmw_subscriber_qos_t * hqos,
     SubscriberQos * fqos)
 {
-    if (HMW_SUBSCRIBER_QOS_DEFAULT == hqos) {
-        (*fqos) = SUBSCRIBER_QOS_DEFAULT;
-        return RETCODE_OK;
-    }
 
     // TODO
     return RETCODE_OK;
@@ -214,7 +201,7 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     hmw_domain_participant_t * participant,
     hmw_subscriber_qos_t * qos,
     hmw_subscriber_listener_t * listener,
-    hmw_statusmask_t mask)
+    hmw_status_mask_t mask)
 {
     hmw_ret_t ret = RETCODE_OK;
     hmw_subscriber_t * subscriber = hmw_subscriber_allocate();
@@ -234,7 +221,7 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     }
 
     StatusMask f_mask;
-    ret = hmw_statusmask_to_fastdds_statusmask(mask, &f_mask);
+    ret = hmw_status_mask_to_fastdds_statusmask(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }

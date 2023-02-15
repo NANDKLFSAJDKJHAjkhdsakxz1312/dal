@@ -22,7 +22,10 @@ typedef struct Time_s
 } Time_t;
 
 typedef uint8_t octet;
-typedef uint8_t boolean;
+typedef uint8_t BOOLEAN;
+
+#define TRUE (uint8_t)(1)
+#define FALSE (uint8_t)(0)
 
 #define HANDLE_TYPE_NATIVE long
 typedef HANDLE_TYPE_NATIVE InstanceHandle_t;

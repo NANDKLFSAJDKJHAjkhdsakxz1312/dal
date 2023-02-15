@@ -77,7 +77,7 @@ hmw_domain_participant_enable(hmw_domain_participant_t * entity);
 hmw_status_condition_t *
 hmw_domain_participant_get_statuscondition(hmw_domain_participant_t * entity);
 
-hmw_statusmask_t
+hmw_status_mask_t
 hmw_domain_participant_get_status_changes(hmw_domain_participant_t * entity);
 
 InstanceHandle_t
@@ -88,7 +88,7 @@ hmw_domain_participant_create_publisher(
     hmw_domain_participant_t * participant,
     hmw_publisher_qos_t * qos,
     hmw_publisher_listener_t * listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 
 hmw_ret_t
 hmw_domain_participant_delete_publisher(
@@ -100,7 +100,7 @@ hmw_domain_participant_create_subscriber(
     hmw_domain_participant_t * participant,
     hmw_subscriber_qos_t * qos,
     hmw_subscriber_listener_t * sub_listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 
 hmw_ret_t
 hmw_domain_participant_delete_subscriber(
@@ -117,7 +117,7 @@ hmw_domain_participant_create_topic(
     const char * type_name,
     hmw_topic_qos_t * qos,
     hmw_topic_listener_t * listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 
 hmw_ret_t
 hmw_domain_participant_delete_topic(
@@ -175,7 +175,7 @@ hmw_ret_t
 hmw_domain_participant_set_listener(
     hmw_domain_participant_t * participant,
     hmw_domain_participant_listener_t * listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 
 hmw_domain_participant_listener_t *
 hmw_domain_participant_get_listener(hmw_domain_participant_t * part);
@@ -258,7 +258,7 @@ hmw_domain_participant_get_discovered_topic_data(
     TopicBuiltinTopicData topic_data,
     InstanceHandle_t topic_handle);
 
-boolean hmw_domain_participant_contains_entity(
+BOOLEAN hmw_domain_participant_contains_entity(
     hmw_domain_participant_t * participant,
     InstanceHandle_t a_handle);
 
@@ -271,7 +271,7 @@ hmw_domain_participant_t * hmw_create_domain_participant(
     hmw_domain_id domain_id,
     hmw_domain_participant_qos_t * qos,
     hmw_domain_participant_listener_t * listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 
 hmw_ret_t
 hmw_delete_domain_participant(hmw_domain_participant_t * a_participant);

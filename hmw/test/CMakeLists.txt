@@ -6,7 +6,10 @@ add_executable(hmw_test_allocator
     test_allocator.cc)
 
 add_executable(hmw_test_sequence
-    test_sequence.cc)   
+    test_sequence.cc)
+
+add_executable(hmw_test_qos_policy
+    test_qos_policy.cc)
 
 target_link_libraries(hmw_test_allocator
     gtest
@@ -16,6 +19,13 @@ target_link_libraries(hmw_test_allocator
 )
 
 target_link_libraries(hmw_test_sequence
+    gtest
+    gtest_main
+    pthread
+    hmw
+)
+
+target_link_libraries(hmw_test_qos_policy
     gtest
     gtest_main
     pthread

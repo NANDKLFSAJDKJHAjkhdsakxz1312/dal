@@ -48,7 +48,7 @@ typedef struct hmw_datawriter_listener_s
 
 hmw_ret_t hmw_publisher_enable(hmw_publisher_t * pub);
 StatusCondition * hmw_publisher_get_statuscondition(hmw_publisher_t * pub);
-hmw_statusmask_t hmw_publisher_get_status_changes(hmw_publisher_t * pub);
+hmw_status_mask_t hmw_publisher_get_status_changes(hmw_publisher_t * pub);
 InstanceHandle_t hmw_publisher_get_instance_handle(hmw_publisher_t * pub);
 
 hmw_datawriter_t * hmw_publisher_create_datawriter(
@@ -56,7 +56,7 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
     hmw_topic_t * topic, 
     hmw_datawriter_qos_t * qos,
     hmw_datawriter_listener_t * listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 hmw_ret_t hmw_publisher_delete_datawriter(
     hmw_publisher_t * pub,
     hmw_datawriter_t * writer);
@@ -70,7 +70,7 @@ hmw_ret_t hmw_publisher_get_qos(hmw_publisher_t * pub, hmw_publisher_qos_t * qos
 hmw_ret_t hmw_publisher_set_listener(
     hmw_publisher_t * pub,
     hmw_publisher_listener_t listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 hmw_publisher_listener_t * hmw_publisher_get_listener(hmw_publisher_t * pub);
 hmw_ret_t hmw_publisher_suspend_publications(hmw_publisher_t * pub);
 hmw_ret_t hmw_publisher_resume_publications(hmw_publisher_t * pub);
@@ -94,7 +94,7 @@ hmw_ret_t hmw_publisher_copy_from_topic_qos(
 
 hmw_ret_t hmw_datawriter_enable(hmw_datawriter_t * writer);
 StatusCondition hmw_datawriter_get_statuscondition(hmw_datawriter_t * writer);
-hmw_statusmask_t hmw_datawriter_get_status_changes(hmw_datawriter_t * writer);
+hmw_status_mask_t hmw_datawriter_get_status_changes(hmw_datawriter_t * writer);
 InstanceHandle_t hmw_datawriter_get_instance_handle(hmw_datawriter_t * writer);
 InstanceHandle_t hmw_datawriter_register_instance(
     hmw_datawriter_t * writer,
@@ -146,7 +146,7 @@ hmw_ret_t hmw_datawriter_get_qos(
 hmw_ret_t hmw_datawriter_set_listener(
     hmw_datawriter_t * writer,
     hmw_datawriter_listener_t * listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 hmw_datawriter_listener_t * hmw_datawriter_get_listener(hmw_datawriter_t * writer);
 hmw_topic_t * hmw_datawriter_get_topic(hmw_datawriter_t * writer);
 hmw_publisher_t hmw_datawriter_get_publisher(hmw_datawriter_t * writer);

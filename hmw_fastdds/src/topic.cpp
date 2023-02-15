@@ -15,7 +15,7 @@ hmw_topic_t * hmw_domain_participant_create_topic(
     const char * type_name,
     hmw_topic_qos_t * qos,
     hmw_topic_listener_t * listener,
-    hmw_statusmask_t mask)
+    hmw_status_mask_t mask)
 {
     hmw_topic_t * topic = hmw_topic_allocate();
 

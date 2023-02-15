@@ -137,7 +137,7 @@ COMM_FUNCTION_ARG_4(hmw_create_domain_participant,
   hmw_domain_id,
   hmw_domain_participant_qos_t *,
   hmw_domain_participant_listener_t *,
-  hmw_statusmask_t,
+  hmw_status_mask_t,
   hmw_domain_participant_t *)
 
 COMM_FUNCTION_ARG_1(hmw_delete_domain_participant,
@@ -150,7 +150,7 @@ COMM_FUNCTION_ARG_6(hmw_domain_participant_create_topic,
   const char *,
   hmw_topic_qos_t *,
   hmw_topic_listener_t *,
-  hmw_statusmask_t,
+  hmw_status_mask_t,
   hmw_topic_t *)
 
 COMM_FUNCTION_ARG_2(hmw_domain_participant_delete_topic,
@@ -162,7 +162,7 @@ COMM_FUNCTION_ARG_4(hmw_domain_participant_create_publisher,
   hmw_domain_participant_t *,
   hmw_publisher_qos_t *,
   hmw_publisher_listener_t *,
-  hmw_statusmask_t,
+  hmw_status_mask_t,
   hmw_publisher_t *)
 
 COMM_FUNCTION_ARG_2(hmw_domain_participant_delete_publisher,
@@ -174,7 +174,7 @@ COMM_FUNCTION_ARG_4(hmw_domain_participant_create_subscriber,
   hmw_domain_participant_t *,
   hmw_subscriber_qos_t *,
   hmw_subscriber_listener_t *,
-  hmw_statusmask_t,
+  hmw_status_mask_t,
   hmw_subscriber_t *)
 
 COMM_FUNCTION_ARG_2(hmw_domain_participant_delete_subscriber,
@@ -187,7 +187,7 @@ COMM_FUNCTION_ARG_5(hmw_publisher_create_datawriter,
   hmw_topic_t *,
   hmw_datawriter_qos_t *,
   hmw_datawriter_listener_t *,
-  hmw_statusmask_t,
+  hmw_status_mask_t,
   hmw_datawriter_t *)
 
 COMM_FUNCTION_ARG_2(hmw_publisher_delete_datawriter,
@@ -200,7 +200,7 @@ COMM_FUNCTION_ARG_5(hmw_subscriber_create_datareader,
   hmw_topic_description_t *,
   hmw_datareader_qos_t *,
   hmw_datareader_listener_t *,
-  hmw_statusmask_t,
+  hmw_status_mask_t,
   hmw_datareader_t *)
 
 COMM_FUNCTION_ARG_2(hmw_subscriber_delete_datareader,

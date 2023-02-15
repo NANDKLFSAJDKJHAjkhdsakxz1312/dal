@@ -64,7 +64,7 @@ hmw_datareader_t * hmw_subscriber_create_datareader(
     hmw_topic_description_t * topic_desc,
     hmw_datareader_qos_t * qos,
     hmw_datareader_listener_t * listener,
-    hmw_statusmask_t mask)
+    hmw_status_mask_t mask)
 {
     hmw_datareader_t * datareader = hmw_datareader_allocate();
     datareader->handle_ = ((Subscriber *)(sub->handle_))->create_datareader(

@@ -77,6 +77,7 @@
    1. 字段为struct*：需要手动分配/释放内存，操作复杂
    2. 字段为struct：使用前 初始化为0；使用时，如何判断**是没用到某个QoSPolicy，还是QoS的值为0**
       1. 加flag：判断某项qos是否设置。通过set_xxxQoS_enable使能此项设置
+5. qos默认策略目前通过create_xxx_qos中写死，考虑使用表驱动或文件加载？
 
 
 

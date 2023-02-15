@@ -8,6 +8,11 @@ extern "C"
 {
 #endif
 
+#define HMW_LENGTH_UNLIMITED (-1)
+static const long HMW_INFINITE_SECONDS = 0x7fffffff;
+static const unsigned long HMW_INFINITE_NANOSECONDS = 0xffffffff;
+
+
 enum QosPolicyId_t
 {
     INVALID_QOS_POLICY_ID                   = 0,    //< Does not refer to any valid QosPolicy
@@ -76,8 +81,8 @@ typedef enum PresentationQosPolicyAccessScopeKind {
 
 typedef struct PresentationQosPolicy {
     PresentationQosPolicyAccessScopeKind access_scope;
-    boolean coherent_access;
-    boolean ordered_access;
+    BOOLEAN coherent_access;
+    BOOLEAN ordered_access;
 } PresentationQosPolicy;
 
 typedef struct DeadlineQosPolicy {
@@ -117,7 +122,7 @@ typedef struct TimeBasedFilterQosPolicy {
 } TimeBasedFilterQosPolicy;
 
 typedef struct PartitionQosPolicy {
-    STRING name;
+    STRINGSeq name;
 } PartitionQosPolicy;
 
 typedef enum ReliabilityQosPolicyKind {
@@ -156,11 +161,11 @@ typedef struct ResourceLimitsQosPolicy {
 } ResourceLimitsQosPolicy;
 
 typedef struct EntityFactoryQosPolicy {
-    boolean autoenable_created_entities;
+    BOOLEAN autoenable_created_entities;
 } EntityFactoryQosPolicy;
 
 typedef struct WriterDataLifecycleQosPolicy {
-    boolean autodispose_unregistered_instances;
+    BOOLEAN autodispose_unregistered_instances;
 } WriterDataLifecycleQosPolicy;
 
 typedef struct ReaderDataLifecycleQosPolicy {
@@ -256,11 +261,32 @@ typedef struct hmw_subscriber_qos_t
     EntityFactoryQosPolicy entity_factory;
 } hmw_subscriber_qos_t;
 
-#define HMW_PARTICIPANT_QOS_DEFAULT ((hmw_domain_participant_qos_t *)NULL)
-#define HMW_PUBLISHER_QOS_DEFAULT ((hmw_publisher_qos_t *)NULL)
-#define HMW_SUBSCRIBER_QOS_DEFAULT ((hmw_subscriber_qos_t *)NULL)
-#define HMW_DATAWRITER_QOS_DEFAULT ((hmw_datawriter_qos_t *)NULL)
-#define HMW_DATAREADER_QOS_DEFAULT ((hmw_datareader_qos_t *)NULL)
+
+hmw_domain_participant_qos_t * create_default_participant_qos();
+void delete_participant_qos(hmw_domain_participant_qos_t * qos);
+
+hmw_topic_qos_t * create_default_topic_qos();
+void delete_topic_qos(hmw_topic_qos_t * qos);
+
+hmw_publisher_qos_t * create_default_publisher_qos();
+void delete_publisher_qos(hmw_publisher_qos_t * qos);
+
+hmw_subscriber_qos_t * create_default_subscriber_qos();
+void delete_subscriber_qos(hmw_subscriber_qos_t * qos);
+
+hmw_datawriter_qos_t * create_default_datawriter_qos();
+void delete_datawriter_qos(hmw_datawriter_qos_t * qos);
+
+hmw_datareader_qos_t * create_default_datareader_qos();
+void delete_datareader_qos(hmw_datareader_qos_t * qos);
+
+#define HMW_PARTICIPANT_QOS_DEFAULT (hmw_domain_participant_qos_t *)NULL
+#define HMW_TOPIC_QOS_DEFAULT (hmw_topic_qos_t *)NULL
+#define HMW_PUBLISHER_QOS_DEFAULT (hmw_publisher_qos_t *)NULL
+#define HMW_SUBSCRIBER_QOS_DEFAULT (hmw_subscriber_qos_t *)NULL
+#define HMW_DATAWRITER_QOS_DEFAULT (hmw_datawriter_qos_t *)NULL
+#define HMW_DATAREADER_QOS_DEFAULT (hmw_datareader_qos_t *)NULL
+
 
 #ifdef __cplusplus
 }

@@ -16,26 +16,26 @@ typedef struct hmw_guard_condition_s {
 
 hmw_ret_t hmw_guard_condition_set_trigger_value(
     hmw_guard_condition_t * gc,
-    boolean value);
+    BOOLEAN value);
 
 // STATUS CONDITION
 typedef struct hmw_status_condition_s {
     void * handle_;
 } hmw_status_condition_t;
 
-hmw_statusmask_t hmw_status_condition_get_enabled_statuses(hmw_status_condition_t * sc);
+hmw_status_mask_t hmw_status_condition_get_enabled_statuses(hmw_status_condition_t * sc);
 hmw_ret_t hmw_status_condition_set_enabled_statuses(
     hmw_status_condition_t * sc,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 
 // READ CONDITION
 typedef struct hmw_read_condition_s {
     void * handle_;
 } hmw_read_condition_t;
 
-SampleStateMask hmw_read_condition_get_sample_state_mask(hmw_read_condition_t * rc);
-ViewStateMask hmw_read_condition_get_view_state_mask(hmw_read_condition_t * rc);
-InstanceStateMask hmw_read_condition_get_instance_state_mask(hmw_read_condition_t * rc);
+hmw_sample_state_mask_t hmw_read_condition_get_sample_state_mask(hmw_read_condition_t * rc);
+hmw_view_state_mask_t hmw_read_condition_get_view_state_mask(hmw_read_condition_t * rc);
+hmw_instance_mask_t hmw_read_condition_get_instance_state_mask(hmw_read_condition_t * rc);
 hmw_datareader_t * hmw_read_condition_get_datareader(hmw_read_condition_t * rc);
 
 typedef struct hmw_query_condition_s {

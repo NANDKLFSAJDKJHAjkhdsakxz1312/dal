@@ -73,7 +73,7 @@ TEST(test_hmw_sequence_delete, hmw_sequence) {
 
     DELETE_SEQUENCE(uint16_t, &seq_int);
 
-    EXPECT_EQ(seq_int, nullptr);
+    EXPECT_EQ(&seq_int, nullptr);
 }
 
 TEST(test_hmw_sequence_push_pop, hmw_sequence) {

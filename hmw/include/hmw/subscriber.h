@@ -57,7 +57,7 @@ typedef struct hmw_datareader_listener_s
 
 hmw_ret_t hmw_subscriber_enable(hmw_subscriber_t * sub);
 StatusCondition hmw_subscriber_get_statuscondition(hmw_subscriber_t * sub);
-hmw_statusmask_t hmw_subscriber_get_status_changes(hmw_subscriber_t * sub);
+hmw_status_mask_t hmw_subscriber_get_status_changes(hmw_subscriber_t * sub);
 InstanceHandle_t hmw_subscriber_get_instance_handle(hmw_subscriber_t * sub);
 
 hmw_datareader_t * hmw_subscriber_create_datareader(
@@ -65,7 +65,7 @@ hmw_datareader_t * hmw_subscriber_create_datareader(
     hmw_topic_description_t * topic,
     hmw_datareader_qos_t * qos,
     hmw_datareader_listener_t * listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 hmw_ret_t hmw_subscriber_delete_datareader(
     hmw_subscriber_t * sub,
     hmw_datareader_t * datareader);
@@ -76,9 +76,9 @@ hmw_datareader_t * hmw_subscriber_lookup_datareader(
 hmw_ret_t hmw_subscriber_get_datareaders(
     hmw_subscriber_t * sub,
     DataReaderSeq * readers,
-    SampleStateMask sample_states,
-    ViewStateMask view_states,
-    InstanceStateMask instance_states);
+    hmw_sample_state_mask_t sample_states,
+    hmw_view_state_mask_t view_states,
+    hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_subscriber_notify_datareaders(hmw_subscriber_t * sub);
 hmw_ret_t hmw_subscriber_set_qos(
     hmw_subscriber_t * sub,
@@ -89,7 +89,7 @@ hmw_ret_t hmw_subscriber_get_qos(
 hmw_ret_t hmw_subscriber_set_listener(
     hmw_subscriber_t * sub,
     hmw_subscriber_listener_t * listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 hmw_subscriber_listener_t * hmw_subscriber_get_listener(hmw_subscriber_t * sub);
 hmw_ret_t hmw_subscriber_begin_access(hmw_subscriber_t * sub);
 hmw_ret_t hmw_subscriber_end_access(hmw_subscriber_t * sub);
@@ -107,23 +107,23 @@ hmw_ret_t hmw_subscriber_copy_from_topic_qos(
 
 hmw_ret_t hmw_datareader_enable(hmw_datareader_t * reader);
 StatusCondition hmw_datareader_get_statuscondition(hmw_datareader_t * reader);
-hmw_statusmask_t hmw_datareader_get_status_changes(hmw_datareader_t * reader);
+hmw_status_mask_t hmw_datareader_get_status_changes(hmw_datareader_t * reader);
 InstanceHandle_t hmw_datareader_get_instance_handle(hmw_datareader_t * reader);
 hmw_ret_t hmw_datareader_read(
     hmw_datareader_t * reader,
     DataSeq * datas,
     SampleInfoSeq * sample_infos,
     long max_samples,
-    SampleStateMask sample_states,
-    ViewStateMask view_states,
-    InstanceStateMask instance_states);
+    hmw_sample_state_mask_t sample_states,
+    hmw_view_state_mask_t view_states,
+    hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_take(hmw_datareader_t * reader,
     DataSeq datas,
     SampleInfoSeq * sample_infos,
     long max_samples,
-    SampleStateMask sample_states,
-    ViewStateMask view_states,
-    InstanceStateMask instance_states);
+    hmw_sample_state_mask_t sample_states,
+    hmw_view_state_mask_t view_states,
+    hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_read_w_condition(
     hmw_datareader_t * reader,
     DataSeq datas,
@@ -149,33 +149,33 @@ hmw_ret_t hmw_datareader_read_instance(hmw_datareader_t * reader,
     SampleInfoSeq * sample_infos,
     long max_samples,
     InstanceHandle_t a_handle,
-    SampleStateMask sample_states,
-    ViewStateMask view_states,
-    InstanceStateMask instance_states);
+    hmw_sample_state_mask_t sample_states,
+    hmw_view_state_mask_t view_states,
+    hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_take_instance(hmw_datareader_t * reader,
     DataSeq datas,
     SampleInfoSeq * sample_infos,
     long max_samples,
     InstanceHandle_t a_handle,
-    SampleStateMask sample_states,
-    ViewStateMask view_states,
-    InstanceStateMask instance_states);
+    hmw_sample_state_mask_t sample_states,
+    hmw_view_state_mask_t view_states,
+    hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_read_next_instance(hmw_datareader_t * reader,
     DataSeq datas,
     SampleInfoSeq * sample_infos,
     long max_samples,
     InstanceHandle_t previous_handle,
-    SampleStateMask sample_states,
-    ViewStateMask view_states,
-    InstanceStateMask instance_states);
+    hmw_sample_state_mask_t sample_states,
+    hmw_view_state_mask_t view_states,
+    hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_take_next_instance(hmw_datareader_t * reader,
     DataSeq datas,
     SampleInfoSeq * sample_infos,
     long max_samples,
     InstanceHandle_t previous_handle,
-    SampleStateMask sample_states,
-    ViewStateMask view_states,
-    InstanceStateMask instance_states);
+    hmw_sample_state_mask_t sample_states,
+    hmw_view_state_mask_t view_states,
+    hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_read_next_instance_w_condition(hmw_datareader_t * reader,
     DataSeq datas,
     SampleInfoSeq * sample_infos,
@@ -197,13 +197,13 @@ hmw_ret_t hmw_datareader_get_key_value(hmw_datareader_t * reader,
 InstanceHandle_t hmw_datareader_lookup_instance(hmw_datareader_t * reader,
     Data instance_data);
 ReadCondition * hmw_datareader_create_readcondition(hmw_datareader_t * reader,
-    SampleStateMask sample_states,
-    ViewStateMask view_states,
-    InstanceStateMask instance_states);
+    hmw_sample_state_mask_t sample_states,
+    hmw_view_state_mask_t view_states,
+    hmw_instance_mask_t instance_states);
 QueryCondition * hmw_datareader_create_querycondition(hmw_datareader_t * reader,
-    SampleStateMask sample_states,
-    ViewStateMask view_states,
-    InstanceStateMask instance_states,
+    hmw_sample_state_mask_t sample_states,
+    hmw_view_state_mask_t view_states,
+    hmw_instance_mask_t instance_states,
     const char * query_expression,
     STRINGSeq query_parameters);
 hmw_ret_t hmw_datareader_delete_readcondition(hmw_datareader_t * reader,
@@ -218,7 +218,7 @@ hmw_ret_t hmw_datareader_get_qos(
 hmw_ret_t hmw_datareader_set_listener(
     hmw_datareader_t * reader,
     hmw_datareader_listener_t * listener,
-    hmw_statusmask_t mask);
+    hmw_status_mask_t mask);
 hmw_datareader_listener_t * hmw_datareader_get_listener(hmw_datareader_t * reader);
 hmw_topic_description_t * hmw_datareader_get_topicdescription(hmw_datareader_t * reader);
 hmw_subscriber_t * hmw_datareader_get_subscriber(hmw_datareader_t * reader);

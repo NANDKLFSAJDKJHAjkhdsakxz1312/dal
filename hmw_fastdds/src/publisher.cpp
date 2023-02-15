@@ -55,7 +55,7 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
     hmw_topic_t * topic, 
     hmw_datawriter_qos_t * qos,
     hmw_datawriter_listener_t * listener,
-    hmw_statusmask_t mask)
+    hmw_status_mask_t mask)
 {
     hmw_datawriter_t * datawriter = hmw_datawriter_allocate();
     datawriter->handle_ = ((Publisher *)(pub->handle_))->create_datawriter(
