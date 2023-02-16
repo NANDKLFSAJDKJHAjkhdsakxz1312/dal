@@ -18,21 +18,26 @@ using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::types;
 
 // PARTICIPANT
-// TODO
 static hmw_ret_t 
 hmw_qos_to_fastdds_qos_participant(
     hmw_domain_participant_qos_t * hqos,
     DomainParticipantQos * fqos)
 {
-    if (0l != SIZE_SEQUENCE(char, &hqos->user_data.value)) {
+    if (hqos == HMW_PARTICIPANT_QOS_DEFAULT) {
+        (*fqos) = PARTICIPANT_QOS_DEFAULT;
+        return RETCODE_OK;
+    }
+
+    int seq_size = SIZE_SEQUENCE(octet, &hqos->user_data.value);
+    if (0l != seq_size) {
         std::vector<eprosima::fastrtps::rtps::octet> vec;
-        // TODO
-        // put all hqos.user_data's oct to vec
-        fqos->user_data(vec);
+        for (int i = 0; i < seq_size; i++) {
+            vec.push_back(GET_ELEMENT_SEQUENCE(octet, &hqos->user_data.value, i));
+        }
+        fqos->user_data().data_vec(vec);
     }
 
     fqos->entity_factory(hqos->entity_factory.autoenable_created_entities);
-
     return RETCODE_OK;
 }
 
@@ -51,6 +56,7 @@ hmw_status_mask_to_fastdds_statusmask(
     StatusMask * fmask
 )
 {
+    (*fmask) = hmask;
     return RETCODE_OK;
 }
 
@@ -111,8 +117,37 @@ hmw_qos_to_fastdds_qos_publisher(
     hmw_publisher_qos_t * hqos,
     PublisherQos * fqos)
 {
+    if (hqos == HMW_PUBLISHER_QOS_DEFAULT) {
+        (*fqos) = PUBLISHER_QOS_DEFAULT;
+        return RETCODE_OK;
+    }
 
-    // TODO
+    switch (fqos->presentation().access_scope) {
+        default:
+        case HMW_INSTANCE_PRESENTATION_QOS:
+            fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS; break;
+        case HMW_TOPIC_PRESENTATION_QOS:
+            fqos->presentation().access_scope = TOPIC_PRESENTATION_QOS; break;
+        case HMW_GROUP_PRESENTATION_QOS:
+            fqos->presentation().access_scope = GROUP_PRESENTATION_QOS; break;
+    }
+    fqos->presentation().coherent_access = hqos->presentation.coherent_access;
+    fqos->presentation().ordered_access = hqos->presentation.ordered_access;
+
+    // TODO hmw_partition_qos_policy_t
+
+    int seq_size = SIZE_SEQUENCE(octet, &hqos->group_data.value);
+    if (0l != seq_size) {
+        std::vector<eprosima::fastrtps::rtps::octet> vec;
+        for (int i = 0; i < seq_size; i++) {
+            vec.push_back(GET_ELEMENT_SEQUENCE(octet, &hqos->group_data.value, i));
+        }
+        fqos->group_data().data_vec(vec);
+    }
+
+    fqos->entity_factory().autoenable_created_entities =
+        hqos->entity_factory.autoenable_created_entities;
+
     return RETCODE_OK;
 }
 
@@ -183,8 +218,37 @@ hmw_qos_to_fastdds_qos_subscriber(
     hmw_subscriber_qos_t * hqos,
     SubscriberQos * fqos)
 {
+    if (hqos == HMW_SUBSCRIBER_QOS_DEFAULT) {
+        (*fqos) = SUBSCRIBER_QOS_DEFAULT;
+        return RETCODE_OK;
+    }
 
-    // TODO
+    switch (fqos->presentation().access_scope) {
+        default:
+        case HMW_INSTANCE_PRESENTATION_QOS:
+            fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS; break;
+        case HMW_TOPIC_PRESENTATION_QOS:
+            fqos->presentation().access_scope = TOPIC_PRESENTATION_QOS; break;
+        case HMW_GROUP_PRESENTATION_QOS:
+            fqos->presentation().access_scope = GROUP_PRESENTATION_QOS; break;
+    }
+    fqos->presentation().coherent_access = hqos->presentation.coherent_access;
+    fqos->presentation().ordered_access = hqos->presentation.ordered_access;
+
+    // TODO hmw_partition_qos_policy_t
+
+    int seq_size = SIZE_SEQUENCE(octet, &hqos->group_data.value);
+    if (0l != seq_size) {
+        std::vector<eprosima::fastrtps::rtps::octet> vec;
+        for (int i = 0; i < seq_size; i++) {
+            vec.push_back(GET_ELEMENT_SEQUENCE(octet, &hqos->group_data.value, i));
+        }
+        fqos->group_data().data_vec(vec);
+    }
+
+    fqos->entity_factory().autoenable_created_entities =
+        hqos->entity_factory.autoenable_created_entities;
+
     return RETCODE_OK;
 }
 

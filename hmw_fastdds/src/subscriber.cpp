@@ -13,6 +13,110 @@
 using namespace eprosima::fastdds::dds;
 
 // DATAREADER
+static hmw_ret_t 
+hmw_qos_to_fastdds_qos_datareader(
+    hmw_datareader_qos_t * hqos,
+    DataReaderQos * fqos)
+{
+    if (hqos == HMW_DATAREADER_QOS_DEFAULT) {
+        (*fqos) = DATAREADER_QOS_DEFAULT;
+        return RETCODE_OK;
+    }
+
+    switch (hqos->durability.kind) {
+        default:
+        case HMW_VOLATILE_DURABILITY_QOS:
+            fqos->durability().kind = VOLATILE_DURABILITY_QOS; break;
+        case HMW_TRANSIENT_LOCAL_DURABILITY_QOS:
+            fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS; break;
+        case HMW_TRANSIENT_DURABILITY_QOS:
+            fqos->durability().kind = TRANSIENT_DURABILITY_QOS; break;
+        case HMW_PERSISTENT_DURABILITY_QOS:
+            fqos->durability().kind = PERSISTENT_DURABILITY_QOS; break;
+    }
+
+    fqos->deadline().period.seconds = hqos->deadline.period.sec;
+    fqos->deadline().period.nanosec = hqos->deadline.period.nanosec;
+
+    fqos->latency_budget().duration.seconds = hqos->latency_budget.duration.sec;
+    fqos->latency_budget().duration.nanosec = hqos->latency_budget.duration.nanosec;
+
+    switch (hqos->liveliness.kind) {
+        default:
+        case HMW_AUTOMATIC_LIVELINESS_QOS:
+            fqos->liveliness().kind = AUTOMATIC_LIVELINESS_QOS; break;
+        case HMW_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS:
+            fqos->liveliness().kind = MANUAL_BY_PARTICIPANT_LIVELINESS_QOS; break;
+        case HMW_MANUAL_BY_TOPIC_LIVELINESS_QOS:
+            fqos->liveliness().kind = MANUAL_BY_TOPIC_LIVELINESS_QOS; break;
+    }
+    fqos->liveliness().lease_duration.seconds = hqos->liveliness.lease_duration.sec;
+    fqos->liveliness().lease_duration.nanosec = hqos->liveliness.lease_duration.nanosec;
+    
+    switch (hqos->reliability.kind) {
+        default:
+        case HMW_BEST_EFFORT_RELIABILITY_QOS:
+            fqos->reliability().kind = BEST_EFFORT_RELIABILITY_QOS; break;
+        case HMW_RELIABLE_RELIABILITY_QOS:
+            fqos->reliability().kind = RELIABLE_RELIABILITY_QOS; break;
+    }
+    fqos->reliability().max_blocking_time.seconds = hqos->reliability.max_blocking_time.sec;
+    fqos->reliability().max_blocking_time.nanosec = hqos->reliability.max_blocking_time.nanosec;
+
+    switch (hqos->destination_order.kind) {
+        default:
+        case HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
+            fqos->destination_order().kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS; break;
+        case HMW_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS:
+            fqos->destination_order().kind = BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS; break;
+    }
+    
+    switch (hqos->history.kind) {
+        default:
+        case HMW_KEEP_LAST_HISTORY_QOS:
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+        case HMW_KEEP_ALL_HISTORY_QOS:
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+    }
+    fqos->history().depth = hqos->history.depth;
+
+    fqos->resource_limits().max_samples = hqos->resource_limits.max_samples;
+    fqos->resource_limits().max_instances = hqos->resource_limits.max_instances;
+    fqos->resource_limits().max_samples_per_instance =
+        hqos->resource_limits.max_samples_per_instance;
+
+    int seq_size = SIZE_SEQUENCE(octet, &hqos->user_data.value);
+    if (0l != seq_size) {
+        std::vector<eprosima::fastrtps::rtps::octet> vec;
+        for (int i = 0; i < seq_size; i++) {
+            vec.push_back(GET_ELEMENT_SEQUENCE(octet, &hqos->user_data.value, i));
+        }
+        fqos->user_data().data_vec(vec);
+    }
+
+    switch (hqos->ownership.kind) {
+        default:
+        case HMW_SHARED_OWNERSHIP_QOS: fqos->ownership().kind = SHARED_OWNERSHIP_QOS; break;
+        case HMW_EXCLUSIVE_OWNERSHIP_QOS: fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS; break;
+    }
+    
+    fqos->time_based_filter().minimum_separation.seconds =
+        hqos->time_based_filter.minimum_separation.sec;
+    fqos->time_based_filter().minimum_separation.nanosec =
+        hqos->time_based_filter.minimum_separation.nanosec;
+
+    fqos->reader_data_lifecycle().autopurge_no_writer_samples_delay.seconds =
+        hqos->reader_data_lifecycle.autopurge_nowriter_samples_delay.sec;
+    fqos->reader_data_lifecycle().autopurge_no_writer_samples_delay.nanosec =
+        hqos->reader_data_lifecycle.autopurge_nowriter_samples_delay.nanosec;
+    fqos->reader_data_lifecycle().autopurge_disposed_samples_delay.seconds =
+        hqos->reader_data_lifecycle.autopurge_disposed_samples_delay.sec;
+    fqos->reader_data_lifecycle().autopurge_disposed_samples_delay.nanosec =
+        hqos->reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec;
+
+    return RETCODE_OK;
+}
+
 class SubListener : public DataReaderListener
 {
 public:

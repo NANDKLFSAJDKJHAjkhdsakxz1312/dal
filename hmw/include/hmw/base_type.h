@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stddef.h>
 
+#include "sequence_base.h"
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -32,9 +34,6 @@ typedef HANDLE_TYPE_NATIVE InstanceHandle_t;
 
 #define DOMAINID_TYPE_NATIVE long
 typedef DOMAINID_TYPE_NATIVE hmw_domain_id;
-
-// #define NULL ((void *)0)
-#include "sequence_base.h"
 
 #define STRING SEQUENCE(char)
 // TODO

@@ -28,10 +28,10 @@ hmw_topic_qos_t * create_default_topic_qos()
 {
     hmw_topic_qos_t * qos = hmw_topic_qos_allocate();
     INIT_SEQUENCE(octet, &(qos->topic_data.value));
-    qos->durability.kind = VOLATILE_DURABILITY_QOS;
+    qos->durability.kind = HMW_VOLATILE_DURABILITY_QOS;
 
     qos->durability_service.service_cleanup_delay = duration_zero;
-    qos->durability_service.history_kind = KEEP_LAST_HISTORY_QOS;
+    qos->durability_service.history_kind = HMW_KEEP_LAST_HISTORY_QOS;
     qos->durability_service.history_depth = 1;
     qos->durability_service.max_samples = HMW_LENGTH_UNLIMITED;
     qos->durability_service.max_instances = HMW_LENGTH_UNLIMITED;
@@ -40,14 +40,14 @@ hmw_topic_qos_t * create_default_topic_qos()
     qos->deadline.period = duration_infinite;
     qos->latency_budget.duration = duration_zero;
     
-    qos->liveliness.kind = AUTOMATIC_LIVELINESS_QOS;
+    qos->liveliness.kind = HMW_AUTOMATIC_LIVELINESS_QOS;
     qos->liveliness.lease_duration = duration_infinite;
 
-    qos->reliability.kind = BEST_EFFORT_RELIABILITY_QOS;
+    qos->reliability.kind = HMW_BEST_EFFORT_RELIABILITY_QOS;
     qos->reliability.max_blocking_time = duration_100ms;
-    qos->destination_order.kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
+    qos->destination_order.kind = HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
 
-    qos->history.kind = KEEP_LAST_HISTORY_QOS;
+    qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
     qos->history.depth = 1;
 
     qos->resource_limits.max_samples = 5000;
@@ -56,7 +56,7 @@ hmw_topic_qos_t * create_default_topic_qos()
 
     qos->transport_priority.value = 0;
     qos->lifespan.duration = duration_infinite;
-    qos->ownership.kind = SHARED_OWNERSHIP_QOS;
+    qos->ownership.kind = HMW_SHARED_OWNERSHIP_QOS;
 
     return qos;
 }
@@ -72,7 +72,7 @@ void delete_topic_qos(hmw_topic_qos_t * qos)
 hmw_publisher_qos_t * create_default_publisher_qos()
 {
     hmw_publisher_qos_t * qos = hmw_publisher_qos_allocate();
-    qos->presentation.access_scope = INSTANCE_PRESENTATION_QOS;
+    qos->presentation.access_scope = HMW_INSTANCE_PRESENTATION_QOS;
     qos->presentation.coherent_access = FALSE;
     qos->presentation.ordered_access = FALSE;
 
@@ -94,7 +94,7 @@ void delete_publisher_qos(hmw_publisher_qos_t * qos)
 hmw_subscriber_qos_t * create_default_subscriber_qos()
 {
     hmw_subscriber_qos_t * qos = hmw_subscriber_qos_allocate();
-    qos->presentation.access_scope = INSTANCE_PRESENTATION_QOS;
+    qos->presentation.access_scope = HMW_INSTANCE_PRESENTATION_QOS;
     qos->presentation.coherent_access = FALSE;
     qos->presentation.ordered_access = FALSE;
 
@@ -116,10 +116,10 @@ void delete_subscriber_qos(hmw_subscriber_qos_t * qos)
 hmw_datawriter_qos_t * create_default_datawriter_qos()
 {
     hmw_datawriter_qos_t * qos = hmw_datawriter_qos_allocate();
-    qos->durability.kind = TRANSIENT_LOCAL_DURABILITY_QOS;
+    qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
 
     qos->durability_service.service_cleanup_delay = duration_zero;
-    qos->durability_service.history_kind = KEEP_LAST_HISTORY_QOS;
+    qos->durability_service.history_kind = HMW_KEEP_LAST_HISTORY_QOS;
     qos->durability_service.history_depth = 1;
     qos->durability_service.max_samples = HMW_LENGTH_UNLIMITED;
     qos->durability_service.max_instances = HMW_LENGTH_UNLIMITED;
@@ -128,15 +128,15 @@ hmw_datawriter_qos_t * create_default_datawriter_qos()
     qos->deadline.period = duration_infinite;
     qos->latency_budget.duration = duration_zero;
 
-    qos->liveliness.kind = AUTOMATIC_LIVELINESS_QOS;
+    qos->liveliness.kind = HMW_AUTOMATIC_LIVELINESS_QOS;
     qos->liveliness.lease_duration = duration_infinite;
 
-    qos->reliability.kind = RELIABLE_RELIABILITY_QOS;
+    qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
     qos->reliability.max_blocking_time = duration_100ms;
 
-    qos->destination_order.kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
+    qos->destination_order.kind = HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
 
-    qos->history.kind = KEEP_LAST_HISTORY_QOS;
+    qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
     qos->history.depth = 1;
 
     qos->resource_limits.max_samples = 5000;
@@ -149,7 +149,7 @@ hmw_datawriter_qos_t * create_default_datawriter_qos()
 
     INIT_SEQUENCE(octet, &(qos->user_data.value));
 
-    qos->ownership.kind = SHARED_OWNERSHIP_QOS;
+    qos->ownership.kind = HMW_SHARED_OWNERSHIP_QOS;
 
     qos->ownership_strength.value = 0;
 
@@ -169,19 +169,19 @@ void delete_datawriter_qos(hmw_datawriter_qos_t * qos)
 hmw_datareader_qos_t * create_default_datareader_qos()
 {
     hmw_datareader_qos_t * qos = hmw_datareader_qos_allocate();
-    qos->durability.kind = VOLATILE_DURABILITY_QOS;
+    qos->durability.kind = HMW_VOLATILE_DURABILITY_QOS;
     qos->deadline.period = duration_infinite;
     qos->latency_budget.duration = duration_zero;
 
-    qos->liveliness.kind = AUTOMATIC_LIVELINESS_QOS;
+    qos->liveliness.kind = HMW_AUTOMATIC_LIVELINESS_QOS;
     qos->liveliness.lease_duration = duration_infinite;
 
-    qos->reliability.kind = BEST_EFFORT_RELIABILITY_QOS;
+    qos->reliability.kind = HMW_BEST_EFFORT_RELIABILITY_QOS;
     qos->reliability.max_blocking_time = duration_100ms;
 
-    qos->destination_order.kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
+    qos->destination_order.kind = HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
 
-    qos->history.kind = KEEP_LAST_HISTORY_QOS;
+    qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
     qos->history.depth = 1;
 
     qos->resource_limits.max_samples = 5000;
@@ -190,7 +190,7 @@ hmw_datareader_qos_t * create_default_datareader_qos()
 
     INIT_SEQUENCE(octet, &(qos->user_data.value));
 
-    qos->ownership.kind = SHARED_OWNERSHIP_QOS;
+    qos->ownership.kind = HMW_SHARED_OWNERSHIP_QOS;
 
     qos->time_based_filter.minimum_separation = duration_zero;
     

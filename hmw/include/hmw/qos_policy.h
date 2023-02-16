@@ -18,247 +18,247 @@ enum QosPolicyId_t
     INVALID_QOS_POLICY_ID                   = 0,    //< Does not refer to any valid QosPolicy
 
     // Standard QosPolicies
-    USERDATA_QOS_POLICY_ID                  = 1,    //< UserDataQosPolicy
-    DURABILITY_QOS_POLICY_ID                = 2,    //< DurabilityQosPolicy
-    PRESENTATION_QOS_POLICY_ID              = 3,    //< PresentationQosPolicy
-    DEADLINE_QOS_POLICY_ID                  = 4,    //< DeadlineQosPolicy
-    LATENCYBUDGET_QOS_POLICY_ID             = 5,    //< LatencyBudgetQosPolicy
-    OWNERSHIP_QOS_POLICY_ID                 = 6,    //< OwnershipQosPolicy
-    OWNERSHIPSTRENGTH_QOS_POLICY_ID         = 7,    //< OwnershipStrengthQosPolicy
-    LIVELINESS_QOS_POLICY_ID                = 8,    //< LivelinessQosPolicy
-    TIMEBASEDFILTER_QOS_POLICY_ID           = 9,    //< TimeBasedFilterQosPolicy
-    PARTITION_QOS_POLICY_ID                 = 10,   //< PartitionQosPolicy
-    RELIABILITY_QOS_POLICY_ID               = 11,   //< ReliabilityQosPolicy
-    DESTINATIONORDER_QOS_POLICY_ID          = 12,   //< DestinationOrderQosPolicy
-    HISTORY_QOS_POLICY_ID                   = 13,   //< HistoryQosPolicy
-    RESOURCELIMITS_QOS_POLICY_ID            = 14,   //< ResourceLimitsQosPolicy
-    ENTITYFACTORY_QOS_POLICY_ID             = 15,   //< EntityFactoryQosPolicy
-    WRITERDATALIFECYCLE_QOS_POLICY_ID       = 16,   //< WriterDataLifecycleQosPolicy
-    READERDATALIFECYCLE_QOS_POLICY_ID       = 17,   //< ReaderDataLifecycleQosPolicy
-    TOPICDATA_QOS_POLICY_ID                 = 18,   //< TopicDataQosPolicy
-    GROUPDATA_QOS_POLICY_ID                 = 19,   //< GroupDataQosPolicy
-    TRANSPORTPRIORITY_QOS_POLICY_ID         = 20,   //< TransportPriorityQosPolicy
-    LIFESPAN_QOS_POLICY_ID                  = 21,   //< LifespanQosPolicy
-    DURABILITYSERVICE_QOS_POLICY_ID         = 22,   //< DurabilityServiceQosPolicy
+    USERDATA_QOS_POLICY_ID                  = 1,    //< 111UserDataQosPolicy
+    DURABILITY_QOS_POLICY_ID                = 2,    //< 111DurabilityQosPolicy
+    PRESENTATION_QOS_POLICY_ID              = 3,    //< 111PresentationQosPolicy
+    DEADLINE_QOS_POLICY_ID                  = 4,    //< 111DeadlineQosPolicy
+    LATENCYBUDGET_QOS_POLICY_ID             = 5,    //< 111LatencyBudgetQosPolicy
+    OWNERSHIP_QOS_POLICY_ID                 = 6,    //< 111OwnershipQosPolicy
+    OWNERSHIPSTRENGTH_QOS_POLICY_ID         = 7,    //< 111OwnershipStrengthQosPolicy
+    LIVELINESS_QOS_POLICY_ID                = 8,    //< 111LivelinessQosPolicy
+    TIMEBASEDFILTER_QOS_POLICY_ID           = 9,    //< 111TimeBasedFilterQosPolicy
+    PARTITION_QOS_POLICY_ID                 = 10,   //< 111PartitionQosPolicy
+    RELIABILITY_QOS_POLICY_ID               = 11,   //< 111ReliabilityQosPolicy
+    DESTINATIONORDER_QOS_POLICY_ID          = 12,   //< 111DestinationOrderQosPolicy
+    HISTORY_QOS_POLICY_ID                   = 13,   //< 111HistoryQosPolicy
+    RESOURCELIMITS_QOS_POLICY_ID            = 14,   //< 111ResourceLimitsQosPolicy
+    ENTITYFACTORY_QOS_POLICY_ID             = 15,   //< 111EntityFactoryQosPolicy
+    WRITERDATALIFECYCLE_QOS_POLICY_ID       = 16,   //< 111WriterDataLifecycleQosPolicy
+    READERDATALIFECYCLE_QOS_POLICY_ID       = 17,   //< 111ReaderDataLifecycleQosPolicy
+    TOPICDATA_QOS_POLICY_ID                 = 18,   //< 111TopicDataQosPolicy
+    GROUPDATA_QOS_POLICY_ID                 = 19,   //< 111GroupDataQosPolicy
+    TRANSPORTPRIORITY_QOS_POLICY_ID         = 20,   //< 111TransportPriorityQosPolicy
+    LIFESPAN_QOS_POLICY_ID                  = 21,   //< 111LifespanQosPolicy
+    DURABILITYSERVICE_QOS_POLICY_ID         = 22,   //< 111DurabilityServiceQosPolicy
 };
 
-typedef struct UserDataQosPolicy {
+typedef struct hmw_user_data_qos_policy_t {
     SEQUENCE(octet) value;
-} UserDataQosPolicy;
+} hmw_user_data_qos_policy_t;
 
-typedef struct TopicDataQosPolicy {
+typedef struct hmw_topic_data_qos_policy_t {
     SEQUENCE(octet) value;
-} TopicDataQosPolicy;
+} hmw_topic_data_qos_policy_t;
 
-typedef struct GroupDataQosPolicy {
+typedef struct hmw_group_data_qos_policy_t {
     SEQUENCE(octet) value;
-} GroupDataQosPolicy;
+} hmw_group_data_qos_policy_t;
 
-typedef struct TransportPriorityQosPolicy {
+typedef struct hmw_transport_priority_qos_policy_t {
     long value;
-} TransportPriorityQosPolicy;
+} hmw_transport_priority_qos_policy_t;
 
-typedef struct LifespanQosPolicy {
+typedef struct hmw_lifespan_qos_policy_t {
     hmw_duration_t duration;
-} LifespanQosPolicy;
+} hmw_lifespan_qos_policy_t;
 
-typedef enum DurabilityQosPolicyKind {
-    VOLATILE_DURABILITY_QOS,
-    TRANSIENT_LOCAL_DURABILITY_QOS,
-    TRANSIENT_DURABILITY_QOS,
-    PERSISTENT_DURABILITY_QOS
-} DurabilityQosPolicyKind;
+typedef enum hmw_durability_qos_policy_kind_e {
+    HMW_VOLATILE_DURABILITY_QOS,
+    HMW_TRANSIENT_LOCAL_DURABILITY_QOS,
+    HMW_TRANSIENT_DURABILITY_QOS,
+    HMW_PERSISTENT_DURABILITY_QOS
+} hmw_durability_qos_policy_kind_e;
 
-typedef struct DurabilityQosPolicy {
-    DurabilityQosPolicyKind kind;
-} DurabilityQosPolicy;
+typedef struct hmw_durability_qos_policy_t {
+    hmw_durability_qos_policy_kind_e kind;
+} hmw_durability_qos_policy_t;
 
-typedef enum PresentationQosPolicyAccessScopeKind {
-    INSTANCE_PRESENTATION_QOS,
-    TOPIC_PRESENTATION_QOS,
-    GROUP_PRESENTATION_QOS
-} PresentationQosPolicyAccessScopeKind;
+typedef enum hmw_presentation_qos_policy_access_scope_kind_e {
+    HMW_INSTANCE_PRESENTATION_QOS,
+    HMW_TOPIC_PRESENTATION_QOS,
+    HMW_GROUP_PRESENTATION_QOS
+} hmw_presentation_qos_policy_access_scope_kind_e;
 
-typedef struct PresentationQosPolicy {
-    PresentationQosPolicyAccessScopeKind access_scope;
+typedef struct hmw_presentation_qos_policy_t {
+    hmw_presentation_qos_policy_access_scope_kind_e access_scope;
     BOOLEAN coherent_access;
     BOOLEAN ordered_access;
-} PresentationQosPolicy;
+} hmw_presentation_qos_policy_t;
 
-typedef struct DeadlineQosPolicy {
+typedef struct hmw_deadline_qos_policy_t {
     hmw_duration_t period;
-} DeadlineQosPolicy;
+} hmw_deadline_qos_policy_t;
 
-typedef struct LatencyBudgetQosPolicy {
+typedef struct hmw_latency_budget_qos_policy_t {
     hmw_duration_t duration;
-} LatencyBudgetQosPolicy;
+} hmw_latency_budget_qos_policy_t;
 
-typedef enum OwnershipQosPolicyKind {
-    SHARED_OWNERSHIP_QOS,
-    EXCLUSIVE_OWNERSHIP_QOS
-} OwnershipQosPolicyKind;
+typedef enum hmw_ownership_qos_policy_e {
+    HMW_SHARED_OWNERSHIP_QOS,
+    HMW_EXCLUSIVE_OWNERSHIP_QOS
+} hmw_ownership_qos_policy_e;
 
-typedef struct OwnershipQosPolicy {
-    OwnershipQosPolicyKind kind;
-} OwnershipQosPolicy;
+typedef struct hmw_ownership_qos_policy_t {
+    hmw_ownership_qos_policy_e kind;
+} hmw_ownership_qos_policy_t;
 
-typedef struct OwnershipStrengthQosPolicy {
+typedef struct hmw_ownership_strength_qos_policy_t {
     long value;
-} OwnershipStrengthQosPolicy;
+} hmw_ownership_strength_qos_policy_t;
 
-typedef enum LivelinessQosPolicyKind {
-    AUTOMATIC_LIVELINESS_QOS,
-    MANUAL_BY_PARTICIPANT_LIVELINESS_QOS,
-    MANUAL_BY_TOPIC_LIVELINESS_QOS
-} LivelinessQosPolicyKind;
+typedef enum hmw_liveliness_qos_policy_e {
+    HMW_AUTOMATIC_LIVELINESS_QOS,
+    HMW_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS,
+    HMW_MANUAL_BY_TOPIC_LIVELINESS_QOS
+} hmw_liveliness_qos_policy_e;
 
-typedef struct LivelinessQosPolicy {
-    LivelinessQosPolicyKind kind;
+typedef struct hmw_liveliness_qos_policy_t {
+    hmw_liveliness_qos_policy_e kind;
     hmw_duration_t lease_duration;
-} LivelinessQosPolicy;
+} hmw_liveliness_qos_policy_t;
 
-typedef struct TimeBasedFilterQosPolicy {
+typedef struct hmw_time_based_filter_qos_policy_t {
     hmw_duration_t minimum_separation;
-} TimeBasedFilterQosPolicy;
+} hmw_time_based_filter_qos_policy_t;
 
-typedef struct PartitionQosPolicy {
+typedef struct hmw_partition_qos_policy_t {
     STRINGSeq name;
-} PartitionQosPolicy;
+} hmw_partition_qos_policy_t;
 
-typedef enum ReliabilityQosPolicyKind {
-    BEST_EFFORT_RELIABILITY_QOS,
-    RELIABLE_RELIABILITY_QOS
-} ReliabilityQosPolicyKind;
+typedef enum hmw_reliability_qos_policy_kind_e {
+    HMW_BEST_EFFORT_RELIABILITY_QOS,
+    HMW_RELIABLE_RELIABILITY_QOS
+} hmw_reliability_qos_policy_kind_e;
 
-typedef struct ReliabilityQosPolicy {
-    ReliabilityQosPolicyKind kind;
+typedef struct hmw_reliability_qos_policy_t {
+    hmw_reliability_qos_policy_kind_e kind;
     hmw_duration_t max_blocking_time;
-} ReliabilityQosPolicy;
+} hmw_reliability_qos_policy_t;
 
-typedef enum DestinationOrderQosPolicyKind {
-    BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS,
-    BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS
-} DestinationOrderQosPolicyKind;
+typedef enum hmw_destination_order_qos_policy_kind_e {
+    HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS,
+    HMW_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS
+} hmw_destination_order_qos_policy_kind_e;
 
-typedef struct DestinationOrderQosPolicy {
-    DestinationOrderQosPolicyKind kind;
-} DestinationOrderQosPolicy;
+typedef struct hmw_destination_order_qos_policy_t {
+    hmw_destination_order_qos_policy_kind_e kind;
+} hmw_destination_order_qos_policy_t;
 
-typedef enum HistoryQosPolicyKind {
-    KEEP_LAST_HISTORY_QOS,
-    KEEP_ALL_HISTORY_QOS
-} HistoryQosPolicyKind;
+typedef enum hmw_history_qos_policy_kind_e {
+    HMW_KEEP_LAST_HISTORY_QOS,
+    HMW_KEEP_ALL_HISTORY_QOS
+} hmw_history_qos_policy_kind_e;
 
-typedef struct HistoryQosPolicy {
-    HistoryQosPolicyKind kind;
+typedef struct hmw_history_qos_policy_t {
+    hmw_history_qos_policy_kind_e kind;
     long depth;
-} HistoryQosPolicy;
+} hmw_history_qos_policy_t;
 
-typedef struct ResourceLimitsQosPolicy {
+typedef struct hmw_resource_limits_qos_policy_t {
     long max_samples;
     long max_instances;
     long max_samples_per_instance;
-} ResourceLimitsQosPolicy;
+} hmw_resource_limits_qos_policy_t;
 
-typedef struct EntityFactoryQosPolicy {
+typedef struct hmw_entity_factory_qos_policy_t {
     BOOLEAN autoenable_created_entities;
-} EntityFactoryQosPolicy;
+} hmw_entity_factory_qos_policy_t;
 
-typedef struct WriterDataLifecycleQosPolicy {
+typedef struct hmw_writer_data_lifecycle_qos_policy_t {
     BOOLEAN autodispose_unregistered_instances;
-} WriterDataLifecycleQosPolicy;
+} hmw_writer_data_lifecycle_qos_policy_t;
 
-typedef struct ReaderDataLifecycleQosPolicy {
+typedef struct hmw_reader_data_lifecycle_qos_policy_t {
     hmw_duration_t autopurge_nowriter_samples_delay;
     hmw_duration_t autopurge_disposed_samples_delay;
-} ReaderDataLifecycleQosPolicy;
+} hmw_reader_data_lifecycle_qos_policy_t;
 
-typedef struct DurabilityServiceQosPolicy {
+typedef struct hmw_durability_service_qos_policy_t {
     hmw_duration_t service_cleanup_delay;
-    HistoryQosPolicyKind history_kind;
+    hmw_history_qos_policy_kind_e history_kind;
     long history_depth;
     long max_samples;
     long max_instances;
     long max_samples_per_instance;
-} DurabilityServiceQosPolicy;
+} hmw_durability_service_qos_policy_t;
 
-typedef struct DomainParticipantFactoryQos_t
+typedef struct hmw_domain_participant_factory_qos_t
 {
-    EntityFactoryQosPolicy entity_factory;
-} DomainParticipantFactoryQos_t;
+    hmw_entity_factory_qos_policy_t entity_factory;
+} hmw_domain_participant_factory_qos_t;
 
 typedef struct hmw_domain_participant_qos_t
 {
-    UserDataQosPolicy user_data;
-    EntityFactoryQosPolicy entity_factory;
+    hmw_user_data_qos_policy_t user_data;
+    hmw_entity_factory_qos_policy_t entity_factory;
 } hmw_domain_participant_qos_t;
 
 typedef struct hmw_topic_qos_t
 {
-    TopicDataQosPolicy topic_data;
-    DurabilityQosPolicy durability;
-    DurabilityServiceQosPolicy durability_service;
-    DeadlineQosPolicy deadline;
-    LatencyBudgetQosPolicy latency_budget;
-    LivelinessQosPolicy liveliness;
-    ReliabilityQosPolicy reliability;
-    DestinationOrderQosPolicy destination_order;
-    HistoryQosPolicy history;
-    ResourceLimitsQosPolicy resource_limits;
-    TransportPriorityQosPolicy transport_priority;
-    LifespanQosPolicy lifespan;
-    OwnershipQosPolicy ownership;
+    hmw_topic_data_qos_policy_t topic_data;
+    hmw_durability_qos_policy_t durability;
+    hmw_durability_service_qos_policy_t durability_service;
+    hmw_deadline_qos_policy_t deadline;
+    hmw_latency_budget_qos_policy_t latency_budget;
+    hmw_liveliness_qos_policy_t liveliness;
+    hmw_reliability_qos_policy_t reliability;
+    hmw_destination_order_qos_policy_t destination_order;
+    hmw_history_qos_policy_t history;
+    hmw_resource_limits_qos_policy_t resource_limits;
+    hmw_transport_priority_qos_policy_t transport_priority;
+    hmw_lifespan_qos_policy_t lifespan;
+    hmw_ownership_qos_policy_t ownership;
 } hmw_topic_qos_t;
 
 typedef struct hmw_datawriter_qos_t
 {
-    DurabilityQosPolicy durability;
-    DurabilityServiceQosPolicy durability_service;
-    DeadlineQosPolicy deadline;
-    LatencyBudgetQosPolicy latency_budget;
-    LivelinessQosPolicy liveliness;
-    ReliabilityQosPolicy reliability;
-    DestinationOrderQosPolicy destination_order;
-    HistoryQosPolicy history;
-    ResourceLimitsQosPolicy resource_limits;
-    TransportPriorityQosPolicy transport_priority;
-    LifespanQosPolicy lifespan;
-    UserDataQosPolicy user_data;
-    OwnershipQosPolicy ownership;
-    OwnershipStrengthQosPolicy ownership_strength;
-    WriterDataLifecycleQosPolicy writer_data_lifecycle;
+    hmw_durability_qos_policy_t durability;
+    hmw_durability_service_qos_policy_t durability_service;
+    hmw_deadline_qos_policy_t deadline;
+    hmw_latency_budget_qos_policy_t latency_budget;
+    hmw_liveliness_qos_policy_t liveliness;
+    hmw_reliability_qos_policy_t reliability;
+    hmw_destination_order_qos_policy_t destination_order;
+    hmw_history_qos_policy_t history;
+    hmw_resource_limits_qos_policy_t resource_limits;
+    hmw_transport_priority_qos_policy_t transport_priority;
+    hmw_lifespan_qos_policy_t lifespan;
+    hmw_user_data_qos_policy_t user_data;
+    hmw_ownership_qos_policy_t ownership;
+    hmw_ownership_strength_qos_policy_t ownership_strength;
+    hmw_writer_data_lifecycle_qos_policy_t writer_data_lifecycle;
 } hmw_datawriter_qos_t;
 
 typedef struct hmw_publisher_qos_t
 {
-    PresentationQosPolicy presentation;
-    PartitionQosPolicy partition;
-    GroupDataQosPolicy group_data;
-    EntityFactoryQosPolicy entity_factory;
+    hmw_presentation_qos_policy_t presentation;
+    hmw_partition_qos_policy_t partition;
+    hmw_group_data_qos_policy_t group_data;
+    hmw_entity_factory_qos_policy_t entity_factory;
 } hmw_publisher_qos_t;
 
 typedef struct hmw_datareader_qos_t
 {
-    DurabilityQosPolicy durability;
-    DeadlineQosPolicy deadline;
-    LatencyBudgetQosPolicy latency_budget;
-    LivelinessQosPolicy liveliness;
-    ReliabilityQosPolicy reliability;
-    DestinationOrderQosPolicy destination_order;
-    HistoryQosPolicy history;
-    ResourceLimitsQosPolicy resource_limits;
-    UserDataQosPolicy user_data;
-    OwnershipQosPolicy ownership;
-    TimeBasedFilterQosPolicy time_based_filter;
-    ReaderDataLifecycleQosPolicy reader_data_lifecycle;
+    hmw_durability_qos_policy_t durability;
+    hmw_deadline_qos_policy_t deadline;
+    hmw_latency_budget_qos_policy_t latency_budget;
+    hmw_liveliness_qos_policy_t liveliness;
+    hmw_reliability_qos_policy_t reliability;
+    hmw_destination_order_qos_policy_t destination_order;
+    hmw_history_qos_policy_t history;
+    hmw_resource_limits_qos_policy_t resource_limits;
+    hmw_user_data_qos_policy_t user_data;
+    hmw_ownership_qos_policy_t ownership;
+    hmw_time_based_filter_qos_policy_t time_based_filter;
+    hmw_reader_data_lifecycle_qos_policy_t reader_data_lifecycle;
 } hmw_datareader_qos_t;
 
 typedef struct hmw_subscriber_qos_t
 {
-    PresentationQosPolicy presentation;
-    PartitionQosPolicy partition;
-    GroupDataQosPolicy group_data;
-    EntityFactoryQosPolicy entity_factory;
+    hmw_presentation_qos_policy_t presentation;
+    hmw_partition_qos_policy_t partition;
+    hmw_group_data_qos_policy_t group_data;
+    hmw_entity_factory_qos_policy_t entity_factory;
 } hmw_subscriber_qos_t;
 
 
