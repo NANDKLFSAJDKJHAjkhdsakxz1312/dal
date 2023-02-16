@@ -12,3 +12,5 @@ add_library(hmw_fastdds SHARED
     src/subscriber.cpp)
 
 target_link_libraries(hmw_fastdds fastrtps)
+
+add_subdirectory(test)

@@ -56,7 +56,7 @@ hmw_status_mask_to_fastdds_statusmask(
     StatusMask * fmask
 )
 {
-    (*fmask) = hmask;
+    (*fmask) = StatusMask(hmask);
     return RETCODE_OK;
 }
 
