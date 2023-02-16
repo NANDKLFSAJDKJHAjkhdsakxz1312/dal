@@ -102,7 +102,7 @@ InstanceHandle_t hmw_datawriter_register_instance(
 InstanceHandle_t hmw_datawriter_register_instance_w_timestamp(
     hmw_datawriter_t * writer,
     Data instance_data,
-    Time_t * source_timestamp);
+    hmw_time_t * source_timestamp);
 hmw_ret_t hmw_datawriter_hmw_datawriter_unregister_instance(
     hmw_datawriter_t * writer,
     Data instance_data,
@@ -111,7 +111,7 @@ hmw_ret_t hmw_datawriter_unregister_instance_w_timestamp(
     hmw_datawriter_t * writer,
     Data instance_data,
     InstanceHandle_t handle,
-    Time_t * source_timestamp);
+    hmw_time_t * source_timestamp);
 hmw_ret_t hmw_datawriter_write(
     hmw_datawriter_t * writer,
     Data instance_data,
@@ -120,7 +120,7 @@ hmw_ret_t hmw_datawriter_write_w_timestamp(
     hmw_datawriter_t * writer,
     Data instance_data,
     InstanceHandle_t handle,
-    Time_t * source_timestamp);
+    hmw_time_t * source_timestamp);
 hmw_ret_t hmw_datawriter_dispose(
     hmw_datawriter_t * writer,
     Data instance_data,
@@ -129,7 +129,7 @@ hmw_ret_t hmw_datawriter_dispose_w_timestamp(
     hmw_datawriter_t * writer,
     Data instance_data,
     InstanceHandle_t instance_handle,
-    Time_t * source_timestamp);
+    hmw_time_t * source_timestamp);
 hmw_ret_t hmw_datawriter_get_key_value(
     hmw_datawriter_t * writer,
     Data key_holder,

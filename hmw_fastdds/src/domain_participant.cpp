@@ -111,7 +111,6 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t * participant)
 }
 
 // PUBLISHER
-// TODO
 static hmw_ret_t 
 hmw_qos_to_fastdds_qos_publisher(
     hmw_publisher_qos_t * hqos,

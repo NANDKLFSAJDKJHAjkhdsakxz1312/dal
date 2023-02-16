@@ -17,11 +17,11 @@ typedef struct hmw_duration_s
     unsigned long nanosec;
 } hmw_duration_t;
 
-typedef struct Time_s
+typedef struct hmw_time_s
 {
     long sec;
     unsigned long nanosec;
-} Time_t;
+} hmw_time_t;
 
 typedef uint8_t octet;
 typedef uint8_t BOOLEAN;

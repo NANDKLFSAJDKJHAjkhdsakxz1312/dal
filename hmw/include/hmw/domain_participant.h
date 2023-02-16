@@ -11,7 +11,7 @@ extern "C"
 #include "hmw/status.h"
 
 #ifndef __HMW_BASE_TYPE__
-typedef struct Time_s Time_t;
+typedef struct hmw_time_s hmw_time_t;
 typedef struct hmw_duration_s hmw_duration_t;
 #endif
 
@@ -265,7 +265,7 @@ BOOLEAN hmw_domain_participant_contains_entity(
 hmw_ret_t
 hmw_domain_participant_get_current_time(
     hmw_domain_participant_t * participant,
-    Time_t * current_time);
+    hmw_time_t * current_time);
 
 hmw_domain_participant_t * hmw_create_domain_participant(
     hmw_domain_id domain_id,
