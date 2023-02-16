@@ -49,18 +49,40 @@ struct SEQUENCE_BASE *new_sequence_base(
 #define NEW_SEQUENCE(Type) \
     NEW_SEQUENCE_WITH_CAPACITY(Type, HMW_DEFAULT_CAPACITY)
 
-#define COPY_SEQUENCE(Type, desc, source)                          \
-    {                                                              \
-        (desc)->_size = (source)->_size;                           \
-        (desc)->_capacity = (source)->_capacity;                   \
-        (desc)->_element_size = (source)->_element_size;           \
-        (desc)->_type_name = (source)->_type_name;                 \
-        free((desc)->_handle);                                     \
-        (desc)->_handle = (uint8_t *)                              \
-            malloc((source)->_capacity * (source)->_element_size); \
-        memcpy((desc)->_handle, (source)->_handle,                 \
-               (source)->_size * (source)->_element_size);         \
-    }
+#define RETURN_RET ret
+
+#define CHECK_SEQUENCE_TYPE(Type, sequence)                \
+    ({                                                     \
+        int ret = -1;                                      \
+        if (strcmp(#Type, (sequence)->_type_name) == 0)     \
+        {                                                  \
+            if (sizeof(Type) == (sequence)->_element_size) \
+            {                                              \
+                ret = 0;                                   \
+            }                                              \
+        };                                                 \
+        RETURN_RET;                                        \
+    })
+
+#define COPY_SEQUENCE(Type, desc, source)                              \
+    ({                                                                 \
+        int ret = -1;                                                  \
+        if (CHECK_SEQUENCE_TYPE(Type, desc) == 0 &&                    \
+            CHECK_SEQUENCE_TYPE(Type, source) == 0)                    \
+        {                                                              \
+            (desc)->_size = (source)->_size;                           \
+            (desc)->_capacity = (source)->_capacity;                   \
+            (desc)->_element_size = (source)->_element_size;           \
+            (desc)->_type_name = (source)->_type_name;                 \
+            free((desc)->_handle);                                     \
+            (desc)->_handle = (uint8_t *)                              \
+                malloc((source)->_capacity * (source)->_element_size); \
+            memcpy((desc)->_handle, (source)->_handle,                 \
+                   (source)->_size *(source)->_element_size);          \
+            ret = 0;                                                   \
+        }                                                              \
+        ret;                                                           \
+    })
 
 #define CLEAR_SEQUENCE(Type, sequence)                            \
     {                                                             \
@@ -75,41 +97,84 @@ struct SEQUENCE_BASE *new_sequence_base(
         free(sequence);                 \
     }
 
-#define PUSH_BACK_SEQUENCE(Type, sequence, element)                             \
-    {                                                                           \
-        if ((sequence)->_size >= (sequence)->_capacity)                         \
-        {                                                                       \
-            uint8_t *tmp_handle = (sequence)->_handle;                          \
-            (sequence)->_handle = (uint8_t *)malloc(((sequence)->_capacity +    \
-                                                     HMW_DEFAULT_CAPACITY) *    \
-                                                    (sequence)->_element_size); \
-            memcpy((sequence)->_handle, tmp_handle,                             \
-                   (sequence)->_capacity *(sequence)->_element_size);           \
-            (sequence)->_capacity += HMW_DEFAULT_CAPACITY;                      \
-        }                                                                       \
-        *(((Type *)(sequence)->_handle) + (sequence)->_size) = element;         \
-    }
+#define PUSH_BACK_SEQUENCE(Type, sequence, element)                                 \
+    ({                                                                              \
+        int ret = -1;                                                               \
+        if (CHECK_SEQUENCE_TYPE(Type, sequence) == 0)                               \
+        {                                                                           \
+            if ((sequence)->_size >= (sequence)->_capacity)                         \
+            {                                                                       \
+                uint8_t *tmp_handle = (sequence)->_handle;                          \
+                (sequence)->_handle = (uint8_t *)malloc(((sequence)->_capacity +    \
+                                                         HMW_DEFAULT_CAPACITY) *    \
+                                                        (sequence)->_element_size); \
+                memcpy((sequence)->_handle, tmp_handle,                             \
+                       (sequence)->_capacity *(sequence)->_element_size);           \
+                (sequence)->_capacity += HMW_DEFAULT_CAPACITY;                      \
+            }                                                                       \
+            *(((Type *)(sequence)->_handle) + (sequence)->_size) = element;         \
+            ret = 0;                                                                \
+        }                                                                           \
+        RETURN_RET;                                                                 \
+    })
 
-#define POP_BACK_SEQUENCE(Type, sequence)    \
-    {                                        \
-        if ((sequence)->_size > 0)           \
-        {                                    \
-            (sequence)->_size--;             \
-        }                                    \
-    }
+#define PUSH_BACK_SEQUENCE_ARRAY(Type, sequence, elements, len)        \
+    ({                                                                 \
+        int ret = -1;                                                  \
+        if ((sequence)->_size + (len) <= (sequence)->_capacity)        \
+        {                                                              \
+            if (CHECK_SEQUENCE_TYPE(Type, sequence) == 0)              \
+            {                                                          \
+                uint64_t offset_ =                                     \
+                    (sequence)->_size * (sequence)->_element_size;     \
+                memcpy((sequence)->_handle + offset_,                  \
+                       (elements), (len) * (sequence)->_element_size); \
+                ret = 0;                                               \
+            }                                                          \
+        };                                                             \
+        RETURN_RET;                                                    \
+    })
+
+#define POP_BACK_SEQUENCE(Type, sequence)             \
+    ({                                                \
+        int ret = -1;                                 \
+        if (CHECK_SEQUENCE_TYPE(Type, sequence) == 0) \
+        {                                             \
+            if ((sequence)->_size > 0)                \
+            {                                         \
+                (sequence)->_size--;                  \
+                ret = 0;                              \
+            }                                         \
+        }                                             \
+        RETURN_RET;                                   \
+    })
 
 #define SIZE_SEQUENCE(Type, sequence) (sequence)->_size
 
-#define GET_ELEMENT_SEQUENCE(Type, sequence, index) \
-    index > (sequence)->_size ? NULL : *(((Type *)(sequence)->_handle) + index)
+#define GET_ELEMENT_SEQUENCE(Type, sequence, index, out_element) \
+    ({                                                           \
+        int ret = -1;                                            \
+        if ((index) > (sequence)->_size &&                       \
+            CHECK_SEQUENCE_TYPE(Type, sequence) == 0)            \
+        {                                                        \
+            *(out_element) =                                     \
+                *(((Type *)(sequence)->_handle) + (index));      \
+            ret = 0;                                             \
+        }                                                        \
+        RETURN_RET;                                              \
+    })
 
 #define SET_ELEMENT_SEQUENCE(Type, sequence, index, element)    \
-    {                                                           \
-        if (index < (sequence)->_size)                          \
+    ({                                                          \
+        int ret = -1;                                           \
+        if ((index) < (sequence)->_size &&                      \
+            CHECK_SEQUENCE_TYPE(Type, sequence) == 0)           \
         {                                                       \
             *(((Type *)(sequence)->_handle) + index) = element; \
+            ret = 0;                                            \
         }                                                       \
-    }
+        RETURN_RET;                                             \
+    })
 
 #ifdef __cplusplus
 }

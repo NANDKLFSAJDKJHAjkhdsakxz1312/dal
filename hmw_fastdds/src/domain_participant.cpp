@@ -32,7 +32,9 @@ hmw_qos_to_fastdds_qos_participant(
     if (0l != seq_size) {
         std::vector<eprosima::fastrtps::rtps::octet> vec;
         for (int i = 0; i < seq_size; i++) {
-            vec.push_back(GET_ELEMENT_SEQUENCE(octet, &hqos->user_data.value, i));
+            octet val = 0;
+            GET_ELEMENT_SEQUENCE(octet, &hqos->user_data.value, i, &val);
+            vec.push_back(val);
         }
         fqos->user_data().data_vec(vec);
     }
@@ -139,7 +141,9 @@ hmw_qos_to_fastdds_qos_publisher(
     if (0l != seq_size) {
         std::vector<eprosima::fastrtps::rtps::octet> vec;
         for (int i = 0; i < seq_size; i++) {
-            vec.push_back(GET_ELEMENT_SEQUENCE(octet, &hqos->group_data.value, i));
+            octet val = 0;
+            GET_ELEMENT_SEQUENCE(octet, &hqos->group_data.value, i, &val);
+            vec.push_back(val);
         }
         fqos->group_data().data_vec(vec);
     }
@@ -240,7 +244,9 @@ hmw_qos_to_fastdds_qos_subscriber(
     if (0l != seq_size) {
         std::vector<eprosima::fastrtps::rtps::octet> vec;
         for (int i = 0; i < seq_size; i++) {
-            vec.push_back(GET_ELEMENT_SEQUENCE(octet, &hqos->group_data.value, i));
+            octet val = 0;
+            GET_ELEMENT_SEQUENCE(octet, &hqos->group_data.value, i, &val);
+            vec.push_back(val);
         }
         fqos->group_data().data_vec(vec);
     }

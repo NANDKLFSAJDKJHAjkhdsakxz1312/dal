@@ -90,6 +90,12 @@ TEST(test_hmw_sequence_push_pop, hmw_sequence) {
     POP_BACK_SEQUENCE(uint16_t, &seq_int);
     POP_BACK_SEQUENCE(uint16_t, &seq_int);
     EXPECT_EQ(SIZE_SEQUENCE(uint16_t, &seq_int), 0);
+
+    uint16_t es[5] = {1, 2, 3, 4, 5};
+    int64_t original_pose = SIZE_SEQUENCE(uint16_t, &seq_int);
+    PUSH_BACK_SEQUENCE_ARRAY(uint16_t, &seq_int, es, 5);
+    EXPECT_EQ(SIZE_SEQUENCE(uint16_t, &seq_int), original_pose + 5);
+
 }
 
 TEST(test_hmw_sequence_get_set, hmw_sequence) {
@@ -100,7 +106,11 @@ TEST(test_hmw_sequence_get_set, hmw_sequence) {
     PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 20);
     PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 30);
     EXPECT_EQ(SIZE_SEQUENCE(uint16_t, &seq_int), 3);
-    EXPECT_EQ(GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 0), 10);
-    EXPECT_EQ(GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 1), 20);
-    EXPECT_EQ(GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 2), 30);
+    int result = 0;
+    GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 0, &result);
+    EXPECT_EQ(result, 10);
+    GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 1, &result);
+    EXPECT_EQ(result, 20);
+    GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 2, &result);
+    EXPECT_EQ(result, 30);
 }
