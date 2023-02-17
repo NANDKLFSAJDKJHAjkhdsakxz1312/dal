@@ -36,12 +36,19 @@ typedef struct hmw_topic_s
     void* handle_;
 } hmw_topic_t;
 
+typedef struct hmw_topic_listener_callbacks_s
+{
+    void (* on_inconsistent_topic)(hmw_topic_t *,
+        hmw_inconsistent_topic_status_t *);
+} hmw_topic_listener_callbacks_t;
+
 typedef struct hmw_topic_listener_s
 {
     void * handle_;
-    void (* on_inconsistent_topic)(hmw_topic_t *,
-        InconsistentTopicStatus_t *);
 } hmw_topic_listener_t;
+
+hmw_topic_listener_t *
+hmw_init_topic_listener(hmw_topic_listener_callbacks_t * callbacks);
 
 hmw_ret_t hmw_topic_enable(hmw_topic_t * topic);
 StatusCondition hmw_topic_get_statuscondition(hmw_topic_t * topic);
@@ -52,7 +59,7 @@ hmw_ret_t hmw_topic_get_qos(hmw_topic_t * topic, hmw_topic_qos_t * qos);
 hmw_ret_t hmw_topic_set_listener(hmw_topic_t * topic, hmw_topic_listener_t * listener, hmw_status_mask_t mask);
 hmw_topic_listener_t * hmw_topic_get_listener(hmw_topic_t * topic);
 // Access the status
-hmw_ret_t hmw_topic_get_inconsistent_topic_status(hmw_topic_t * topic, InconsistentTopicStatus_t * a_status);
+hmw_ret_t hmw_topic_get_inconsistent_topic_status(hmw_topic_t * topic, hmw_inconsistent_topic_status_t * a_status);
 
 // interface ContentFilteredTopic : TopicDescription
 // {

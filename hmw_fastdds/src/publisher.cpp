@@ -127,45 +127,50 @@ hmw_qos_to_fastdds_qos_datawriter(
     return RETCODE_OK;
 }
 
-class PubListener : public DataWriterListener
+class DataWriterListenerImpl : public DataWriterListener
 {
 public:
+    DataWriterListenerImpl() {}
 
-    PubListener()
-        : matched_(0)
-    {
-    }
+    DataWriterListenerImpl(hmw_datawriter_listener_callbacks_t callbacks):
+        callbacks_(callbacks) {}
 
-    ~PubListener() override
-    {
-    }
+    ~DataWriterListenerImpl() override {}
 
+
+    void on_liveliness_lost(
+            DataWriter* writer,
+            const LivelinessLostStatus& status) override {}
+    void on_offered_deadline_missed(
+            DataWriter* writer,
+            const OfferedDeadlineMissedStatus& status) override {}
+    void on_offered_incompatible_qos(
+            DataWriter* writer,
+            const OfferedIncompatibleQosStatus& status) override {}
     void on_publication_matched(
-            DataWriter*,
-            const PublicationMatchedStatus& info) override
-    {
-        if (info.current_count_change == 1)
-        {
-            matched_ = info.total_count;
-            std::cout << "Publisher matched." << std::endl;
-        }
-        else if (info.current_count_change == -1)
-        {
-            matched_ = info.total_count;
-            std::cout << "Publisher unmatched." << std::endl;
-        }
-        else
-        {
-            std::cout << info.current_count_change
-                    << " is not a valid value for PublicationMatchedStatus current count change." << std::endl;
-        }
-    }
+            DataWriter* writer,
+            const PublicationMatchedStatus& info) override {}
 
-    std::atomic_int matched_;
-
+private:
+    hmw_datawriter_listener_callbacks_t callbacks_;
 };
 
-PubListener pubListener;
+hmw_datawriter_listener_t *
+hmw_init_datawriter_listener(hmw_datawriter_listener_callbacks_t * callbacks)
+{
+    hmw_datawriter_listener_t * listener = hmw_datawriter_listener_allocate();
+    listener->handle_ = (void *)(new DataWriterListenerImpl(*callbacks));
+    return listener;
+}
+
+static hmw_ret_t
+hmw_status_mask_to_fastdds_statusmask(
+    hmw_status_mask_t hmask,
+    StatusMask * fmask)
+{
+    (*fmask) = StatusMask(hmask);
+    return RETCODE_OK;
+}
 
 hmw_datawriter_t * hmw_publisher_create_datawriter(
     hmw_publisher_t * pub,
@@ -174,9 +179,23 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
     hmw_datawriter_listener_t * listener,
     hmw_status_mask_t mask)
 {
+    hmw_ret_t ret = RETCODE_OK;
     hmw_datawriter_t * datawriter = hmw_datawriter_allocate();
+
+    DataWriterQos f_qos;
+    ret = hmw_qos_to_fastdds_qos_datawriter(qos, &f_qos);
+    if (!ret) {
+        return nullptr;
+    }
+    
+    StatusMask f_mask;
+    ret = hmw_status_mask_to_fastdds_statusmask(mask, &f_mask);
+    if (!ret) {
+        return nullptr;
+    }
+
     datawriter->handle_ = ((Publisher *)(pub->handle_))->create_datawriter(
-        (Topic *)(topic->handle_), DATAWRITER_QOS_DEFAULT, &pubListener);
+        (Topic *)(topic->handle_), f_qos, (DataWriterListener *)listener->handle_, f_mask);
     
     return datawriter;
 }

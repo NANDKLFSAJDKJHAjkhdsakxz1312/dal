@@ -36,7 +36,7 @@ typedef HANDLE_TYPE_NATIVE InstanceHandle_t;
 typedef DOMAINID_TYPE_NATIVE hmw_domain_id;
 
 #define STRING SEQUENCE(char)
-// TODO
+// TODO:
 #define UNDEFINED_TYPE_NATIVE long
 typedef SEQUENCE(char) STRING;
 typedef UNDEFINED_TYPE_NATIVE STRINGSeq;

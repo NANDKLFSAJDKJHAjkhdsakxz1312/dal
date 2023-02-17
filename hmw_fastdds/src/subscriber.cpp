@@ -117,51 +117,57 @@ hmw_qos_to_fastdds_qos_datareader(
     return RETCODE_OK;
 }
 
-class SubListener : public DataReaderListener
+class DataReaderListenerImpl : public DataReaderListener
 {
 public:
+    DataReaderListenerImpl() {}
 
-    SubListener() {}
+    DataReaderListenerImpl(hmw_datareader_listener_callbacks_t callbacks):
+        callbacks_(callbacks) {}
 
-    ~SubListener() override {}
+    ~DataReaderListenerImpl() override {}
 
-    void on_subscription_matched(
-            DataReader*,
-            const SubscriptionMatchedStatus& info) override
-    {
-        if (info.current_count_change == 1)
-        {
-            std::cout << "Subscriber matched." << std::endl;
-        }
-        else if (info.current_count_change == -1)
-        {
-            std::cout << "Subscriber unmatched." << std::endl;
-        }
-        else
-        {
-            std::cout << info.current_count_change
-                    << " is not a valid value for SubscriptionMatchedStatus current count change" << std::endl;
-        }
-    }
-
+    void on_sample_lost(
+            DataReader* reader,
+            const SampleLostStatus& status) override {}
     void on_data_available(
-            DataReader* reader) override
-    {
-        SampleInfo info;
-        if (reader->take_next_sample(&hello_, &info) == hmw_ret_t::RETCODE_OK)
-        {
-            if (info.valid_data)
-            {
-                std::cout << "[reader] Message: " << hello_.message() << " with index: " << hello_.index()
-                            << " RECEIVED." << std::endl;
-            }
-        }
-    }
+            DataReader* reader) {}
+    void on_sample_rejected(
+            DataReader* reader,
+            const SampleRejectedStatus& status) override {}
+    void on_liveliness_changed(
+            DataReader* reader,
+            const LivelinessChangedStatus& status) override {}
+    void on_requested_deadline_missed(
+            DataReader* reader,
+            const DeadlineMissedStatus& status) override {}
+    void on_requested_incompatible_qos(
+            DataReader* reader,
+            const RequestedIncompatibleQosStatus& status) override {}
+    void on_subscription_matched(
+            DataReader* reader,
+            const SubscriptionMatchedStatus& info) override {}
 
-    HelloWorld hello_;
+private:
+    hmw_datareader_listener_callbacks_t callbacks_;
 };
 
-SubListener sub_listener;
+hmw_datareader_listener_t *
+hmw_init_datareader_listener(hmw_datareader_listener_callbacks_t * callbacks)
+{
+    hmw_datareader_listener_t * listener = hmw_datareader_listener_allocate();
+    listener->handle_ = (void *)(new DataReaderListenerImpl(*callbacks));
+    return listener;
+}
+
+static hmw_ret_t
+hmw_status_mask_to_fastdds_statusmask(
+    hmw_status_mask_t hmask,
+    StatusMask * fmask)
+{
+    (*fmask) = StatusMask(hmask);
+    return RETCODE_OK;
+}
 
 hmw_datareader_t * hmw_subscriber_create_datareader(
     hmw_subscriber_t * sub,
@@ -170,9 +176,23 @@ hmw_datareader_t * hmw_subscriber_create_datareader(
     hmw_datareader_listener_t * listener,
     hmw_status_mask_t mask)
 {
+    hmw_ret_t ret = RETCODE_OK;
     hmw_datareader_t * datareader = hmw_datareader_allocate();
+
+    DataReaderQos f_qos;
+    ret = hmw_qos_to_fastdds_qos_datareader(qos, &f_qos);
+    if (!ret) {
+        return nullptr;
+    }
+
+    StatusMask f_mask;
+    ret = hmw_status_mask_to_fastdds_statusmask(mask, &f_mask);
+    if (!ret) {
+        return nullptr;
+    }
+
     datareader->handle_ = ((Subscriber *)(sub->handle_))->create_datareader(
-        (Topic *)(topic_desc->handle_), DATAREADER_QOS_DEFAULT, &sub_listener);
+        (Topic *)(topic_desc->handle_), f_qos, (DataReaderListener *)listener->handle_, f_mask);
     
     return datareader;
 }

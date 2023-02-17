@@ -22,55 +22,55 @@ typedef unsigned long hmw_instance_mask_t;
 #define HMW_ANY_INSTANCE_STATE (hmw_instance_mask_t)(0xffff)
 #define HMW_NOT_ALIVE_INSTANCE_STATE (hmw_instance_mask_t)(0x006)
 
-typedef struct InconsistentTopicStatus_t
+typedef struct hmw_inconsistent_topic_status_t
 {
     long total_count;
     long total_count_change;
-} InconsistentTopicStatus_t;
-typedef struct SampleLostStatus_t
+} hmw_inconsistent_topic_status_t;
+typedef struct hmw_sample_lost_status_t
 {
     long total_count;
     long total_count_change;
-} SampleLostStatus_t;
-typedef enum SampleRejectedStatusKind
+} hmw_sample_lost_status_t;
+typedef enum hmw_sample_rejected_status_kind_e
 {
     NOT_REJECTED,
     REJECTED_BY_INSTANCES_LIMIT,
     REJECTED_BY_SAMPLES_LIMIT,
     REJECTED_BY_SAMPLES_PER_INSTANCE_LIMIT
-} SampleRejectedStatusKind;
-typedef struct SampleRejectedStatus_t
+} hmw_sample_rejected_status_kind_t;
+typedef struct hmw_sample_rejected_status_t
 {
     long total_count;
     long total_count_change;
-    SampleRejectedStatusKind last_reason;
+    hmw_sample_rejected_status_kind_t last_reason;
     InstanceHandle_t last_instance_handle;
-} SampleRejectedStatus_t;
-typedef struct LivelinessLostStatus_t
+} hmw_sample_rejected_status_t;
+typedef struct hmw_liveliness_lost_status_t
 {
     long total_count;
     long total_count_change;
-} LivelinessLostStatus_t;
-typedef struct LivelinessChangedStatus_t
+} hmw_liveliness_lost_status_t;
+typedef struct hmw_liveliness_changed_status_t
 {
     long alive_count;
     long not_alive_count;
     long alive_count_change;
     long not_alive_count_change;
     InstanceHandle_t last_publication_handle;
-} LivelinessChangedStatus_t;
-typedef struct OfferedDeadlineMissedStatus_t
+} hmw_liveliness_changed_status_t;
+typedef struct hmw_offered_deadline_missed_status_t
 {
     long total_count;
     long total_count_change;
     InstanceHandle_t last_instance_handle;
-} OfferedDeadlineMissedStatus_t;
-typedef struct RequestedDeadlineMissedStatus_t
+} hmw_offered_deadline_missed_status_t;
+typedef struct hmw_requested_deadline_missed_status_t
 {
     long total_count;
     long total_count_change;
     InstanceHandle_t last_instance_handle;
-} RequestedDeadlineMissedStatus_t;
+} hmw_requested_deadline_missed_status_t;
 struct QosPolicyCount
 {
     enum QosPolicyId_t policy_id;
@@ -79,36 +79,36 @@ struct QosPolicyCount
 
 typedef SEQUENCE(QosPolicyCount) QosPolicyCountSeq;
 
-typedef struct OfferedIncompatibleQosStatus_t
+typedef struct hmw_offered_incompatible_qos_status_t
 {
     long total_count;
     long total_count_change;
     enum QosPolicyId_t last_policy_id;
     QosPolicyCountSeq policies;
-} OfferedIncompatibleQosStatus_t;
-typedef struct RequestedIncompatibleQosStatus_t
+} hmw_offered_incompatible_qos_status_t;
+typedef struct hmw_requested_incompatible_qos_status_t
 {
     long total_count;
     long total_count_change;
     enum QosPolicyId_t last_policy_id;
     QosPolicyCountSeq policies;
-} RequestedIncompatibleQosStatus_t;
-typedef struct PublicationMatchedStatus_t
+} hmw_requested_incompatible_qos_status_t;
+typedef struct hmw_publication_matched_status_t
 {
     long total_count;
     long total_count_change;
     long current_count;
     long current_count_change;
     InstanceHandle_t last_subscription_handle;
-} PublicationMatchedStatus_t;
-typedef struct SubscriptionMatchedStatus_t
+} hmw_publication_matched_status_t;
+typedef struct hmw_subscription_matched_status_t
 {
     long total_count;
     long total_count_change;
     long current_count;
     long current_count_change;
     InstanceHandle_t last_publication_handle;
-} SubscriptionMatchedStatus_t;
+} hmw_subscription_matched_status_t;
 
 #ifdef __cplusplus
 }

@@ -22,6 +22,7 @@ void delete_participant_qos(hmw_domain_participant_qos_t * qos)
     if (NULL == qos) return;
     CLEAR_SEQUENCE(octet, &(qos->user_data.value));
     hmw_domain_participant_qos_free(qos);
+    qos = NULL;
 }
 
 hmw_topic_qos_t * create_default_topic_qos()
@@ -64,9 +65,9 @@ hmw_topic_qos_t * create_default_topic_qos()
 void delete_topic_qos(hmw_topic_qos_t * qos)
 {
     if (NULL == qos) return;
-
     CLEAR_SEQUENCE(octet, &(qos->topic_data.value));
     hmw_topic_qos_free(qos);
+    qos = NULL;
 }
 
 hmw_publisher_qos_t * create_default_publisher_qos()
@@ -89,6 +90,7 @@ void delete_publisher_qos(hmw_publisher_qos_t * qos)
     if (NULL == qos) return;
     CLEAR_SEQUENCE(octet, &(qos->group_data.value));
     hmw_publisher_qos_free(qos);
+    qos = NULL;
 }
 
 hmw_subscriber_qos_t * create_default_subscriber_qos()
@@ -111,6 +113,7 @@ void delete_subscriber_qos(hmw_subscriber_qos_t * qos)
     if (NULL == qos) return;
     CLEAR_SEQUENCE(octet, &(qos->group_data.value));
     hmw_subscriber_qos_free(qos);
+    qos = NULL;
 }
 
 hmw_datawriter_qos_t * create_default_datawriter_qos()
@@ -161,9 +164,9 @@ hmw_datawriter_qos_t * create_default_datawriter_qos()
 void delete_datawriter_qos(hmw_datawriter_qos_t * qos)
 {
     if (NULL == qos) return;
-
     CLEAR_SEQUENCE(octet, &(qos->user_data.value));
     hmw_datawriter_qos_free(qos);
+    qos = NULL;
 }
 
 hmw_datareader_qos_t * create_default_datareader_qos()
@@ -202,7 +205,7 @@ hmw_datareader_qos_t * create_default_datareader_qos()
 void delete_datareader_qos(hmw_datareader_qos_t * qos)
 {
     if (NULL == qos) return;
-
     CLEAR_SEQUENCE(octet, &(qos->user_data.value));
     hmw_datareader_qos_free(qos);
+    qos = NULL;
 }

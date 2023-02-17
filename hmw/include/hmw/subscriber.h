@@ -18,42 +18,56 @@ typedef struct hmw_datareader_s {
     void * handle_;
 } hmw_datareader_t;
 
+typedef struct hmw_subscriber_listener_callbacks_s
+{
+    void (* on_data_on_readers)(hmw_subscriber_t *);
+    void (* on_requested_deadline_missed)(hmw_datareader_t *,
+        hmw_requested_deadline_missed_status_t *);
+    void (* on_requested_incompatible_qos)(hmw_datareader_t *,
+        hmw_requested_incompatible_qos_status_t *);
+    void (* on_sample_rejected)(hmw_datareader_t *,
+        hmw_sample_rejected_status_t *);
+    void (* on_liveliness_changed)(hmw_datareader_t *,
+        hmw_liveliness_changed_status_t *);
+    void (* on_data_available)(hmw_datareader_t *);
+    void (* on_subscription_matched)(hmw_datareader_t *,
+        hmw_subscription_matched_status_t *);
+    void (* on_sample_lost)(hmw_datareader_t *,
+        hmw_sample_lost_status_t *);
+} hmw_subscriber_listener_callbacks_t;
+
 typedef struct hmw_subscriber_listener_s
 {
     void * handle_;
-    void (* on_data_on_readers)(hmw_subscriber_t *);
+} hmw_subscriber_listener_t;
+
+typedef struct hmw_datareader_listener_callbacks_s
+{
     void (* on_requested_deadline_missed)(hmw_datareader_t *,
-        RequestedDeadlineMissedStatus_t *);
+        hmw_requested_deadline_missed_status_t *);
     void (* on_requested_incompatible_qos)(hmw_datareader_t *,
-        RequestedIncompatibleQosStatus_t *);
+        hmw_requested_incompatible_qos_status_t *);
     void (* on_sample_rejected)(hmw_datareader_t *,
-        SampleRejectedStatus_t *);
+        hmw_sample_rejected_status_t *);
     void (* on_liveliness_changed)(hmw_datareader_t *,
-        LivelinessChangedStatus_t *);
+        hmw_liveliness_changed_status_t *);
     void (* on_data_available)(hmw_datareader_t *);
     void (* on_subscription_matched)(hmw_datareader_t *,
-        SubscriptionMatchedStatus_t *);
+        hmw_subscription_matched_status_t *);
     void (* on_sample_lost)(hmw_datareader_t *,
-        SampleLostStatus_t *);
-} hmw_subscriber_listener_t;
+        hmw_sample_lost_status_t *);
+} hmw_datareader_listener_callbacks_t;
 
 typedef struct hmw_datareader_listener_s
 {
     void * handle_;
-    void (* on_requested_deadline_missed)(hmw_datareader_t *,
-        RequestedDeadlineMissedStatus_t *);
-    void (* on_requested_incompatible_qos)(hmw_datareader_t *,
-        RequestedIncompatibleQosStatus_t *);
-    void (* on_sample_rejected)(hmw_datareader_t *,
-        SampleRejectedStatus_t *);
-    void (* on_liveliness_changed)(hmw_datareader_t *,
-        LivelinessChangedStatus_t *);
-    void (* on_data_available)(hmw_datareader_t *);
-    void (* on_subscription_matched)(hmw_datareader_t *,
-        SubscriptionMatchedStatus_t *);
-    void (* on_sample_lost)(hmw_datareader_t *,
-        SampleLostStatus_t *);
 } hmw_datareader_listener_t;
+
+hmw_subscriber_listener_t *
+hmw_init_subscriber_listener(hmw_subscriber_listener_callbacks_t * callbacks);
+
+hmw_datareader_listener_t *
+hmw_init_datareader_listener(hmw_datareader_listener_callbacks_t * callbacks);
 
 hmw_ret_t hmw_subscriber_enable(hmw_subscriber_t * sub);
 StatusCondition hmw_subscriber_get_statuscondition(hmw_subscriber_t * sub);
@@ -72,7 +86,7 @@ hmw_ret_t hmw_subscriber_delete_datareader(
 hmw_ret_t hmw_subscriber_delete_contained_entities(hmw_subscriber_t * sub);
 hmw_datareader_t * hmw_subscriber_lookup_datareader(
     hmw_subscriber_t * sub,
-    const char * topic_name); // TODO
+    const char * topic_name); // TODO:
 hmw_ret_t hmw_subscriber_get_datareaders(
     hmw_subscriber_t * sub,
     DataReaderSeq * readers,
@@ -224,22 +238,22 @@ hmw_topic_description_t * hmw_datareader_get_topicdescription(hmw_datareader_t *
 hmw_subscriber_t * hmw_datareader_get_subscriber(hmw_datareader_t * reader);
 hmw_ret_t hmw_datareader_get_sample_rejected_status(
     hmw_datareader_t * reader,
-    SampleRejectedStatus_t status);
+    hmw_sample_rejected_status_t status);
 hmw_ret_t hmw_datareader_get_liveliness_changed_status(
     hmw_datareader_t * reader,
-    LivelinessChangedStatus_t status);
+    hmw_liveliness_changed_status_t status);
 hmw_ret_t hmw_datareader_get_requested_deadline_missed_status(
     hmw_datareader_t * reader,
-    RequestedDeadlineMissedStatus_t status);
+    hmw_requested_deadline_missed_status_t status);
 hmw_ret_t hmw_datareader_get_requested_incompatible_qos_status(
     hmw_datareader_t * reader,
-    RequestedIncompatibleQosStatus_t status);
+    hmw_requested_incompatible_qos_status_t status);
 hmw_ret_t hmw_datareader_get_subscription_matched_status(
     hmw_datareader_t * reader,
-    SubscriptionMatchedStatus_t status);
+    hmw_subscription_matched_status_t status);
 hmw_ret_t hmw_datareader_get_sample_lost_status(
     hmw_datareader_t * reader,
-    SampleLostStatus_t status);
+    hmw_sample_lost_status_t status);
 hmw_ret_t hmw_datareader_wait_for_historical_data(
     hmw_datareader_t * reader,
     hmw_duration_t * max_wait);

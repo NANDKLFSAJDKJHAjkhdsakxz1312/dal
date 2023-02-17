@@ -25,7 +25,7 @@ hmw_topic_t * hmw_topic_allocate();
 void hmw_topic_free(hmw_topic_t * ptr);
 
 hmw_topic_description_t * hmw_topic_description_allocate();
-void hmw_topic_description_free(hmw_topic_t * ptr);
+void hmw_topic_description_free(hmw_topic_description_t * ptr);
 
 hmw_publisher_t * hmw_publisher_allocate();
 void hmw_publisher_free(hmw_publisher_t * ptr);
@@ -42,6 +42,21 @@ void hmw_datareader_free(hmw_datareader_t * ptr);
 // listener
 hmw_domain_participant_listener_t * hmw_domain_participant_listener_allocate();
 void hmw_domain_participant_listener_free(hmw_domain_participant_listener_t * ptr);
+
+hmw_topic_listener_t * hmw_topic_listener_allocate();
+void hmw_topic_listener_free(hmw_topic_listener_t * ptr);
+
+hmw_publisher_listener_t * hmw_publisher_listener_allocate();
+void hmw_publisher_listener_free(hmw_publisher_listener_t * ptr);
+
+hmw_subscriber_listener_t * hmw_subscriber_listener_allocate();
+void hmw_subscriber_listener_free(hmw_subscriber_listener_t * ptr);
+
+hmw_datawriter_listener_t * hmw_datawriter_listener_allocate();
+void hmw_datawriter_listener_free(hmw_datawriter_listener_t * ptr);
+
+hmw_datareader_listener_t * hmw_datareader_listener_allocate();
+void hmw_datareader_listener_free(hmw_datareader_listener_t * ptr);
 
 // qos
 hmw_domain_participant_qos_t * hmw_domain_participant_qos_allocate();

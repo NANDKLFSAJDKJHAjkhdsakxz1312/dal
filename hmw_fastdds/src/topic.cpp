@@ -2,6 +2,7 @@
 #include "hmw/topic.h"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
+#include <fastdds/dds/topic/TopicListener.hpp>
 #include <fastdds/dds/topic/TypeSupport.hpp>
 
 #include "HelloWorldPubSubTypes.h"
@@ -121,6 +122,41 @@ hmw_qos_to_fastdds_qos_topic(
     return RETCODE_OK;
 }
 
+class TopicListenerImpl : public TopicListener
+{
+public:
+    TopicListenerImpl() {}
+
+    TopicListenerImpl(hmw_topic_listener_callbacks_t callbacks):
+        callbacks_(callbacks) {}
+
+    ~TopicListenerImpl() override {}
+
+    void on_inconsistent_topic(
+            Topic* topic,
+            InconsistentTopicStatus status) override {}
+
+private:
+    hmw_topic_listener_callbacks_t callbacks_;
+};
+
+hmw_topic_listener_t *
+hmw_init_topic_listener(hmw_topic_listener_callbacks_t * callbacks)
+{
+    hmw_topic_listener_t * listener = hmw_topic_listener_allocate();
+    listener->handle_ = (void *)(new TopicListenerImpl(*callbacks));
+    return listener;
+}
+
+static hmw_ret_t
+hmw_status_mask_to_fastdds_statusmask(
+    hmw_status_mask_t hmask,
+    StatusMask * fmask)
+{
+    (*fmask) = StatusMask(hmask);
+    return RETCODE_OK;
+}
+
 hmw_topic_t * hmw_domain_participant_create_topic(
     hmw_domain_participant_t * participant,
     const char * topic_name,
@@ -129,13 +165,26 @@ hmw_topic_t * hmw_domain_participant_create_topic(
     hmw_topic_listener_t * listener,
     hmw_status_mask_t mask)
 {
+    hmw_ret_t ret = RETCODE_OK;
     hmw_topic_t * topic = hmw_topic_allocate();
+
+    TopicQos f_qos;
+    ret = hmw_qos_to_fastdds_qos_topic(qos, &f_qos);
+    if (!ret) {
+        return nullptr;
+    }
+
+    StatusMask f_mask;
+    ret = hmw_status_mask_to_fastdds_statusmask(mask, &f_mask);
+    if (!ret) {
+        return nullptr;
+    }
 
     TypeSupport type = (TypeSupport)new HelloWorldPubSubType();
     type.register_type((DomainParticipant *)(participant->handle_));
 
     topic->handle_ = ((DomainParticipant *)(participant->handle_))->create_topic(
-        "HelloWorldTopic", "HelloWorld", TOPIC_QOS_DEFAULT);
+        "HelloWorldTopic", "HelloWorld", f_qos, (TopicListener *)listener->handle_, f_mask);
 
     return topic;
 }

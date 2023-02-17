@@ -20,31 +20,44 @@ typedef struct hmw_datawriter_s
     void * handle_;
 } hmw_datawriter_t;
 
+typedef struct hmw_publisher_listener_callbacks_s
+{
+    void (* on_offered_deadline_missed)(hmw_datawriter_t *,
+        hmw_offered_deadline_missed_status_t *);
+    void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
+        hmw_offered_incompatible_qos_status_t *);
+    void (* on_liveliness_lost)(hmw_datawriter_t *,
+        hmw_liveliness_lost_status_t *);
+    void (* on_publication_matched)(hmw_datawriter_t *,
+        hmw_publication_matched_status_t *);
+} hmw_publisher_listener_callbacks_t;
+
 typedef struct hmw_publisher_listener_s
 {
     void * handle_;
-    void (* on_offered_deadline_missed)(hmw_datawriter_t *,
-        OfferedDeadlineMissedStatus_t *);
-    void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
-        OfferedIncompatibleQosStatus_t *);
-    void (* on_liveliness_lost)(hmw_datawriter_t *,
-        LivelinessLostStatus_t *);
-    void (* on_publication_matched)(hmw_datawriter_t *,
-        PublicationMatchedStatus_t *);
 } hmw_publisher_listener_t;
+
+typedef struct hmw_datawriter_listener_callbacks_s
+{
+    void (* on_offered_deadline_missed)(hmw_datawriter_t *,
+        hmw_offered_deadline_missed_status_t *);
+    void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
+        hmw_offered_incompatible_qos_status_t *);
+    void (* on_liveliness_lost)(hmw_datawriter_t *,
+        hmw_liveliness_lost_status_t *);
+    void (* on_publication_matched)(hmw_datawriter_t *,
+        hmw_publication_matched_status_t *);
+} hmw_datawriter_listener_callbacks_t;
 
 typedef struct hmw_datawriter_listener_s
 {
     void * handle_;
-    void (* on_offered_deadline_missed)(hmw_datawriter_t *,
-        OfferedDeadlineMissedStatus_t *);
-    void (* on_offered_incompatible_qos)(hmw_datawriter_t *,
-        OfferedIncompatibleQosStatus_t *);
-    void (* on_liveliness_lost)(hmw_datawriter_t *,
-        LivelinessLostStatus_t *);
-    void (* on_publication_matched)(hmw_datawriter_t *,
-        PublicationMatchedStatus_t *);
 } hmw_datawriter_listener_t;
+
+hmw_publisher_listener_t *
+hmw_init_publisher_listener(hmw_publisher_listener_callbacks_t * callbacks);
+hmw_datawriter_listener_t *
+hmw_init_datawriter_listener(hmw_datawriter_listener_callbacks_t * callbacks);
 
 hmw_ret_t hmw_publisher_enable(hmw_publisher_t * pub);
 StatusCondition * hmw_publisher_get_statuscondition(hmw_publisher_t * pub);
@@ -156,16 +169,16 @@ hmw_ret_t hmw_datawriter_wait_for_acknowledgments(
 // Access the status
 hmw_ret_t hmw_datawriter_get_liveliness_lost_status(
     hmw_datawriter_t * writer,
-    LivelinessLostStatus_t * status);
+    hmw_liveliness_lost_status_t * status);
 hmw_ret_t hmw_datawriter_get_offered_deadline_missed_status(
     hmw_datawriter_t * writer,
-    OfferedDeadlineMissedStatus_t * status);
+    hmw_offered_deadline_missed_status_t * status);
 hmw_ret_t hmw_datawriter_get_offered_incompatible_qos_status(
     hmw_datawriter_t * writer,
-    OfferedIncompatibleQosStatus_t * status);
+    hmw_offered_incompatible_qos_status_t * status);
 hmw_ret_t hmw_datawriter_get_publication_matched_status(
     hmw_datawriter_t * writer,
-    PublicationMatchedStatus_t * status);
+    hmw_publication_matched_status_t * status);
 hmw_ret_t hmw_datawriter_get_matched_subscriptions(
     hmw_datawriter_t * writer,
     InstanceHandleSeq * subscription_handles);
