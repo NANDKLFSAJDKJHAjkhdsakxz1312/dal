@@ -83,3 +83,7 @@
 
 本周已完成
 
+1. qos的默认值，自定义
+2. listener框架搭建，还剩余设置listener中的callback
+3. statusmask提供默认值
+4. qos自定义中由于数据结构StringSeq还未定义，还剩余一些qospolicy需补充
