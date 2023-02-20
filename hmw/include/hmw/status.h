@@ -36,18 +36,21 @@ typedef struct hmw_inconsistent_topic_status_t
     long total_count;
     long total_count_change;
 } hmw_inconsistent_topic_status_t;
+
 typedef struct hmw_sample_lost_status_t
 {
     long total_count;
     long total_count_change;
 } hmw_sample_lost_status_t;
+
 typedef enum hmw_sample_rejected_status_kind_e
 {
-    NOT_REJECTED,
-    REJECTED_BY_INSTANCES_LIMIT,
-    REJECTED_BY_SAMPLES_LIMIT,
-    REJECTED_BY_SAMPLES_PER_INSTANCE_LIMIT
+    HMW_NOT_REJECTED,
+    HMW_REJECTED_BY_INSTANCES_LIMIT,
+    HMW_REJECTED_BY_SAMPLES_LIMIT,
+    HMW_REJECTED_BY_SAMPLES_PER_INSTANCE_LIMIT
 } hmw_sample_rejected_status_kind_t;
+
 typedef struct hmw_sample_rejected_status_t
 {
     long total_count;
@@ -55,11 +58,13 @@ typedef struct hmw_sample_rejected_status_t
     hmw_sample_rejected_status_kind_t last_reason;
     InstanceHandle_t last_instance_handle;
 } hmw_sample_rejected_status_t;
+
 typedef struct hmw_liveliness_lost_status_t
 {
     long total_count;
     long total_count_change;
 } hmw_liveliness_lost_status_t;
+
 typedef struct hmw_liveliness_changed_status_t
 {
     long alive_count;
@@ -68,21 +73,24 @@ typedef struct hmw_liveliness_changed_status_t
     long not_alive_count_change;
     InstanceHandle_t last_publication_handle;
 } hmw_liveliness_changed_status_t;
+
 typedef struct hmw_offered_deadline_missed_status_t
 {
     long total_count;
     long total_count_change;
     InstanceHandle_t last_instance_handle;
 } hmw_offered_deadline_missed_status_t;
+
 typedef struct hmw_requested_deadline_missed_status_t
 {
     long total_count;
     long total_count_change;
     InstanceHandle_t last_instance_handle;
 } hmw_requested_deadline_missed_status_t;
+
 struct QosPolicyCount
 {
-    enum QosPolicyId_t policy_id;
+    enum hmw_qos_policy_e policy_id;
     long count;
 };
 
@@ -92,16 +100,18 @@ typedef struct hmw_offered_incompatible_qos_status_t
 {
     long total_count;
     long total_count_change;
-    enum QosPolicyId_t last_policy_id;
+    enum hmw_qos_policy_e last_policy_id;
     QosPolicyCountSeq policies;
 } hmw_offered_incompatible_qos_status_t;
+
 typedef struct hmw_requested_incompatible_qos_status_t
 {
     long total_count;
     long total_count_change;
-    enum QosPolicyId_t last_policy_id;
+    enum hmw_qos_policy_e last_policy_id;
     QosPolicyCountSeq policies;
 } hmw_requested_incompatible_qos_status_t;
+
 typedef struct hmw_publication_matched_status_t
 {
     long total_count;
@@ -110,6 +120,7 @@ typedef struct hmw_publication_matched_status_t
     long current_count_change;
     InstanceHandle_t last_subscription_handle;
 } hmw_publication_matched_status_t;
+
 typedef struct hmw_subscription_matched_status_t
 {
     long total_count;

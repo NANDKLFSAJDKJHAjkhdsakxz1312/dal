@@ -97,3 +97,11 @@
 1. Listener，Topic，TypeSupport
 2. read，write
 3. 测试用例
+
+
+
+细节
+
+1. status从fastdds到hmw的转换
+2. fastdds实现层中，类型转换使用c++方式
+3. InstanceHandle_t 暂未处理

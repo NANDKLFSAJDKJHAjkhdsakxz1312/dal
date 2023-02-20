@@ -14,6 +14,9 @@
 #include "hmw/domain_participant.h"
 #include "hmw/publisher.h"
 #include "hmw/subscriber.h"
+#include "hmw_fastdds/status_convert.h"
+#include "hmw_fastdds/statusmask_convert.h"
+#include "hmw_fastdds/qos_convert.h"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
@@ -27,32 +30,6 @@ using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::types;
 
 // PARTICIPANT
-static hmw_ret_t 
-hmw_qos_to_fastdds_qos_participant(
-    hmw_domain_participant_qos_t * hqos,
-    DomainParticipantQos * fqos)
-{
-    if (hqos == HMW_PARTICIPANT_QOS_DEFAULT) {
-        (*fqos) = PARTICIPANT_QOS_DEFAULT;
-        return RETCODE_OK;
-    }
-
-    int seq_size = SIZE_SEQUENCE(octet, &hqos->user_data.value);
-    if (0l != seq_size) {
-        std::vector<eprosima::fastrtps::rtps::octet> vec;
-        for (int i = 0; i < seq_size; i++) {
-            octet val = 0;
-            GET_ELEMENT_SEQUENCE(octet, &hqos->user_data.value, i, &val);
-            vec.push_back(val);
-        }
-        fqos->user_data().data_vec(vec);
-    }
-
-    fqos->entity_factory(hqos->entity_factory.autoenable_created_entities);
-    return RETCODE_OK;
-}
-
-// TODO:
 class DomainParticipantListenerImpl : public DomainParticipantListener
 {
 public:
@@ -64,43 +41,164 @@ public:
     ~DomainParticipantListenerImpl() override {}
 
     void on_inconsistent_topic(
-            Topic* topic,
-            InconsistentTopicStatus status) override {}
+        Topic* topic,
+        InconsistentTopicStatus status) override {
+            if (callbacks_.on_inconsistent_topic == nullptr) 
+                return;
+            hmw_topic_t  hmw_topic;
+            hmw_inconsistent_topic_status_t hmw_status;
+            hmw_topic.handle_ = static_cast<void *>(topic);
+            if (!hmw_convert_inconsistent_topic_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_inconsistent_topic)(&hmw_topic, &hmw_status);
+        }
     void on_liveliness_lost(
-            DataWriter* writer,
-            const LivelinessLostStatus& status) override {}
+        DataWriter* writer,
+        const LivelinessLostStatus& status) override {
+            if (callbacks_.on_liveliness_lost == nullptr) 
+                return;
+            hmw_datawriter_t hmw_writer;
+            hmw_liveliness_lost_status_t hmw_status;
+            hmw_writer.handle_ = static_cast<void *>(writer);
+            if (!hmw_convert_liveliness_lost_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_liveliness_lost)(&hmw_writer, &hmw_status);
+        }
     void on_offered_deadline_missed(
-            DataWriter* writer,
-            const OfferedDeadlineMissedStatus& status) override {}
+        DataWriter* writer,
+        const OfferedDeadlineMissedStatus& status) override {
+            if (callbacks_.on_offered_deadline_missed == nullptr) 
+                return;
+            hmw_datawriter_t hmw_writer;
+            hmw_offered_deadline_missed_status_t hmw_status;
+            hmw_writer.handle_ = static_cast<void *>(writer);
+            if (!hmw_convert_offered_deadline_missed_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_offered_deadline_missed)(&hmw_writer, &hmw_status);
+        }
     void on_offered_incompatible_qos(
-            DataWriter* writer,
-            const OfferedIncompatibleQosStatus& status) override {}
+        DataWriter* writer,
+        const OfferedIncompatibleQosStatus& status) override {
+           if (callbacks_.on_offered_incompatible_qos == nullptr) 
+                return;
+            hmw_datawriter_t hmw_writer;
+            hmw_offered_incompatible_qos_status_t hmw_status;
+            hmw_writer.handle_ = static_cast<void *>(writer);
+            if (!hmw_convert_offered_incompatible_qos_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_offered_incompatible_qos)(&hmw_writer, &hmw_status); 
+        }
     void on_data_on_readers(
-            Subscriber* sub) override {}
+        Subscriber* sub) override {
+            if (callbacks_.on_data_on_readers == nullptr) 
+                return;
+            hmw_subscriber_t hmw_sub;
+            hmw_sub.handle_ = static_cast<void *>(sub);
+            (callbacks_.on_data_on_readers)(&hmw_sub); 
+        }
     void on_sample_lost(
-            DataReader* reader,
-            const SampleLostStatus& status) override {}
+        DataReader* reader,
+        const SampleLostStatus& status) override {
+            if (callbacks_.on_sample_lost == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_sample_lost_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_sample_lost_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_sample_lost)(&hmw_reader, &hmw_status); 
+        }
     void on_data_available(
-            DataReader* reader) override {}
+        DataReader* reader) override {
+            if (callbacks_.on_data_available == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            (callbacks_.on_data_available)(&hmw_reader);
+        }
     void on_sample_rejected(
-            DataReader* reader,
-            const SampleRejectedStatus& status) override {}
+        DataReader* reader,
+        const SampleRejectedStatus& status) override {
+            if (callbacks_.on_sample_rejected == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_sample_rejected_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_sample_rejected_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_sample_rejected)(&hmw_reader, &hmw_status);
+        }
     void on_liveliness_changed(
-            DataReader* reader,
-            const LivelinessChangedStatus& status) override {}
+        DataReader* reader,
+        const LivelinessChangedStatus& status) override {
+            if (callbacks_.on_liveliness_changed == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_liveliness_changed_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_liveliness_changed_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_liveliness_changed)(&hmw_reader, &hmw_status);
+        }
     void on_requested_deadline_missed(
-            DataReader* reader,
-            const DeadlineMissedStatus& status) override {}
+        DataReader* reader,
+        const DeadlineMissedStatus& status) override {
+            if (callbacks_.on_requested_deadline_missed == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_requested_deadline_missed_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_requested_deadline_missed_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_requested_deadline_missed)(&hmw_reader, &hmw_status);
+        }
     void on_requested_incompatible_qos(
-            DataReader* reader,
-            const RequestedIncompatibleQosStatus& status) override {}
+        DataReader* reader,
+        const RequestedIncompatibleQosStatus& status) override {
+            if (callbacks_.on_requested_incompatible_qos == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_requested_incompatible_qos_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_requested_incompatible_qos_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_requested_incompatible_qos)(&hmw_reader, &hmw_status);
+        }
     void on_publication_matched(
-            DataWriter* writer,
-            const PublicationMatchedStatus& info) override {}
+        DataWriter* writer,
+        const PublicationMatchedStatus& info) override {
+            if (callbacks_.on_publication_matched == nullptr) 
+                return;
+            hmw_datawriter_t hmw_writer;
+            hmw_publication_matched_status_t hmw_status;
+            hmw_writer.handle_ = static_cast<void *>(writer);
+            if (!hmw_convert_publication_matched_status_from_fastdds_to_hmw(
+                &info, &hmw_status))
+                return;
+            (callbacks_.on_publication_matched)(&hmw_writer, &hmw_status);
+        }
     void on_subscription_matched(
-            DataReader* reader,
-            const SubscriptionMatchedStatus& info) override {}
-
+        DataReader* reader,
+        const SubscriptionMatchedStatus& info) override {
+            if (callbacks_.on_subscription_matched == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_subscription_matched_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_subscription_matched_status_from_fastdds_to_hmw(
+                &info, &hmw_status))
+                return;
+            (callbacks_.on_subscription_matched)(&hmw_reader, &hmw_status);
+        }
 private:
     hmw_domain_participant_listener_callbacks_t callbacks_;
 };
@@ -113,15 +211,6 @@ hmw_init_domain_participant_listener(hmw_domain_participant_listener_callbacks_t
     return listener;
 }
 
-static hmw_ret_t
-hmw_status_mask_to_fastdds_statusmask(
-    hmw_status_mask_t hmask,
-    StatusMask * fmask)
-{
-    (*fmask) = StatusMask(hmask);
-    return RETCODE_OK;
-}
-
 hmw_domain_participant_t * hmw_create_domain_participant(
     hmw_domain_id domain_id,
     hmw_domain_participant_qos_t * qos,
@@ -132,13 +221,13 @@ hmw_domain_participant_t * hmw_create_domain_participant(
     hmw_domain_participant_t * participant = hmw_domain_participant_allocate();
 
     DomainParticipantQos f_qos;
-    ret = hmw_qos_to_fastdds_qos_participant(qos, &f_qos);
+    ret = hmw_convert_participant_qos_from_fastdds_to_hmw(qos, &f_qos);
     if (!ret) {
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = hmw_status_mask_to_fastdds_statusmask(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -165,48 +254,6 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t * participant)
 }
 
 // PUBLISHER
-static hmw_ret_t 
-hmw_qos_to_fastdds_qos_publisher(
-    hmw_publisher_qos_t * hqos,
-    PublisherQos * fqos)
-{
-    if (hqos == HMW_PUBLISHER_QOS_DEFAULT) {
-        (*fqos) = PUBLISHER_QOS_DEFAULT;
-        return RETCODE_OK;
-    }
-
-    switch (fqos->presentation().access_scope) {
-        default:
-        case HMW_INSTANCE_PRESENTATION_QOS:
-            fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS; break;
-        case HMW_TOPIC_PRESENTATION_QOS:
-            fqos->presentation().access_scope = TOPIC_PRESENTATION_QOS; break;
-        case HMW_GROUP_PRESENTATION_QOS:
-            fqos->presentation().access_scope = GROUP_PRESENTATION_QOS; break;
-    }
-    fqos->presentation().coherent_access = hqos->presentation.coherent_access;
-    fqos->presentation().ordered_access = hqos->presentation.ordered_access;
-
-    // TODO: hmw_partition_qos_policy_t
-
-    int seq_size = SIZE_SEQUENCE(octet, &hqos->group_data.value);
-    if (0l != seq_size) {
-        std::vector<eprosima::fastrtps::rtps::octet> vec;
-        for (int i = 0; i < seq_size; i++) {
-            octet val = 0;
-            GET_ELEMENT_SEQUENCE(octet, &hqos->group_data.value, i, &val);
-            vec.push_back(val);
-        }
-        fqos->group_data().data_vec(vec);
-    }
-
-    fqos->entity_factory().autoenable_created_entities =
-        hqos->entity_factory.autoenable_created_entities;
-
-    return RETCODE_OK;
-}
-
-// TODO:
 class PublisherListenerImpl : public PublisherListener
 {
 public:
@@ -218,17 +265,57 @@ public:
     ~PublisherListenerImpl() override {}
 
     void on_offered_deadline_missed(
-            DataWriter* writer,
-            const OfferedDeadlineMissedStatus& status) override {}
+        DataWriter* writer,
+        const OfferedDeadlineMissedStatus& status) override {
+            if (callbacks_.on_offered_deadline_missed == nullptr) 
+                return;
+            hmw_datawriter_t hmw_writer;
+            hmw_offered_deadline_missed_status_t hmw_status;
+            hmw_writer.handle_ = static_cast<void *>(writer);
+            if (!hmw_convert_offered_deadline_missed_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_offered_deadline_missed)(&hmw_writer, &hmw_status);
+        }
     void on_offered_incompatible_qos(
-            DataWriter* writer,
-            const OfferedIncompatibleQosStatus& status) override {}
+        DataWriter* writer,
+        const OfferedIncompatibleQosStatus& status) override {
+            if (callbacks_.on_offered_incompatible_qos == nullptr) 
+                return;
+            hmw_datawriter_t hmw_writer;
+            hmw_offered_incompatible_qos_status_t hmw_status;
+            hmw_writer.handle_ = static_cast<void *>(writer);
+            if (!hmw_convert_offered_incompatible_qos_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_offered_incompatible_qos)(&hmw_writer, &hmw_status); 
+        }
     void on_liveliness_lost(
-            DataWriter* writer,
-            const LivelinessLostStatus& status) override {}
+        DataWriter* writer,
+        const LivelinessLostStatus& status) override {
+            if (callbacks_.on_liveliness_lost == nullptr) 
+                return;
+            hmw_datawriter_t hmw_writer;
+            hmw_liveliness_lost_status_t hmw_status;
+            hmw_writer.handle_ = static_cast<void *>(writer);
+            if (!hmw_convert_liveliness_lost_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_liveliness_lost)(&hmw_writer, &hmw_status);
+        }
     void on_publication_matched(
-            DataWriter* writer,
-            const PublicationMatchedStatus& info) override {}
+        DataWriter* writer,
+        const PublicationMatchedStatus& info) override {
+            if (callbacks_.on_publication_matched == nullptr) 
+                return;
+            hmw_datawriter_t hmw_writer;
+            hmw_publication_matched_status_t hmw_status;
+            hmw_writer.handle_ = static_cast<void *>(writer);
+            if (!hmw_convert_publication_matched_status_from_fastdds_to_hmw(
+                &info, &hmw_status))
+                return;
+            (callbacks_.on_publication_matched)(&hmw_writer, &hmw_status);
+        }
 
 private:
     hmw_publisher_listener_callbacks_t callbacks_;
@@ -252,13 +339,13 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
     hmw_publisher_t * publisher = hmw_publisher_allocate();
 
     PublisherQos f_qos;
-    ret = hmw_qos_to_fastdds_qos_publisher(qos, &f_qos);
+    ret = hmw_convert_publisher_qos_from_fastdds_to_hmw(qos, &f_qos);
     if (!ret) {
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = hmw_status_mask_to_fastdds_statusmask(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -286,49 +373,6 @@ hmw_ret_t hmw_domain_participant_delete_publisher(
 }
 
 // SUBSCRIBER
-// TODO:
-static hmw_ret_t 
-hmw_qos_to_fastdds_qos_subscriber(
-    hmw_subscriber_qos_t * hqos,
-    SubscriberQos * fqos)
-{
-    if (hqos == HMW_SUBSCRIBER_QOS_DEFAULT) {
-        (*fqos) = SUBSCRIBER_QOS_DEFAULT;
-        return RETCODE_OK;
-    }
-
-    switch (fqos->presentation().access_scope) {
-        default:
-        case HMW_INSTANCE_PRESENTATION_QOS:
-            fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS; break;
-        case HMW_TOPIC_PRESENTATION_QOS:
-            fqos->presentation().access_scope = TOPIC_PRESENTATION_QOS; break;
-        case HMW_GROUP_PRESENTATION_QOS:
-            fqos->presentation().access_scope = GROUP_PRESENTATION_QOS; break;
-    }
-    fqos->presentation().coherent_access = hqos->presentation.coherent_access;
-    fqos->presentation().ordered_access = hqos->presentation.ordered_access;
-
-    // TODO: hmw_partition_qos_policy_t
-
-    int seq_size = SIZE_SEQUENCE(octet, &hqos->group_data.value);
-    if (0l != seq_size) {
-        std::vector<eprosima::fastrtps::rtps::octet> vec;
-        for (int i = 0; i < seq_size; i++) {
-            octet val = 0;
-            GET_ELEMENT_SEQUENCE(octet, &hqos->group_data.value, i, &val);
-            vec.push_back(val);
-        }
-        fqos->group_data().data_vec(vec);
-    }
-
-    fqos->entity_factory().autoenable_created_entities =
-        hqos->entity_factory.autoenable_created_entities;
-
-    return RETCODE_OK;
-}
-
-// TODO:
 class SubscriberListenerImpl : public SubscriberListener
 {
 public:
@@ -340,27 +384,99 @@ public:
     ~SubscriberListenerImpl() override {}
 
     void on_data_on_readers(
-            Subscriber* sub) {}
+        Subscriber* sub) {
+            if (callbacks_.on_data_on_readers == nullptr) 
+                return;
+            hmw_subscriber_t hmw_sub;
+            hmw_sub.handle_ = static_cast<void *>(sub);
+            (callbacks_.on_data_on_readers)(&hmw_sub); 
+        }
     void on_sample_lost(
-            DataReader* reader,
-            const SampleLostStatus& status) override {}
+        DataReader* reader,
+        const SampleLostStatus& status) override {
+            if (callbacks_.on_sample_lost == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_sample_lost_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_sample_lost_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_sample_lost)(&hmw_reader, &hmw_status); 
+        }
     void on_data_available(
-            DataReader* reader) {}
+        DataReader* reader) {
+            if (callbacks_.on_data_available == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            (callbacks_.on_data_available)(&hmw_reader);
+        }
     void on_sample_rejected(
-            DataReader* reader,
-            const SampleRejectedStatus& status) override {}
+        DataReader* reader,
+        const SampleRejectedStatus& status) override {
+            if (callbacks_.on_sample_rejected == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_sample_rejected_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_sample_rejected_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_sample_rejected)(&hmw_reader, &hmw_status);
+        }
     void on_liveliness_changed(
-            DataReader* reader,
-            const LivelinessChangedStatus& status) override {}
+        DataReader* reader,
+        const LivelinessChangedStatus& status) override {
+            if (callbacks_.on_liveliness_changed == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_liveliness_changed_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_liveliness_changed_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_liveliness_changed)(&hmw_reader, &hmw_status);
+        }
     void on_requested_deadline_missed(
-            DataReader* reader,
-            const DeadlineMissedStatus& status) override {}
+        DataReader* reader,
+        const DeadlineMissedStatus& status) override {
+            if (callbacks_.on_requested_deadline_missed == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_requested_deadline_missed_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_requested_deadline_missed_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_requested_deadline_missed)(&hmw_reader, &hmw_status);
+        }
     void on_requested_incompatible_qos(
-            DataReader* reader,
-            const RequestedIncompatibleQosStatus& status) override {}
+        DataReader* reader,
+        const RequestedIncompatibleQosStatus& status) override {
+            if (callbacks_.on_requested_incompatible_qos == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_requested_incompatible_qos_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_requested_incompatible_qos_status_from_fastdds_to_hmw(
+                &status, &hmw_status))
+                return;
+            (callbacks_.on_requested_incompatible_qos)(&hmw_reader, &hmw_status);
+        }
     void on_subscription_matched(
-            DataReader* reader,
-            const SubscriptionMatchedStatus& info) override {}
+        DataReader* reader,
+        const SubscriptionMatchedStatus& info) override {
+            if (callbacks_.on_subscription_matched == nullptr) 
+                return;
+            hmw_datareader_t hmw_reader;
+            hmw_subscription_matched_status_t hmw_status;
+            hmw_reader.handle_ = static_cast<void *>(reader);
+            if (!hmw_convert_subscription_matched_status_from_fastdds_to_hmw(
+                &info, &hmw_status))
+                return;
+            (callbacks_.on_subscription_matched)(&hmw_reader, &hmw_status);
+        }
 
 private:
     hmw_subscriber_listener_callbacks_t callbacks_;
@@ -384,13 +500,13 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     hmw_subscriber_t * subscriber = hmw_subscriber_allocate();
 
     SubscriberQos f_qos;
-    ret = hmw_qos_to_fastdds_qos_subscriber(qos, &f_qos);
+    ret = hmw_convert_subscriber_qos_from_fastdds_to_hmw(qos, &f_qos);
     if (!ret) {
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = hmw_status_mask_to_fastdds_statusmask(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }

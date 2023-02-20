@@ -7,13 +7,13 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#include <gtest/gtest.h>
+#include "hmw_fastdds/statusmask_convert.h"
 
-#include "../src/domain_participant.cpp"
-
-TEST(test_hmw_statusmask_convert, hmw_statusmask_convert) {
-    StatusMask mask;
-    hmw_status_mask_to_fastdds_statusmask(0x00000001 << 8u, &mask);
-    EXPECT_TRUE(mask.is_active(StatusMask(0x00000001 << 8u)));
-    EXPECT_FALSE(mask.is_active(StatusMask(0x00000001 << 7u)));
+hmw_ret_t
+hmw_convert_statusmask_from_fastdds_to_hmw(
+    hmw_status_mask_t hmask,
+    StatusMask * fmask)
+{
+    (*fmask) = StatusMask(hmask);
+    return RETCODE_OK;
 }

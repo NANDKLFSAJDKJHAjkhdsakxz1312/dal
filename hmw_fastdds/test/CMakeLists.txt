@@ -2,10 +2,23 @@ cmake_minimum_required(VERSION 3.5)
 
 project(hmw-fastdds-test)
 
-add_executable(hmw_test_convert
-    test_convert.cc)
+add_executable(hmw_test_convert_statusmask
+    ${PROJECT_SOURCE_DIR}/../src/statusmask_convert.cpp
+    test_convert_statusmask.cc)
 
-target_link_libraries(hmw_test_convert
+add_executable(hmw_test_convert_status
+    ${PROJECT_SOURCE_DIR}/../src/status_convert.cpp
+    test_convert_status.cc)
+
+target_link_libraries(hmw_test_convert_statusmask
+    gtest
+    gtest_main
+    pthread
+    hmw
+    fastrtps
+)
+
+target_link_libraries(hmw_test_convert_status
     gtest
     gtest_main
     pthread

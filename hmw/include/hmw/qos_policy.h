@@ -22,33 +22,33 @@ static const long HMW_INFINITE_SECONDS = 0x7fffffff;
 static const unsigned long HMW_INFINITE_NANOSECONDS = 0xffffffff;
 
 
-enum QosPolicyId_t
+enum hmw_qos_policy_e
 {
-    INVALID_QOS_POLICY_ID                   = 0,    //< Does not refer to any valid QosPolicy
+    HMW_INVALID_QOS_POLICY_ID                   = 0,    //< Does not refer to any valid QosPolicy
 
     // Standard QosPolicies
-    USERDATA_QOS_POLICY_ID                  = 1,    //< 111UserDataQosPolicy
-    DURABILITY_QOS_POLICY_ID                = 2,    //< 111DurabilityQosPolicy
-    PRESENTATION_QOS_POLICY_ID              = 3,    //< 111PresentationQosPolicy
-    DEADLINE_QOS_POLICY_ID                  = 4,    //< 111DeadlineQosPolicy
-    LATENCYBUDGET_QOS_POLICY_ID             = 5,    //< 111LatencyBudgetQosPolicy
-    OWNERSHIP_QOS_POLICY_ID                 = 6,    //< 111OwnershipQosPolicy
-    OWNERSHIPSTRENGTH_QOS_POLICY_ID         = 7,    //< 111OwnershipStrengthQosPolicy
-    LIVELINESS_QOS_POLICY_ID                = 8,    //< 111LivelinessQosPolicy
-    TIMEBASEDFILTER_QOS_POLICY_ID           = 9,    //< 111TimeBasedFilterQosPolicy
-    PARTITION_QOS_POLICY_ID                 = 10,   //< 111PartitionQosPolicy
-    RELIABILITY_QOS_POLICY_ID               = 11,   //< 111ReliabilityQosPolicy
-    DESTINATIONORDER_QOS_POLICY_ID          = 12,   //< 111DestinationOrderQosPolicy
-    HISTORY_QOS_POLICY_ID                   = 13,   //< 111HistoryQosPolicy
-    RESOURCELIMITS_QOS_POLICY_ID            = 14,   //< 111ResourceLimitsQosPolicy
-    ENTITYFACTORY_QOS_POLICY_ID             = 15,   //< 111EntityFactoryQosPolicy
-    WRITERDATALIFECYCLE_QOS_POLICY_ID       = 16,   //< 111WriterDataLifecycleQosPolicy
-    READERDATALIFECYCLE_QOS_POLICY_ID       = 17,   //< 111ReaderDataLifecycleQosPolicy
-    TOPICDATA_QOS_POLICY_ID                 = 18,   //< 111TopicDataQosPolicy
-    GROUPDATA_QOS_POLICY_ID                 = 19,   //< 111GroupDataQosPolicy
-    TRANSPORTPRIORITY_QOS_POLICY_ID         = 20,   //< 111TransportPriorityQosPolicy
-    LIFESPAN_QOS_POLICY_ID                  = 21,   //< 111LifespanQosPolicy
-    DURABILITYSERVICE_QOS_POLICY_ID         = 22,   //< 111DurabilityServiceQosPolicy
+    HMW_USERDATA_QOS_POLICY_ID                  = 1,    //< UserDataQosPolicy
+    HMW_DURABILITY_QOS_POLICY_ID                = 2,    //< DurabilityQosPolicy
+    HMW_PRESENTATION_QOS_POLICY_ID              = 3,    //< PresentationQosPolicy
+    HMW_DEADLINE_QOS_POLICY_ID                  = 4,    //< DeadlineQosPolicy
+    HMW_LATENCYBUDGET_QOS_POLICY_ID             = 5,    //< LatencyBudgetQosPolicy
+    HMW_OWNERSHIP_QOS_POLICY_ID                 = 6,    //< OwnershipQosPolicy
+    HMW_OWNERSHIPSTRENGTH_QOS_POLICY_ID         = 7,    //< OwnershipStrengthQosPolicy
+    HMW_LIVELINESS_QOS_POLICY_ID                = 8,    //< LivelinessQosPolicy
+    HMW_TIMEBASEDFILTER_QOS_POLICY_ID           = 9,    //< TimeBasedFilterQosPolicy
+    HMW_PARTITION_QOS_POLICY_ID                 = 10,   //< PartitionQosPolicy
+    HMW_RELIABILITY_QOS_POLICY_ID               = 11,   //< ReliabilityQosPolicy
+    HMW_DESTINATIONORDER_QOS_POLICY_ID          = 12,   //< DestinationOrderQosPolicy
+    HMW_HISTORY_QOS_POLICY_ID                   = 13,   //< HistoryQosPolicy
+    HMW_RESOURCELIMITS_QOS_POLICY_ID            = 14,   //< ResourceLimitsQosPolicy
+    HMW_ENTITYFACTORY_QOS_POLICY_ID             = 15,   //< EntityFactoryQosPolicy
+    HMW_WRITERDATALIFECYCLE_QOS_POLICY_ID       = 16,   //< WriterDataLifecycleQosPolicy
+    HMW_READERDATALIFECYCLE_QOS_POLICY_ID       = 17,   //< ReaderDataLifecycleQosPolicy
+    HMW_TOPICDATA_QOS_POLICY_ID                 = 18,   //< TopicDataQosPolicy
+    HMW_GROUPDATA_QOS_POLICY_ID                 = 19,   //< GroupDataQosPolicy
+    HMW_TRANSPORTPRIORITY_QOS_POLICY_ID         = 20,   //< TransportPriorityQosPolicy
+    HMW_LIFESPAN_QOS_POLICY_ID                  = 21,   //< LifespanQosPolicy
+    HMW_DURABILITYSERVICE_QOS_POLICY_ID         = 22,   //< DurabilityServiceQosPolicy
 };
 
 typedef struct hmw_user_data_qos_policy_t {
