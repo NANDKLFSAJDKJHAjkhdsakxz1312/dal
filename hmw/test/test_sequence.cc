@@ -10,6 +10,7 @@
 #include <gtest/gtest.h>
 
 #include "hmw/sequence_base.h"
+#include "hmw/string_sequence.h"
 
 TEST(test_hmw_sequence_init, hmw_sequence) {
     SEQUENCE(uint16_t) seq_int = {};
@@ -122,4 +123,126 @@ TEST(test_hmw_sequence_get_set, hmw_sequence) {
     EXPECT_EQ(result, 20);
     GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 2, &result);
     EXPECT_EQ(result, 30);
+}
+
+TEST(test_hmw_string_seq_init, hmw_string_seq) {
+    StringSeq_t str_seq;
+    EXPECT_EQ(string_seq_init(&str_seq, 10), 0);
+    EXPECT_NE(str_seq.strs, (string_t*)NULL);
+    EXPECT_EQ(str_seq.capacity, 10);
+    EXPECT_EQ(str_seq.length, 0);
+}
+
+TEST(test_hmw_string_seq_expansion, hmw_string_seq) {
+    StringSeq_t str_seq;
+    EXPECT_EQ(string_seq_init(&str_seq, 10), 0);
+    EXPECT_EQ(string_seq_expansion(&str_seq, 20), 0);
+    EXPECT_EQ(str_seq.capacity, 20);
+}
+
+
+TEST(test_hmw_string_seq_reset, hmw_string_seq) {
+    StringSeq_t str_seq;
+    EXPECT_EQ(string_seq_init(&str_seq, 10), 0);
+    EXPECT_EQ(string_seq_reset(&str_seq), 0);
+
+    EXPECT_EQ(str_seq.capacity, 0);
+    EXPECT_EQ(str_seq.length, 0);
+    EXPECT_EQ(str_seq.strs, (string_t*)NULL);
+}
+
+TEST(test_hmw_string_seq_push, hmw_string_seq) {
+    StringSeq_t str_seq;
+    EXPECT_EQ(string_seq_init(&str_seq, 10), 0);
+    string_t str;
+    SET_STRING(&str, "test_string", 11);
+    EXPECT_EQ(string_seq_push(&str_seq, &str), 0);
+    EXPECT_EQ(str_seq.length, 1);
+        
+    RESET_STRING(&str);
+}
+
+TEST(test_hmw_string_seq_size, hmw_string_seq) {
+    StringSeq_t str_seq;
+    EXPECT_EQ(string_seq_init(&str_seq, 10), 0);
+    string_t str;
+    SET_STRING(&str, "test_string", 11);
+    EXPECT_EQ(string_seq_push(&str_seq, &str), 0);
+    EXPECT_EQ(str_seq.length, string_seq_size(&str_seq));  
+
+    RESET_STRING(&str);
+}
+
+TEST(test_hmw_string_seq_clear, hmw_string_seq) {
+    StringSeq_t str_seq;
+    EXPECT_EQ(string_seq_init(&str_seq, 10), 0);
+
+    string_t str;
+    SET_STRING(&str, "test_string", 11);
+
+    EXPECT_EQ(string_seq_push(&str_seq, &str), 0);
+    EXPECT_NE(string_seq_size(&str_seq), 0);
+
+    EXPECT_EQ(string_seq_clear(&str_seq), 0);
+    EXPECT_EQ(string_seq_size(&str_seq), 0);
+        
+    RESET_STRING(&str);
+}
+
+TEST(test_hmw_string_seq_pop, hmw_string_seq) {
+    StringSeq_t str_seq;
+    EXPECT_EQ(string_seq_init(&str_seq, 10), 0);
+    
+    string_t str;
+    SET_STRING(&str, "test_string", 11);
+
+    EXPECT_EQ(string_seq_push(&str_seq, &str), 0);
+    EXPECT_EQ(string_seq_push(&str_seq, &str), 0);
+    EXPECT_EQ(string_seq_size(&str_seq), 2);
+
+    EXPECT_EQ(string_seq_pop(&str_seq), 0);
+    EXPECT_EQ(string_seq_size(&str_seq), 1);
+    
+    RESET_STRING(&str);
+}
+
+TEST(test_hmw_string_seq_get, hmw_string_seq) {
+    StringSeq_t str_seq;
+    EXPECT_EQ(string_seq_init(&str_seq, 10), 0);
+    
+    string_t str;
+    SET_STRING(&str, "test_string", 11);
+    
+    EXPECT_EQ(string_seq_push(&str_seq, &str), 0);
+
+    string_t str_tmp = {NULL, 0};
+    EXPECT_EQ(string_seq_get(&str_seq, &str_tmp, 0), 0);
+    EXPECT_EQ(strcmp(str_tmp.str, str.str), 0);
+    EXPECT_EQ(str_tmp.length, str.length);
+
+    RESET_STRING(&str);
+}
+
+TEST(test_hmw_string_seq_set, hmw_string_seq) {
+    StringSeq_t str_seq;
+    EXPECT_EQ(string_seq_init(&str_seq, 10), 0);
+    
+    string_t str1;
+    SET_STRING(&str1, "test_string 1", 13);
+
+    string_t str2;
+    SET_STRING(&str2, "test_string 2", 13);
+
+    EXPECT_EQ(string_seq_push(&str_seq, &str1), 0);
+
+    string_t str_tmp = {NULL, 0};
+    EXPECT_EQ(string_seq_set(&str_seq, &str2, 0), 0);
+
+    EXPECT_EQ(string_seq_get(&str_seq, &str_tmp, 0), 0);
+    EXPECT_EQ(strcmp(str_tmp.str, str2.str), 0);
+    EXPECT_EQ(str_tmp.length, str2.length);
+
+    RESET_STRING(&str1);
+    RESET_STRING(&str2);
+
 }
