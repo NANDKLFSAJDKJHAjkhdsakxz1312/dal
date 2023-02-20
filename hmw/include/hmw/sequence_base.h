@@ -104,6 +104,7 @@ struct SEQUENCE_BASE *new_sequence_base(
     {                                   \
         free((sequence)->_handle);      \
         free(sequence);                 \
+        (sequence) = NULL;              \
     }
 
 #define PUSH_BACK_SEQUENCE(Type, sequence, element)                                 \

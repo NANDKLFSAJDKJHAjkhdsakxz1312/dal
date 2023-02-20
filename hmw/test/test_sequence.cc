@@ -78,12 +78,12 @@ TEST(test_hmw_sequence_clear, hmw_sequence) {
 }
 
 TEST(test_hmw_sequence_delete, hmw_sequence) {
-    SEQUENCE(uint16_t) seq_int = {};
-    INIT_SEQUENCE(uint16_t, &seq_int);
+    SEQUENCE(uint16_t)* seq_int = NEW_SEQUENCE(uint16_t);
+    INIT_SEQUENCE(uint16_t, seq_int);
 
-    DELETE_SEQUENCE(uint16_t, &seq_int);
+    DELETE_SEQUENCE(uint16_t, seq_int);
 
-    EXPECT_EQ(&seq_int, nullptr);
+    EXPECT_EQ(seq_int, nullptr);
 }
 
 TEST(test_hmw_sequence_push_pop, hmw_sequence) {
