@@ -49,16 +49,24 @@ TEST(test_hmw_sequence_new_with_cap, hmw_sequence) {
 TEST(test_hmw_sequence_copy, hmw_sequence) {
     SEQUENCE(uint16_t) seq_int_src = {};
     INIT_SEQUENCE(uint16_t, &seq_int_src);
-    PUSH_BACK_SEQUENCE(uint16_t, &seq_int_src, 10);
+    int ret = -1;
+
+    ret = PUSH_BACK_SEQUENCE(uint16_t, &seq_int_src, 10);
+    EXPECT_EQ(ret, 0) << "PUSH_BACK_SEQUENCE falied";
     PUSH_BACK_SEQUENCE(uint16_t, &seq_int_src, 20);
     PUSH_BACK_SEQUENCE(uint16_t, &seq_int_src, 30);
+    
+    EXPECT_EQ(seq_int_src._size, 3);
 
     SEQUENCE(uint16_t) seq_int_des = {};
+    
     INIT_SEQUENCE(uint16_t, &seq_int_des);
+    
+    ret = COPY_SEQUENCE(uint16_t, &seq_int_des, &seq_int_src);
+    
+    EXPECT_EQ(ret, 0) << "copy seq_inti  failed";
 
-    COPY_SEQUENCE(uint16_t, &seq_int_des, &seq_int_src);
-
-    EXPECT_EQ(seq_int_des._size, 3);
+    EXPECT_EQ(seq_int_des._size, 3) << "seq_int_src size: " << seq_int_src._size;
     EXPECT_EQ(seq_int_des._capacity, HMW_DEFAULT_CAPACITY);
     EXPECT_STREQ(seq_int_des._type_name, "uint16_t");
     EXPECT_EQ(seq_int_des._element_size, sizeof(uint16_t));
@@ -111,17 +119,29 @@ TEST(test_hmw_sequence_push_pop, hmw_sequence) {
 TEST(test_hmw_sequence_get_set, hmw_sequence) {
     SEQUENCE(uint16_t) seq_int = {};
     INIT_SEQUENCE(uint16_t, &seq_int);
+    int ret = -1;
+    ret = PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 10);
+    EXPECT_EQ(ret, 0) << "first push failed";
 
-    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 10);
-    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 20);
-    PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 30);
+    ret = PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 20);
+    EXPECT_EQ(ret, 0) << "second push failed";
+
+    ret = PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 30);
+    EXPECT_EQ(ret, 0) << "third push failed";
+
     EXPECT_EQ(SIZE_SEQUENCE(uint16_t, &seq_int), 3);
     int result = 0;
-    GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 0, &result);
+
+    ret = GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 0, &result);
+    EXPECT_EQ(ret, 0) << "first get failed, seq size: " << seq_int._size;
     EXPECT_EQ(result, 10);
-    GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 1, &result);
+
+    ret = GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 1, &result);
+    EXPECT_EQ(ret, 0) << "second get failed, seq size: " << seq_int._size;
     EXPECT_EQ(result, 20);
-    GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 2, &result);
+
+    ret = GET_ELEMENT_SEQUENCE(uint16_t, &seq_int, 2, &result);
+    EXPECT_EQ(ret, 0) << "third get failed, seq size: " << seq_int._size;
     EXPECT_EQ(result, 30);
 }
 
