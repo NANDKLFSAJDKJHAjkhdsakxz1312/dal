@@ -104,6 +104,7 @@ struct SEQUENCE_BASE *new_sequence_base(
     {                                   \
         free((sequence)->_handle);      \
         free(sequence);                 \
+        (sequence) = NULL;              \
     }
 
 #define PUSH_BACK_SEQUENCE(Type, sequence, element)                                 \
@@ -121,7 +122,8 @@ struct SEQUENCE_BASE *new_sequence_base(
                        (sequence)->_capacity *(sequence)->_element_size);           \
                 (sequence)->_capacity += HMW_DEFAULT_CAPACITY;                      \
             }                                                                       \
-            *(((Type *)(sequence)->_handle) + (sequence)->_size) = element;         \
+            *(((Type *)(sequence)->_handle) + (sequence)->_size) = (element);       \
+            ++((sequence)->_size);                                                  \
             ret = 0;                                                                \
         }                                                                           \
         RETURN_RET;                                                                 \
@@ -138,6 +140,7 @@ struct SEQUENCE_BASE *new_sequence_base(
                     (sequence)->_size * (sequence)->_element_size;     \
                 memcpy((sequence)->_handle + offset_,                  \
                        (elements), (len) * (sequence)->_element_size); \
+                (sequence)->_size += len;                              \
                 ret = 0;                                               \
             }                                                          \
         };                                                             \
@@ -163,7 +166,7 @@ struct SEQUENCE_BASE *new_sequence_base(
 #define GET_ELEMENT_SEQUENCE(Type, sequence, index, out_element) \
     ({                                                           \
         int ret = -1;                                            \
-        if ((index) > (sequence)->_size &&                       \
+        if ((index) < (sequence)->_size &&                       \
             CHECK_SEQUENCE_TYPE(Type, sequence) == 0)            \
         {                                                        \
             *(out_element) =                                     \
