@@ -20,6 +20,7 @@ extern "C"
 #endif
 
 #define DEFAULT_STR_SEQ_CAPACITY 0xff
+#define DEFAULT_STR_SEQ {0, 0, 0}
 
 typedef struct StringSeq
 {

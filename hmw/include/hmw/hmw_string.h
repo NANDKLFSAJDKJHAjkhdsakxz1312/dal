@@ -17,6 +17,8 @@ extern "C"
 {
 #endif
 
+#define DEFAULT_STRING {0, 0}
+
 typedef struct string
 {
     char * str;

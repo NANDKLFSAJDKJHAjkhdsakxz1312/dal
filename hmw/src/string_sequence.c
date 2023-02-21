@@ -91,7 +91,8 @@ int string_seq_push(StringSeq_t* str_seq, string_t *str)
     str_seq->strs[str_seq->length].str = (char *)malloc(str->length + 1);
     memset(str_seq->strs[str_seq->length].str, 0, str->length + 1);
     memcpy(str_seq->strs[str_seq->length].str, str->str, str->length);
-    str_seq->length++;
+    str_seq->strs[str_seq->length].length = str->length;
+    ++(str_seq->length);
 
     return 0;
 }
@@ -120,12 +121,14 @@ int string_seq_get(StringSeq_t* str_seq, string_t * str, int index){
         return -1;
     }
 
-    free(str->str);
-
+    if(str->str) {
+        free(str->str);
+    }
+    
     str->str = (char*)malloc(str_seq->strs[index].length+1);
     memset(str->str, 0, str_seq->strs[index].length+1);
     memcpy(str->str, str_seq->strs[index].str, str_seq->strs[index].length);
-
+    
     str->length = str_seq->strs[index].length;
     return 0;
 }
