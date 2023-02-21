@@ -10,7 +10,7 @@
 #include "hmw_fastdds/qos_convert.h"
 
 hmw_ret_t 
-hmw_convert_participant_qos_from_fastdds_to_hmw(
+hmw_convert_participant_qos_from_hmw_to_fastdds(
     hmw_domain_participant_qos_t * hqos,
     DomainParticipantQos * fqos)
 {
@@ -35,7 +35,7 @@ hmw_convert_participant_qos_from_fastdds_to_hmw(
 }
 
 hmw_ret_t 
-hmw_convert_publisher_qos_from_fastdds_to_hmw(
+hmw_convert_publisher_qos_from_hmw_to_fastdds(
     hmw_publisher_qos_t * hqos,
     PublisherQos * fqos)
 {
@@ -44,7 +44,7 @@ hmw_convert_publisher_qos_from_fastdds_to_hmw(
         return RETCODE_OK;
     }
 
-    switch (fqos->presentation().access_scope) {
+    switch (hqos->presentation.access_scope) {
         default:
         case HMW_INSTANCE_PRESENTATION_QOS:
             fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS; break;
@@ -76,7 +76,7 @@ hmw_convert_publisher_qos_from_fastdds_to_hmw(
 }
 
 hmw_ret_t 
-hmw_convert_subscriber_qos_from_fastdds_to_hmw(
+hmw_convert_subscriber_qos_from_hmw_to_fastdds(
     hmw_subscriber_qos_t * hqos,
     SubscriberQos * fqos)
 {
@@ -85,7 +85,7 @@ hmw_convert_subscriber_qos_from_fastdds_to_hmw(
         return RETCODE_OK;
     }
 
-    switch (fqos->presentation().access_scope) {
+    switch (hqos->presentation.access_scope) {
         default:
         case HMW_INSTANCE_PRESENTATION_QOS:
             fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS; break;
@@ -117,7 +117,7 @@ hmw_convert_subscriber_qos_from_fastdds_to_hmw(
 }
 
 hmw_ret_t 
-hmw_convert_topic_qos_from_fastdds_to_hmw(
+hmw_convert_topic_qos_from_hmw_to_fastdds(
     hmw_topic_qos_t * hqos,
     TopicQos * fqos)
 {
@@ -231,7 +231,7 @@ hmw_convert_topic_qos_from_fastdds_to_hmw(
 }
 
 hmw_ret_t 
-hmw_convert_datawriter_qos_from_fastdds_to_hmw(
+hmw_convert_datawriter_qos_from_hmw_to_fastdds(
     hmw_datawriter_qos_t * hqos,
     DataWriterQos * fqos)
 {
@@ -350,7 +350,7 @@ hmw_convert_datawriter_qos_from_fastdds_to_hmw(
 }
 
 hmw_ret_t 
-hmw_convert_datareader_qos_from_fastdds_to_hmw(
+hmw_convert_datareader_qos_from_hmw_to_fastdds(
     hmw_datareader_qos_t * hqos,
     DataReaderQos * fqos)
 {

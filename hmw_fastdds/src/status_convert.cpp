@@ -10,7 +10,7 @@
 #include "hmw_fastdds/status_convert.h"
 
 hmw_ret_t hmw_convert_inconsistent_topic_status_from_fastdds_to_hmw(
-    InconsistentTopicStatus * fstatus, hmw_inconsistent_topic_status_t * hstatus)
+    const InconsistentTopicStatus * fstatus, hmw_inconsistent_topic_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -22,7 +22,7 @@ hmw_ret_t hmw_convert_inconsistent_topic_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_sample_lost_status_from_fastdds_to_hmw(
-    SampleLostStatus * fstatus, hmw_sample_lost_status_t * hstatus)
+    const SampleLostStatus * fstatus, hmw_sample_lost_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -34,7 +34,7 @@ hmw_ret_t hmw_convert_sample_lost_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_sample_rejected_status_from_fastdds_to_hmw(
-    SampleRejectedStatus * fstatus, hmw_sample_rejected_status_t * hstatus)
+    const SampleRejectedStatus * fstatus, hmw_sample_rejected_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -64,7 +64,7 @@ hmw_ret_t hmw_convert_sample_rejected_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_liveliness_lost_status_from_fastdds_to_hmw(
-    LivelinessLostStatus * fstatus, hmw_liveliness_lost_status_t * hstatus)
+    const LivelinessLostStatus * fstatus, hmw_liveliness_lost_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -76,7 +76,7 @@ hmw_ret_t hmw_convert_liveliness_lost_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_liveliness_changed_status_from_fastdds_to_hmw(
-    LivelinessChangedStatus * fstatus, hmw_liveliness_changed_status_t * hstatus)
+    const LivelinessChangedStatus * fstatus, hmw_liveliness_changed_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -92,7 +92,7 @@ hmw_ret_t hmw_convert_liveliness_changed_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_offered_deadline_missed_status_from_fastdds_to_hmw(
-    OfferedDeadlineMissedStatus * fstatus, hmw_offered_deadline_missed_status_t * hstatus)
+    const OfferedDeadlineMissedStatus * fstatus, hmw_offered_deadline_missed_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -106,7 +106,7 @@ hmw_ret_t hmw_convert_offered_deadline_missed_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_requested_deadline_missed_status_from_fastdds_to_hmw(
-    RequestedDeadlineMissedStatus * fstatus, hmw_requested_deadline_missed_status_t * hstatus)
+    const RequestedDeadlineMissedStatus * fstatus, hmw_requested_deadline_missed_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -120,7 +120,7 @@ hmw_ret_t hmw_convert_requested_deadline_missed_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_offered_incompatible_qos_status_from_fastdds_to_hmw(
-    OfferedIncompatibleQosStatus * fstatus, hmw_offered_incompatible_qos_status_t * hstatus)
+    const OfferedIncompatibleQosStatus * fstatus, hmw_offered_incompatible_qos_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -134,7 +134,7 @@ hmw_ret_t hmw_convert_offered_incompatible_qos_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_requested_incompatible_qos_status_from_fastdds_to_hmw(
-    RequestedIncompatibleQosStatus * fstatus, hmw_requested_incompatible_qos_status_t * hstatus)
+    const RequestedIncompatibleQosStatus * fstatus, hmw_requested_incompatible_qos_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -148,7 +148,7 @@ hmw_ret_t hmw_convert_requested_incompatible_qos_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_publication_matched_status_from_fastdds_to_hmw(
-    PublicationMatchedStatus * fstatus, hmw_publication_matched_status_t * hstatus)
+    const PublicationMatchedStatus * fstatus, hmw_publication_matched_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;
@@ -164,7 +164,7 @@ hmw_ret_t hmw_convert_publication_matched_status_from_fastdds_to_hmw(
 }
 
 hmw_ret_t hmw_convert_subscription_matched_status_from_fastdds_to_hmw(
-    SubscriptionMatchedStatus * fstatus, hmw_subscription_matched_status_t * hstatus)
+    const SubscriptionMatchedStatus * fstatus, hmw_subscription_matched_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {
         return RETCODE_INVALID_ARGUMENT;

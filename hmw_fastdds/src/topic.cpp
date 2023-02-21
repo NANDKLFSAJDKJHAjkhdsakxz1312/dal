@@ -70,7 +70,7 @@ hmw_topic_t * hmw_domain_participant_create_topic(
     hmw_topic_t * topic = hmw_topic_allocate();
 
     TopicQos f_qos;
-    ret = hmw_convert_topic_qos_from_fastdds_to_hmw(qos, &f_qos);
+    ret = hmw_convert_topic_qos_from_hmw_to_fastdds(qos, &f_qos);
     if (!ret) {
         return nullptr;
     }

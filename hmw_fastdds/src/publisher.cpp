@@ -109,7 +109,7 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
     hmw_datawriter_t * datawriter = hmw_datawriter_allocate();
 
     DataWriterQos f_qos;
-    ret = hmw_convert_datawriter_qos_from_fastdds_to_hmw(qos, &f_qos);
+    ret = hmw_convert_datawriter_qos_from_hmw_to_fastdds(qos, &f_qos);
     if (!ret) {
         return nullptr;
     }

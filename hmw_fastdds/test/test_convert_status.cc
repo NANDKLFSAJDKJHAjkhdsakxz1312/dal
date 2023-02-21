@@ -34,7 +34,8 @@ TEST(test_convert_status, sample_rejected_status_convert) {
     hmw_sample_rejected_status_t hstatus;
     fstatus.last_reason = REJECTED_BY_INSTANCES_LIMIT;
     hmw_convert_sample_rejected_status_from_fastdds_to_hmw(&fstatus, &hstatus);
-    EXPECT_EQ(hstatus.last_reason, HMW_REJECTED_BY_SAMPLES_LIMIT);
+    EXPECT_NE(hstatus.last_reason, HMW_REJECTED_BY_SAMPLES_LIMIT);
+    EXPECT_EQ(hstatus.last_reason, HMW_REJECTED_BY_INSTANCES_LIMIT);
 }
 
 TEST(test_convert_status, liveliness_changed_status_convert) {
@@ -60,5 +61,6 @@ TEST(test_convert_status, offered_incompatible_qos_status_convert) {
     hmw_convert_offered_incompatible_qos_status_from_fastdds_to_hmw(&fstatus, &hstatus);
     EXPECT_EQ(hstatus.total_count, fstatus.total_count);
     EXPECT_EQ(hstatus.total_count_change, fstatus.total_count_change);
+    EXPECT_NE(hstatus.last_policy_id, HMW_TIMEBASEDFILTER_QOS_POLICY_ID);
     EXPECT_EQ(hstatus.last_policy_id, HMW_ENTITYFACTORY_QOS_POLICY_ID);
 }

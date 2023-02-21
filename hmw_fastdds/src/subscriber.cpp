@@ -145,7 +145,7 @@ hmw_datareader_t * hmw_subscriber_create_datareader(
     hmw_datareader_t * datareader = hmw_datareader_allocate();
 
     DataReaderQos f_qos;
-    ret = hmw_convert_datareader_qos_from_fastdds_to_hmw(qos, &f_qos);
+    ret = hmw_convert_datareader_qos_from_hmw_to_fastdds(qos, &f_qos);
     if (!ret) {
         return nullptr;
     }

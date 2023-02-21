@@ -221,7 +221,7 @@ hmw_domain_participant_t * hmw_create_domain_participant(
     hmw_domain_participant_t * participant = hmw_domain_participant_allocate();
 
     DomainParticipantQos f_qos;
-    ret = hmw_convert_participant_qos_from_fastdds_to_hmw(qos, &f_qos);
+    ret = hmw_convert_participant_qos_from_hmw_to_fastdds(qos, &f_qos);
     if (!ret) {
         return nullptr;
     }
@@ -339,7 +339,7 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
     hmw_publisher_t * publisher = hmw_publisher_allocate();
 
     PublisherQos f_qos;
-    ret = hmw_convert_publisher_qos_from_fastdds_to_hmw(qos, &f_qos);
+    ret = hmw_convert_publisher_qos_from_hmw_to_fastdds(qos, &f_qos);
     if (!ret) {
         return nullptr;
     }
@@ -500,7 +500,7 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     hmw_subscriber_t * subscriber = hmw_subscriber_allocate();
 
     SubscriberQos f_qos;
-    ret = hmw_convert_subscriber_qos_from_fastdds_to_hmw(qos, &f_qos);
+    ret = hmw_convert_subscriber_qos_from_hmw_to_fastdds(qos, &f_qos);
     if (!ret) {
         return nullptr;
     }

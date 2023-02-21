@@ -10,6 +10,10 @@ add_executable(hmw_test_convert_status
     ${PROJECT_SOURCE_DIR}/../src/status_convert.cpp
     test_convert_status.cc)
 
+add_executable(hmw_test_convert_qos
+    ${PROJECT_SOURCE_DIR}/../src/qos_convert.cpp
+    test_convert_qos.cc)
+
 target_link_libraries(hmw_test_convert_statusmask
     gtest
     gtest_main
@@ -19,6 +23,14 @@ target_link_libraries(hmw_test_convert_statusmask
 )
 
 target_link_libraries(hmw_test_convert_status
+    gtest
+    gtest_main
+    pthread
+    hmw
+    fastrtps
+)
+
+target_link_libraries(hmw_test_convert_qos
     gtest
     gtest_main
     pthread
