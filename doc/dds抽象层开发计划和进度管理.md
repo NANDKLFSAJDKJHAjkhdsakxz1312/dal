@@ -97,6 +97,7 @@
 1. Listener，Topic，TypeSupport
 2. read，write
 3. 测试用例
+4. 基本类型Seq，stringSeq
 
 
 

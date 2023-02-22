@@ -18,7 +18,7 @@
 using namespace eprosima::fastdds::dds;
 
 hmw_ret_t
-hmw_convert_statusmask_from_fastdds_to_hmw(
+hmw_convert_statusmask_from_hmw_to_fastdds(
     hmw_status_mask_t hmask,
     StatusMask * fmask);
 

@@ -115,7 +115,7 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
     }
     
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }

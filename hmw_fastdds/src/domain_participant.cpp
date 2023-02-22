@@ -227,7 +227,7 @@ hmw_domain_participant_t * hmw_create_domain_participant(
     }
 
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -345,7 +345,7 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
     }
 
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -506,7 +506,7 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     }
 
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
