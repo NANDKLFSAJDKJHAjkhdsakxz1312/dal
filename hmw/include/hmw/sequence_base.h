@@ -29,34 +29,23 @@ typedef struct SEQUENCE_BASE
     const char *_type_name;
 } SEQUENCE_BASE;
 
-struct SEQUENCE_BASE *new_sequence_base(
-    const char *type_name, uint64_t type_size, uint64_t capacity);
-
 #define HMW_DEFAULT_CAPACITY 0xff
 
 #define SEQUENCE(Type) SEQUENCE_BASE
 
-#define INIT_SEQUENCE_WITH_CAPACITY(Type, sequence, capacity)                 \
-    {                                                                         \
-        if (!(sequence)->_handle)                                             \
-        {                                                                     \
-            (sequence)->_size = 0;                                            \
-            (sequence)->_capacity = capacity;                                 \
-            (sequence)->_type_name = #Type;                                   \
-            (sequence)->_element_size = sizeof(Type);                         \
-            (sequence)->_handle = (uint8_t *)malloc(capacity * sizeof(Type)); \
-            memset((sequence)->_handle, 0, capacity * sizeof(Type));          \
-        }                                                                     \
+// must deep_clear before reinit seq3uence
+#define INIT_SEQUENCE_WITH_CAPACITY(Type, sequence, capacity)             \
+    {                                                                     \
+        (sequence)->_size = 0;                                            \
+        (sequence)->_capacity = capacity;                                 \
+        (sequence)->_type_name = #Type;                                   \
+        (sequence)->_element_size = sizeof(Type);                         \
+        (sequence)->_handle = (uint8_t *)malloc(capacity * sizeof(Type)); \
+        memset((sequence)->_handle, 0, capacity * sizeof(Type));          \
     }
 
 #define INIT_SEQUENCE(Type, sequence) \
     INIT_SEQUENCE_WITH_CAPACITY(Type, sequence, HMW_DEFAULT_CAPACITY)
-
-#define NEW_SEQUENCE_WITH_CAPACITY(Type, capacity) \
-    new_sequence_base(#Type, sizeof(Type), capacity)
-
-#define NEW_SEQUENCE(Type) \
-    NEW_SEQUENCE_WITH_CAPACITY(Type, HMW_DEFAULT_CAPACITY)
 
 #define RETURN_RET ret
 
@@ -100,11 +89,10 @@ struct SEQUENCE_BASE *new_sequence_base(
                (sequence)->_element_size *(sequence)->_capacity); \
     }
 
-#define DELETE_SEQUENCE(Type, sequence) \
-    {                                   \
-        free((sequence)->_handle);      \
-        free(sequence);                 \
-        (sequence) = NULL;              \
+#define DEEP_CLEAR_SEQUENCE(Type, sequence) \
+    {                                       \
+        free((sequence)->_handle);          \
+        (sequence)->_handle = NULL;         \
     }
 
 #define PUSH_BACK_SEQUENCE(Type, sequence, element)                                 \
