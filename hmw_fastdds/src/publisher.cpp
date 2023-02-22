@@ -135,7 +135,7 @@ hmw_ret_t hmw_publisher_delete_datawriter(
     hmw_publisher_t * pub,
     hmw_datawriter_t * writer)
 {
-    ReturnCode_t fret = ((Publisher *)(writer->handle_))->delete_datawriter(
+    ReturnCode_t fret = ((Publisher *)(pub->handle_))->delete_datawriter(
         (DataWriter *)(writer->handle_));
     
     hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);

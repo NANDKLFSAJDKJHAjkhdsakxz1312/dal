@@ -48,13 +48,13 @@ TEST(datawriter_create_and_delete, test_publisher) {
     hmw_datawriter_listener_callbacks_t writer_callbacks;
     hmw_datawriter_listener_t * writer_listener = hmw_create_datawriter_listener(&writer_callbacks);
     hmw_datawriter_t * writer = hmw_publisher_create_datawriter(
-      pub,
-      topic,
-      HMW_DATAWRITER_QOS_DEFAULT,
-      writer_listener,
-      HMW_ANY_STATUS
+      	pub,
+      	topic,
+      	HMW_DATAWRITER_QOS_DEFAULT,
+      	writer_listener,
+      	HMW_ANY_STATUS
     );
-    EXPECT_NE(writer, nullptr);
+    EXPECT_NE(writer->handle_, nullptr);
 
 	hmw_delete_type_support(ts);
     hmw_delete_topic_listener(topic_listener);
