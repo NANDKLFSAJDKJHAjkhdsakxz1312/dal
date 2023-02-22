@@ -15,7 +15,7 @@ TEST(test_convert_qos, participant_qos_convert_default) {
     hmw_ret_t ret;
     DomainParticipantQos fqos;
     ret = hmw_convert_participant_qos_from_hmw_to_fastdds(HMW_PARTICIPANT_QOS_DEFAULT, &fqos);
-    EXPECT_EQ(ret, RETCODE_OK);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos, PARTICIPANT_QOS_DEFAULT);
 }
 
@@ -23,7 +23,7 @@ TEST(test_convert_qos, publisher_qos_convert_default) {
     hmw_ret_t ret;
     PublisherQos fqos;
     ret = hmw_convert_publisher_qos_from_hmw_to_fastdds(HMW_PUBLISHER_QOS_DEFAULT, &fqos);
-    EXPECT_EQ(ret, RETCODE_OK);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos, PUBLISHER_QOS_DEFAULT);
 }
 
@@ -31,7 +31,7 @@ TEST(test_convert_qos, subscriber_qos_convert_default) {
     hmw_ret_t ret;
     SubscriberQos fqos;
     ret = hmw_convert_subscriber_qos_from_hmw_to_fastdds(HMW_SUBSCRIBER_QOS_DEFAULT, &fqos);
-    EXPECT_EQ(ret, RETCODE_OK);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos, SUBSCRIBER_QOS_DEFAULT);
 }
 
@@ -39,7 +39,7 @@ TEST(test_convert_qos, topic_qos_convert_default) {
     hmw_ret_t ret;
     TopicQos fqos;
     ret = hmw_convert_topic_qos_from_hmw_to_fastdds(HMW_TOPIC_QOS_DEFAULT, &fqos);
-    EXPECT_EQ(ret, RETCODE_OK);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos, TOPIC_QOS_DEFAULT);
 }
 
@@ -47,7 +47,7 @@ TEST(test_convert_qos, datawriter_qos_convert_default) {
     hmw_ret_t ret;
     DataWriterQos fqos;
     ret = hmw_convert_datawriter_qos_from_hmw_to_fastdds(HMW_DATAWRITER_QOS_DEFAULT, &fqos);
-    EXPECT_EQ(ret, RETCODE_OK);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos, DATAWRITER_QOS_DEFAULT);
 }
 
@@ -55,7 +55,7 @@ TEST(test_convert_qos, datareader_qos_convert_default) {
     hmw_ret_t ret;
     DataReaderQos fqos;
     ret = hmw_convert_datareader_qos_from_hmw_to_fastdds(HMW_DATAREADER_QOS_DEFAULT, &fqos);
-    EXPECT_EQ(ret, RETCODE_OK);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos, DATAREADER_QOS_DEFAULT);
 }
 
@@ -69,7 +69,7 @@ TEST(test_convert_qos, participant_qos_convert) {
     PUSH_BACK_SEQUENCE(octet, &hqos.user_data.value, 22);
     hqos.entity_factory.autoenable_created_entities = TRUE;
     ret = hmw_convert_participant_qos_from_hmw_to_fastdds(&hqos, &fqos);
-    EXPECT_EQ(ret, RETCODE_OK);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos.user_data().data_vec().at(0), 11);
     EXPECT_EQ(fqos.user_data().data_vec().at(1), 22);
     EXPECT_EQ(fqos.entity_factory().autoenable_created_entities, true);
@@ -91,7 +91,7 @@ TEST(test_convert_qos, publisher_qos_convert) {
 
     ret = hmw_convert_publisher_qos_from_hmw_to_fastdds(&hqos, &fqos);
 
-    EXPECT_EQ(ret, RETCODE_OK);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
 	EXPECT_EQ(fqos.presentation().access_scope, TOPIC_PRESENTATION_QOS);
 	EXPECT_EQ(fqos.presentation().coherent_access, true);
 	EXPECT_EQ(fqos.presentation().ordered_access, true);
@@ -116,7 +116,7 @@ TEST(test_convert_qos, subscriber_qos_convert) {
 
     ret = hmw_convert_subscriber_qos_from_hmw_to_fastdds(&hqos, &fqos);
 
-    EXPECT_EQ(ret, RETCODE_OK);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
 	EXPECT_EQ(fqos.presentation().access_scope, GROUP_PRESENTATION_QOS);
 	EXPECT_EQ(fqos.presentation().coherent_access, true);
 	EXPECT_EQ(fqos.presentation().ordered_access, true);
@@ -164,7 +164,7 @@ TEST(test_convert_qos, topic_qos_convert) {
 
 	ret = hmw_convert_topic_qos_from_hmw_to_fastdds(&hqos, &fqos);
 
-	EXPECT_EQ(ret, RETCODE_OK);
+	EXPECT_EQ(ret, HMW_RETCODE_OK);
 	EXPECT_EQ(fqos.topic_data().data_vec().at(0), 11);
     EXPECT_EQ(fqos.topic_data().data_vec().at(1), 22);
 	EXPECT_EQ(fqos.durability().kind, TRANSIENT_LOCAL_DURABILITY_QOS);
@@ -235,7 +235,7 @@ TEST(test_convert_qos, datawriter_qos_convert) {
 
 	hmw_convert_datawriter_qos_from_hmw_to_fastdds(&hqos, &fqos);
 
-	EXPECT_EQ(ret, RETCODE_OK);
+	EXPECT_EQ(ret, HMW_RETCODE_OK);
 	EXPECT_EQ(fqos.durability().kind, TRANSIENT_LOCAL_DURABILITY_QOS);
 	EXPECT_EQ(fqos.durability_service().service_cleanup_delay.seconds, 111);
 	EXPECT_EQ(fqos.durability_service().service_cleanup_delay.nanosec, 222);
@@ -303,7 +303,7 @@ TEST(test_convert_qos, datareader_qos_convert) {
 
 	hmw_convert_datareader_qos_from_hmw_to_fastdds(&hqos, &fqos);
 
-	EXPECT_EQ(ret, RETCODE_OK);
+	EXPECT_EQ(ret, HMW_RETCODE_OK);
 	EXPECT_EQ(fqos.durability().kind, TRANSIENT_LOCAL_DURABILITY_QOS);
 	EXPECT_EQ(fqos.deadline().period.seconds, 555);
 	EXPECT_EQ(fqos.deadline().period.nanosec, 666);

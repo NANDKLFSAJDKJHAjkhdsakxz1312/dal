@@ -15,5 +15,5 @@ hmw_convert_statusmask_from_hmw_to_fastdds(
     StatusMask * fmask)
 {
     (*fmask) = StatusMask(hmask);
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }

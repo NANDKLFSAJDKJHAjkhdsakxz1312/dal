@@ -12,6 +12,7 @@
 #include "hmw_fastdds/status_convert.h"
 #include "hmw_fastdds/statusmask_convert.h"
 #include "hmw_fastdds/qos_convert.h"
+#include "hmw_fastdds/ret_type_convert.h"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/topic/TopicListener.hpp>
@@ -50,6 +51,23 @@ private:
     hmw_topic_listener_callbacks_t callbacks_;
 };
 
+hmw_ret_t hmw_type_support_register_type(
+    hmw_type_support_t * ts,
+    hmw_domain_participant_t * participant,
+    const char * type_name)
+{
+    if (ts == nullptr || participant == nullptr)
+        return HMW_RETCODE_BAD_PARAMETER;
+    
+    if (type_name == nullptr || strlen(type_name) == 0)
+        return HMW_RETCODE_BAD_PARAMETER;
+    
+    ReturnCode_t fret = ((TypeSupport *)ts->handle_)->register_type(
+        (DomainParticipant *)participant->handle_);
+    
+    return hmw_convert_ret_from_fastdds_to_hmw(fret);
+}
+
 hmw_topic_listener_t *
 hmw_init_topic_listener(hmw_topic_listener_callbacks_t * callbacks)
 {
@@ -66,7 +84,7 @@ hmw_topic_t * hmw_domain_participant_create_topic(
     hmw_topic_listener_t * listener,
     hmw_status_mask_t mask)
 {
-    hmw_ret_t ret = RETCODE_OK;
+    hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_topic_t * topic = hmw_topic_allocate();
 
     TopicQos f_qos;
@@ -85,7 +103,7 @@ hmw_topic_t * hmw_domain_participant_create_topic(
     type.register_type((DomainParticipant *)(participant->handle_));
 
     topic->handle_ = ((DomainParticipant *)(participant->handle_))->create_topic(
-        "HelloWorldTopic", "HelloWorld", f_qos, (TopicListener *)listener->handle_, f_mask);
+        topic_name, type_name, f_qos, (TopicListener *)listener->handle_, f_mask);
 
     return topic;
 }
@@ -96,5 +114,5 @@ hmw_ret_t hmw_domain_participant_delete_topic(
 {
     ((DomainParticipant *)(participant->handle_))->delete_topic(
         (Topic *)topic->handle_);
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }

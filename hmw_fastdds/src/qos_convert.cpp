@@ -16,7 +16,7 @@ hmw_convert_participant_qos_from_hmw_to_fastdds(
 {
     if (hqos == HMW_PARTICIPANT_QOS_DEFAULT) {
         (*fqos) = PARTICIPANT_QOS_DEFAULT;
-        return RETCODE_OK;
+        return HMW_RETCODE_OK;
     }
 
     int seq_size = SIZE_SEQUENCE(octet, &hqos->user_data.value);
@@ -31,7 +31,7 @@ hmw_convert_participant_qos_from_hmw_to_fastdds(
     }
 
     fqos->entity_factory(hqos->entity_factory.autoenable_created_entities);
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }
 
 hmw_ret_t 
@@ -41,7 +41,7 @@ hmw_convert_publisher_qos_from_hmw_to_fastdds(
 {
     if (hqos == HMW_PUBLISHER_QOS_DEFAULT) {
         (*fqos) = PUBLISHER_QOS_DEFAULT;
-        return RETCODE_OK;
+        return HMW_RETCODE_OK;
     }
 
     switch (hqos->presentation.access_scope) {
@@ -72,7 +72,7 @@ hmw_convert_publisher_qos_from_hmw_to_fastdds(
     fqos->entity_factory().autoenable_created_entities =
         hqos->entity_factory.autoenable_created_entities;
 
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }
 
 hmw_ret_t 
@@ -82,7 +82,7 @@ hmw_convert_subscriber_qos_from_hmw_to_fastdds(
 {
     if (hqos == HMW_SUBSCRIBER_QOS_DEFAULT) {
         (*fqos) = SUBSCRIBER_QOS_DEFAULT;
-        return RETCODE_OK;
+        return HMW_RETCODE_OK;
     }
 
     switch (hqos->presentation.access_scope) {
@@ -113,7 +113,7 @@ hmw_convert_subscriber_qos_from_hmw_to_fastdds(
     fqos->entity_factory().autoenable_created_entities =
         hqos->entity_factory.autoenable_created_entities;
 
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }
 
 hmw_ret_t 
@@ -123,7 +123,7 @@ hmw_convert_topic_qos_from_hmw_to_fastdds(
 {
     if (hqos == HMW_TOPIC_QOS_DEFAULT) {
         (*fqos) = TOPIC_QOS_DEFAULT;
-        return RETCODE_OK;
+        return HMW_RETCODE_OK;
     }
 
     int seq_size = SIZE_SEQUENCE(octet, &hqos->topic_data.value);
@@ -227,7 +227,7 @@ hmw_convert_topic_qos_from_hmw_to_fastdds(
         case HMW_EXCLUSIVE_OWNERSHIP_QOS: fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS; break;
     }
 
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }
 
 hmw_ret_t 
@@ -237,7 +237,7 @@ hmw_convert_datawriter_qos_from_hmw_to_fastdds(
 {
     if (hqos == HMW_DATAWRITER_QOS_DEFAULT) {
         (*fqos) = DATAWRITER_QOS_DEFAULT;
-        return RETCODE_OK;
+        return HMW_RETCODE_OK;
     }
 
     switch (hqos->durability.kind) {
@@ -346,7 +346,7 @@ hmw_convert_datawriter_qos_from_hmw_to_fastdds(
     fqos->writer_data_lifecycle().autodispose_unregistered_instances =
         hqos->writer_data_lifecycle.autodispose_unregistered_instances;
 
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }
 
 hmw_ret_t 
@@ -356,7 +356,7 @@ hmw_convert_datareader_qos_from_hmw_to_fastdds(
 {
     if (hqos == HMW_DATAREADER_QOS_DEFAULT) {
         (*fqos) = DATAREADER_QOS_DEFAULT;
-        return RETCODE_OK;
+        return HMW_RETCODE_OK;
     }
 
     switch (hqos->durability.kind) {
@@ -452,5 +452,5 @@ hmw_convert_datareader_qos_from_hmw_to_fastdds(
     fqos->reader_data_lifecycle().autopurge_disposed_samples_delay.nanosec =
         hqos->reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec;
 
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }
