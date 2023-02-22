@@ -12,12 +12,11 @@
 #include "hmw_fastdds/status_convert.h"
 #include "hmw_fastdds/statusmask_convert.h"
 #include "hmw_fastdds/qos_convert.h"
+#include "hmw_fastdds/ret_type_convert.h"
 
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/publisher/DataWriter.hpp>
 #include <fastdds/dds/publisher/DataWriterListener.hpp>
-
-#include "HelloWorldPubSubTypes.h"
 
 using namespace eprosima::fastdds::dds;
 
@@ -91,11 +90,17 @@ private:
 };
 
 hmw_datawriter_listener_t *
-hmw_init_datawriter_listener(hmw_datawriter_listener_callbacks_t * callbacks)
+hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t * callbacks)
 {
     hmw_datawriter_listener_t * listener = hmw_datawriter_listener_allocate();
     listener->handle_ = (void *)(new DataWriterListenerImpl(*callbacks));
     return listener;
+}
+
+void hmw_delete_datawriter_listener(hmw_datawriter_listener_t * listener)
+{
+    delete((hmw_datawriter_listener_t *)listener->handle_);
+    hmw_datawriter_listener_free(listener);
 }
 
 hmw_datawriter_t * hmw_publisher_create_datawriter(
@@ -110,13 +115,13 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
 
     DataWriterQos f_qos;
     ret = hmw_convert_datawriter_qos_from_hmw_to_fastdds(qos, &f_qos);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
     
     StatusMask f_mask;
     ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
@@ -130,7 +135,13 @@ hmw_ret_t hmw_publisher_delete_datawriter(
     hmw_publisher_t * pub,
     hmw_datawriter_t * writer)
 {
-    ((Publisher *)(writer->handle_))->delete_datawriter(
+    ReturnCode_t fret = ((Publisher *)(writer->handle_))->delete_datawriter(
         (DataWriter *)(writer->handle_));
-    return HMW_RETCODE_OK;
+    
+    hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
+    if (HMW_RETCODE_OK != hret)
+        return hret;
+
+    hmw_datawriter_free(writer);
+    return HMW_RETCODE_OK; 
 }

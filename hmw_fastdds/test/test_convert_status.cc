@@ -20,7 +20,7 @@
 #include <fastdds/dds/core/status/LivelinessChangedStatus.hpp>
 #include <fastdds/dds/core/status/SampleRejectedStatus.hpp>
 
-TEST(test_convert_status, inconsistent_topic_status_convert) {
+TEST(inconsistent_topic_status_convert, test_convert_status) {
     InconsistentTopicStatus fstatus;
     hmw_inconsistent_topic_status_t hstatus;
     fstatus.total_count = 100l;
@@ -29,7 +29,7 @@ TEST(test_convert_status, inconsistent_topic_status_convert) {
     EXPECT_EQ(hstatus.total_count, fstatus.total_count);
 }
 
-TEST(test_convert_status, sample_rejected_status_convert) {
+TEST(sample_rejected_status_convert, test_convert_status) {
     SampleRejectedStatus fstatus;
     hmw_sample_rejected_status_t hstatus;
     fstatus.last_reason = REJECTED_BY_INSTANCES_LIMIT;
@@ -38,7 +38,7 @@ TEST(test_convert_status, sample_rejected_status_convert) {
     EXPECT_EQ(hstatus.last_reason, HMW_REJECTED_BY_INSTANCES_LIMIT);
 }
 
-TEST(test_convert_status, liveliness_changed_status_convert) {
+TEST(liveliness_changed_status_convert, test_convert_status) {
     LivelinessChangedStatus fstatus;
     hmw_liveliness_changed_status_t hstatus;
     fstatus.alive_count = 100l;
@@ -52,7 +52,7 @@ TEST(test_convert_status, liveliness_changed_status_convert) {
     EXPECT_EQ(hstatus.not_alive_count_change, fstatus.not_alive_count_change);
 }
 
-TEST(test_convert_status, offered_incompatible_qos_status_convert) {
+TEST(offered_incompatible_qos_status_convert, test_convert_status) {
     OfferedIncompatibleQosStatus fstatus;
     hmw_offered_incompatible_qos_status_t hstatus;
     fstatus.total_count = 100l;

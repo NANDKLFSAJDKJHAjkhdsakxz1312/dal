@@ -18,8 +18,6 @@
 #include <fastdds/dds/topic/TopicListener.hpp>
 #include <fastdds/dds/topic/TypeSupport.hpp>
 
-#include "HelloWorldPubSubTypes.h"
-
 using namespace eprosima::fastdds::dds;
 
 // TOPIC
@@ -51,6 +49,23 @@ private:
     hmw_topic_listener_callbacks_t callbacks_;
 };
 
+hmw_type_support_t * hmw_create_type_support(void * type)
+{
+    hmw_type_support_t * ts = hmw_type_support_allocate();
+    ts->handle_ = (void *)(new TypeSupport((TopicDataType *) type));
+    return ts;
+}
+
+void hmw_delete_type_support(hmw_type_support_t * ts)
+{
+    hmw_type_support_free(ts);
+}
+
+const char * hmw_type_support_get_type_name(hmw_type_support_t * ts)
+{
+    return ((TypeSupport *)ts->handle_)->get_type_name().c_str();
+}
+
 hmw_ret_t hmw_type_support_register_type(
     hmw_type_support_t * ts,
     hmw_domain_participant_t * participant,
@@ -69,11 +84,17 @@ hmw_ret_t hmw_type_support_register_type(
 }
 
 hmw_topic_listener_t *
-hmw_init_topic_listener(hmw_topic_listener_callbacks_t * callbacks)
+hmw_create_topic_listener(hmw_topic_listener_callbacks_t * callbacks)
 {
     hmw_topic_listener_t * listener = hmw_topic_listener_allocate();
     listener->handle_ = (void *)(new TopicListenerImpl(*callbacks));
     return listener;
+}
+
+void hmw_delete_topic_listener(hmw_topic_listener_t * listener)
+{
+    delete((hmw_topic_listener_t *)listener->handle_);
+    hmw_topic_listener_free(listener);
 }
 
 hmw_topic_t * hmw_domain_participant_create_topic(
@@ -89,18 +110,15 @@ hmw_topic_t * hmw_domain_participant_create_topic(
 
     TopicQos f_qos;
     ret = hmw_convert_topic_qos_from_hmw_to_fastdds(qos, &f_qos);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
     StatusMask f_mask;
     ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
-
-    TypeSupport type = (TypeSupport)new HelloWorldPubSubType();
-    type.register_type((DomainParticipant *)(participant->handle_));
 
     topic->handle_ = ((DomainParticipant *)(participant->handle_))->create_topic(
         topic_name, type_name, f_qos, (TopicListener *)listener->handle_, f_mask);
@@ -112,7 +130,8 @@ hmw_ret_t hmw_domain_participant_delete_topic(
     hmw_domain_participant_t * participant,
     hmw_topic_t * topic)
 {
-    ((DomainParticipant *)(participant->handle_))->delete_topic(
+    ReturnCode_t fret = ((DomainParticipant *)(participant->handle_))->delete_topic(
         (Topic *)topic->handle_);
-    return HMW_RETCODE_OK;
+
+    return hmw_convert_ret_from_fastdds_to_hmw(fret);
 }

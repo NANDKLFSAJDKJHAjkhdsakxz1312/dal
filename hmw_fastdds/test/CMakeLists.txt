@@ -18,34 +18,32 @@ add_executable(hmw_test_convert_ret_type
     ${PROJECT_SOURCE_DIR}/../src/ret_type_convert.cpp
     test_convert_ret_type.cc)
 
-target_link_libraries(hmw_test_convert_statusmask
-    gtest
-    gtest_main
-    pthread
-    hmw
-    fastrtps
-)
+add_executable(hmw_test_domain_participant
+    ${PROJECT_SOURCE_DIR}/../src/domain_participant.cpp
+    ${PROJECT_SOURCE_DIR}/../src/topic.cpp
+    ${PROJECT_SOURCE_DIR}/../src/statusmask_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/status_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/qos_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/ret_type_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
+    test_domain_participant.cc)
 
-target_link_libraries(hmw_test_convert_status
-    gtest
-    gtest_main
-    pthread
-    hmw
-    fastrtps
-)
+add_executable(hmw_test_publisher
+    ${PROJECT_SOURCE_DIR}/../src/domain_participant.cpp
+    ${PROJECT_SOURCE_DIR}/../src/publisher.cpp
+    ${PROJECT_SOURCE_DIR}/../src/topic.cpp
+    ${PROJECT_SOURCE_DIR}/../src/statusmask_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/status_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/qos_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/ret_type_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
+    test_publisher.cc)
 
-target_link_libraries(hmw_test_convert_qos
-    gtest
-    gtest_main
-    pthread
-    hmw
-    fastrtps
-)
-
-target_link_libraries(hmw_test_convert_ret_type
-    gtest
-    gtest_main
-    pthread
-    hmw
-    fastrtps
-)
+target_link_libraries(hmw_test_convert_statusmask gtest gtest_main pthread hmw fastrtps)
+target_link_libraries(hmw_test_convert_status gtest gtest_main pthread hmw fastrtps)
+target_link_libraries(hmw_test_convert_qos gtest gtest_main pthread hmw fastrtps)
+target_link_libraries(hmw_test_convert_ret_type gtest gtest_main pthread hmw fastrtps)
+target_link_libraries(hmw_test_domain_participant gtest gtest_main pthread hmw fastrtps fastcdr)
+target_link_libraries(hmw_test_publisher gtest gtest_main pthread hmw fastrtps fastcdr)

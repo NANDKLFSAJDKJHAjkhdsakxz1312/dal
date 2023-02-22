@@ -11,7 +11,7 @@
 
 #include "hmw_fastdds/ret_type_convert.h"
 
-TEST(test_ret_type_convert,ret_type_convert) {
+TEST(ret_type_convert, test_ret_type_convert) {
 	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_OK),
        HMW_RETCODE_OK);

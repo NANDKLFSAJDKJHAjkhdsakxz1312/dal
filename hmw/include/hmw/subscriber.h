@@ -73,10 +73,12 @@ typedef struct hmw_datareader_listener_s
 } hmw_datareader_listener_t;
 
 hmw_subscriber_listener_t *
-hmw_init_subscriber_listener(hmw_subscriber_listener_callbacks_t * callbacks);
+hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t * callbacks);
+void hmw_delete_subscriber_listener(hmw_subscriber_listener_t * listener);
 
 hmw_datareader_listener_t *
-hmw_init_datareader_listener(hmw_datareader_listener_callbacks_t * callbacks);
+hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t * callbacks);
+void hmw_delete_datareader_listener(hmw_datareader_listener_t * listener);
 
 hmw_ret_t hmw_subscriber_enable(hmw_subscriber_t * sub);
 StatusCondition hmw_subscriber_get_statuscondition(hmw_subscriber_t * sub);

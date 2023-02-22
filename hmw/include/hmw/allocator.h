@@ -86,6 +86,10 @@ void hmw_datawriter_qos_free(hmw_datawriter_qos_t * ptr);
 hmw_datareader_qos_t * hmw_datareader_qos_allocate();
 void hmw_datareader_qos_free(hmw_datareader_qos_t * ptr);
 
+// type support
+hmw_type_support_t * hmw_type_support_allocate();
+void hmw_type_support_free(hmw_type_support_t * ts);
+
 #ifdef __cplusplus
 }
 #endif
