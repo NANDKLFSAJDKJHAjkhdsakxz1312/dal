@@ -10,10 +10,10 @@
 #include "hmw_fastdds/statusmask_convert.h"
 
 hmw_ret_t
-hmw_convert_statusmask_from_fastdds_to_hmw(
+hmw_convert_statusmask_from_hmw_to_fastdds(
     hmw_status_mask_t hmask,
     StatusMask * fmask)
 {
     (*fmask) = StatusMask(hmask);
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }

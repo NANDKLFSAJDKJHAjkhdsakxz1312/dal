@@ -141,7 +141,7 @@ hmw_datareader_t * hmw_subscriber_create_datareader(
     hmw_datareader_listener_t * listener,
     hmw_status_mask_t mask)
 {
-    hmw_ret_t ret = RETCODE_OK;
+    hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_datareader_t * datareader = hmw_datareader_allocate();
 
     DataReaderQos f_qos;
@@ -151,7 +151,7 @@ hmw_datareader_t * hmw_subscriber_create_datareader(
     }
 
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -168,5 +168,5 @@ hmw_ret_t hmw_subscriber_delete_datareader(
 {
     ((Subscriber *)(sub->handle_))->delete_datareader(
         (DataReader *)(reader->handle_));
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }

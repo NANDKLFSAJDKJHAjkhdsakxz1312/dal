@@ -17,6 +17,7 @@
 #include "hmw_fastdds/status_convert.h"
 #include "hmw_fastdds/statusmask_convert.h"
 #include "hmw_fastdds/qos_convert.h"
+#include "hmw_fastdds/ret_type_convert.h"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
@@ -217,7 +218,7 @@ hmw_domain_participant_t * hmw_create_domain_participant(
     hmw_domain_participant_listener_t * listener,
     hmw_status_mask_t mask)
 {
-    hmw_ret_t ret = RETCODE_OK;
+    hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_domain_participant_t * participant = hmw_domain_participant_allocate();
 
     DomainParticipantQos f_qos;
@@ -227,7 +228,7 @@ hmw_domain_participant_t * hmw_create_domain_participant(
     }
 
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -240,17 +241,15 @@ hmw_domain_participant_t * hmw_create_domain_participant(
 
 hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t * participant)
 {
-    ReturnCode_t f_ret = DomainParticipantFactory::get_instance()->delete_participant(
+    ReturnCode_t fret = DomainParticipantFactory::get_instance()->delete_participant(
         (DomainParticipant*)(participant->handle_));
-    if (ReturnCode_t::RETCODE_PRECONDITION_NOT_MET == f_ret) {
-        return RETCODE_PRECONDITION_NOT_MET;
-    }
-    if (ReturnCode_t::RETCODE_OK != f_ret) {
-        return RETCODE_ERROR;
-    }
+    
+    hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
+    if (HMW_RETCODE_OK != hret)
+        return hret;
 
     hmw_domain_participant_free(participant);
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }
 
 // PUBLISHER
@@ -335,7 +334,7 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
     hmw_publisher_listener_t * listener,
     hmw_status_mask_t mask)
 {
-    hmw_ret_t ret = RETCODE_OK;
+    hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_publisher_t * publisher = hmw_publisher_allocate();
 
     PublisherQos f_qos;
@@ -345,7 +344,7 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
     }
 
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -360,16 +359,14 @@ hmw_ret_t hmw_domain_participant_delete_publisher(
     hmw_domain_participant_t * participant,
     hmw_publisher_t * pub)
 {
-    ReturnCode_t f_ret = ((DomainParticipant *)(participant->handle_))->delete_publisher(
+    ReturnCode_t fret = ((DomainParticipant *)(participant->handle_))->delete_publisher(
         (Publisher *)pub->handle_);
-    if (ReturnCode_t::RETCODE_PRECONDITION_NOT_MET == f_ret) {
-        return RETCODE_PRECONDITION_NOT_MET;
-    }
-    if (ReturnCode_t::RETCODE_OK != f_ret) {
-        return RETCODE_ERROR;
-    }
 
-    return RETCODE_OK;  
+    hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
+    if (HMW_RETCODE_OK != hret)
+        return hret;
+
+    return HMW_RETCODE_OK;  
 }
 
 // SUBSCRIBER
@@ -496,7 +493,7 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     hmw_subscriber_listener_t * listener,
     hmw_status_mask_t mask)
 {
-    hmw_ret_t ret = RETCODE_OK;
+    hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_subscriber_t * subscriber = hmw_subscriber_allocate();
 
     SubscriberQos f_qos;
@@ -506,7 +503,7 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     }
 
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -521,14 +518,12 @@ hmw_ret_t hmw_domain_participant_delete_subscriber(
     hmw_domain_participant_t * participant,
     hmw_subscriber_t * sub)
 {
-    ReturnCode_t f_ret = ((DomainParticipant *)(participant->handle_))->delete_subscriber(
+    ReturnCode_t fret = ((DomainParticipant *)(participant->handle_))->delete_subscriber(
         (Subscriber *)(sub->handle_));
-    if (ReturnCode_t::RETCODE_PRECONDITION_NOT_MET == f_ret) {
-        return RETCODE_PRECONDITION_NOT_MET;
-    }
-    if (ReturnCode_t::RETCODE_OK != f_ret) {
-        return RETCODE_ERROR;
-    }
+    
+    hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
+    if (HMW_RETCODE_OK != hret)
+        return hret;
 
-    return RETCODE_OK; 
+    return HMW_RETCODE_OK; 
 }

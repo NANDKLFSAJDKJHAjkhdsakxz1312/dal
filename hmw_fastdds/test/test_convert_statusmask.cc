@@ -14,7 +14,7 @@
 
 TEST(test_convert_statusmask, convert_statusmask) {
     StatusMask mask;
-    hmw_convert_statusmask_from_fastdds_to_hmw(0x00000001 << 8u, &mask);
+    hmw_convert_statusmask_from_hmw_to_fastdds(0x00000001 << 8u, &mask);
     EXPECT_TRUE(mask.is_active(StatusMask(0x00000001 << 8u)));
     EXPECT_FALSE(mask.is_active(StatusMask(0x00000001 << 7u)));
 }

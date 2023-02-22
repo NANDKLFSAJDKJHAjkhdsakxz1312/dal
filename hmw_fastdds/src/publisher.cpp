@@ -105,7 +105,7 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
     hmw_datawriter_listener_t * listener,
     hmw_status_mask_t mask)
 {
-    hmw_ret_t ret = RETCODE_OK;
+    hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_datawriter_t * datawriter = hmw_datawriter_allocate();
 
     DataWriterQos f_qos;
@@ -115,7 +115,7 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
     }
     
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_fastdds_to_hmw(mask, &f_mask);
+    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
     if (!ret) {
         return nullptr;
     }
@@ -132,5 +132,5 @@ hmw_ret_t hmw_publisher_delete_datawriter(
 {
     ((Publisher *)(writer->handle_))->delete_datawriter(
         (DataWriter *)(writer->handle_));
-    return RETCODE_OK;
+    return HMW_RETCODE_OK;
 }
