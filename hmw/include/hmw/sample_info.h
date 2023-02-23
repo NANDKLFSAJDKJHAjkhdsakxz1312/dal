@@ -44,11 +44,11 @@ typedef struct hmw_sample_info
     hmw_time_t source_timestamp;
     hmw_instance_handle_t instance_handle;
     hmw_instance_handle_t publication_handle;
-    long disposed_generation_count;
-    long no_writers_generation_count;
-    long sample_rank;
-    long generation_rank;
-    long absolute_generation_rank;
+    int32_t disposed_generation_count;
+    int32_t no_writers_generation_count;
+    int32_t sample_rank;
+    int32_t generation_rank;
+    int32_t absolute_generation_rank;
     BOOLEAN valid_data;
     
 } hmw_sample_info_t;
