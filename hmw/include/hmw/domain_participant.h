@@ -26,8 +26,8 @@ typedef struct hmw_duration_s hmw_duration_t;
 
 #ifndef HMW_TOPIC_H_
 typedef struct hmw_topic_s hmw_topic_t;
-typedef struct hmw_topic_description_s hmw_topic_description_t;
 typedef struct hmw_topic_listener_s hmw_topic_listener_t;
+typedef hmw_topic_t hmw_topic_description_t;
 #endif
 
 #ifndef HMW_PUBLISHER_H_
@@ -85,7 +85,8 @@ typedef struct hmw_domain_participant_listener_s
 } hmw_domain_participant_listener_t;
 
 hmw_domain_participant_listener_t * 
-hmw_init_domain_participant_listener(hmw_domain_participant_listener_callbacks_t * callbacks);
+hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t * callbacks);
+void hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * listener);
 
 hmw_ret_t
 hmw_domain_participant_enable(hmw_domain_participant_t * entity);

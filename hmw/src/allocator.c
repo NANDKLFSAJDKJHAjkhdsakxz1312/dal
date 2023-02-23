@@ -52,18 +52,6 @@ void hmw_topic_free(hmw_topic_t * ptr)
     hmw_free(ptr);
 }
 
-hmw_topic_description_t * hmw_topic_description_allocate()
-{
-    hmw_utils_allocator_t allocator = hmw_utils_get_allocator();
-    return (hmw_topic_description_t *)
-        hmw_allocate(sizeof(hmw_topic_description_t));
-}
-
-void hmw_topic_description_free(hmw_topic_description_t * ptr)
-{
-    hmw_free(ptr);
-}
-
 hmw_publisher_t * hmw_publisher_allocate()
 {
     hmw_utils_allocator_t allocator = hmw_utils_get_allocator();
@@ -255,4 +243,14 @@ void hmw_datareader_qos_free(hmw_datareader_qos_t * ptr)
     hmw_free(ptr);
 }
 
+hmw_type_support_t * hmw_type_support_allocate()
+{
+    hmw_utils_allocator_t allocator = hmw_utils_get_allocator();
+    return (hmw_type_support_t *)
+        hmw_allocate(sizeof(hmw_type_support_t));
+}
 
+void hmw_type_support_free(hmw_type_support_t * ptr)
+{
+    hmw_free(ptr);
+}

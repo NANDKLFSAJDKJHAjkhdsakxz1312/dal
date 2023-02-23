@@ -14,13 +14,12 @@
 #include "hmw_fastdds/status_convert.h"
 #include "hmw_fastdds/statusmask_convert.h"
 #include "hmw_fastdds/qos_convert.h"
+#include "hmw_fastdds/ret_type_convert.h"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
 #include <fastdds/dds/subscriber/DataReaderListener.hpp>
-
-#include "HelloWorldPubSubTypes.h"
 
 using namespace eprosima::fastdds::dds;
 
@@ -127,11 +126,17 @@ private:
 };
 
 hmw_datareader_listener_t *
-hmw_init_datareader_listener(hmw_datareader_listener_callbacks_t * callbacks)
+hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t * callbacks)
 {
     hmw_datareader_listener_t * listener = hmw_datareader_listener_allocate();
     listener->handle_ = (void *)(new DataReaderListenerImpl(*callbacks));
     return listener;
+}
+
+void hmw_delete_datareader_listener(hmw_datareader_listener_t * listener)
+{
+    delete((hmw_datareader_listener_t *)listener->handle_);
+    hmw_datareader_listener_free(listener);
 }
 
 hmw_datareader_t * hmw_subscriber_create_datareader(
@@ -146,13 +151,13 @@ hmw_datareader_t * hmw_subscriber_create_datareader(
 
     DataReaderQos f_qos;
     ret = hmw_convert_datareader_qos_from_hmw_to_fastdds(qos, &f_qos);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
     StatusMask f_mask;
     ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
@@ -166,7 +171,13 @@ hmw_ret_t hmw_subscriber_delete_datareader(
     hmw_subscriber_t * sub,
     hmw_datareader_t * reader)
 {
-    ((Subscriber *)(sub->handle_))->delete_datareader(
+    ReturnCode_t fret = ((Subscriber *)(sub->handle_))->delete_datareader(
         (DataReader *)(reader->handle_));
-    return HMW_RETCODE_OK;
+
+    hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
+    if (HMW_RETCODE_OK != hret)
+        return hret;
+
+    hmw_datareader_free(reader);
+    return HMW_RETCODE_OK; 
 }

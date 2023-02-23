@@ -11,7 +11,7 @@
 #include <iostream>
 #include "hmw_fastdds/qos_convert.h"
 
-TEST(test_convert_qos, participant_qos_convert_default) {
+TEST(participant_qos_convert_default, test_convert_qos) {
     hmw_ret_t ret;
     DomainParticipantQos fqos;
     ret = hmw_convert_participant_qos_from_hmw_to_fastdds(HMW_PARTICIPANT_QOS_DEFAULT, &fqos);
@@ -19,7 +19,7 @@ TEST(test_convert_qos, participant_qos_convert_default) {
     EXPECT_EQ(fqos, PARTICIPANT_QOS_DEFAULT);
 }
 
-TEST(test_convert_qos, publisher_qos_convert_default) {
+TEST(publisher_qos_convert_default, test_convert_qos) {
     hmw_ret_t ret;
     PublisherQos fqos;
     ret = hmw_convert_publisher_qos_from_hmw_to_fastdds(HMW_PUBLISHER_QOS_DEFAULT, &fqos);
@@ -27,7 +27,7 @@ TEST(test_convert_qos, publisher_qos_convert_default) {
     EXPECT_EQ(fqos, PUBLISHER_QOS_DEFAULT);
 }
 
-TEST(test_convert_qos, subscriber_qos_convert_default) {
+TEST(subscriber_qos_convert_default, test_convert_qos) {
     hmw_ret_t ret;
     SubscriberQos fqos;
     ret = hmw_convert_subscriber_qos_from_hmw_to_fastdds(HMW_SUBSCRIBER_QOS_DEFAULT, &fqos);
@@ -35,7 +35,7 @@ TEST(test_convert_qos, subscriber_qos_convert_default) {
     EXPECT_EQ(fqos, SUBSCRIBER_QOS_DEFAULT);
 }
 
-TEST(test_convert_qos, topic_qos_convert_default) {
+TEST(topic_qos_convert_default, test_convert_qos) {
     hmw_ret_t ret;
     TopicQos fqos;
     ret = hmw_convert_topic_qos_from_hmw_to_fastdds(HMW_TOPIC_QOS_DEFAULT, &fqos);
@@ -43,7 +43,7 @@ TEST(test_convert_qos, topic_qos_convert_default) {
     EXPECT_EQ(fqos, TOPIC_QOS_DEFAULT);
 }
 
-TEST(test_convert_qos, datawriter_qos_convert_default) {
+TEST(datawriter_qos_convert_default, test_convert_qos) {
     hmw_ret_t ret;
     DataWriterQos fqos;
     ret = hmw_convert_datawriter_qos_from_hmw_to_fastdds(HMW_DATAWRITER_QOS_DEFAULT, &fqos);
@@ -51,7 +51,7 @@ TEST(test_convert_qos, datawriter_qos_convert_default) {
     EXPECT_EQ(fqos, DATAWRITER_QOS_DEFAULT);
 }
 
-TEST(test_convert_qos, datareader_qos_convert_default) {
+TEST(datareader_qos_convert_default, test_convert_qos) {
     hmw_ret_t ret;
     DataReaderQos fqos;
     ret = hmw_convert_datareader_qos_from_hmw_to_fastdds(HMW_DATAREADER_QOS_DEFAULT, &fqos);
@@ -59,7 +59,7 @@ TEST(test_convert_qos, datareader_qos_convert_default) {
     EXPECT_EQ(fqos, DATAREADER_QOS_DEFAULT);
 }
 
-TEST(test_convert_qos, participant_qos_convert) {
+TEST(participant_qos_convert, test_convert_qos) {
     hmw_ret_t ret;
     hmw_domain_participant_qos_t hqos;
     DomainParticipantQos fqos;
@@ -75,7 +75,7 @@ TEST(test_convert_qos, participant_qos_convert) {
     EXPECT_EQ(fqos.entity_factory().autoenable_created_entities, true);
 }
 
-TEST(test_convert_qos, publisher_qos_convert) {
+TEST(publisher_qos_convert, test_convert_qos) {
     hmw_ret_t ret;
     hmw_publisher_qos_t hqos;
     PublisherQos fqos;
@@ -100,7 +100,7 @@ TEST(test_convert_qos, publisher_qos_convert) {
 	EXPECT_EQ(fqos.entity_factory().autoenable_created_entities, true);
 }
 
-TEST(test_convert_qos, subscriber_qos_convert) {
+TEST(subscriber_qos_convert, test_convert_qos) {
     hmw_ret_t ret;
     hmw_subscriber_qos_t hqos;
     SubscriberQos fqos;
@@ -125,7 +125,7 @@ TEST(test_convert_qos, subscriber_qos_convert) {
 	EXPECT_EQ(fqos.entity_factory().autoenable_created_entities, true);
 }
 
-TEST(test_convert_qos, topic_qos_convert) {
+TEST(topic_qos_convert, test_convert_qos) {
     hmw_ret_t ret;
     hmw_topic_qos_t hqos;
     TopicQos fqos;
@@ -197,7 +197,7 @@ TEST(test_convert_qos, topic_qos_convert) {
 	EXPECT_EQ(fqos.ownership().kind, EXCLUSIVE_OWNERSHIP_QOS);
 }
 
-TEST(test_convert_qos, datawriter_qos_convert) {
+TEST(datawriter_qos_convert, test_convert_qos) {
     hmw_ret_t ret;
     hmw_datawriter_qos_t hqos;
     DataWriterQos fqos;
@@ -229,11 +229,14 @@ TEST(test_convert_qos, datawriter_qos_convert) {
 	hqos.transport_priority.value = 3;
 	hqos.lifespan.duration.sec = 111;
 	hqos.lifespan.duration.nanosec = 222;
+	INIT_SEQUENCE(octet, &hqos.user_data.value);
+	PUSH_BACK_SEQUENCE(octet, &hqos.user_data.value, 11);
+    PUSH_BACK_SEQUENCE(octet, &hqos.user_data.value, 22);
 	hqos.ownership.kind = HMW_EXCLUSIVE_OWNERSHIP_QOS;
 	hqos.ownership_strength.value = 4;
 	hqos.writer_data_lifecycle.autodispose_unregistered_instances = 5;
 
-	hmw_convert_datawriter_qos_from_hmw_to_fastdds(&hqos, &fqos);
+	ret = hmw_convert_datawriter_qos_from_hmw_to_fastdds(&hqos, &fqos);
 
 	EXPECT_EQ(ret, HMW_RETCODE_OK);
 	EXPECT_EQ(fqos.durability().kind, TRANSIENT_LOCAL_DURABILITY_QOS);
@@ -263,12 +266,14 @@ TEST(test_convert_qos, datawriter_qos_convert) {
 	EXPECT_EQ(fqos.transport_priority().value, 3);
 	EXPECT_EQ(fqos.lifespan().duration.seconds, 111);
 	EXPECT_EQ(fqos.lifespan().duration.nanosec, 222);
+	EXPECT_EQ(fqos.user_data().data_vec().at(0), 11);
+    EXPECT_EQ(fqos.user_data().data_vec().at(1), 22);
 	EXPECT_EQ(fqos.ownership().kind, EXCLUSIVE_OWNERSHIP_QOS);
 	EXPECT_EQ(fqos.ownership_strength().value, 4);
-	EXPECT_EQ(fqos.writer_data_lifecycle().autodispose_unregistered_instances, 5);
+	EXPECT_EQ(fqos.writer_data_lifecycle().autodispose_unregistered_instances, true);
 }
 
-TEST(test_convert_qos, datareader_qos_convert) {
+TEST(datareader_qos_convert, test_convert_qos) {
     hmw_ret_t ret;
     hmw_datareader_qos_t hqos;
     DataReaderQos fqos;
@@ -301,7 +306,7 @@ TEST(test_convert_qos, datareader_qos_convert) {
 	hqos.reader_data_lifecycle.autopurge_disposed_samples_delay.sec = 55;
 	hqos.reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec = 66;
 
-	hmw_convert_datareader_qos_from_hmw_to_fastdds(&hqos, &fqos);
+	ret = hmw_convert_datareader_qos_from_hmw_to_fastdds(&hqos, &fqos);
 
 	EXPECT_EQ(ret, HMW_RETCODE_OK);
 	EXPECT_EQ(fqos.durability().kind, TRANSIENT_LOCAL_DURABILITY_QOS);

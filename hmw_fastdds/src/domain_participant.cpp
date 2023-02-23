@@ -205,11 +205,17 @@ private:
 };
 
 hmw_domain_participant_listener_t * 
-hmw_init_domain_participant_listener(hmw_domain_participant_listener_callbacks_t * callbacks)
+hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t * callbacks)
 {
     hmw_domain_participant_listener_t * listener = hmw_domain_participant_listener_allocate();
     listener->handle_ = (void *)(new DomainParticipantListenerImpl(*callbacks));
     return listener;
+}
+
+void hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * listener)
+{
+    delete((hmw_domain_participant_listener_t *)listener->handle_);
+    hmw_domain_participant_listener_free(listener);
 }
 
 hmw_domain_participant_t * hmw_create_domain_participant(
@@ -223,13 +229,13 @@ hmw_domain_participant_t * hmw_create_domain_participant(
 
     DomainParticipantQos f_qos;
     ret = hmw_convert_participant_qos_from_hmw_to_fastdds(qos, &f_qos);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
     StatusMask f_mask;
     ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
@@ -321,11 +327,17 @@ private:
 };
 
 hmw_publisher_listener_t *
-hmw_init_publisher_listener(hmw_publisher_listener_callbacks_t * callbacks)
+hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t * callbacks)
 {
     hmw_publisher_listener_t * listener = hmw_publisher_listener_allocate();
     listener->handle_ = (void *)(new PublisherListenerImpl(*callbacks));
     return listener;
+}
+
+void hmw_delete_publisher_listener(hmw_publisher_listener_t * listener)
+{
+    delete((hmw_publisher_listener_t *)listener->handle_);
+    hmw_publisher_listener_free(listener);
 }
 
 hmw_publisher_t * hmw_domain_participant_create_publisher(
@@ -339,13 +351,13 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
 
     PublisherQos f_qos;
     ret = hmw_convert_publisher_qos_from_hmw_to_fastdds(qos, &f_qos);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
     StatusMask f_mask;
     ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
@@ -366,6 +378,7 @@ hmw_ret_t hmw_domain_participant_delete_publisher(
     if (HMW_RETCODE_OK != hret)
         return hret;
 
+    hmw_publisher_free(pub);
     return HMW_RETCODE_OK;  
 }
 
@@ -480,11 +493,17 @@ private:
 };
 
 hmw_subscriber_listener_t *
-hmw_init_subscriber_listener(hmw_subscriber_listener_callbacks_t * callbacks)
+hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t * callbacks)
 {
     hmw_subscriber_listener_t * listener = hmw_subscriber_listener_allocate();
     listener->handle_ = (void *)(new SubscriberListenerImpl(*callbacks));
     return listener;
+}
+
+void hmw_delete_subscriber_listener(hmw_subscriber_listener_t * listener)
+{
+    delete((hmw_subscriber_listener_t *)listener->handle_);
+    hmw_subscriber_listener_free(listener);
 }
 
 hmw_subscriber_t * hmw_domain_participant_create_subscriber(
@@ -498,13 +517,13 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
 
     SubscriberQos f_qos;
     ret = hmw_convert_subscriber_qos_from_hmw_to_fastdds(qos, &f_qos);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
     StatusMask f_mask;
     ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
-    if (!ret) {
+    if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
@@ -525,5 +544,6 @@ hmw_ret_t hmw_domain_participant_delete_subscriber(
     if (HMW_RETCODE_OK != hret)
         return hret;
 
+    hmw_subscriber_free(sub);
     return HMW_RETCODE_OK; 
 }

@@ -30,12 +30,6 @@ TEST(test_hmw_allocator, hmw_topic_allocate_free) {
     hmw_topic_free(ptr);
 }
 
-TEST(test_hmw_allocator, hmw_topic_desc_allocate_free) {
-    hmw_topic_description_t * ptr = hmw_topic_description_allocate();
-    EXPECT_NE(ptr, nullptr);
-    hmw_topic_description_free(ptr);
-}
-
 TEST(test_hmw_allocator, hmw_pubsub_allocate_free) {
     hmw_publisher_t * pub_ptr = hmw_publisher_allocate();
     EXPECT_NE(pub_ptr, nullptr);
