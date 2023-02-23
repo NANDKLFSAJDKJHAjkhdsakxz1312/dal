@@ -65,11 +65,11 @@ hmw_ret_t hmw_convert_sample_info(hmw_sample_info_t* dest, SampleInfo* src) {
 
     // publication_handle; TODO:
 
-    dest->disposed_generation_count = (long)src->disposed_generation_count;
-    dest->no_writers_generation_count = (long)src->no_writers_generation_count;
-    dest->sample_rank = (long)src->sample_rank;
-    dest->generation_rank = (long)src->generation_rank;
-    dest->absolute_generation_rank = (long)src->absolute_generation_rank;
+    dest->disposed_generation_count = (int32_t)src->disposed_generation_count;
+    dest->no_writers_generation_count = (int32_t)src->no_writers_generation_count;
+    dest->sample_rank = (int32_t)src->sample_rank;
+    dest->generation_rank = (int32_t)src->generation_rank;
+    dest->absolute_generation_rank = (int32_t)src->absolute_generation_rank;
     if(src->valid_data){
       dest->valid_data = 1;
     } else {
