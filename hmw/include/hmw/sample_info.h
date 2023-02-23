@@ -1,0 +1,60 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you and Black Sesame Technologies.  
+ Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
+*/
+
+#ifndef __HMW_SAMPLE_INFO_H__
+#define __HMW_SAMPLE_INFO_H__
+
+#include <stdint.h>
+#include <stddef.h>
+#include "base_type.h"
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+typedef enum hmw_sample_state_kind {
+    HMW_READ_SAMPLE_STATE = 0x0001 << 0,
+    HMW_NOT_READ_SAMPLE_STATE = 0x0001 << 1
+} hmw_sample_state_kind_e;
+
+typedef enum hmw_view_state_kind {
+    HMW_NEW_VIEW_STATE = 0x0001 << 0,
+    HMW_NOT_NEW_VIEW_STATE = 0x0001 << 1
+} hmw_view_state_kind_e;
+
+typedef enum hmw_instance_state_kind {
+    HMW_ANY_INSTANCE_STATE = 0xffff,
+    HMW_NOT_ALIVE_INSTANCE_STATE = 0x006,
+    HMW_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE = 0x0001 << 2
+} hmw_instance_state_kind_e;
+
+typedef struct hmw_sample_info
+{
+    hmw_sample_state_kind_e sample_state;
+    hmw_view_state_kind_e view_state;
+    hmw_instance_state_kind_e instance_state;
+    hmw_time_t source_timestamp;
+    InstanceHandle_t instance_handle;
+    InstanceHandle_t publication_handle;
+    long disposed_generation_count;
+    long no_writers_generation_count;
+    long sample_rank;
+    long generation_rank;
+    long absolute_generation_rank;
+    BOOLEAN valid_data;
+    
+} hmw_sample_info_t;
+
+typedef SEQUENCE(hmw_sample_info_t) hmw_sample_info_seq_t;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // __HMW_SAMPLE_INFO_H__

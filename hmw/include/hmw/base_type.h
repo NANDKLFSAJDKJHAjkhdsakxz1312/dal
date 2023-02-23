@@ -61,15 +61,14 @@ typedef UNDEFINED_TYPE_NATIVE MultiTopic;
 
 typedef SEQUENCE(QosPolicyCount) QosPolicyCountSeq;
 
-typedef UNDEFINED_TYPE_NATIVE Data;
+typedef void * Data;
 typedef SEQUENCE(Data) DataSeq;
 typedef SEQUENCE(DataReader) DataReaderSeq;
 typedef UNDEFINED_TYPE_NATIVE StatusCondition;
 
 typedef UNDEFINED_TYPE_NATIVE ReadCondition;
 typedef UNDEFINED_TYPE_NATIVE QueryCondition;
-typedef UNDEFINED_TYPE_NATIVE SampleInfo_t;
-typedef SEQUENCE(SampleInfo_t) SampleInfoSeq;
+typedef SEQUENCE(hmw_sample_info_t) hmw_sample_info_seq_t;
 
 
 #ifdef __cplusplus

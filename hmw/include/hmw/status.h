@@ -28,8 +28,8 @@ typedef unsigned long hmw_view_state_mask_t;
 #define HMW_ANY_VIEW_STATE (hmw_view_state_mask_t)(0xffff)
 
 typedef unsigned long hmw_instance_mask_t;
-#define HMW_ANY_INSTANCE_STATE (hmw_instance_mask_t)(0xffff)
-#define HMW_NOT_ALIVE_INSTANCE_STATE (hmw_instance_mask_t)(0x006)
+// #define HMW_ANY_INSTANCE_STATE (hmw_instance_mask_t)(0xffff)
+// #define HMW_NOT_ALIVE_INSTANCE_STATE (hmw_instance_mask_t)(0x006)
 
 typedef struct hmw_inconsistent_topic_status_t
 {

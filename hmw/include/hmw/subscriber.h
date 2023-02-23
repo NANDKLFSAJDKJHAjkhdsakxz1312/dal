@@ -17,6 +17,7 @@ extern "C"
 
 #include "hmw/ret_type.h"
 #include "hmw/base_type.h"
+#include "hmw/sample_info.h"
 #include "hmw/status.h"
 
 typedef struct hmw_subscriber_s {
@@ -135,14 +136,14 @@ InstanceHandle_t hmw_datareader_get_instance_handle(hmw_datareader_t * reader);
 hmw_ret_t hmw_datareader_read(
     hmw_datareader_t * reader,
     DataSeq * datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     hmw_sample_state_mask_t sample_states,
     hmw_view_state_mask_t view_states,
     hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_take(hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     hmw_sample_state_mask_t sample_states,
     hmw_view_state_mask_t view_states,
@@ -150,26 +151,26 @@ hmw_ret_t hmw_datareader_take(hmw_datareader_t * reader,
 hmw_ret_t hmw_datareader_read_w_condition(
     hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     ReadCondition * a_condition);
 hmw_ret_t hmw_datareader_take_w_condition(
     hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     ReadCondition * a_condition);
 hmw_ret_t hmw_datareader_read_next_sample(
     hmw_datareader_t * reader,
-    Data data_values,
-    SampleInfo_t sample_info);
+    Data data_value,
+    hmw_sample_info_t* sample_info);
 hmw_ret_t hmw_datareader_take_next_sample(
     hmw_datareader_t * reader,
-    Data data_values,
-    SampleInfo_t sample_info);
+    Data data_value,
+    hmw_sample_info_t* sample_info);
 hmw_ret_t hmw_datareader_read_instance(hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     InstanceHandle_t a_handle,
     hmw_sample_state_mask_t sample_states,
@@ -177,7 +178,7 @@ hmw_ret_t hmw_datareader_read_instance(hmw_datareader_t * reader,
     hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_take_instance(hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     InstanceHandle_t a_handle,
     hmw_sample_state_mask_t sample_states,
@@ -185,7 +186,7 @@ hmw_ret_t hmw_datareader_take_instance(hmw_datareader_t * reader,
     hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_read_next_instance(hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     InstanceHandle_t previous_handle,
     hmw_sample_state_mask_t sample_states,
@@ -193,7 +194,7 @@ hmw_ret_t hmw_datareader_read_next_instance(hmw_datareader_t * reader,
     hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_take_next_instance(hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     InstanceHandle_t previous_handle,
     hmw_sample_state_mask_t sample_states,
@@ -201,19 +202,19 @@ hmw_ret_t hmw_datareader_take_next_instance(hmw_datareader_t * reader,
     hmw_instance_mask_t instance_states);
 hmw_ret_t hmw_datareader_read_next_instance_w_condition(hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     InstanceHandle_t previous_handle,
     ReadCondition * a_condition);
 hmw_ret_t hmw_datareader_take_next_instance_w_condition(hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos,
+    hmw_sample_info_seq_t * sample_infos,
     long max_samples,
     InstanceHandle_t previous_handle,
     ReadCondition * a_condition);
 hmw_ret_t hmw_datareader_return_loan(hmw_datareader_t * reader,
     DataSeq datas,
-    SampleInfoSeq * sample_infos);
+    hmw_sample_info_seq_t * sample_infos);
 hmw_ret_t hmw_datareader_get_key_value(hmw_datareader_t * reader,
     Data key_holder,
     InstanceHandle_t handle);
