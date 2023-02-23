@@ -19,6 +19,7 @@ extern "C"
 #include "hmw/base_type.h"
 #include "hmw/sample_info.h"
 #include "hmw/status.h"
+#include "hmw/instance_handle.h"
 
 typedef struct hmw_subscriber_s {
     void * handle_;
@@ -84,7 +85,7 @@ void hmw_delete_datareader_listener(hmw_datareader_listener_t * listener);
 hmw_ret_t hmw_subscriber_enable(hmw_subscriber_t * sub);
 StatusCondition hmw_subscriber_get_statuscondition(hmw_subscriber_t * sub);
 hmw_status_mask_t hmw_subscriber_get_status_changes(hmw_subscriber_t * sub);
-InstanceHandle_t hmw_subscriber_get_instance_handle(hmw_subscriber_t * sub);
+hmw_instance_handle_t hmw_subscriber_get_instance_handle(hmw_subscriber_t * sub);
 
 hmw_datareader_t * hmw_subscriber_create_datareader(
     hmw_subscriber_t * sub,
@@ -134,7 +135,7 @@ hmw_ret_t hmw_subscriber_copy_from_topic_qos(
 hmw_ret_t hmw_datareader_enable(hmw_datareader_t * reader);
 StatusCondition hmw_datareader_get_statuscondition(hmw_datareader_t * reader);
 hmw_status_mask_t hmw_datareader_get_status_changes(hmw_datareader_t * reader);
-InstanceHandle_t hmw_datareader_get_instance_handle(hmw_datareader_t * reader);
+hmw_instance_handle_t hmw_datareader_get_instance_handle(hmw_datareader_t * reader);
 hmw_ret_t hmw_datareader_read(
     hmw_datareader_t * reader,
     DataSeq * datas,
@@ -174,7 +175,7 @@ hmw_ret_t hmw_datareader_read_instance(hmw_datareader_t * reader,
     DataSeq datas,
     hmw_sample_info_seq_t * sample_infos,
     long max_samples,
-    InstanceHandle_t a_handle,
+    hmw_instance_handle_t a_handle,
     hmw_sample_state_mask_t sample_states,
     hmw_view_state_mask_t view_states,
     hmw_instance_mask_t instance_states);
@@ -182,7 +183,7 @@ hmw_ret_t hmw_datareader_take_instance(hmw_datareader_t * reader,
     DataSeq datas,
     hmw_sample_info_seq_t * sample_infos,
     long max_samples,
-    InstanceHandle_t a_handle,
+    hmw_instance_handle_t a_handle,
     hmw_sample_state_mask_t sample_states,
     hmw_view_state_mask_t view_states,
     hmw_instance_mask_t instance_states);
@@ -190,7 +191,7 @@ hmw_ret_t hmw_datareader_read_next_instance(hmw_datareader_t * reader,
     DataSeq datas,
     hmw_sample_info_seq_t * sample_infos,
     long max_samples,
-    InstanceHandle_t previous_handle,
+    hmw_instance_handle_t previous_handle,
     hmw_sample_state_mask_t sample_states,
     hmw_view_state_mask_t view_states,
     hmw_instance_mask_t instance_states);
@@ -198,7 +199,7 @@ hmw_ret_t hmw_datareader_take_next_instance(hmw_datareader_t * reader,
     DataSeq datas,
     hmw_sample_info_seq_t * sample_infos,
     long max_samples,
-    InstanceHandle_t previous_handle,
+    hmw_instance_handle_t previous_handle,
     hmw_sample_state_mask_t sample_states,
     hmw_view_state_mask_t view_states,
     hmw_instance_mask_t instance_states);
@@ -206,21 +207,21 @@ hmw_ret_t hmw_datareader_read_next_instance_w_condition(hmw_datareader_t * reade
     DataSeq datas,
     hmw_sample_info_seq_t * sample_infos,
     long max_samples,
-    InstanceHandle_t previous_handle,
+    hmw_instance_handle_t previous_handle,
     ReadCondition * a_condition);
 hmw_ret_t hmw_datareader_take_next_instance_w_condition(hmw_datareader_t * reader,
     DataSeq datas,
     hmw_sample_info_seq_t * sample_infos,
     long max_samples,
-    InstanceHandle_t previous_handle,
+    hmw_instance_handle_t previous_handle,
     ReadCondition * a_condition);
 hmw_ret_t hmw_datareader_return_loan(hmw_datareader_t * reader,
     DataSeq datas,
     hmw_sample_info_seq_t * sample_infos);
 hmw_ret_t hmw_datareader_get_key_value(hmw_datareader_t * reader,
     Data key_holder,
-    InstanceHandle_t handle);
-InstanceHandle_t hmw_datareader_lookup_instance(hmw_datareader_t * reader,
+    hmw_instance_handle_t handle);
+hmw_instance_handle_t hmw_datareader_lookup_instance(hmw_datareader_t * reader,
     Data instance_data);
 ReadCondition * hmw_datareader_create_readcondition(hmw_datareader_t * reader,
     hmw_sample_state_mask_t sample_states,
@@ -275,7 +276,7 @@ hmw_ret_t hmw_datareader_get_matched_publications(
 hmw_ret_t hmw_datareader_get_matched_publication_data(
     hmw_datareader_t * reader,
     PublicationBuiltinTopicData * publication_data,
-    InstanceHandle_t publication_handle);
+    hmw_instance_handle_t publication_handle);
 
 #ifdef __cplusplus
 }

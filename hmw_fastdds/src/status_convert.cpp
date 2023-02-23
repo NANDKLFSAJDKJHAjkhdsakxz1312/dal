@@ -87,7 +87,7 @@ hmw_ret_t hmw_convert_liveliness_changed_status_from_fastdds_to_hmw(
     hstatus->alive_count_change = fstatus->alive_count_change;
     hstatus->not_alive_count_change = fstatus->not_alive_count_change;
     // TODO: InstanceHandle_t
-    hstatus->last_publication_handle = 0;
+    // hstatus->last_publication_handle = 0;
     return HMW_RETCODE_OK;
 }
 
@@ -101,7 +101,7 @@ hmw_ret_t hmw_convert_offered_deadline_missed_status_from_fastdds_to_hmw(
     hstatus->total_count = fstatus->total_count;
     hstatus->total_count_change = fstatus->total_count_change;
     // TODO: InstanceHandle_t
-    hstatus->last_instance_handle = 0;
+    // hstatus->last_instance_handle = 0;
     return HMW_RETCODE_OK;
 }
 
@@ -115,7 +115,7 @@ hmw_ret_t hmw_convert_requested_deadline_missed_status_from_fastdds_to_hmw(
     hstatus->total_count = fstatus->total_count;
     hstatus->total_count_change = fstatus->total_count_change;
     // TODO: InstanceHandle_t
-    hstatus->last_instance_handle = 0;
+    // hstatus->last_instance_handle = 0;
     return HMW_RETCODE_OK;
 }
 
@@ -159,7 +159,7 @@ hmw_ret_t hmw_convert_publication_matched_status_from_fastdds_to_hmw(
     hstatus->current_count = fstatus->current_count;
     hstatus->current_count_change = fstatus->current_count_change;
     // TODO: InstanceHandle_t
-    hstatus->last_subscription_handle = 0;
+    // hstatus->last_subscription_handle = 0;
     return HMW_RETCODE_OK;
 }
 
@@ -175,6 +175,6 @@ hmw_ret_t hmw_convert_subscription_matched_status_from_fastdds_to_hmw(
     hstatus->current_count = fstatus->current_count;
     hstatus->current_count_change = fstatus->current_count_change;
     // TODO: InstanceHandle_t
-    hstatus->last_publication_handle = 0;
+    // hstatus->last_publication_handle = 0;
     return HMW_RETCODE_OK;
 }

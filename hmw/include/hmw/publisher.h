@@ -18,6 +18,7 @@ extern "C"
 #include "hmw/ret_type.h"
 #include "hmw/base_type.h"
 #include "hmw/status.h"
+#include "hmw/instance_handle.h"
 
 typedef struct hmw_publisher_s
 {
@@ -74,7 +75,7 @@ void hmw_delete_datawriter_listener(hmw_datawriter_listener_t * listener);
 hmw_ret_t hmw_publisher_enable(hmw_publisher_t * pub);
 StatusCondition * hmw_publisher_get_statuscondition(hmw_publisher_t * pub);
 hmw_status_mask_t hmw_publisher_get_status_changes(hmw_publisher_t * pub);
-InstanceHandle_t hmw_publisher_get_instance_handle(hmw_publisher_t * pub);
+hmw_instance_handle_t hmw_publisher_get_instance_handle(hmw_publisher_t * pub);
 
 hmw_datawriter_t * hmw_publisher_create_datawriter(
     hmw_publisher_t * pub,
@@ -120,46 +121,46 @@ hmw_ret_t hmw_publisher_copy_from_topic_qos(
 hmw_ret_t hmw_datawriter_enable(hmw_datawriter_t * writer);
 StatusCondition hmw_datawriter_get_statuscondition(hmw_datawriter_t * writer);
 hmw_status_mask_t hmw_datawriter_get_status_changes(hmw_datawriter_t * writer);
-InstanceHandle_t hmw_datawriter_get_instance_handle(hmw_datawriter_t * writer);
-InstanceHandle_t hmw_datawriter_register_instance(
+hmw_instance_handle_t hmw_datawriter_get_instance_handle(hmw_datawriter_t * writer);
+hmw_instance_handle_t hmw_datawriter_register_instance(
     hmw_datawriter_t * writer,
     Data instance_data);
-InstanceHandle_t hmw_datawriter_register_instance_w_timestamp(
+hmw_instance_handle_t hmw_datawriter_register_instance_w_timestamp(
     hmw_datawriter_t * writer,
     Data instance_data,
     hmw_time_t * source_timestamp);
 hmw_ret_t hmw_datawriter_hmw_datawriter_unregister_instance(
     hmw_datawriter_t * writer,
     Data instance_data,
-    InstanceHandle_t handle);
+    hmw_instance_handle_t handle);
 hmw_ret_t hmw_datawriter_unregister_instance_w_timestamp(
     hmw_datawriter_t * writer,
     Data instance_data,
-    InstanceHandle_t handle,
+    hmw_instance_handle_t handle,
     hmw_time_t * source_timestamp);
 hmw_ret_t hmw_datawriter_write(
     hmw_datawriter_t * writer,
     Data instance_data,
-    InstanceHandle_t handle);
+    hmw_instance_handle_t handle);
 hmw_ret_t hmw_datawriter_write_w_timestamp(
     hmw_datawriter_t * writer,
     Data instance_data,
-    InstanceHandle_t handle,
+    hmw_instance_handle_t handle,
     hmw_time_t * source_timestamp);
 hmw_ret_t hmw_datawriter_dispose(
     hmw_datawriter_t * writer,
     Data instance_data,
-    InstanceHandle_t instance_handle);
+    hmw_instance_handle_t instance_handle);
 hmw_ret_t hmw_datawriter_dispose_w_timestamp(
     hmw_datawriter_t * writer,
     Data instance_data,
-    InstanceHandle_t instance_handle,
+    hmw_instance_handle_t instance_handle,
     hmw_time_t * source_timestamp);
 hmw_ret_t hmw_datawriter_get_key_value(
     hmw_datawriter_t * writer,
     Data key_holder,
-    InstanceHandle_t handle);
-InstanceHandle_t hmw_datawriter_lookup_instance(
+    hmw_instance_handle_t handle);
+hmw_instance_handle_t hmw_datawriter_lookup_instance(
     hmw_datawriter_t * writer,
     Data instance_data);
 hmw_ret_t hmw_datawriter_set_qos(
@@ -197,7 +198,7 @@ hmw_ret_t hmw_datawriter_get_matched_subscriptions(
 hmw_ret_t hmw_datawriter_get_matched_subscription_data(
     hmw_datawriter_t * writer,
     SubscriptionBuiltinTopicData * subscription_data,
-    InstanceHandle_t subscription_handle);
+    hmw_instance_handle_t subscription_handle);
 hmw_ret_t hmw_datawriter_assert_liveliness(hmw_datawriter_t * writer);
 
 #ifdef __cplusplus

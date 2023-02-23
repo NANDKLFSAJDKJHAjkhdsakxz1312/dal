@@ -64,7 +64,7 @@ void hmw_delete_topic_listener(hmw_topic_listener_t * listener);
 hmw_ret_t hmw_topic_enable(hmw_topic_t * topic);
 StatusCondition hmw_topic_get_statuscondition(hmw_topic_t * topic);
 hmw_status_mask_t hmw_topic_get_status_changes(hmw_topic_t * topic);
-InstanceHandle_t hmw_topic_get_instance_handle(hmw_topic_t * topic);
+hmw_instance_handle_t hmw_topic_get_instance_handle(hmw_topic_t * topic);
 hmw_ret_t hmw_topic_set_qos(hmw_topic_t * topic, hmw_topic_qos_t qos);
 hmw_ret_t hmw_topic_get_qos(hmw_topic_t * topic, hmw_topic_qos_t * qos);
 hmw_ret_t hmw_topic_set_listener(hmw_topic_t * topic, hmw_topic_listener_t * listener, hmw_status_mask_t mask);

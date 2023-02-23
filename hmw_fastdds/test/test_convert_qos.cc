@@ -8,7 +8,7 @@
 */
 
 #include <gtest/gtest.h>
-#include <iostream>
+
 #include "hmw_fastdds/qos_convert.h"
 
 TEST(participant_qos_convert_default, test_convert_qos) {
