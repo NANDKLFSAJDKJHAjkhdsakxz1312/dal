@@ -17,6 +17,8 @@ extern "C"
 
 #include "hmw/base_type.h"
 #include "hmw/status.h"
+#include "hmw/hmw_string.h"
+#include "hmw/string_sequence.h"
 
 // GUARD CONDITION
 typedef struct hmw_guard_condition_s {
@@ -51,13 +53,13 @@ typedef struct hmw_query_condition_s {
     void * handle_;
 } hmw_query_condition_t;
 
-STRING get_query_expression(hmw_query_condition_t * qc);
+string_t * get_query_expression(hmw_query_condition_t * qc);
 hmw_ret_t get_query_parameters(
     hmw_query_condition_t * qc,
-    StringSeq query_parameters);
+    StringSeq_t * query_parameters);
 hmw_ret_t set_query_parameters(
     hmw_query_condition_t * qc
-    StringSeq query_parameters);
+    StringSeq_t * query_parameters);
 
 #ifdef __cplusplus
 }

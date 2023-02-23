@@ -19,6 +19,8 @@ extern "C"
 
 #define DEFAULT_STRING {0, 0}
 
+// after using this structure, you must call RESET_STRING explicitly,
+// otherwise it will cause a memory leak.
 typedef struct string
 {
     char * str;

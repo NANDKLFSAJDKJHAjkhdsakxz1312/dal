@@ -41,11 +41,8 @@ typedef uint8_t BOOLEAN;
 #define DOMAINID_TYPE_NATIVE long
 typedef DOMAINID_TYPE_NATIVE hmw_domain_id;
 
-#define STRING SEQUENCE(char)
 // TODO:
 #define UNDEFINED_TYPE_NATIVE long
-typedef SEQUENCE(char) STRING;
-typedef UNDEFINED_TYPE_NATIVE STRINGSeq;
 
 typedef UNDEFINED_TYPE_NATIVE ParticipantBuiltinTopicData;
 typedef UNDEFINED_TYPE_NATIVE TopicBuiltinTopicData;

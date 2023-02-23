@@ -11,6 +11,7 @@
 #define __HMW_QOS_POLICIES__
 
 #include "base_type.h"
+#include "hmw/string_sequence.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -130,8 +131,9 @@ typedef struct hmw_time_based_filter_qos_policy_t {
     hmw_duration_t minimum_separation;
 } hmw_time_based_filter_qos_policy_t;
 
+// TODO:
 typedef struct hmw_partition_qos_policy_t {
-    STRINGSeq name;
+    StringSeq_t name;
 } hmw_partition_qos_policy_t;
 
 typedef enum hmw_reliability_qos_policy_kind_e {

@@ -22,6 +22,8 @@ extern "C"
 #define DEFAULT_STR_SEQ_CAPACITY 0xff
 #define DEFAULT_STR_SEQ {0, 0, 0}
 
+// after using this structure, you must call 'string_seq_reset' explicitly,
+// otherwise it will cause a memory leak.
 typedef struct StringSeq
 {
     string_t * strs;

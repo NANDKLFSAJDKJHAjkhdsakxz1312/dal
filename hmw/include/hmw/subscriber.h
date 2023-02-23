@@ -20,6 +20,7 @@ extern "C"
 #include "hmw/sample_info.h"
 #include "hmw/status.h"
 #include "hmw/instance_handle.h"
+#include "hmw/string_sequence.h"
 
 typedef struct hmw_subscriber_s {
     void * handle_;
@@ -232,7 +233,7 @@ QueryCondition * hmw_datareader_create_querycondition(hmw_datareader_t * reader,
     hmw_view_state_mask_t view_states,
     hmw_instance_mask_t instance_states,
     const char * query_expression,
-    STRINGSeq query_parameters);
+    StringSeq_t * query_parameters);
 hmw_ret_t hmw_datareader_delete_readcondition(hmw_datareader_t * reader,
     ReadCondition * a_condition);
 hmw_ret_t hmw_datareader_delete_contained_entities(hmw_datareader_t * reader);

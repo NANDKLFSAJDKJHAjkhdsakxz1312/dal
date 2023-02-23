@@ -19,6 +19,7 @@ extern "C"
 #include "hmw/ret_type.h"
 #include "hmw/status.h"
 #include "hmw/instance_handle.h"
+#include "hmw/string_sequence.h"
 
 #ifndef __HMW_BASE_TYPE__
 typedef struct hmw_time_s hmw_time_t;
@@ -158,7 +159,7 @@ hmw_domain_participant_create_contentfilteredtopic(
     const char * name,
     hmw_topic_t * related_topic, 
     const char * filter_expression,
-    STRINGSeq expression_parameters);
+    StringSeq_t * expression_parameters);
 
 hmw_ret_t
 hmw_domain_participant_delete_contentfilteredtopic(
@@ -171,7 +172,7 @@ hmw_domain_participant_create_multitopic(
     const char * name,
     const char * type_name, 
     const char * subscription_expression,
-    STRINGSeq expression_parameters);
+    StringSeq_t * expression_parameters);
 
 hmw_ret_t
 hmw_domain_participant_delete_multitopic(

@@ -108,9 +108,15 @@
 3. InstanceHandle_t 暂未处理（TODO）
 4. converter抽象为类
 5. 弱化topicdescription的概念，只使用topic
+6. instanceHandle转换时的大小端问题
+7. 不要用long long，用u32
+8. 安全问题
+
+   ![image-20230223182114568](.\images/problem_01.png)
+9. 
 
 
 
 疑问
 
-fastdds中，析构entity的同时，会不会同时析构其绑定的listener。如果事先手动析构了listener，enetity析构时会不会出错
+fastdds中，析构entity的同时，会不会同时析构其绑定的listener。如果事先手动析构了listener，enetity析构时会不会出错？

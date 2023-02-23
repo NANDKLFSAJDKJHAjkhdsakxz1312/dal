@@ -84,7 +84,7 @@ hmw_publisher_qos_t * create_default_publisher_qos()
     qos->presentation.coherent_access = FALSE;
     qos->presentation.ordered_access = FALSE;
 
-    qos->partition.name = TODO_CONTENT;
+    string_seq_init(&(qos->partition.name), DEFAULT_STR_SEQ_CAPACITY);
     INIT_SEQUENCE(octet, &(qos->group_data.value));
 
     qos->entity_factory.autoenable_created_entities = TRUE;
@@ -106,7 +106,7 @@ hmw_subscriber_qos_t * create_default_subscriber_qos()
     qos->presentation.coherent_access = FALSE;
     qos->presentation.ordered_access = FALSE;
 
-    qos->partition.name = TODO_CONTENT;
+    string_seq_init(&(qos->partition.name), DEFAULT_STR_SEQ_CAPACITY);
     INIT_SEQUENCE(octet, &(qos->group_data.value));
 
     qos->entity_factory.autoenable_created_entities = TRUE;
