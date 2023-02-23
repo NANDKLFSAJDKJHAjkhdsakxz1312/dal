@@ -104,5 +104,13 @@
 细节
 
 1. status从fastdds到hmw的转换
-2. fastdds实现层中，类型转换使用c++方式
-3. InstanceHandle_t 暂未处理
+2. fastdds实现层中，类型转换使用c++方式（TODO）
+3. InstanceHandle_t 暂未处理（TODO）
+4. converter抽象为类
+5. 弱化topicdescription的概念，只使用topic
+
+
+
+疑问
+
+fastdds中，析构entity的同时，会不会同时析构其绑定的listener。如果事先手动析构了listener，enetity析构时会不会出错

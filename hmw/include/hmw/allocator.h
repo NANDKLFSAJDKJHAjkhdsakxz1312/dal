@@ -33,9 +33,6 @@ void hmw_domain_participant_free(hmw_domain_participant_t * ptr);
 hmw_topic_t * hmw_topic_allocate();
 void hmw_topic_free(hmw_topic_t * ptr);
 
-hmw_topic_description_t * hmw_topic_description_allocate();
-void hmw_topic_description_free(hmw_topic_description_t * ptr);
-
 hmw_publisher_t * hmw_publisher_allocate();
 void hmw_publisher_free(hmw_publisher_t * ptr);
 

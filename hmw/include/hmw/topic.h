@@ -23,6 +23,7 @@ extern "C"
 typedef struct hmw_domain_participant_s hmw_domain_participant_t;
 #endif
 
+// TYPE SUPPORT
 typedef struct hmw_type_support_s
 {
     void * handle_;
@@ -37,15 +38,13 @@ hmw_type_support_t * hmw_create_type_support(void * type);
 void hmw_delete_type_support(hmw_type_support_t * ts);
 const char * hmw_type_support_get_type_name(hmw_type_support_t * ts);
 
-typedef struct hmw_topic_description_s
-{
-    void* handle_;
-} hmw_topic_description_t;
-
+// TOPIC
 typedef struct hmw_topic_s
 {
     void* handle_;
 } hmw_topic_t;
+
+typedef hmw_topic_t hmw_topic_description_t;
 
 typedef struct hmw_topic_listener_callbacks_s
 {

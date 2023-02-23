@@ -26,8 +26,8 @@ typedef struct hmw_duration_s hmw_duration_t;
 
 #ifndef HMW_TOPIC_H_
 typedef struct hmw_topic_s hmw_topic_t;
-typedef struct hmw_topic_description_s hmw_topic_description_t;
 typedef struct hmw_topic_listener_s hmw_topic_listener_t;
+typedef hmw_topic_t hmw_topic_description_t;
 #endif
 
 #ifndef HMW_PUBLISHER_H_

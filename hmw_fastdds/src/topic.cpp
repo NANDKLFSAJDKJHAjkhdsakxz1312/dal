@@ -58,6 +58,7 @@ hmw_type_support_t * hmw_create_type_support(void * type)
 
 void hmw_delete_type_support(hmw_type_support_t * ts)
 {
+    delete((hmw_type_support_t *)ts->handle_);
     hmw_type_support_free(ts);
 }
 

@@ -41,9 +41,22 @@ add_executable(hmw_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
     test_publisher.cc)
 
+add_executable(hmw_test_subscriber
+    ${PROJECT_SOURCE_DIR}/../src/domain_participant.cpp
+    ${PROJECT_SOURCE_DIR}/../src/subscriber.cpp
+    ${PROJECT_SOURCE_DIR}/../src/topic.cpp
+    ${PROJECT_SOURCE_DIR}/../src/statusmask_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/status_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/qos_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/ret_type_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
+    test_subscriber.cc)
+
 target_link_libraries(hmw_test_convert_statusmask gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_convert_status gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_convert_qos gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_convert_ret_type gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_domain_participant gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_test_publisher gtest gtest_main pthread hmw fastrtps fastcdr)
+target_link_libraries(hmw_test_subscriber gtest gtest_main pthread hmw fastrtps fastcdr)
