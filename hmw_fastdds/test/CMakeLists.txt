@@ -49,9 +49,15 @@ add_executable(hmw_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/status_convert.cpp
     ${PROJECT_SOURCE_DIR}/../src/qos_convert.cpp
     ${PROJECT_SOURCE_DIR}/../src/ret_type_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/data_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/sample_info_convert.cpp
     ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
     ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
     test_subscriber.cc)
+
+add_executable(hmw_test_convert_sample_info
+    ${PROJECT_SOURCE_DIR}/../src/sample_info_convert.cpp
+    test_convert_sample_info.cc)
 
 target_link_libraries(hmw_test_convert_statusmask gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_convert_status gtest gtest_main pthread hmw fastrtps)
@@ -60,3 +66,4 @@ target_link_libraries(hmw_test_convert_ret_type gtest gtest_main pthread hmw fas
 target_link_libraries(hmw_test_domain_participant gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_test_publisher gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_test_subscriber gtest gtest_main pthread hmw fastrtps fastcdr)
+target_link_libraries(hmw_test_convert_sample_info gtest gtest_main pthread fastrtps)

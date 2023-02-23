@@ -15,6 +15,8 @@ add_library(hmw_fastdds SHARED
     src/status_convert.cpp
     src/statusmask_convert.cpp
     src/qos_convert.cpp
+    src/data_convert.cpp
+    src/sample_info_convert.cpp
     src/ret_type_convert.cpp)
 
 target_link_libraries(hmw_fastdds fastrtps)

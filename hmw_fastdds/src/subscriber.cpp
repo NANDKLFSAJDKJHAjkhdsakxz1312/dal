@@ -13,8 +13,11 @@
 #include "hmw/subscriber.h"
 #include "hmw_fastdds/status_convert.h"
 #include "hmw_fastdds/statusmask_convert.h"
+#include "hmw_fastdds/ret_type_convert.h"
 #include "hmw_fastdds/qos_convert.h"
 #include "hmw_fastdds/ret_type_convert.h"
+#include "hmw_fastdds/data_convert.h"
+#include "hmw_fastdds/sample_info_convert.h"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
@@ -180,4 +183,35 @@ hmw_ret_t hmw_subscriber_delete_datareader(
 
     hmw_datareader_free(reader);
     return HMW_RETCODE_OK; 
+}
+
+hmw_ret_t hmw_datareader_read_next_sample(
+    hmw_datareader_t * reader,
+    Data data_value,
+    hmw_sample_info_t* sample_info) {
+    DataReader* _reader = (DataReader*)reader->handle_;
+    SampleInfo _info;
+
+    void * _data = hmw_convert_data_from_hmw_to_fastdds(data_value);
+    ReturnCode_t fret = _reader->read_next_sample(_data, &_info);
+    if(ReturnCode_t::RETCODE_OK == fret) {
+        return hmw_convert_sample_info(sample_info, &_info);
+    }
+
+    return hmw_convert_ret_from_fastdds_to_hmw(fret);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+}
+hmw_ret_t hmw_datareader_take_next_sample(
+    hmw_datareader_t * reader,
+    Data data_value,
+    hmw_sample_info_t* sample_info){
+    DataReader* _reader = (DataReader*)reader->handle_;
+    SampleInfo _info;
+
+    void * _data = hmw_convert_data_from_hmw_to_fastdds(data_value);
+    ReturnCode_t fret = _reader->take_next_sample(_data, &_info);
+    if(ReturnCode_t::RETCODE_OK == fret) {
+        return hmw_convert_sample_info(sample_info, &_info);
+    }
+
+    return hmw_convert_ret_from_fastdds_to_hmw(fret); 
 }
