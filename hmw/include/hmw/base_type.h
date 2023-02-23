@@ -38,9 +38,6 @@ typedef uint8_t BOOLEAN;
 #define TRUE (uint8_t)(1)
 #define FALSE (uint8_t)(0)
 
-#define HANDLE_TYPE_NATIVE long
-typedef HANDLE_TYPE_NATIVE InstanceHandle_t;
-
 #define DOMAINID_TYPE_NATIVE long
 typedef DOMAINID_TYPE_NATIVE hmw_domain_id;
 
@@ -52,7 +49,7 @@ typedef UNDEFINED_TYPE_NATIVE STRINGSeq;
 
 typedef UNDEFINED_TYPE_NATIVE ParticipantBuiltinTopicData;
 typedef UNDEFINED_TYPE_NATIVE TopicBuiltinTopicData;
-typedef SEQUENCE(InstanceHandle_t) InstanceHandleSeq;
+typedef SEQUENCE(hmw_instance_handle_t) InstanceHandleSeq;
 typedef UNDEFINED_TYPE_NATIVE SubscriptionBuiltinTopicData;
 typedef UNDEFINED_TYPE_NATIVE PublicationBuiltinTopicData;
 

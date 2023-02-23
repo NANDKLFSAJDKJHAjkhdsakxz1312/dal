@@ -12,6 +12,7 @@
 
 #include "hmw/base_type.h"
 #include "hmw/qos_policy.h"
+#include "hmw/instance_handle.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -56,7 +57,7 @@ typedef struct hmw_sample_rejected_status_t
     long total_count;
     long total_count_change;
     hmw_sample_rejected_status_kind_t last_reason;
-    InstanceHandle_t last_instance_handle;
+    hmw_instance_handle_t last_instance_handle;
 } hmw_sample_rejected_status_t;
 
 typedef struct hmw_liveliness_lost_status_t
@@ -71,21 +72,21 @@ typedef struct hmw_liveliness_changed_status_t
     long not_alive_count;
     long alive_count_change;
     long not_alive_count_change;
-    InstanceHandle_t last_publication_handle;
+    hmw_instance_handle_t last_publication_handle;
 } hmw_liveliness_changed_status_t;
 
 typedef struct hmw_offered_deadline_missed_status_t
 {
     long total_count;
     long total_count_change;
-    InstanceHandle_t last_instance_handle;
+    hmw_instance_handle_t last_instance_handle;
 } hmw_offered_deadline_missed_status_t;
 
 typedef struct hmw_requested_deadline_missed_status_t
 {
     long total_count;
     long total_count_change;
-    InstanceHandle_t last_instance_handle;
+    hmw_instance_handle_t last_instance_handle;
 } hmw_requested_deadline_missed_status_t;
 
 struct QosPolicyCount
@@ -118,7 +119,7 @@ typedef struct hmw_publication_matched_status_t
     long total_count_change;
     long current_count;
     long current_count_change;
-    InstanceHandle_t last_subscription_handle;
+    hmw_instance_handle_t last_subscription_handle;
 } hmw_publication_matched_status_t;
 
 typedef struct hmw_subscription_matched_status_t
@@ -127,7 +128,7 @@ typedef struct hmw_subscription_matched_status_t
     long total_count_change;
     long current_count;
     long current_count_change;
-    InstanceHandle_t last_publication_handle;
+    hmw_instance_handle_t last_publication_handle;
 } hmw_subscription_matched_status_t;
 
 #ifdef __cplusplus

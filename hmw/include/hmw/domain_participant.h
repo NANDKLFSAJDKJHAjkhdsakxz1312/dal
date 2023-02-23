@@ -18,6 +18,7 @@ extern "C"
 #include "hmw/base_type.h"
 #include "hmw/ret_type.h"
 #include "hmw/status.h"
+#include "hmw/instance_handle.h"
 
 #ifndef __HMW_BASE_TYPE__
 typedef struct hmw_time_s hmw_time_t;
@@ -97,7 +98,7 @@ hmw_domain_participant_get_statuscondition(hmw_domain_participant_t * entity);
 hmw_status_mask_t
 hmw_domain_participant_get_status_changes(hmw_domain_participant_t * entity);
 
-InstanceHandle_t
+hmw_instance_handle_t
 hmw_domain_participant_get_instance_handle(hmw_domain_participant_t * entity);
 
 hmw_publisher_t * 
@@ -200,22 +201,22 @@ hmw_domain_participant_get_listener(hmw_domain_participant_t * part);
 hmw_ret_t
 hmw_domain_participant_ignore_participant(
     hmw_domain_participant_t * participant,
-    InstanceHandle_t handle);
+    hmw_instance_handle_t handle);
 
 hmw_ret_t
 hmw_domain_participant_ignore_topic(
     hmw_domain_participant_t * participant,
-    InstanceHandle_t handle);
+    hmw_instance_handle_t handle);
 
 hmw_ret_t
 hmw_domain_participant_ignore_publication(
     hmw_domain_participant_t * participant,
-    InstanceHandle_t handle);
+    hmw_instance_handle_t handle);
 
 hmw_ret_t
 hmw_domain_participant_ignore_subscription(
     hmw_domain_participant_t * participant,
-    InstanceHandle_t handle);
+    hmw_instance_handle_t handle);
 
 hmw_domain_id
 hmw_domain_participant_get_domain_id(hmw_domain_participant_t * part);
@@ -262,7 +263,7 @@ hmw_ret_t
 hmw_domain_participant_get_discovered_participant_data(
     hmw_domain_participant_t * participant,
     ParticipantBuiltinTopicData participant_data,
-    InstanceHandle_t participant_handle);
+    hmw_instance_handle_t participant_handle);
 
 hmw_ret_t
 hmw_domain_participant_get_discovered_topics(
@@ -273,11 +274,11 @@ hmw_ret_t
 hmw_domain_participant_get_discovered_topic_data(
     hmw_domain_participant_t * participant,
     TopicBuiltinTopicData topic_data,
-    InstanceHandle_t topic_handle);
+    hmw_instance_handle_t topic_handle);
 
 BOOLEAN hmw_domain_participant_contains_entity(
     hmw_domain_participant_t * participant,
-    InstanceHandle_t a_handle);
+    hmw_instance_handle_t a_handle);
 
 hmw_ret_t
 hmw_domain_participant_get_current_time(

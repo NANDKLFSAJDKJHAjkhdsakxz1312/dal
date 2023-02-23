@@ -13,12 +13,16 @@
 #include "hmw_fastdds/statusmask_convert.h"
 #include "hmw_fastdds/qos_convert.h"
 #include "hmw_fastdds/ret_type_convert.h"
+#include "hmw_fastdds/data_convert.h"
+#include "hmw_fastdds/instance_handle_convert.h"
 
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/publisher/DataWriter.hpp>
 #include <fastdds/dds/publisher/DataWriterListener.hpp>
 
 using namespace eprosima::fastdds::dds;
+
+const hmw_instance_handle_t HMW_HANDLE_NIL = {0, 0, 0, 0};
 
 // DATAWRITER
 class DataWriterListenerImpl : public DataWriterListener
@@ -144,4 +148,18 @@ hmw_ret_t hmw_publisher_delete_datawriter(
 
     hmw_datawriter_free(writer);
     return HMW_RETCODE_OK; 
+}
+
+hmw_ret_t hmw_datawriter_write(
+    hmw_datawriter_t * writer,
+    Data instance_data,
+    hmw_instance_handle_t handle = HMW_HANDLE_NIL)
+{
+    InstanceHandle_t f_handle;
+    hmw_ret_t hret = hmw_convert_instance_handle_from_hmw_to_fastdds(&handle, &f_handle);
+        if (HMW_RETCODE_OK != hret)
+        return hret;
+    void * _data = hmw_convert_data_from_hmw_to_fastdds(instance_data);
+    ReturnCode_t fret = ((DataWriter *)writer->handle_)->write(_data);
+    return hmw_convert_ret_from_fastdds_to_hmw(fret);
 }

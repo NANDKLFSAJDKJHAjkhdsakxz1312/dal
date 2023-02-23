@@ -13,6 +13,8 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "base_type.h"
+#include "hmw/instance_handle.h"
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -40,8 +42,8 @@ typedef struct hmw_sample_info
     hmw_view_state_kind_e view_state;
     hmw_instance_state_kind_e instance_state;
     hmw_time_t source_timestamp;
-    InstanceHandle_t instance_handle;
-    InstanceHandle_t publication_handle;
+    hmw_instance_handle_t instance_handle;
+    hmw_instance_handle_t publication_handle;
     int32_t disposed_generation_count;
     int32_t no_writers_generation_count;
     int32_t sample_rank;
