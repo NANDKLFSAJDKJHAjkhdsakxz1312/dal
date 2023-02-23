@@ -38,6 +38,7 @@ int string_seq_init(StringSeq_t* str_seq, uint64_t capacity){
 }
 int string_seq_reset(StringSeq_t* str_seq){
     CHECK_STRING_SEQ(str_seq, return -1)
+    string_seq_clear(str_seq);
     free(str_seq->strs);
     str_seq->strs = NULL;
     str_seq->length = 0;
