@@ -88,7 +88,7 @@ typedef struct hmw_domain_participant_listener_s
 
 hmw_domain_participant_listener_t * 
 hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t * callbacks);
-void hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * listener);
+hmw_ret_t hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * listener);
 
 hmw_ret_t
 hmw_domain_participant_enable(hmw_domain_participant_t * entity);

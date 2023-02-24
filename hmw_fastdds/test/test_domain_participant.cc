@@ -32,7 +32,25 @@ TEST(domain_participant_create_and_delete, test_domain_participant) {
 
     ret = hmw_delete_domain_participant(participant);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
-    hmw_delete_domain_participant_listener(listener);
+    ret = hmw_delete_domain_participant_listener(listener);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+}
+
+TEST(domain_participant_create_and_delete, test_domain_participant_listener) {
+    hmw_ret_t ret;
+    hmw_domain_participant_listener_callbacks_t callbacks;
+    hmw_domain_participant_listener_t * listener =
+        hmw_create_domain_participant_listener(&callbacks);
+
+    hmw_domain_participant_t * participant = hmw_create_domain_participant(
+        20, HMW_PARTICIPANT_QOS_DEFAULT, listener, HMW_ANY_STATUS);
+
+    ret = hmw_delete_domain_participant_listener(listener);
+    EXPECT_EQ(ret, HMW_RETCODE_PRECONDITION_NOT_MET);
+    ret = hmw_delete_domain_participant(participant);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+    ret = hmw_delete_domain_participant_listener(listener);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 
 TEST(pub_create_and_delete, test_domain_participant) {

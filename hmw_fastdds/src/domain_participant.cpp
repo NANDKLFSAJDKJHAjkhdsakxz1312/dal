@@ -200,8 +200,22 @@ public:
                 return;
             (callbacks_.on_subscription_matched)(&hmw_reader, &hmw_status);
         }
+
+    void DecreaseReferenceCount() {
+        uint32_t current_reference_count = reference_count_.load();
+        do {
+            if (current_reference_count == 0) {
+                return;
+            }
+        } while (!reference_count_.compare_exchange_strong(
+            current_reference_count, current_reference_count - 1));
+    }
+    uint32_t GetReferenceCount() { return reference_count_.load(); }
+    void IncreaseReferenceCount() { reference_count_.fetch_add(1); }
+
 private:
     hmw_domain_participant_listener_callbacks_t callbacks_;
+    std::atomic<uint32_t> reference_count_ = {0};
 };
 
 hmw_domain_participant_listener_t * 
@@ -212,10 +226,24 @@ hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks
     return listener;
 }
 
-void hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * listener)
+hmw_ret_t hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * listener)
 {
-    delete((hmw_domain_participant_listener_t *)listener->handle_);
+    if (!listener)
+        return HMW_RETCODE_BAD_PARAMETER;
+
+    DomainParticipantListenerImpl * listener_impl =
+        (DomainParticipantListenerImpl *)listener->handle_;
+
+    if (!listener_impl)
+        return HMW_RETCODE_BAD_PARAMETER;
+    
+    if (0 != listener_impl->GetReferenceCount())
+        return HMW_RETCODE_PRECONDITION_NOT_MET;
+
+    delete((DomainParticipantListenerImpl *)listener->handle_);
     hmw_domain_participant_listener_free(listener);
+
+    return HMW_RETCODE_OK;
 }
 
 hmw_domain_participant_t * hmw_create_domain_participant(
@@ -239,6 +267,10 @@ hmw_domain_participant_t * hmw_create_domain_participant(
         return nullptr;
     }
 
+    if (nullptr != listener) {
+        ((DomainParticipantListenerImpl *)listener->handle_)->IncreaseReferenceCount();
+    }
+
     participant->handle_ = DomainParticipantFactory::get_instance()->create_participant(
         domain_id, f_qos, (DomainParticipantListener *)listener->handle_, f_mask);
 
@@ -247,12 +279,17 @@ hmw_domain_participant_t * hmw_create_domain_participant(
 
 hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t * participant)
 {
+    DomainParticipantListenerImpl * listener_impl = dynamic_cast<DomainParticipantListenerImpl *>(const_cast<DomainParticipantListener *>(reinterpret_cast<const DomainParticipantListener *>(
+        ((DomainParticipant *)participant->handle_)->get_listener())));
+
     ReturnCode_t fret = DomainParticipantFactory::get_instance()->delete_participant(
-        (DomainParticipant*)(participant->handle_));
+        (DomainParticipant *)participant->handle_);
     
     hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
     if (HMW_RETCODE_OK != hret)
         return hret;
+    
+    // listener_impl->DecreaseReferenceCount();
 
     hmw_domain_participant_free(participant);
     return HMW_RETCODE_OK;
