@@ -59,7 +59,7 @@ typedef struct hmw_topic_listener_s
 
 hmw_topic_listener_t *
 hmw_create_topic_listener(hmw_topic_listener_callbacks_t * callbacks);
-void hmw_delete_topic_listener(hmw_topic_listener_t * listener);
+hmw_ret_t hmw_delete_topic_listener(hmw_topic_listener_t * listener);
 
 hmw_ret_t hmw_topic_enable(hmw_topic_t * topic);
 StatusCondition hmw_topic_get_statuscondition(hmw_topic_t * topic);

@@ -113,4 +113,12 @@
 8. 安全问题
 
    ![image-20230223182114568](.\images/problem_01.png)
-9. fastdds中，析构entity的同时，会不会同时析构其绑定的listener。如果事先手动析构了listener，enetity析构时会不会出错？
+9. 内存安全问题
+
+   1. fastdds中，析构entity的同时，会不会同时析构其绑定的listener。如果事先手动析构了listener，enetity析构时会不会出错？
+
+
+
+TODO：
+
+解决封装修改后的编译问题，拆分大文件，h文件

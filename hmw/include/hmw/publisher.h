@@ -66,7 +66,7 @@ typedef struct hmw_datawriter_listener_s
 
 hmw_publisher_listener_t *
 hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t * callbacks);
-void hmw_delete_publisher_listener(hmw_publisher_listener_t * listener);
+hmw_ret_t hmw_delete_publisher_listener(hmw_publisher_listener_t * listener);
 
 hmw_datawriter_listener_t *
 hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t * callbacks);

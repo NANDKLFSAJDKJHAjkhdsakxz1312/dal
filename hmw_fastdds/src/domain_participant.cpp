@@ -8,6 +8,7 @@
 */
 
 #include <iostream>
+#include <atomic>
 
 #include "hmw/allocator.h"
 #include "hmw/error_handling.h"
@@ -208,6 +209,30 @@ public:
     HmwRefCount ref_count;
 };
 
+class HmwDomainParticipantImpl : public EntityImpl
+{
+public:
+    HmwDomainParticipantImpl(
+        DomainParticipant * fastdds_participant,
+        DomainParticipantListenerImpl * listener) {
+            fastdds_participant_ = fastdds_participant;
+            listener_ = listener;
+            if (listener_)
+                listener_->ref_count.Increase();
+    }
+
+    ~HmwDomainParticipantImpl(){
+        if (listener_)
+            listener_->ref_count.Decrease();
+    }
+
+    DomainParticipant *& fastddsDomainParticipant() { return fastdds_participant_; }
+
+private:
+    DomainParticipantListenerImpl * listener_ = nullptr;
+    DomainParticipant * fastdds_participant_ = nullptr;
+};
+
 hmw_domain_participant_listener_t * 
 hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t * callbacks)
 {
@@ -218,21 +243,17 @@ hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks
 
 hmw_ret_t hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * listener)
 {
-    if (!listener)
-        return HMW_RETCODE_BAD_PARAMETER;
+    DomainParticipantListenerImpl* f_listener_impl =
+        (DomainParticipantListenerImpl *)((hmw_domain_participant_listener_t *)listener->handle_);
+    if (f_listener_impl->ref_count.Get() > 0){
+        std::cerr <<
+            "[hmw][ERROR]: can't delete domain participant listener because it's entity still exist."
+            << std::endl;
+        return HMW_RETCODE_PRECONDITION_NOT_MET;
+    }
 
-    DomainParticipantListenerImpl * listener_impl =
-        (DomainParticipantListenerImpl *)listener->handle_;
-
-    if (!listener_impl)
-        return HMW_RETCODE_BAD_PARAMETER;
-    
-    // if (0 != listener_impl->GetReferenceCount())
-    //     return HMW_RETCODE_PRECONDITION_NOT_MET;
-
-    delete((DomainParticipantListenerImpl *)listener->handle_);
+    delete((hmw_domain_participant_listener_t *)listener->handle_);
     hmw_domain_participant_listener_free(listener);
-
     return HMW_RETCODE_OK;
 }
 
@@ -257,32 +278,29 @@ hmw_domain_participant_t * hmw_create_domain_participant(
         return nullptr;
     }
 
-    if (nullptr != listener) {
-        // ((DomainParticipantListenerImpl *)listener->handle_)->IncreaseReferenceCount();
-    }
+    DomainParticipantListenerImpl * f_listener =
+        listener ? (DomainParticipantListenerImpl *)listener->handle_ : nullptr;
 
-    DomainParticipantListener* fpl = listener ? 
-        (DomainParticipantListener *)listener->handle_ : nullptr;
-    participant->handle_ = DomainParticipantFactory::get_instance()->create_participant(
-        domain_id, f_qos, fpl, f_mask);
+    DomainParticipant * f_dp = DomainParticipantFactory::get_instance()->create_participant(
+        domain_id, f_qos, f_listener, f_mask);
+    if (f_dp) {
+        participant->handle_ = new HmwDomainParticipantImpl(f_dp, f_listener);
+    }
 
     return participant;
 }
 
 hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t * participant)
 {
-    DomainParticipantListenerImpl * listener_impl = dynamic_cast<DomainParticipantListenerImpl *>(const_cast<DomainParticipantListener *>(reinterpret_cast<const DomainParticipantListener *>(
-        ((DomainParticipant *)participant->handle_)->get_listener())));
+    DomainParticipant * f_dp =
+        ((HmwDomainParticipantImpl *)participant->handle_)->fastddsDomainParticipant();
+    ReturnCode_t fret = DomainParticipantFactory::get_instance()->delete_participant(f_dp);
 
-    ReturnCode_t fret = DomainParticipantFactory::get_instance()->delete_participant(
-        (DomainParticipant *)participant->handle_);
-    
     hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
     if (HMW_RETCODE_OK != hret)
         return hret;
-    
-    // listener_impl->DecreaseReferenceCount();
 
+    delete ((HmwDomainParticipantImpl *)participant->handle_);
     hmw_domain_participant_free(participant);
     return HMW_RETCODE_OK;
 }
@@ -351,28 +369,32 @@ public:
             (callbacks_.on_publication_matched)(&hmw_writer, &hmw_status);
         }
 
-private:
-    hmw_publisher_listener_callbacks_t callbacks_;
-    
-public:
     HmwRefCount ref_count;
+
+private:
+    hmw_publisher_listener_callbacks_t callbacks_;  
 };
 
 class HmwPublisherImpl : public EntityImpl
 {
 public:
-    HmwPublisherImpl(Publisher* fast_pub, PublisherListenerImpl *listener)
-        : listener(listener), fast_pub(fast_pub) {
-        listener->ref_count.Increase();
+    HmwPublisherImpl(Publisher * fastdds_pub, PublisherListenerImpl * listener) {
+        fastdds_pub_ = fastdds_pub;
+        listener_ = listener;
+        if (listener_)
+            listener_->ref_count.Increase();
     }
 
     ~HmwPublisherImpl(){
-        listener->ref_count.Decrease();
+        if (listener_)
+            listener_->ref_count.Decrease();
     }
 
-    PublisherListenerImpl *listener = nullptr;
-    Publisher *fast_pub = nullptr;
-    // std::vector<DataWriterImpl *> data_writers;
+    Publisher *& fastddsPublisher() { return fastdds_pub_; }
+
+private:
+    PublisherListenerImpl * listener_ = nullptr;
+    Publisher * fastdds_pub_ = nullptr;
 };
 
 hmw_publisher_listener_t *
@@ -383,17 +405,20 @@ hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t * callbacks)
     return listener;
 }
 
-void hmw_delete_publisher_listener(hmw_publisher_listener_t * listener)
+hmw_ret_t hmw_delete_publisher_listener(hmw_publisher_listener_t * listener)
 {   
-    PublisherListenerImpl* fast_pl =
-        (PublisherListenerImpl*)((hmw_publisher_listener_t *)listener->handle_);
-    if(fast_pl->ref_count.Get() > 0){
-        std::cerr << "[hmw][ERROR]: can't delete publisher_listener, cause it's publisher not delete"
+    PublisherListenerImpl* f_listener_impl =
+        (PublisherListenerImpl *)((hmw_publisher_listener_t *)listener->handle_);
+    if (f_listener_impl->ref_count.Get() > 0){
+        std::cerr <<
+            "[hmw][ERROR]: can't delete publisher listener because it's publisher still exist."
             << std::endl;
-        return;
+        return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
+
     delete((hmw_publisher_listener_t *)listener->handle_);
     hmw_publisher_listener_free(listener);
+    return HMW_RETCODE_OK;
 }
 
 hmw_publisher_t * hmw_domain_participant_create_publisher(
@@ -416,12 +441,14 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
     if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
-    PublisherListenerImpl *  fpl = listener ? (PublisherListenerImpl *)listener->handle_ : nullptr;
 
-    auto fp = ((DomainParticipant *)(participant->handle_))->create_publisher(
-        f_qos, fpl, f_mask);
-    if(fp){
-        publisher->handle_ = new HmwPublisherImpl(fp, fpl);
+    PublisherListenerImpl * f_listener =
+        listener ? (PublisherListenerImpl *)listener->handle_ : nullptr;
+
+    Publisher * f_pub = ((HmwDomainParticipantImpl *)participant->handle_)->
+        fastddsDomainParticipant()->create_publisher(f_qos, f_listener, f_mask);
+    if (f_pub) {
+        publisher->handle_ = new HmwPublisherImpl(f_pub, f_listener);
     }
 
     return publisher;
@@ -431,9 +458,9 @@ hmw_ret_t hmw_domain_participant_delete_publisher(
     hmw_domain_participant_t * participant,
     hmw_publisher_t * pub)
 {
-    Publisher* fp = ((HmwPublisherImpl *)pub->handle_)->fast_pub;
-    ReturnCode_t fret = ((DomainParticipant *)(participant->handle_))->delete_publisher(fp
-        );
+    Publisher * f_pub = ((HmwPublisherImpl *)pub->handle_)->fastddsPublisher();
+    ReturnCode_t fret = ((HmwDomainParticipantImpl *)participant->handle_)->
+        fastddsDomainParticipant()->delete_publisher(f_pub);
 
     hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
     if (HMW_RETCODE_OK != hret)
@@ -549,9 +576,32 @@ public:
                 return;
             (callbacks_.on_subscription_matched)(&hmw_reader, &hmw_status);
         }
+    HmwRefCount ref_count;
 
 private:
     hmw_subscriber_listener_callbacks_t callbacks_;
+};
+
+class HmwSubscriberImpl : public EntityImpl
+{
+public:
+    HmwSubscriberImpl(Subscriber * fastdds_sub, SubscriberListenerImpl * listener) {
+        fastdds_sub_ = fastdds_sub;
+        listener_ = listener;
+        if (listener_)
+            listener_->ref_count.Increase();
+    }
+
+    ~HmwSubscriberImpl() {
+        if (listener_)
+            listener_->ref_count.Decrease();
+    }
+
+    Subscriber *& fastddsSubscriber() { return fastdds_sub_; }
+
+private:
+    SubscriberListenerImpl * listener_ = nullptr;
+    Subscriber * fastdds_sub_ = nullptr;
 };
 
 hmw_subscriber_listener_t *
@@ -562,10 +612,20 @@ hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t * callbacks)
     return listener;
 }
 
-void hmw_delete_subscriber_listener(hmw_subscriber_listener_t * listener)
+hmw_ret_t hmw_delete_subscriber_listener(hmw_subscriber_listener_t * listener)
 {
+    SubscriberListenerImpl* f_listener_impl =
+        (SubscriberListenerImpl *)((hmw_subscriber_listener_t *)listener->handle_);
+    if (f_listener_impl->ref_count.Get() > 0){
+        std::cerr <<
+            "[hmw][ERROR]: can't delete subscriber listener because it's subscriber still exist."
+            << std::endl;
+        return HMW_RETCODE_PRECONDITION_NOT_MET;
+    }
+
     delete((hmw_subscriber_listener_t *)listener->handle_);
     hmw_subscriber_listener_free(listener);
+    return HMW_RETCODE_OK;
 }
 
 hmw_subscriber_t * hmw_domain_participant_create_subscriber(
@@ -588,9 +648,15 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
-    SubscriberListener * fsl = listener ? (SubscriberListener *)listener->handle_ : nullptr;
-    subscriber->handle_ = ((DomainParticipant *)(participant->handle_))->create_subscriber(
-        f_qos, fsl, f_mask);
+
+    SubscriberListenerImpl * f_listener =
+        listener ? (SubscriberListenerImpl *)listener->handle_ : nullptr;
+    
+    Subscriber * f_sub = ((HmwDomainParticipantImpl *)(participant->handle_))->
+        fastddsDomainParticipant()->create_subscriber(f_qos, f_listener, f_mask);
+    if (f_sub) {
+        subscriber->handle_ = new HmwSubscriberImpl(f_sub, f_listener);
+    }
 
     return subscriber;
 }
@@ -599,13 +665,15 @@ hmw_ret_t hmw_domain_participant_delete_subscriber(
     hmw_domain_participant_t * participant,
     hmw_subscriber_t * sub)
 {
-    ReturnCode_t fret = ((DomainParticipant *)(participant->handle_))->delete_subscriber(
-        (Subscriber *)(sub->handle_));
+    Subscriber * f_sub = ((HmwSubscriberImpl *)sub->handle_)->fastddsSubscriber();
+    ReturnCode_t fret = ((HmwDomainParticipantImpl *)(participant->handle_))->
+        fastddsDomainParticipant()->delete_subscriber(f_sub);
     
     hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
     if (HMW_RETCODE_OK != hret)
         return hret;
 
+    delete ((HmwSubscriberImpl *)sub->handle_);
     hmw_subscriber_free(sub);
-    return HMW_RETCODE_OK; 
+    return HMW_RETCODE_OK;
 }
