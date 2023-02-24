@@ -8,3 +8,4 @@ add_executable(example_HelloWorld
 
 target_link_libraries(example_HelloWorld hmw)
 
+add_subdirectory(Helloworld)
