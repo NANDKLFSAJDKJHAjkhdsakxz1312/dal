@@ -128,9 +128,9 @@ hmw_datawriter_t * hmw_publisher_create_datawriter(
     if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
-
+    DataWriterListener* fwl = listener ? (DataWriterListener *)listener->handle_ : nullptr;
     datawriter->handle_ = ((Publisher *)(pub->handle_))->create_datawriter(
-        (Topic *)(topic->handle_), f_qos, (DataWriterListener *)listener->handle_, f_mask);
+        (Topic *)(topic->handle_), f_qos, fwl, f_mask);
     
     return datawriter;
 }

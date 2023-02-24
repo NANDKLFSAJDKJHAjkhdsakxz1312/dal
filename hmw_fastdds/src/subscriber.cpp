@@ -164,8 +164,9 @@ hmw_datareader_t * hmw_subscriber_create_datareader(
         return nullptr;
     }
 
+    DataReaderListener * frl = listener ? (DataReaderListener *)listener->handle_ : nullptr;
     datareader->handle_ = ((Subscriber *)(sub->handle_))->create_datareader(
-        (Topic *)(topic_desc->handle_), f_qos, (DataReaderListener *)listener->handle_, f_mask);
+        (Topic *)(topic_desc->handle_), f_qos, frl, f_mask);
     
     return datareader;
 }

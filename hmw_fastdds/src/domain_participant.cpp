@@ -271,8 +271,10 @@ hmw_domain_participant_t * hmw_create_domain_participant(
         ((DomainParticipantListenerImpl *)listener->handle_)->IncreaseReferenceCount();
     }
 
+    DomainParticipantListener* fpl = listener ? 
+        (DomainParticipantListener *)listener->handle_ : nullptr;
     participant->handle_ = DomainParticipantFactory::get_instance()->create_participant(
-        domain_id, f_qos, (DomainParticipantListener *)listener->handle_, f_mask);
+        domain_id, f_qos, fpl, f_mask);
 
     return participant;
 }
@@ -397,9 +399,9 @@ hmw_publisher_t * hmw_domain_participant_create_publisher(
     if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
-
+    PublisherListener *  fpl = listener ? (PublisherListener *)listener->handle_ : nullptr;
     publisher->handle_ = ((DomainParticipant *)(participant->handle_))->create_publisher(
-        f_qos, (PublisherListener *)listener->handle_, f_mask);
+        f_qos, fpl, f_mask);
 
     return publisher;
 }
@@ -563,9 +565,9 @@ hmw_subscriber_t * hmw_domain_participant_create_subscriber(
     if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
-
+    SubscriberListener * fsl = listener ? (SubscriberListener *)listener->handle_ : nullptr;
     subscriber->handle_ = ((DomainParticipant *)(participant->handle_))->create_subscriber(
-        f_qos, (SubscriberListener *)listener->handle_, f_mask);
+        f_qos, fsl, f_mask);
 
     return subscriber;
 }
