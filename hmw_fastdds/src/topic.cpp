@@ -121,8 +121,9 @@ hmw_topic_t * hmw_domain_participant_create_topic(
         return nullptr;
     }
 
+    TopicListener * ftl = listener ? (TopicListener *)listener->handle_ : nullptr;
     topic->handle_ = ((DomainParticipant *)(participant->handle_))->create_topic(
-        topic_name, type_name, f_qos, (TopicListener *)listener->handle_, f_mask);
+        topic_name, type_name, f_qos, ftl, f_mask);
 
     return topic;
 }
