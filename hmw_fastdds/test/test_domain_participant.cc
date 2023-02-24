@@ -30,9 +30,9 @@ TEST(domain_participant_create_and_delete, test_domain_participant) {
         20, HMW_PARTICIPANT_QOS_DEFAULT, listener, HMW_ANY_STATUS);
     EXPECT_NE(participant->handle_, nullptr);
 
-    hmw_delete_domain_participant_listener(listener);
     ret = hmw_delete_domain_participant(participant);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
+    hmw_delete_domain_participant_listener(listener);
 }
 
 TEST(pub_create_and_delete, test_domain_participant) {
@@ -49,12 +49,12 @@ TEST(pub_create_and_delete, test_domain_participant) {
         participant, HMW_PUBLISHER_QOS_DEFAULT, pub_listener, HMW_ANY_STATUS);
     EXPECT_NE(pub->handle_, nullptr);
 
-    hmw_delete_publisher_listener(pub_listener);
     ret = hmw_domain_participant_delete_publisher(participant, pub);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
+    hmw_delete_publisher_listener(pub_listener);
 
-    hmw_delete_domain_participant_listener(participant_listener);
     hmw_delete_domain_participant(participant);
+    hmw_delete_domain_participant_listener(participant_listener);
 }
 
 TEST(sub_create_and_delete, test_domain_participant) {
@@ -71,12 +71,12 @@ TEST(sub_create_and_delete, test_domain_participant) {
         participant, HMW_SUBSCRIBER_QOS_DEFAULT, sub_listener, HMW_ANY_STATUS);
     EXPECT_NE(sub->handle_, nullptr);
 
-    hmw_delete_subscriber_listener(sub_listener);
     ret = hmw_domain_participant_delete_subscriber(participant, sub);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
+    hmw_delete_subscriber_listener(sub_listener);
 
-    hmw_delete_domain_participant_listener(participant_listener);
     hmw_delete_domain_participant(participant);
+    hmw_delete_domain_participant_listener(participant_listener);
 }
 
 TEST(topic_create_and_delete, test_domain_participant) {
@@ -103,11 +103,11 @@ TEST(topic_create_and_delete, test_domain_participant) {
 
     EXPECT_NE(topic->handle_, nullptr);
 
-    hmw_delete_type_support(ts);
-    hmw_delete_topic_listener(topic_listener);
     ret = hmw_domain_participant_delete_topic(participant, topic);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
-
-    hmw_delete_domain_participant_listener(participant_listener);
+    hmw_delete_topic_listener(topic_listener);
+    hmw_delete_type_support(ts);
+    
     hmw_delete_domain_participant(participant);
+    hmw_delete_domain_participant_listener(participant_listener);
 }

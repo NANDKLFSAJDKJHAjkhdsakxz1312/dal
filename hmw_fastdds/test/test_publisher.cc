@@ -55,17 +55,17 @@ TEST(datawriter_create_and_delete, test_publisher) {
     );
     EXPECT_NE(writer->handle_, nullptr);
 
-	hmw_delete_type_support(ts);
-    hmw_delete_topic_listener(topic_listener);
-    hmw_domain_participant_delete_topic(participant, topic);
-
-	hmw_delete_datawriter_listener(writer_listener);
 	ret = hmw_publisher_delete_datawriter(pub, writer);
 	EXPECT_EQ(ret, HMW_RETCODE_OK);
+    hmw_delete_datawriter_listener(writer_listener);
 
-	hmw_delete_publisher_listener(pub_listener);
+    hmw_domain_participant_delete_topic(participant, topic);
+    hmw_delete_topic_listener(topic_listener);
+    hmw_delete_type_support(ts);
+    
     hmw_domain_participant_delete_publisher(participant, pub);
+    hmw_delete_publisher_listener(pub_listener);
 
-    hmw_delete_domain_participant_listener(participant_listener);
     hmw_delete_domain_participant(participant);
+    hmw_delete_domain_participant_listener(participant_listener);
 }

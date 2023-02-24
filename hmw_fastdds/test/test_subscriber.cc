@@ -55,17 +55,17 @@ TEST(datareader_create_and_delete, test_subscriber) {
     );
     EXPECT_NE(reader->handle_, nullptr);
 
-	hmw_delete_type_support(ts);
-    hmw_delete_topic_listener(topic_listener);
-    hmw_domain_participant_delete_topic(participant, topic);
-
-	hmw_delete_datareader_listener(reader_listener);
 	ret = hmw_subscriber_delete_datareader(sub, reader);
 	EXPECT_EQ(ret, HMW_RETCODE_OK);
-	
-	hmw_delete_subscriber_listener(sub_listener);
-    hmw_domain_participant_delete_subscriber(participant, sub);
+    hmw_delete_datareader_listener(reader_listener);
 
-    hmw_delete_domain_participant_listener(participant_listener);
+    hmw_domain_participant_delete_topic(participant, topic);
+    hmw_delete_topic_listener(topic_listener);
+    hmw_delete_type_support(ts);
+	
+    hmw_domain_participant_delete_subscriber(participant, sub);
+    hmw_delete_subscriber_listener(sub_listener);
+
     hmw_delete_domain_participant(participant);
+    hmw_delete_domain_participant_listener(participant_listener);
 }
