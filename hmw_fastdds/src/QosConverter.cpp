@@ -7,10 +7,22 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#include "hmw_fastdds/qos_convert.h"
+#include "hmw_fastdds/QosConverter.hpp"
+
+QosConverter * QosConverter::singleton_ = nullptr;
+
+QosConverter::QosConverter() {}
+
+QosConverter * QosConverter::GetInstance()
+{
+    if (singleton_ == nullptr) {
+        singleton_ = new QosConverter();
+    }
+    return singleton_;
+}
 
 hmw_ret_t 
-hmw_convert_participant_qos_from_hmw_to_fastdds(
+QosConverter::ConvertParticipantQosFromHmwToFastdds(
     hmw_domain_participant_qos_t * hqos,
     DomainParticipantQos * fqos)
 {
@@ -35,7 +47,7 @@ hmw_convert_participant_qos_from_hmw_to_fastdds(
 }
 
 hmw_ret_t 
-hmw_convert_publisher_qos_from_hmw_to_fastdds(
+QosConverter::ConvertPublisherQosFromHmwToFastdds(
     hmw_publisher_qos_t * hqos,
     PublisherQos * fqos)
 {
@@ -76,7 +88,7 @@ hmw_convert_publisher_qos_from_hmw_to_fastdds(
 }
 
 hmw_ret_t 
-hmw_convert_subscriber_qos_from_hmw_to_fastdds(
+QosConverter::ConvertSubscriberQosFromHmwToFastdds(
     hmw_subscriber_qos_t * hqos,
     SubscriberQos * fqos)
 {
@@ -117,7 +129,7 @@ hmw_convert_subscriber_qos_from_hmw_to_fastdds(
 }
 
 hmw_ret_t 
-hmw_convert_topic_qos_from_hmw_to_fastdds(
+QosConverter::ConvertTopicQosFromHmwToFastdds(
     hmw_topic_qos_t * hqos,
     TopicQos * fqos)
 {
@@ -231,7 +243,7 @@ hmw_convert_topic_qos_from_hmw_to_fastdds(
 }
 
 hmw_ret_t 
-hmw_convert_datawriter_qos_from_hmw_to_fastdds(
+QosConverter::ConvertDataWriterQosFromHmwToFastdds(
     hmw_datawriter_qos_t * hqos,
     DataWriterQos * fqos)
 {
@@ -350,7 +362,7 @@ hmw_convert_datawriter_qos_from_hmw_to_fastdds(
 }
 
 hmw_ret_t 
-hmw_convert_datareader_qos_from_hmw_to_fastdds(
+QosConverter::ConvertDataReaderQosFromHmwToFastdds(
     hmw_datareader_qos_t * hqos,
     DataReaderQos * fqos)
 {

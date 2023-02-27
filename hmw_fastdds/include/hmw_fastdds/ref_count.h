@@ -9,6 +9,9 @@
 
 #ifndef __HMW_REF_COUNT_H__
 #define __HMW_REF_COUNT_H__
+
+#include <atomic>
+
 class HmwRefCount
 {
 public:

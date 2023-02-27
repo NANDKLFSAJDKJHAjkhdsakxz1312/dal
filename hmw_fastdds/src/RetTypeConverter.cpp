@@ -7,9 +7,21 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#include "hmw_fastdds/ret_type_convert.h"
+#include "hmw_fastdds/RetTypeConverter.hpp"
 
-hmw_ret_t hmw_convert_ret_from_fastdds_to_hmw(ReturnCode_t fret)
+RetTypeConverter * RetTypeConverter::singleton_ = nullptr;
+
+RetTypeConverter::RetTypeConverter() {}
+
+RetTypeConverter * RetTypeConverter::GetInstance()
+{
+    if (singleton_ == nullptr) {
+        singleton_ = new RetTypeConverter();
+    }
+    return singleton_;
+}
+
+hmw_ret_t RetTypeConverter::ConvertRetFromFastddsToHmw(ReturnCode_t fret)
 {
     if (ReturnCode_t::ReturnCodeValue::RETCODE_OK == fret)
         return HMW_RETCODE_OK;

@@ -104,21 +104,33 @@
 细节
 
 1. status从fastdds到hmw的转换
+
 2. fastdds实现层中，类型转换使用c++方式（TODO）
-3. InstanceHandle_t 暂未处理（TODO）
-4. converter抽象为类
+
+3. InstanceHandle_t转换存在大小端问题（TODO）
+
+4. converter抽象为类（TODO）
+
 5. 弱化topicdescription的概念，只使用topic
-6. instanceHandle转换时的大小端问题
-7. 不要用long long，用u32
-8. 安全问题
+
+6. 不要用long long，用u32
+
+7. 安全问题
 
    ![image-20230223182114568](.\images/problem_01.png)
-9. 内存安全问题
+
+8. 内存安全问题
 
    1. fastdds中，析构entity的同时，会不会同时析构其绑定的listener。如果事先手动析构了listener，enetity析构时会不会出错？
 
 
 
-TODO：
+### 2023/2/27~2023/3/3
 
-解决封装修改后的编译问题，拆分大文件，h文件
+1. 解决封装修改后的编译问题，将HmwEntityImpl拆分大文件，h文件（done）
+2. Entity依赖converter，converter依赖两个数据结构（done）
+3. 合适的命名，严格的代码规范检查
+4. Listener的引用计数应该在entity真正创建时绑定listener和entity被销毁时，增减
+5. Allocator的模板，参数可以不带前缀后缀
+6. 清理未包含的h文件
+7. ![image-20230227172728327](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230227172728327.png)(done)

@@ -15,6 +15,21 @@
 
 using namespace eprosima::fastrtps::types;
 
-hmw_ret_t hmw_convert_ret_from_fastdds_to_hmw(ReturnCode_t fret);
+class RetTypeConverter
+{
+
+protected:
+    RetTypeConverter();
+    static RetTypeConverter * singleton_;
+
+public:
+    RetTypeConverter(RetTypeConverter& other) = delete;
+    void operator=(const RetTypeConverter &) = delete;
+    static RetTypeConverter * GetInstance();
+
+    hmw_ret_t ConvertRetFromFastddsToHmw(ReturnCode_t fret);
+};
+
+
 
 #endif  // __RET_TYPE_CONVERT_H__

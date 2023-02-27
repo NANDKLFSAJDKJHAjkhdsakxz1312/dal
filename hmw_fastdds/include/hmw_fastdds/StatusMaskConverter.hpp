@@ -17,9 +17,24 @@
 
 using namespace eprosima::fastdds::dds;
 
-hmw_ret_t
-hmw_convert_statusmask_from_hmw_to_fastdds(
-    hmw_status_mask_t hmask,
-    StatusMask * fmask);
+class StatusMaskConverter
+{
+
+protected:
+    StatusMaskConverter();
+    static StatusMaskConverter * singleton_;
+
+public:
+    StatusMaskConverter(StatusMaskConverter& other) = delete;
+    void operator=(const StatusMaskConverter &) = delete;
+    static StatusMaskConverter * GetInstance();
+
+	hmw_ret_t
+	ConvertStatusMaskFromHmwToFastdds(
+		hmw_status_mask_t hmask,
+		StatusMask * fmask);
+};
+
+
 
 #endif  // __STATUSMASK_CONVERT_H__

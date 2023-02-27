@@ -9,46 +9,46 @@
 
 #include <gtest/gtest.h>
 
-#include "hmw_fastdds/ret_type_convert.h"
+#include "hmw_fastdds/RetTypeConverter.hpp"
 
 TEST(ret_type_convert, test_ret_type_convert) {
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_OK),
        HMW_RETCODE_OK);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_ERROR),
        HMW_RETCODE_ERROR);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_UNSUPPORTED),
        HMW_RETCODE_UNSUPPORTED);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_BAD_PARAMETER),
        HMW_RETCODE_BAD_PARAMETER);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_PRECONDITION_NOT_MET),
        HMW_RETCODE_PRECONDITION_NOT_MET);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_OUT_OF_RESOURCES),
        HMW_RETCODE_OUT_OF_RESOURCES);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_NOT_ENABLED),
        HMW_RETCODE_NOT_ENABLED);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_IMMUTABLE_POLICY),
        HMW_RETCODE_IMMUTABLE_POLICY);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_INCONSISTENT_POLICY),
        HMW_RETCODE_INCONSISTENT_POLICY);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_ALREADY_DELETED),
        HMW_RETCODE_ALREADY_DELETED);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_TIMEOUT),
        HMW_RETCODE_TIMEOUT);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_NO_DATA),
        HMW_RETCODE_NO_DATA);
-	EXPECT_EQ(hmw_convert_ret_from_fastdds_to_hmw(
+	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(
         ReturnCode_t::ReturnCodeValue::RETCODE_ILLEGAL_OPERATION),
        HMW_RETCODE_ILLEGAL_OPERATION);
 }

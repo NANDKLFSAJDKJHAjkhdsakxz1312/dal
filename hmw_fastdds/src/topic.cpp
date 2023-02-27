@@ -13,72 +13,19 @@
 #include "hmw/topic.h"
 #include "hmw_fastdds/ref_count.h"
 #include "hmw_fastdds/entity_impl.h"
-#include "hmw_fastdds/status_convert.h"
-#include "hmw_fastdds/statusmask_convert.h"
-#include "hmw_fastdds/qos_convert.h"
-#include "hmw_fastdds/ret_type_convert.h"
+#include "hmw_fastdds/StatusConverter.hpp"
+#include "hmw_fastdds/StatusMaskConverter.hpp"
+#include "hmw_fastdds/QosConverter.hpp"
+#include "hmw_fastdds/RetTypeConverter.hpp"
+#include "hmw_fastdds/TopicListenerImpl.hpp"
+#include "hmw_fastdds/HmwTopicImpl.hpp"
+#include "hmw_fastdds/HmwDomainParticipantImpl.hpp"
 
-#include <fastdds/dds/domain/DomainParticipant.hpp>
-#include <fastdds/dds/topic/TopicListener.hpp>
 #include <fastdds/dds/topic/TypeSupport.hpp>
 
 using namespace eprosima::fastdds::dds;
 
 // TOPIC
-class TopicListenerImpl : public TopicListener
-{
-public:
-    TopicListenerImpl() {}
-
-    TopicListenerImpl(hmw_topic_listener_callbacks_t callbacks):
-        callbacks_(callbacks) {}
-
-    ~TopicListenerImpl() override {}
-
-    void on_inconsistent_topic(
-        Topic* topic,
-        InconsistentTopicStatus status) override {
-            if (callbacks_.on_inconsistent_topic == nullptr) 
-                return;
-            hmw_topic_t  hmw_topic;
-            hmw_inconsistent_topic_status_t hmw_status;
-            hmw_topic.handle_ = static_cast<void *>(topic);
-            if (!hmw_convert_inconsistent_topic_status_from_fastdds_to_hmw(
-                &status, &hmw_status))
-                return;
-            (callbacks_.on_inconsistent_topic)(&hmw_topic, &hmw_status);
-        }
-
-    HmwRefCount ref_count;
-
-private:
-    hmw_topic_listener_callbacks_t callbacks_;
-};
-
-class HmwTopicImpl : public EntityImpl
-{
-public:
-    HmwTopicImpl(
-        Topic * fastdds_topic,
-        TopicListenerImpl * listener) {
-            fastdds_topic_ = fastdds_topic;
-            listener_ = listener;
-            if (listener_)
-                listener_->ref_count.Increase();
-    }
-
-    ~HmwTopicImpl(){
-        if (listener_)
-            listener_->ref_count.Decrease();
-    }
-
-    Topic *& fastddsTopic() { return fastdds_topic_; }
-
-private:
-    TopicListenerImpl * listener_ = nullptr;
-    Topic * fastdds_topic_ = nullptr;
-};
-
 hmw_type_support_t * hmw_create_type_support(void * type)
 {
     hmw_type_support_t * ts = hmw_type_support_allocate();
@@ -111,7 +58,7 @@ hmw_ret_t hmw_type_support_register_type(
     ReturnCode_t fret = ((TypeSupport *)ts->handle_)->register_type(
         (DomainParticipant *)participant->handle_);
     
-    return hmw_convert_ret_from_fastdds_to_hmw(fret);
+    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
 }
 
 hmw_topic_listener_t *
@@ -150,19 +97,20 @@ hmw_topic_t * hmw_domain_participant_create_topic(
     hmw_topic_t * topic = hmw_topic_allocate();
 
     TopicQos f_qos;
-    ret = hmw_convert_topic_qos_from_hmw_to_fastdds(qos, &f_qos);
+    ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(
+        qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = hmw_convert_statusmask_from_hmw_to_fastdds(mask, &f_mask);
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
     if (HMW_RETCODE_OK != ret) {
         return nullptr;
     }
 
-    TopicListener * f_listener = 
-        listener ? (TopicListener *)listener->handle_ : nullptr;
+    TopicListenerImpl * f_listener = 
+        listener ? (TopicListenerImpl *)listener->handle_ : nullptr;
 
     Topic * f_topic = ((HmwDomainParticipantImpl *)(participant->handle_))->
         fastddsDomainParticipant()->create_topic(topic_name, type_name, f_qos, f_listener, f_mask);
@@ -181,7 +129,7 @@ hmw_ret_t hmw_domain_participant_delete_topic(
     ReturnCode_t fret = ((HmwDomainParticipantImpl *)(participant->handle_))->
         fastddsDomainParticipant()->delete_topic(f_topic);
     
-    hmw_ret_t hret = hmw_convert_ret_from_fastdds_to_hmw(fret);
+    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
     if (HMW_RETCODE_OK != hret)
         return hret;
 

@@ -10,7 +10,7 @@
 #include <gtest/gtest.h>
 
 #include "hmw/qos_policy.h"
-#include "hmw_fastdds/status_convert.h"
+#include "hmw_fastdds/StatusConverter.hpp"
 
 #include <fastdds/dds/core/status/BaseStatus.hpp>
 #include <fastdds/dds/core/status/SubscriptionMatchedStatus.hpp>
@@ -25,7 +25,7 @@ TEST(inconsistent_topic_status_convert, test_convert_status) {
     hmw_inconsistent_topic_status_t hstatus;
     fstatus.total_count = 100l;
     fstatus.total_count_change = 200l;
-    hmw_convert_inconsistent_topic_status_from_fastdds_to_hmw(&fstatus, &hstatus);
+    StatusConverter::GetInstance()->ConvertInconsistentTopicStatusFromFastddsToHmw(&fstatus, &hstatus);
     EXPECT_EQ(hstatus.total_count, fstatus.total_count);
 }
 
@@ -33,7 +33,7 @@ TEST(sample_rejected_status_convert, test_convert_status) {
     SampleRejectedStatus fstatus;
     hmw_sample_rejected_status_t hstatus;
     fstatus.last_reason = REJECTED_BY_INSTANCES_LIMIT;
-    hmw_convert_sample_rejected_status_from_fastdds_to_hmw(&fstatus, &hstatus);
+    StatusConverter::GetInstance()->ConvertSampleRejectedStatusFromFastddsToHmw(&fstatus, &hstatus);
     EXPECT_NE(hstatus.last_reason, HMW_REJECTED_BY_SAMPLES_LIMIT);
     EXPECT_EQ(hstatus.last_reason, HMW_REJECTED_BY_INSTANCES_LIMIT);
 }
@@ -45,7 +45,7 @@ TEST(liveliness_changed_status_convert, test_convert_status) {
     fstatus.not_alive_count = 200l;
     fstatus.alive_count_change = 300l;
     fstatus.not_alive_count_change = 400l;
-    hmw_convert_liveliness_changed_status_from_fastdds_to_hmw(&fstatus, &hstatus);
+    StatusConverter::GetInstance()->ConvertLivelinessChangedStatusFromFastddsToHmw(&fstatus, &hstatus);
     EXPECT_EQ(hstatus.alive_count, fstatus.alive_count);
     EXPECT_EQ(hstatus.not_alive_count, fstatus.not_alive_count);
     EXPECT_EQ(hstatus.alive_count_change, fstatus.alive_count_change);
@@ -58,7 +58,7 @@ TEST(offered_incompatible_qos_status_convert, test_convert_status) {
     fstatus.total_count = 100l;
     fstatus.total_count_change = 200l;
     fstatus.last_policy_id = ENTITYFACTORY_QOS_POLICY_ID;
-    hmw_convert_offered_incompatible_qos_status_from_fastdds_to_hmw(&fstatus, &hstatus);
+    StatusConverter::GetInstance()->ConvertOfferedIncompatibleQosStatusFromFastddsToHmw(&fstatus, &hstatus);
     EXPECT_EQ(hstatus.total_count, fstatus.total_count);
     EXPECT_EQ(hstatus.total_count_change, fstatus.total_count_change);
     EXPECT_NE(hstatus.last_policy_id, HMW_TIMEBASEDFILTER_QOS_POLICY_ID);

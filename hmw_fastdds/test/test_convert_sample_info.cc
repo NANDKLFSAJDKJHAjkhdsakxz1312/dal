@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-#include "hmw_fastdds/sample_info_convert.h"
+#include "hmw_fastdds/SampleInfoConverter.hpp"
 
 TEST(test_sample_info_convert, sample_info_convert) {
     hmw_sample_info_t dest;
@@ -17,33 +17,33 @@ TEST(test_sample_info_convert, sample_info_convert) {
 
     // sample_state
     src.sample_state = eprosima::fastdds::dds::READ_SAMPLE_STATE;
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
     EXPECT_EQ(dest.sample_state,HMW_READ_SAMPLE_STATE);
 
     src.sample_state = eprosima::fastdds::dds::NOT_READ_SAMPLE_STATE;
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
     EXPECT_EQ(dest.sample_state, HMW_NOT_READ_SAMPLE_STATE);
 
     // view_state;
     src.view_state = eprosima::fastdds::dds::NEW_VIEW_STATE;
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
     EXPECT_EQ(dest.view_state, HMW_NEW_VIEW_STATE);
 
     src.view_state = eprosima::fastdds::dds::NOT_NEW_VIEW_STATE;
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
     EXPECT_EQ(dest.view_state, HMW_NOT_NEW_VIEW_STATE);
 
     // instance_state;
     src.instance_state = eprosima::fastdds::dds::ALIVE_INSTANCE_STATE;
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
     EXPECT_EQ(dest.instance_state, HMW_ANY_INSTANCE_STATE);
 
     src.instance_state = eprosima::fastdds::dds::NOT_ALIVE_DISPOSED_INSTANCE_STATE;
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
     EXPECT_EQ(dest.instance_state, HMW_NOT_ALIVE_INSTANCE_STATE);
 
     src.instance_state = eprosima::fastdds::dds::NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
     EXPECT_EQ(dest.instance_state, HMW_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE);
 
     // source_timestamp;
@@ -55,7 +55,7 @@ TEST(test_sample_info_convert, sample_info_convert) {
     src.generation_rank = 1;
     src.absolute_generation_rank = 1;
 
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
 
     EXPECT_EQ(dest.source_timestamp.sec, 1);
     EXPECT_EQ(dest.source_timestamp.nanosec, 100);
@@ -66,11 +66,11 @@ TEST(test_sample_info_convert, sample_info_convert) {
     EXPECT_EQ(dest.absolute_generation_rank, 1);
 
     src.valid_data = true;
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
     EXPECT_EQ(dest.valid_data, 1);
 
     src.valid_data = false;  
-    ASSERT_EQ(hmw_convert_sample_info(&dest, &src), HMW_RETCODE_OK);
+    ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(&dest, &src), HMW_RETCODE_OK);
     EXPECT_EQ(dest.valid_data, 0);
 
     // instance_handle; TODO:

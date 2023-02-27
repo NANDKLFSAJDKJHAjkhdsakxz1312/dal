@@ -9,6 +9,7 @@
 
 #ifndef __ENTITY_IMPL_H__
 #define __ENTITY_IMPL_H__
+
 #include "ref_count.h"
 
 class EntityImpl {

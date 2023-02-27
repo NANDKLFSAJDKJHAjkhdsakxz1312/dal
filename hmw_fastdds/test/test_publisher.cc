@@ -12,11 +12,38 @@
 #include "hmw/domain_participant.h"
 #include "hmw/publisher.h"
 #include "hmw/topic.h"
+#include "hmw_fastdds/QosConverter.hpp"
 #include "hmw_fastdds/HelloWorldPubSubTypes.h"
 
 #include <fastdds/dds/topic/TopicDataType.hpp>
 
 using namespace eprosima::fastdds::dds;
+
+TEST(pub_create_and_delete, test_domain_participant) {
+    hmw_ret_t ret;
+    hmw_domain_participant_listener_callbacks_t participant_callbacks;
+    hmw_domain_participant_listener_t * participant_listener =
+        hmw_create_domain_participant_listener(&participant_callbacks);
+    hmw_domain_participant_t * participant = hmw_create_domain_participant(
+        20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
+
+    hmw_publisher_listener_callbacks_t pub_callbacks;
+    hmw_publisher_listener_t * pub_listener = hmw_create_publisher_listener(&pub_callbacks);
+    hmw_publisher_t * pub = hmw_domain_participant_create_publisher(
+        participant, HMW_PUBLISHER_QOS_DEFAULT, pub_listener, HMW_ANY_STATUS);
+    EXPECT_NE(pub->handle_, nullptr);
+
+    ret = hmw_delete_publisher_listener(pub_listener);
+    EXPECT_EQ(ret, HMW_RETCODE_PRECONDITION_NOT_MET);
+    ret = hmw_domain_participant_delete_publisher(participant, pub);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+    ret = hmw_delete_publisher_listener(pub_listener);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+
+    hmw_delete_domain_participant(participant);
+    ret = hmw_delete_domain_participant_listener(participant_listener);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+}
 
 TEST(datawriter_create_and_delete, test_publisher) {
     hmw_ret_t ret;
@@ -55,9 +82,12 @@ TEST(datawriter_create_and_delete, test_publisher) {
     );
     EXPECT_NE(writer->handle_, nullptr);
 
+    ret = hmw_delete_datawriter_listener(writer_listener);
+    EXPECT_EQ(ret, HMW_RETCODE_PRECONDITION_NOT_MET);
 	ret = hmw_publisher_delete_datawriter(pub, writer);
 	EXPECT_EQ(ret, HMW_RETCODE_OK);
-    hmw_delete_datawriter_listener(writer_listener);
+    ret = hmw_delete_datawriter_listener(writer_listener);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
 
     hmw_domain_participant_delete_topic(participant, topic);
     hmw_delete_topic_listener(topic_listener);

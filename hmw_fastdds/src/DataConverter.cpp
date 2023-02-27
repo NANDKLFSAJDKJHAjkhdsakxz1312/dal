@@ -7,25 +7,24 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __SAMPLE_INFO_CONVERT_H__
-#define __SAMPLE_INFO_CONVERT_H__
-#include "hmw/ret_type.h"
-#include "hmw/sample_info.h"
-#include <fastrtps/types/TypesBase.h>
-#include <fastdds/dds/subscriber/SampleInfo.hpp>
+#include "hmw_fastdds/DataConverter.hpp"
 
-#ifdef __cplusplus
-extern "C"
+DataConverter * DataConverter::singleton_ = nullptr;
+
+DataConverter::DataConverter() {}
+
+DataConverter * DataConverter::GetInstance()
 {
-#endif
-
-
-using namespace eprosima::fastrtps::types;
-using SampleInfo = eprosima::fastdds::dds::SampleInfo;
-
-hmw_ret_t hmw_convert_sample_info(hmw_sample_info_t* dest, SampleInfo* src);
-
-#ifdef __cplusplus
+    if (singleton_ == nullptr) {
+        singleton_ = new DataConverter();
+    }
+    return singleton_;
 }
-#endif
-#endif  // __SAMPLE_INFO_CONVERT_H__
+
+void * DataConverter::ConvertDataFromHmwToFastdds(Data data) {
+    return data;
+}
+
+Data DataConverter::ConvertDataFromFastddsToHmw(void* data) {
+    return data;
+}

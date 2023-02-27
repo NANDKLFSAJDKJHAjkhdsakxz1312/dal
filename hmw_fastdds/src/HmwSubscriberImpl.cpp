@@ -7,13 +7,25 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#include "hmw_fastdds/statusmask_convert.h"
+#include "hmw_fastdds/HmwSubscriberImpl.hpp"
 
-hmw_ret_t
-hmw_convert_statusmask_from_hmw_to_fastdds(
-    hmw_status_mask_t hmask,
-    StatusMask * fmask)
+HmwSubscriberImpl::HmwSubscriberImpl(
+    Subscriber * fastdds_sub,
+    SubscriberListenerImpl * listener)
 {
-    (*fmask) = StatusMask(hmask);
-    return HMW_RETCODE_OK;
+    fastdds_sub_ = fastdds_sub;
+    listener_ = listener;
+    if (listener_)
+        listener_->ref_count.Increase();
+}
+
+HmwSubscriberImpl::~HmwSubscriberImpl()
+{
+    if (listener_)
+        listener_->ref_count.Decrease();
+}
+
+Subscriber *& HmwSubscriberImpl::fastddsSubscriber()
+{ 
+    return fastdds_sub_;
 }

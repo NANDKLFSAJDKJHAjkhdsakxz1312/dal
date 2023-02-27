@@ -12,13 +12,25 @@ add_library(hmw_fastdds SHARED
     src/topic.cpp
     src/publisher.cpp
     src/subscriber.cpp
-    src/status_convert.cpp
-    src/statusmask_convert.cpp
-    src/qos_convert.cpp
-    src/data_convert.cpp
-    src/sample_info_convert.cpp
-    src/ret_type_convert.cpp
-    src/instance_handle_convert.cpp)
+    src/StatusConverter.cpp
+    src/StatusMaskConverter.cpp
+    src/QosConverter.cpp
+    src/DataConverter.cpp
+    src/SampleInfoConverter.cpp
+    src/RetTypeConverter.cpp
+    src/instance_handle_convert.cpp
+    src/DomainParticipantListenerImpl.cpp
+    src/PublisherListenerImpl.cpp
+    src/SubscriberListenerImpl.cpp
+    src/TopicListenerImpl.cpp
+    src/DataWriterListenerImpl.cpp
+    src/DataReaderListenerImpl.cpp
+    src/HmwDomainParticipantImpl.cpp
+    src/HmwPublisherImpl.cpp
+    src/HmwSubscriberImpl.cpp
+    src/HmwTopicImpl.cpp
+    src/HmwDataWriterImpl.cpp
+    src/HmwDataReaderImpl.cpp)
 
 target_link_libraries(hmw_fastdds fastrtps)
 

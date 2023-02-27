@@ -9,12 +9,12 @@
 
 #include <gtest/gtest.h>
 
-#include "hmw_fastdds/statusmask_convert.h"
+#include "hmw_fastdds/StatusMaskConverter.hpp"
 #include <fastdds/dds/core/status/StatusMask.hpp>
 
 TEST(convert_statusmask, test_convert_statusmask) {
     StatusMask mask;
-    hmw_convert_statusmask_from_hmw_to_fastdds(0x00000001 << 8u, &mask);
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(0x00000001 << 8u, &mask);
     EXPECT_TRUE(mask.is_active(StatusMask(0x00000001 << 8u)));
     EXPECT_FALSE(mask.is_active(StatusMask(0x00000001 << 7u)));
 }

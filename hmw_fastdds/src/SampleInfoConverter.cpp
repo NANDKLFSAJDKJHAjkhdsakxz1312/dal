@@ -7,16 +7,25 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#include "hmw_fastdds/sample_info_convert.h"
+#include "hmw_fastdds/SampleInfoConverter.hpp"
 #include <fastdds/dds/subscriber/SampleState.hpp>
-#ifdef __cplusplus
-extern "C"
-{
-#endif
 
 using namespace eprosima::fastrtps::types;
 
-hmw_ret_t hmw_convert_sample_info(hmw_sample_info_t* dest, SampleInfo* src) {
+SampleInfoConverter * SampleInfoConverter::singleton_ = nullptr;
+
+SampleInfoConverter::SampleInfoConverter() {}
+
+SampleInfoConverter * SampleInfoConverter::GetInstance()
+{
+    if (singleton_ == nullptr) {
+        singleton_ = new SampleInfoConverter();
+    }
+    return singleton_;
+}
+
+hmw_ret_t SampleInfoConverter::ConvertSampleInfoFromFastddsToHmw(
+  hmw_sample_info_t* dest, SampleInfo* src) {
     // sample_state
     switch (src->sample_state)
     {
@@ -78,7 +87,3 @@ hmw_ret_t hmw_convert_sample_info(hmw_sample_info_t* dest, SampleInfo* src) {
 
     return HMW_RETCODE_OK;
 }
-
-#ifdef __cplusplus
-}
-#endif
