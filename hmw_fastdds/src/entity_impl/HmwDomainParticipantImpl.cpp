@@ -13,10 +13,10 @@ HmwDomainParticipantImpl::HmwDomainParticipantImpl(
     DomainParticipant * fastdds_participant,
     DomainParticipantListenerImpl * listener)
 {
-        fastdds_participant_ = fastdds_participant;
-        listener_ = listener;
-        if (listener_)
-            listener_->ref_count.Increase();
+    fastdds_participant_ = fastdds_participant;
+    listener_ = listener;
+    if (listener_)
+        listener_->ref_count.Increase();
 }
 
 HmwDomainParticipantImpl::~HmwDomainParticipantImpl()

@@ -19,10 +19,10 @@ extern "C"
 
 typedef struct hmw_instance_handle_s
 {
-    uint32_t segment_0_;
+    uint32_t segment_0_; // low
     uint32_t segment_1_;
     uint32_t segment_2_;
-    uint32_t segment_3_;
+    uint32_t segment_3_; // high
 } hmw_instance_handle_t;
 
 #ifdef __cplusplus

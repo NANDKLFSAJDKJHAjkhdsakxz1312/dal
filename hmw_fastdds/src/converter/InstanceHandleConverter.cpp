@@ -9,6 +9,10 @@
 
 #include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
 
+const uint32_t bit_24 = 24;
+const uint32_t bit_16 = 16;
+const uint32_t bit_8 = 8;
+
 InstanceHandleConverter * InstanceHandleConverter::singleton_ = nullptr;
 
 InstanceHandleConverter::InstanceHandleConverter() {}
@@ -27,23 +31,23 @@ InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(
 {
     if (f_ins == nullptr || h_ins == nullptr)
         return HMW_RETCODE_BAD_PARAMETER;
-    (f_ins->value)[0] = (reinterpret_cast<uint8_t *>(&h_ins->segment_0_))[0];
-    (f_ins->value)[1] = (reinterpret_cast<uint8_t *>(&h_ins->segment_0_))[1];
-    (f_ins->value)[2] = (reinterpret_cast<uint8_t *>(&h_ins->segment_0_))[2];
-    (f_ins->value)[3] = (reinterpret_cast<uint8_t *>(&h_ins->segment_0_))[3];
-    (f_ins->value)[4] = (reinterpret_cast<uint8_t *>(&h_ins->segment_1_))[0];
-    (f_ins->value)[5] = (reinterpret_cast<uint8_t *>(&h_ins->segment_1_))[1];
-    (f_ins->value)[6] = (reinterpret_cast<uint8_t *>(&h_ins->segment_1_))[2];
-    (f_ins->value)[7] = (reinterpret_cast<uint8_t *>(&h_ins->segment_1_))[3];
+    (f_ins->value)[0] = static_cast<uint8_t>(h_ins->segment_0_);
+    (f_ins->value)[1] = static_cast<uint8_t>(h_ins->segment_0_ >> bit_8);
+    (f_ins->value)[2] = static_cast<uint8_t>(h_ins->segment_0_ >> bit_16);
+    (f_ins->value)[3] = static_cast<uint8_t>(h_ins->segment_0_ >> bit_24);
+    (f_ins->value)[4] = static_cast<uint8_t>(h_ins->segment_1_);
+    (f_ins->value)[5] = static_cast<uint8_t>(h_ins->segment_1_ >> bit_8);
+    (f_ins->value)[6] = static_cast<uint8_t>(h_ins->segment_1_ >> bit_16);
+    (f_ins->value)[7] = static_cast<uint8_t>(h_ins->segment_1_ >> bit_24);
 
-    (f_ins->value)[8] = (reinterpret_cast<uint8_t *>(&h_ins->segment_2_))[0];
-    (f_ins->value)[9] = (reinterpret_cast<uint8_t *>(&h_ins->segment_2_))[1];
-    (f_ins->value)[10] = (reinterpret_cast<uint8_t *>(&h_ins->segment_2_))[2];
-    (f_ins->value)[11] = (reinterpret_cast<uint8_t *>(&h_ins->segment_2_))[3];
-    (f_ins->value)[12] = (reinterpret_cast<uint8_t *>(&h_ins->segment_3_))[0];
-    (f_ins->value)[13] = (reinterpret_cast<uint8_t *>(&h_ins->segment_3_))[1];
-    (f_ins->value)[14] = (reinterpret_cast<uint8_t *>(&h_ins->segment_3_))[2];
-    (f_ins->value)[15] = (reinterpret_cast<uint8_t *>(&h_ins->segment_3_))[3];
+    (f_ins->value)[8] = static_cast<uint8_t>(h_ins->segment_2_);
+    (f_ins->value)[9] = static_cast<uint8_t>(h_ins->segment_2_ >> bit_8);
+    (f_ins->value)[10] = static_cast<uint8_t>(h_ins->segment_2_ >> bit_16);
+    (f_ins->value)[11] = static_cast<uint8_t>(h_ins->segment_2_ >> bit_24);
+    (f_ins->value)[12] = static_cast<uint8_t>(h_ins->segment_3_);
+    (f_ins->value)[13] = static_cast<uint8_t>(h_ins->segment_3_ >> bit_8);
+    (f_ins->value)[14] = static_cast<uint8_t>(h_ins->segment_3_ >> bit_16);
+    (f_ins->value)[15] = static_cast<uint8_t>(h_ins->segment_3_ >> bit_24);
     return HMW_RETCODE_OK;
 }
 
@@ -53,22 +57,22 @@ InstanceHandleConverter::ConvertInstanceHandleFromFastddsToHmw(
 {
     if (f_ins == nullptr || h_ins == nullptr)
         return HMW_RETCODE_BAD_PARAMETER;
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_0_))[0] = (f_ins->value)[0];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_0_))[1] = (f_ins->value)[1];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_0_))[2] = (f_ins->value)[2];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_0_))[3] = (f_ins->value)[3];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_1_))[0] = (f_ins->value)[4];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_1_))[1] = (f_ins->value)[5];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_1_))[2] = (f_ins->value)[6];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_1_))[3] = (f_ins->value)[7];
+    h_ins->segment_0_ = static_cast<uint32_t>((f_ins->value)[0]) |
+        static_cast<uint32_t>((f_ins->value)[1]) << bit_8 |
+        static_cast<uint32_t>((f_ins->value)[2]) << bit_16 |
+        static_cast<uint32_t>((f_ins->value)[3]) << bit_24;
+    h_ins->segment_1_ = static_cast<uint32_t>((f_ins->value)[4]) |
+        static_cast<uint32_t>((f_ins->value)[5]) << bit_8 |
+        static_cast<uint32_t>((f_ins->value)[6]) << bit_16 |
+        static_cast<uint32_t>((f_ins->value)[7]) << bit_24;
+    h_ins->segment_2_ = static_cast<uint32_t>((f_ins->value)[8]) |
+        static_cast<uint32_t>((f_ins->value)[9]) << bit_8 |
+        static_cast<uint32_t>((f_ins->value)[10]) << bit_16 |
+        static_cast<uint32_t>((f_ins->value)[11]) << bit_24;
+    h_ins->segment_3_ = static_cast<uint32_t>((f_ins->value)[12]) |
+        static_cast<uint32_t>((f_ins->value)[13]) << bit_8 |
+        static_cast<uint32_t>((f_ins->value)[14]) << bit_16 |
+        static_cast<uint32_t>((f_ins->value)[15]) << bit_24;
 
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_2_))[0] = (f_ins->value)[8];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_2_))[1] = (f_ins->value)[9];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_2_))[2] = (f_ins->value)[10];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_2_))[3] = (f_ins->value)[11];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_3_))[0] = (f_ins->value)[12];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_3_))[1] = (f_ins->value)[13];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_3_))[2] = (f_ins->value)[14];
-    (reinterpret_cast<uint8_t *>(&h_ins->segment_3_))[3] = (f_ins->value)[15];
     return HMW_RETCODE_OK;
 }
