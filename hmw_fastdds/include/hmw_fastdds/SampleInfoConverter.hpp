@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __SAMPLE_INFO_CONVERT_H__
-#define __SAMPLE_INFO_CONVERT_H__
+#ifndef _SAMPLE_INFO_CONVERTER_HPP_
+#define _SAMPLE_INFO_CONVERTER_HPP_
 
 #include "hmw/ret_type.h"
 #include "hmw/sample_info.h"
@@ -33,4 +33,4 @@ public:
     hmw_ret_t ConvertSampleInfoFromFastddsToHmw(hmw_sample_info_t* dest, SampleInfo* src);
 };
 
-#endif  // __SAMPLE_INFO_CONVERT_H__
+#endif  // _SAMPLE_INFO_CONVERTER_HPP_

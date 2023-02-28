@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-#include "hmw_fastdds/instance_handle_convert.h"
+#include "hmw_fastdds/InstanceHandleConverter.hpp"
 
 TEST(test_convert_instance_handle_from_fastdds_to_hmw, instance_handle_convert_default) {
     hmw_instance_handle_t h_ins;
@@ -18,7 +18,7 @@ TEST(test_convert_instance_handle_from_fastdds_to_hmw, instance_handle_convert_d
     h_ins.segment_1_ = 0x44556677;
     h_ins.segment_2_ = 0x8899AABB;
     h_ins.segment_3_ = 0xCCDDEEFF;
-    hmw_ret_t ret = hmw_convert_instance_handle_from_hmw_to_fastdds(&h_ins, &f_ins);
+    hmw_ret_t ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromHmwToFastdds(&h_ins, &f_ins);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(f_ins.value[0], 0x33);
     EXPECT_EQ(f_ins.value[1], 0x22);
@@ -57,7 +57,7 @@ TEST(test_convert_instance_handle_from_hmw_to_fastdds, instance_handle_convert_d
     f_ins.value[13] = 0xEE;
     f_ins.value[14] = 0xDD;
     f_ins.value[15] = 0xCC;
-    hmw_ret_t ret = hmw_convert_instance_handle_from_fastdds_to_hmw(&f_ins, &h_ins);
+    hmw_ret_t ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToHmw(&f_ins, &h_ins);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(h_ins.segment_0_, 0x00112233);
     EXPECT_EQ(h_ins.segment_1_, 0x44556677);

@@ -7,12 +7,12 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef _DATAREADER_LISTENER_IMPL_
-#define _DATAREADER_LISTENER_IMPL_
+#ifndef _DATAREADER_LISTENER_IMPL_HPP_
+#define _DATAREADER_LISTENER_IMPL_HPP_
 
 #include "hmw/topic.h"
 #include "hmw/subscriber.h"
-#include "hmw_fastdds/ref_count.h"
+#include "hmw_fastdds/ReferenceCount.hpp"
 #include "hmw_fastdds/StatusConverter.hpp"
 
 #include <fastdds/dds/subscriber/DataReaderListener.hpp>
@@ -53,9 +53,9 @@ public:
         DataReader* reader,
         const SubscriptionMatchedStatus& info) override;
         
-    HmwRefCount ref_count;
+    ReferenceCount ref_count;
 private:
     hmw_datareader_listener_callbacks_t callbacks_;
 };
 
-#endif // _DATAREADER_LISTENER_IMPL_
+#endif // _DATAREADER_LISTENER_IMPL_HPP_

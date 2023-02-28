@@ -10,15 +10,14 @@
 #ifndef _HMW_SUBSCRIBER_IMPL_HPP_
 #define _HMW_SUBSCRIBER_IMPL_HPP_
 
-#include "hmw_fastdds/entity_impl.h"
-#include "hmw_fastdds/ref_count.h"
+#include "hmw_fastdds/ReferenceCount.hpp"
 #include "hmw_fastdds/SubscriberListenerImpl.hpp"
 
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 
 using namespace eprosima::fastdds::dds;
 
-class HmwSubscriberImpl : public EntityImpl
+class HmwSubscriberImpl
 {
 public:
     explicit HmwSubscriberImpl(

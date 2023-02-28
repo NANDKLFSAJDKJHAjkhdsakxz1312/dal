@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef HMW_RET_TYPES_H_
-#define HMW_RET_TYPES_H_
+#ifndef _HMW_RET_TYPES_H_
+#define _HMW_RET_TYPES_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -36,4 +36,4 @@ typedef enum ReturnCode_e {
 }
 #endif
 
-#endif  // HMW_RET_TYPES_H_
+#endif  // _HMW_RET_TYPES_H_

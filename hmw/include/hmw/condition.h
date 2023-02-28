@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef HMW_CONDITION_H_
-#define HMW_CONDITION_H_
+#ifndef _HMW_CONDITION_H_
+#define _HMW_CONDITION_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -65,4 +65,4 @@ hmw_ret_t set_query_parameters(
 }
 #endif
 
-#endif  // HMW_CONDITION_H_
+#endif  // _HMW_CONDITION_H_

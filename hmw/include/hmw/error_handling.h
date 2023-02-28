@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __ERROR_HANDLING_H__
-#define __ERROR_HANDLING_H__
+#ifndef _ERROR_HANDLING_H_
+#define _ERROR_HANDLING_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -34,4 +34,4 @@ extern "C"
 }
 #endif
 
-#endif  // __ERROR_HANDLING_H__
+#endif  // _ERROR_HANDLING_H_

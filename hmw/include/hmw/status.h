@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __HMW_STATUS__
-#define __HMW_STATUS__
+#ifndef _HMW_STATUS_
+#define _HMW_STATUS_
 
 #include "hmw/base_type.h"
 #include "hmw/qos_policy.h"
@@ -135,4 +135,4 @@ typedef struct hmw_subscription_matched_status_t
 }
 #endif
 
-#endif // __HMW_STATUS__
+#endif // _HMW_STATUS_

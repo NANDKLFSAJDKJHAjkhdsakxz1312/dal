@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __HMW_SEQUENCE_BASE__
-#define __HMW_SEQUENCE_BASE__
+#ifndef _HMW_SEQUENCE_BASE_
+#define _HMW_SEQUENCE_BASE_
 
 #include <stdint.h>
 #include <stddef.h>
@@ -180,4 +180,4 @@ typedef struct SEQUENCE_BASE
 }
 #endif
 
-#endif // __HMW_SEQUENCE_BASE__
+#endif // _HMW_SEQUENCE_BASE_

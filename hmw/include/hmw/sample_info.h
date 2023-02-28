@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __HMW_SAMPLE_INFO_H__
-#define __HMW_SAMPLE_INFO_H__
+#ifndef _HMW_SAMPLE_INFO_H_
+#define _HMW_SAMPLE_INFO_H_
 
 #include <stdint.h>
 #include <stddef.h>
@@ -59,4 +59,4 @@ typedef SEQUENCE(hmw_sample_info_t) hmw_sample_info_seq_t;
 }
 #endif
 
-#endif // __HMW_SAMPLE_INFO_H__
+#endif // _HMW_SAMPLE_INFO_H_

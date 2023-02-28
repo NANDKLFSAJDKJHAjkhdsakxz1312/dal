@@ -7,12 +7,12 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef _DATAWRITER_LISTENER_IMPL_
-#define _DATAWRITER_LISTENER_IMPL_
+#ifndef _DATAWRITER_LISTENER_IMPL_HPP_
+#define _DATAWRITER_LISTENER_IMPL_HPP_
 
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
-#include "hmw_fastdds/ref_count.h"
+#include "hmw_fastdds/ReferenceCount.hpp"
 #include "hmw_fastdds/StatusConverter.hpp"
 
 #include <fastdds/dds/publisher/DataWriterListener.hpp>
@@ -42,9 +42,9 @@ public:
         DataWriter* writer,
         const PublicationMatchedStatus& info) override;
 
-    HmwRefCount ref_count;
+    ReferenceCount ref_count;
 private:
     hmw_datawriter_listener_callbacks_t callbacks_;
 };
 
-#endif // _DATAWRITER_LISTENER_IMPL_
+#endif // _DATAWRITER_LISTENER_IMPL_HPP_

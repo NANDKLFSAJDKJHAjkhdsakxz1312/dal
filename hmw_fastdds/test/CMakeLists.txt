@@ -19,7 +19,7 @@ add_executable(hmw_test_convert_ret_type
     test_convert_ret_type.cc)
 
 add_executable(hmw_test_convert_instance_handle
-    ${PROJECT_SOURCE_DIR}/../src/instance_handle_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/InstanceHandleConverter.cpp
     test_convert_instance_handle.cc)
 
 add_executable(hmw_test_domain_participant
@@ -49,7 +49,7 @@ add_executable(hmw_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/QosConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/RetTypeConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/DataConverter.cpp
-    ${PROJECT_SOURCE_DIR}/../src/instance_handle_convert.cpp
+    ${PROJECT_SOURCE_DIR}/../src/InstanceHandleConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/HmwDomainParticipantImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/HmwPublisherImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/HmwSubscriberImpl.cpp

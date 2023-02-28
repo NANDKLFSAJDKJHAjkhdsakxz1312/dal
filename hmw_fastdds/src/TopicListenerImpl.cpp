@@ -21,12 +21,15 @@ void TopicListenerImpl::on_inconsistent_topic(
 {
     if (callbacks_.on_inconsistent_topic == nullptr) 
         return;
+
     hmw_topic_t  hmw_topic;
     hmw_inconsistent_topic_status_t hmw_status;
-    hmw_topic.handle_ = new HmwTopicImpl(topic, nullptr);
+
+    HmwTopicImpl * topic_impl = new HmwTopicImpl(topic, nullptr);
+    hmw_topic.handle_ = topic_impl;
     if (!StatusConverter::GetInstance()->ConvertInconsistentTopicStatusFromFastddsToHmw(
         &status, &hmw_status))
         return;
     (callbacks_.on_inconsistent_topic)(&hmw_topic, &hmw_status);
-    delete((HmwTopicImpl *)hmw_topic.handle_);
+    delete topic_impl;
 }

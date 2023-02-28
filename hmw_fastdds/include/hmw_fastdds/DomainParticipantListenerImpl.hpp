@@ -14,7 +14,7 @@
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
 #include "hmw/subscriber.h"
-#include "hmw_fastdds/ref_count.h"
+#include "hmw_fastdds/ReferenceCount.hpp"
 #include "hmw_fastdds/StatusConverter.hpp"
 
 #include <fastdds/dds/domain/DomainParticipantListener.hpp>
@@ -83,7 +83,7 @@ private:
     hmw_domain_participant_listener_callbacks_t callbacks_;
 
 public:
-    HmwRefCount ref_count;
+    ReferenceCount ref_count;
 };
 
 #endif  // _HMW_DOMAINPARTICIPANT_LISTENER_IMPL_HPP_

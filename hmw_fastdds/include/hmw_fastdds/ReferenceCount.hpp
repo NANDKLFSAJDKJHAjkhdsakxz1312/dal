@@ -7,12 +7,12 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __HMW_REF_COUNT_H__
-#define __HMW_REF_COUNT_H__
+#ifndef _HMW_REF_COUNT_HPP_
+#define _HMW_REF_COUNT_HPP_
 
 #include <atomic>
 
-class HmwRefCount
+class ReferenceCount
 {
 public:
     void Decrease()
@@ -34,4 +34,4 @@ private:
     std::atomic<uint32_t> reference_count_ = {0};
 };
 
-#endif // __HMW_REF_COUNT_H__
+#endif // _HMW_REF_COUNT_HPP_

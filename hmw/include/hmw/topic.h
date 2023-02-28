@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef HMW_TOPIC_H_
-#define HMW_TOPIC_H_
+#ifndef _HMW_TOPIC_H_
+#define _HMW_TOPIC_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -19,7 +19,7 @@ extern "C"
 #include "hmw/base_type.h"
 #include "hmw/status.h"
 
-#ifndef HMW_DOMAIN_PARTICIPANT_H_
+#ifndef _HMW_DOMAIN_PARTICIPANT_H_
 typedef struct hmw_domain_participant_s hmw_domain_participant_t;
 #endif
 
@@ -95,4 +95,4 @@ hmw_ret_t hmw_topic_get_inconsistent_topic_status(hmw_topic_t * topic, hmw_incon
 }
 #endif
 
-#endif  // HMW_TOPIC_H_
+#endif  // _HMW_TOPIC_H_

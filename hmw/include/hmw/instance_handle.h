@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __INSTANCE_HANDLE_H__
-#define __INSTANCE_HANDLE_H__
+#ifndef _INSTANCE_HANDLE_H_
+#define _INSTANCE_HANDLE_H_
 
 #include <stdint.h>
 
@@ -29,4 +29,4 @@ typedef struct hmw_instance_handle_s
 }
 #endif
 
-#endif  // __INSTANCE_HANDLE_H__
+#endif  // _INSTANCE_HANDLE_H_

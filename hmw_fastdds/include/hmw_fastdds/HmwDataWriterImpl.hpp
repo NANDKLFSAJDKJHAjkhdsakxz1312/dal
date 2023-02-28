@@ -10,15 +10,14 @@
 #ifndef _HMW_DATAWRITER_IMPL_HPP_
 #define _HMW_DATAWRITER_IMPL_HPP_
 
-#include "hmw_fastdds/entity_impl.h"
-#include "hmw_fastdds/ref_count.h"
+#include "hmw_fastdds/ReferenceCount.hpp"
 #include "hmw_fastdds/DataWriterListenerImpl.hpp"
 
 #include <fastdds/dds/publisher/DataWriter.hpp>
 
 using namespace eprosima::fastdds::dds;
 
-class HmwDataWriterImpl : public EntityImpl
+class HmwDataWriterImpl
 {
 public:
     explicit HmwDataWriterImpl(

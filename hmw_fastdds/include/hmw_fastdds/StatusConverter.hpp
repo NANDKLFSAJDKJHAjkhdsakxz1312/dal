@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __STATUS_CONVERT_H__
-#define __STATUS_CONVERT_H__
+#ifndef _STATUS_CONVERTER_HPP_
+#define _STATUS_CONVERTER_HPP_
 
 #include "hmw/status.h"
 #include "hmw/ret_type.h"
@@ -72,4 +72,4 @@ public:
 
 
 
-#endif  // __STATUS_CONVERT_H__
+#endif  // _STATUS_CONVERTER_HPP_

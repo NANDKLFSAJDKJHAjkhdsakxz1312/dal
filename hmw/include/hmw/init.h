@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef INIT__H_
-#define INIT__H_
+#ifndef _INIT_H_
+#define _INIT_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -21,4 +21,4 @@ void print_something();
 }
 #endif
 
-#endif  // INIT__H_
+#endif  // _INIT_H_

@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __RET_TYPE_CONVERT_H__
-#define __RET_TYPE_CONVERT_H__
+#ifndef _RET_TYPE_CONVERTER_HPP_
+#define _RET_TYPE_CONVERTER_HPP_
 
 #include "hmw/ret_type.h"
 #include <fastrtps/types/TypesBase.h>
@@ -32,4 +32,4 @@ public:
 
 
 
-#endif  // __RET_TYPE_CONVERT_H__
+#endif  // _RET_TYPE_CONVERTER_HPP_

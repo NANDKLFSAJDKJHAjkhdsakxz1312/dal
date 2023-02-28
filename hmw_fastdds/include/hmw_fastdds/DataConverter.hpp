@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __DATA_CONVERT_H__
-#define __DATA_CONVERT_H__
+#ifndef _DATA_CONVERT_HPP_
+#define _DATA_CONVERT_HPP_
 
 #include "hmw/base_type.h"
 
@@ -29,4 +29,4 @@ public:
 };
 
 
-#endif  // __DATA_CONVERT_H__
+#endif  // _DATA_CONVERT_HPP_

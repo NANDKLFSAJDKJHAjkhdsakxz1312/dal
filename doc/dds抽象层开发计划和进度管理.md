@@ -130,7 +130,11 @@
 1. 解决封装修改后的编译问题，将HmwEntityImpl拆分大文件，h文件（done）
 2. Entity依赖converter，converter依赖两个数据结构（done）
 3. 合适的命名，严格的代码规范检查
-4. Listener的引用计数应该在entity真正创建时绑定listener和entity被销毁时，增减
-5. Allocator的模板，参数可以不带前缀后缀
-6. 清理未包含的h文件
+4. Listener的引用计数应该在entity真正创建时绑定listener和entity被销毁时，增减(不修改)
+5. Allocator的模板，参数可以不带前缀后缀（done）
+6. 清理未包含的h文件（需要借助静态检查）
 7. ![image-20230227172728327](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230227172728327.png)(done)
+8. 智能指针改造
+9. 类型强转改造
+   1. 删掉delete的括号
+   2. 删掉reinterpret_cast的括号

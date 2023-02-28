@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __STATUSMASK_CONVERT_H__
-#define __STATUSMASK_CONVERT_H__
+#ifndef _STATUSMASK_CONVERTER_HPP_
+#define _STATUSMASK_CONVERTER_HPP_
 
 #include "hmw/ret_type.h"
 #include "hmw/status.h"
@@ -37,4 +37,4 @@ public:
 
 
 
-#endif  // __STATUSMASK_CONVERT_H__
+#endif  // _STATUSMASK_CONVERTER_HPP_

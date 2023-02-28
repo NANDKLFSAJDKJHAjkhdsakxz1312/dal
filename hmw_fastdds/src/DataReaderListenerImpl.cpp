@@ -22,14 +22,16 @@ void DataReaderListenerImpl::on_sample_lost(
 {
     if (callbacks_.on_sample_lost == nullptr) 
         return;
+
     hmw_datareader_t hmw_reader;
     hmw_sample_lost_status_t hmw_status;
-    hmw_reader.handle_ = new HmwDataReaderImpl(reader, nullptr);
+    HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
+    hmw_reader.handle_ = reader_impl;
     if (!StatusConverter::GetInstance()->ConvertSampleLostStatusFromFastddsToHmw(
         &status, &hmw_status))
         return;
     (callbacks_.on_sample_lost)(&hmw_reader, &hmw_status);
-    delete((HmwDataReaderImpl *)hmw_reader.handle_);
+    delete reader_impl;
 }
 
 void DataReaderListenerImpl::on_data_available(
@@ -37,10 +39,12 @@ void DataReaderListenerImpl::on_data_available(
 {
     if (callbacks_.on_data_available == nullptr) 
         return;
+
     hmw_datareader_t hmw_reader;
-    hmw_reader.handle_ = new HmwDataReaderImpl(reader, nullptr);
+    HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
+    hmw_reader.handle_ = reader_impl;
     (callbacks_.on_data_available)(&hmw_reader);
-    delete((HmwDataReaderImpl *)hmw_reader.handle_);
+    delete reader_impl;
 }
 
 void DataReaderListenerImpl::on_sample_rejected(
@@ -49,14 +53,16 @@ void DataReaderListenerImpl::on_sample_rejected(
 {
     if (callbacks_.on_sample_rejected == nullptr) 
         return;
+
     hmw_datareader_t hmw_reader;
     hmw_sample_rejected_status_t hmw_status;
-    hmw_reader.handle_ = new HmwDataReaderImpl(reader, nullptr);
+    HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
+    hmw_reader.handle_ = reader_impl;
     if (!StatusConverter::GetInstance()->ConvertSampleRejectedStatusFromFastddsToHmw(
         &status, &hmw_status))
         return;
     (callbacks_.on_sample_rejected)(&hmw_reader, &hmw_status);
-    delete((HmwDataReaderImpl *)hmw_reader.handle_);
+    delete reader_impl;
 }
 
 void DataReaderListenerImpl::on_liveliness_changed(
@@ -65,14 +71,16 @@ void DataReaderListenerImpl::on_liveliness_changed(
 {
     if (callbacks_.on_liveliness_changed == nullptr) 
         return;
+
     hmw_datareader_t hmw_reader;
     hmw_liveliness_changed_status_t hmw_status;
-    hmw_reader.handle_ = new HmwDataReaderImpl(reader, nullptr);
+    HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
+    hmw_reader.handle_ = reader_impl;
     if (!StatusConverter::GetInstance()->ConvertLivelinessChangedStatusFromFastddsToHmw(
         &status, &hmw_status))
         return;
     (callbacks_.on_liveliness_changed)(&hmw_reader, &hmw_status);
-    delete((HmwDataReaderImpl *)hmw_reader.handle_);
+    delete reader_impl;
 }
 
 void DataReaderListenerImpl::on_requested_deadline_missed(
@@ -81,14 +89,16 @@ void DataReaderListenerImpl::on_requested_deadline_missed(
 {
     if (callbacks_.on_requested_deadline_missed == nullptr) 
         return;
+
     hmw_datareader_t hmw_reader;
     hmw_requested_deadline_missed_status_t hmw_status;
-    hmw_reader.handle_ = new HmwDataReaderImpl(reader, nullptr);
+    HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
+    hmw_reader.handle_ = reader_impl;
     if (!StatusConverter::GetInstance()->ConvertRequestedDeadlineMissedStatusFromFastddsToHmw(
         &status, &hmw_status))
         return;
     (callbacks_.on_requested_deadline_missed)(&hmw_reader, &hmw_status);
-    delete((HmwDataReaderImpl *)hmw_reader.handle_);
+    delete reader_impl;
 }
 
 void DataReaderListenerImpl::on_requested_incompatible_qos(
@@ -97,14 +107,16 @@ void DataReaderListenerImpl::on_requested_incompatible_qos(
 {
     if (callbacks_.on_requested_incompatible_qos == nullptr) 
         return;
+
     hmw_datareader_t hmw_reader;
     hmw_requested_incompatible_qos_status_t hmw_status;
-    hmw_reader.handle_ = new HmwDataReaderImpl(reader, nullptr);
+    HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
+    hmw_reader.handle_ = reader_impl;
     if (!StatusConverter::GetInstance()->ConvertRequestedIncompatibleQosStatusFromFastddsToHmw(
         &status, &hmw_status))
         return;
     (callbacks_.on_requested_incompatible_qos)(&hmw_reader, &hmw_status);
-    delete((HmwDataReaderImpl *)hmw_reader.handle_);
+    delete reader_impl;
 }
 
 void DataReaderListenerImpl::on_subscription_matched(
@@ -113,12 +125,14 @@ void DataReaderListenerImpl::on_subscription_matched(
 {
     if (callbacks_.on_subscription_matched == nullptr) 
         return;
+
     hmw_datareader_t hmw_reader;
     hmw_subscription_matched_status_t hmw_status;
-    hmw_reader.handle_ = new HmwDataReaderImpl(reader, nullptr);
+    HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
+    hmw_reader.handle_ = reader_impl;
     if (!StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromFastddsToHmw(
         &info, &hmw_status))
         return;
     (callbacks_.on_subscription_matched)(&hmw_reader, &hmw_status);
-    delete((HmwDataReaderImpl *)hmw_reader.handle_);
+    delete reader_impl;
 }

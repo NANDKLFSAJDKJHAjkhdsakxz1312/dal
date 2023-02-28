@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __HMW_QOS_POLICIES__
-#define __HMW_QOS_POLICIES__
+#ifndef _HMW_QOS_POLICIES_
+#define _HMW_QOS_POLICIES_
 
 #include "base_type.h"
 #include "hmw/string_sequence.h"
@@ -303,4 +303,4 @@ void delete_datareader_qos(hmw_datareader_qos_t * qos);
 }
 #endif
 
-#endif // __HMW_QOS_POLICIES__
+#endif // _HMW_QOS_POLICIES_

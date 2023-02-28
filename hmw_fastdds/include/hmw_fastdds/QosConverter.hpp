@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef __QOS_CONVERT_H__
-#define __QOS_CONVERT_H__
+#ifndef _QOS_CONVERTER_HPP_
+#define _QOS_CONVERTER_HPP_
 
 #include "hmw/ret_type.h"
 #include "hmw/domain_participant.h"
@@ -62,4 +62,4 @@ public:
         DataReaderQos * fqos);
 };
 
-#endif  // __QOS_CONVERT_H__
+#endif  // _QOS_CONVERTER_HPP_

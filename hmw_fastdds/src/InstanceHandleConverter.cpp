@@ -7,10 +7,22 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#include "hmw_fastdds/instance_handle_convert.h"
+#include "hmw_fastdds/InstanceHandleConverter.hpp"
+
+InstanceHandleConverter * InstanceHandleConverter::singleton_ = nullptr;
+
+InstanceHandleConverter::InstanceHandleConverter() {}
+
+InstanceHandleConverter * InstanceHandleConverter::GetInstance()
+{
+    if (singleton_ == nullptr) {
+        singleton_ = new InstanceHandleConverter();
+    }
+    return singleton_;
+}
 
 hmw_ret_t
-hmw_convert_instance_handle_from_hmw_to_fastdds(
+InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(
     hmw_instance_handle_t * h_ins, InstanceHandle_t * f_ins)
 {
     if (f_ins == nullptr || h_ins == nullptr)
@@ -35,7 +47,8 @@ hmw_convert_instance_handle_from_hmw_to_fastdds(
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t hmw_convert_instance_handle_from_fastdds_to_hmw(
+hmw_ret_t
+InstanceHandleConverter::ConvertInstanceHandleFromFastddsToHmw(
     InstanceHandle_t * f_ins, hmw_instance_handle_t * h_ins)
 {
     if (f_ins == nullptr || h_ins == nullptr)

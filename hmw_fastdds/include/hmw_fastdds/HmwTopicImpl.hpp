@@ -10,15 +10,14 @@
 #ifndef _HMW_TOPIC_IMPL_HPP_
 #define _HMW_TOPIC_IMPL_HPP_
 
-#include "hmw_fastdds/entity_impl.h"
-#include "hmw_fastdds/ref_count.h"
+#include "hmw_fastdds/ReferenceCount.hpp"
 #include "hmw_fastdds/TopicListenerImpl.hpp"
 
 // #include <fastdds/dds/subscriber/Subscriber.hpp>
 
 using namespace eprosima::fastdds::dds;
 
-class HmwTopicImpl : public EntityImpl
+class HmwTopicImpl
 {
 public:
     explicit HmwTopicImpl(

@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef HMW_UTILS_H_
-#define HMW_UTILS_H_
+#ifndef _HMW_UTILS_H_
+#define _HMW_UTILS_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -30,4 +30,4 @@ hmw_utils_allocator_t hmw_utils_get_allocator(void);
 }
 #endif
 
-#endif  // HMW_UTILS_H_
+#endif  // _HMW_UTILS_H_

@@ -10,15 +10,14 @@
 #ifndef _HMW_PUBLISHER_IMPL_HPP_
 #define _HMW_PUBLISHER_IMPL_HPP_
 
-#include "hmw_fastdds/entity_impl.h"
-#include "hmw_fastdds/ref_count.h"
+#include "hmw_fastdds/ReferenceCount.hpp"
 #include "hmw_fastdds/PublisherListenerImpl.hpp"
 
 #include <fastdds/dds/publisher/Publisher.hpp>
 
 using namespace eprosima::fastdds::dds;
 
-class HmwPublisherImpl : public EntityImpl
+class HmwPublisherImpl
 {
 public:
     explicit HmwPublisherImpl(

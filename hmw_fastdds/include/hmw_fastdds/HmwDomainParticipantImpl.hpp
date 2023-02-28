@@ -10,15 +10,14 @@
 #ifndef _HMW_DOMAINPARTICIPANT_IMPL_HPP_
 #define _HMW_DOMAINPARTICIPANT_IMPL_HPP_
 
-#include "hmw_fastdds/ref_count.h"
-#include "hmw_fastdds/entity_impl.h"
+#include "hmw_fastdds/ReferenceCount.hpp"
 #include "hmw_fastdds/DomainParticipantListenerImpl.hpp"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 
 using namespace eprosima::fastdds::dds;
 
-class HmwDomainParticipantImpl : public EntityImpl
+class HmwDomainParticipantImpl
 {
 public:
     explicit HmwDomainParticipantImpl(

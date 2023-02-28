@@ -26,31 +26,33 @@
 using namespace eprosima::fastdds::dds;
 
 // PARTICIPANT
-hmw_domain_participant_listener_t * 
+hmw_domain_participant_listener_t *
 hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t * callbacks)
 {
     hmw_domain_participant_listener_t * listener = hmw_domain_participant_listener_allocate();
-    listener->handle_ = (void *)(new DomainParticipantListenerImpl(*callbacks));
+    listener->handle_ = (new DomainParticipantListenerImpl(*callbacks));
     return listener;
 }
 
-hmw_ret_t hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * listener)
+hmw_ret_t
+hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * listener)
 {
-    DomainParticipantListenerImpl* f_listener_impl =
-        (DomainParticipantListenerImpl *)((hmw_domain_participant_listener_t *)listener->handle_);
-    if (f_listener_impl->ref_count.Get() > 0){
+    DomainParticipantListenerImpl* listener_impl =
+        reinterpret_cast<DomainParticipantListenerImpl *>(listener->handle_);
+    if (listener_impl->ref_count.Get() > 0) {
         std::cerr <<
             "[hmw][ERROR]: can't delete domain participant listener because it's entity still exist."
             << std::endl;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
 
-    delete((hmw_domain_participant_listener_t *)listener->handle_);
+    delete listener_impl;
     hmw_domain_participant_listener_free(listener);
     return HMW_RETCODE_OK;
 }
 
-hmw_domain_participant_t * hmw_create_domain_participant(
+hmw_domain_participant_t *
+hmw_create_domain_participant(
     hmw_domain_id domain_id,
     hmw_domain_participant_qos_t * qos,
     hmw_domain_participant_listener_t * listener,
@@ -73,28 +75,33 @@ hmw_domain_participant_t * hmw_create_domain_participant(
     }
 
     DomainParticipantListenerImpl * f_listener =
-        listener ? (DomainParticipantListenerImpl *)listener->handle_ : nullptr;
+        listener ?
+        reinterpret_cast<DomainParticipantListenerImpl *>(listener->handle_) :
+        nullptr;
 
-    DomainParticipant * f_dp = DomainParticipantFactory::get_instance()->create_participant(
-        domain_id, f_qos, f_listener, f_mask);
-    if (f_dp) {
-        participant->handle_ = new HmwDomainParticipantImpl(f_dp, f_listener);
+    DomainParticipant * f_participant = DomainParticipantFactory::get_instance()->
+        create_participant(domain_id, f_qos, f_listener, f_mask);
+    if (f_participant) {
+        participant->handle_ = new HmwDomainParticipantImpl(f_participant, f_listener);
     }
 
     return participant;
 }
 
-hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t * participant)
+hmw_ret_t
+hmw_delete_domain_participant(hmw_domain_participant_t * participant)
 {
-    DomainParticipant * f_dp =
-        ((HmwDomainParticipantImpl *)participant->handle_)->fastddsDomainParticipant();
-    ReturnCode_t fret = DomainParticipantFactory::get_instance()->delete_participant(f_dp);
+    HmwDomainParticipantImpl * participant_impl =
+        reinterpret_cast<HmwDomainParticipantImpl *>(participant->handle_);
+    DomainParticipant * f_participant = participant_impl->fastddsDomainParticipant();
+    ReturnCode_t fret = DomainParticipantFactory::get_instance()->
+        delete_participant(f_participant);
 
     hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
     if (HMW_RETCODE_OK != hret)
         return hret;
 
-    delete ((HmwDomainParticipantImpl *)participant->handle_);
+    delete participant_impl;
     hmw_domain_participant_free(participant);
     return HMW_RETCODE_OK;
 }

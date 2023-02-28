@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef HMW__H_
-#define HMW__H_
+#ifndef _HMW_H_
+#define _HMW_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -30,4 +30,4 @@ void hmw_4(int, int);
 }
 #endif
 
-#endif  // HMW__H_
+#endif  // _HMW_H_

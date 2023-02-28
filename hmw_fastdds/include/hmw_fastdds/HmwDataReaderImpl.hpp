@@ -10,15 +10,14 @@
 #ifndef _HMW_DATAREADER_IMPL_HPP_
 #define _HMW_DATAREADER_IMPL_HPP_
 
-#include "hmw_fastdds/entity_impl.h"
-#include "hmw_fastdds/ref_count.h"
+#include "hmw_fastdds/ReferenceCount.hpp"
 #include "hmw_fastdds/DataReaderListenerImpl.hpp"
 
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
 using namespace eprosima::fastdds::dds;
 
-class HmwDataReaderImpl : public EntityImpl
+class HmwDataReaderImpl
 {
 public:
     explicit HmwDataReaderImpl(

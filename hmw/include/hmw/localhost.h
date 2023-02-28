@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef HMW__LOCALHOST_H_
-#define HMW__LOCALHOST_H_
+#ifndef _HMW_LOCALHOST_H_
+#define _HMW_LOCALHOST_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -26,4 +26,4 @@ typedef enum hmw_localhost_only_e
 }
 #endif
 
-#endif  // HMW__LOCALHOST_H_
+#endif  // _HMW_LOCALHOST_H_

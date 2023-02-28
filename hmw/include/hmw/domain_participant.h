@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef HMW_DOMAIN_PARTICIPANT_H_
-#define HMW_DOMAIN_PARTICIPANT_H_
+#ifndef _HMW_DOMAIN_PARTICIPANT_H_
+#define _HMW_DOMAIN_PARTICIPANT_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -21,30 +21,30 @@ extern "C"
 #include "hmw/instance_handle.h"
 #include "hmw/string_sequence.h"
 
-#ifndef __HMW_BASE_TYPE__
+#ifndef _HMW_BASE_TYPE_
 typedef struct hmw_time_s hmw_time_t;
 typedef struct hmw_duration_s hmw_duration_t;
 #endif
 
-#ifndef HMW_TOPIC_H_
+#ifndef _HMW_TOPIC_H_
 typedef struct hmw_topic_s hmw_topic_t;
 typedef struct hmw_topic_listener_s hmw_topic_listener_t;
 typedef hmw_topic_t hmw_topic_description_t;
 #endif
 
-#ifndef HMW_PUBLISHER_H_
+#ifndef _HMW_PUBLISHER_H_
 typedef struct hmw_datawriter_s hmw_datawriter_t;
 typedef struct hmw_publisher_s hmw_publisher_t;
 typedef struct hmw_publisher_listener_s hmw_publisher_listener_t;
 #endif
 
-#ifndef HMW_SUBSCRIBER_H_
+#ifndef _HMW_SUBSCRIBER_H_
 typedef struct hmw_subscriber_s hmw_subscriber_t;
 typedef struct hmw_datareader_s hmw_datareader_t;
 typedef struct hmw_subscriber_listener_s hmw_subscriber_listener_t;
 #endif
 
-#ifndef HMW_CONDITION_H_
+#ifndef _HMW_CONDITION_H_
 typedef struct hmw_status_condition_s hmw_status_condition_t;
 #endif
 
@@ -300,4 +300,4 @@ hmw_delete_domain_participant(hmw_domain_participant_t * a_participant);
 }
 #endif
 
-#endif  // HMW_DOMAIN_PARTICIPANT_H_
+#endif  // _HMW_DOMAIN_PARTICIPANT_H_

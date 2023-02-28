@@ -7,8 +7,8 @@
  Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
 */
 
-#ifndef HMW_SUBSCRIBER_H_
-#define HMW_SUBSCRIBER_H_
+#ifndef _HMW_SUBSCRIBER_H_
+#define _HMW_SUBSCRIBER_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -283,4 +283,4 @@ hmw_ret_t hmw_datareader_get_matched_publication_data(
 }
 #endif
 
-#endif  // HMW_SUBSCRIBER_H_
+#endif  // _HMW_SUBSCRIBER_H_
