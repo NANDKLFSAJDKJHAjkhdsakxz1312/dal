@@ -29,6 +29,8 @@ hmw_create_type_support(void * type)
 {
     hmw_type_support_t * ts = hmw_type_support_allocate();
     ts->handle_ = new TypeSupport(reinterpret_cast<TopicDataType *>(type));
+    if (!ts->handle_)
+        LOG_ERROR() << "TypeSupport memory allocation failed." << LOG_ENDL;
     return ts;
 }
 
@@ -70,6 +72,8 @@ hmw_create_topic_listener(hmw_topic_listener_callbacks_t * callbacks)
 {
     hmw_topic_listener_t * listener = hmw_topic_listener_allocate();
     listener->handle_ = new TopicListenerImpl(*callbacks);
+    if (!listener->handle_)
+        LOG_ERROR() << "TopicListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
@@ -126,6 +130,8 @@ hmw_topic_t * hmw_domain_participant_create_topic(
     auto f_topic = f_participant->create_topic(topic_name, type_name, f_qos, f_listener, f_mask);
     if (f_topic) {
         topic->handle_ = new HmwTopicImpl(f_topic, f_listener);
+        if (!topic->handle_)
+            LOG_ERROR() << "HmwTopicImpl memory allocation failed." << LOG_ENDL;
     }
 
     return topic;

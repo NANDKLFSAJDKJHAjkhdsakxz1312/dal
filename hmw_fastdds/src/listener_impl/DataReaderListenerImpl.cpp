@@ -9,6 +9,7 @@
 
 #include "hmw_fastdds/listener_impl/DataReaderListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDataReaderImpl.hpp"
+#include "hmw_fastdds/utils/log.hpp"
 
 DataReaderListenerImpl::DataReaderListenerImpl(
     hmw_datareader_listener_callbacks_t callbacks):
@@ -26,10 +27,13 @@ void DataReaderListenerImpl::on_sample_lost(
     hmw_datareader_t hmw_reader;
     hmw_sample_lost_status_t hmw_status;
     HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
-    hmw_reader.handle_ = reader_impl;
-    if (!StatusConverter::GetInstance()->ConvertSampleLostStatusFromFastddsToHmw(
-        &status, &hmw_status))
+    if (!reader_impl) {
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_reader.handle_ = reader_impl;
+    StatusConverter::GetInstance()->ConvertSampleLostStatusFromFastddsToHmw(
+        &status, &hmw_status);
     (callbacks_.on_sample_lost)(&hmw_reader, &hmw_status);
     delete reader_impl;
 }
@@ -42,6 +46,10 @@ void DataReaderListenerImpl::on_data_available(
 
     hmw_datareader_t hmw_reader;
     HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
+    if (!reader_impl) {
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
+        return;
+    }
     hmw_reader.handle_ = reader_impl;
     (callbacks_.on_data_available)(&hmw_reader);
     delete reader_impl;
@@ -57,10 +65,13 @@ void DataReaderListenerImpl::on_sample_rejected(
     hmw_datareader_t hmw_reader;
     hmw_sample_rejected_status_t hmw_status;
     HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
-    hmw_reader.handle_ = reader_impl;
-    if (!StatusConverter::GetInstance()->ConvertSampleRejectedStatusFromFastddsToHmw(
-        &status, &hmw_status))
+    if (!reader_impl) {
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_reader.handle_ = reader_impl;
+    StatusConverter::GetInstance()->ConvertSampleRejectedStatusFromFastddsToHmw(
+        &status, &hmw_status);
     (callbacks_.on_sample_rejected)(&hmw_reader, &hmw_status);
     delete reader_impl;
 }
@@ -75,10 +86,13 @@ void DataReaderListenerImpl::on_liveliness_changed(
     hmw_datareader_t hmw_reader;
     hmw_liveliness_changed_status_t hmw_status;
     HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
-    hmw_reader.handle_ = reader_impl;
-    if (!StatusConverter::GetInstance()->ConvertLivelinessChangedStatusFromFastddsToHmw(
-        &status, &hmw_status))
+    if (!reader_impl) {
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_reader.handle_ = reader_impl;
+    StatusConverter::GetInstance()->ConvertLivelinessChangedStatusFromFastddsToHmw(
+        &status, &hmw_status);
     (callbacks_.on_liveliness_changed)(&hmw_reader, &hmw_status);
     delete reader_impl;
 }
@@ -93,10 +107,13 @@ void DataReaderListenerImpl::on_requested_deadline_missed(
     hmw_datareader_t hmw_reader;
     hmw_requested_deadline_missed_status_t hmw_status;
     HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
-    hmw_reader.handle_ = reader_impl;
-    if (!StatusConverter::GetInstance()->ConvertRequestedDeadlineMissedStatusFromFastddsToHmw(
-        &status, &hmw_status))
+    if (!reader_impl) {
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_reader.handle_ = reader_impl;
+    StatusConverter::GetInstance()->ConvertRequestedDeadlineMissedStatusFromFastddsToHmw(
+        &status, &hmw_status);
     (callbacks_.on_requested_deadline_missed)(&hmw_reader, &hmw_status);
     delete reader_impl;
 }
@@ -111,10 +128,13 @@ void DataReaderListenerImpl::on_requested_incompatible_qos(
     hmw_datareader_t hmw_reader;
     hmw_requested_incompatible_qos_status_t hmw_status;
     HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
-    hmw_reader.handle_ = reader_impl;
-    if (!StatusConverter::GetInstance()->ConvertRequestedIncompatibleQosStatusFromFastddsToHmw(
-        &status, &hmw_status))
+    if (!reader_impl) {
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_reader.handle_ = reader_impl;
+    StatusConverter::GetInstance()->ConvertRequestedIncompatibleQosStatusFromFastddsToHmw(
+        &status, &hmw_status);
     (callbacks_.on_requested_incompatible_qos)(&hmw_reader, &hmw_status);
     delete reader_impl;
 }
@@ -129,10 +149,13 @@ void DataReaderListenerImpl::on_subscription_matched(
     hmw_datareader_t hmw_reader;
     hmw_subscription_matched_status_t hmw_status;
     HmwDataReaderImpl * reader_impl = new HmwDataReaderImpl(reader, nullptr);
-    hmw_reader.handle_ = reader_impl;
-    if (!StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromFastddsToHmw(
-        &info, &hmw_status))
+    if (!reader_impl) {
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_reader.handle_ = reader_impl;
+    StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromFastddsToHmw(
+        &info, &hmw_status);
     (callbacks_.on_subscription_matched)(&hmw_reader, &hmw_status);
     delete reader_impl;
 }

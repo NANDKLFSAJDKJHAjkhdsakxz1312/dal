@@ -9,6 +9,7 @@
 
 #include "hmw_fastdds/listener_impl/TopicListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwTopicImpl.hpp"
+#include "hmw_fastdds/utils/log.hpp"
 
 TopicListenerImpl::TopicListenerImpl(hmw_topic_listener_callbacks_t callbacks):
         callbacks_(callbacks) {}
@@ -26,10 +27,13 @@ void TopicListenerImpl::on_inconsistent_topic(
     hmw_inconsistent_topic_status_t hmw_status;
 
     HmwTopicImpl * topic_impl = new HmwTopicImpl(topic, nullptr);
-    hmw_topic.handle_ = topic_impl;
-    if (!StatusConverter::GetInstance()->ConvertInconsistentTopicStatusFromFastddsToHmw(
-        &status, &hmw_status))
+    if (!topic_impl) {
+        LOG_ERROR() << "HmwTopicImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_topic.handle_ = topic_impl;
+    StatusConverter::GetInstance()->ConvertInconsistentTopicStatusFromFastddsToHmw(
+        &status, &hmw_status);
     (callbacks_.on_inconsistent_topic)(&hmw_topic, &hmw_status);
     delete topic_impl;
 }

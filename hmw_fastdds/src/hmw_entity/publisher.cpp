@@ -33,6 +33,8 @@ hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t * callbacks)
 {
     hmw_publisher_listener_t * listener = hmw_publisher_listener_allocate();
     listener->handle_ = new PublisherListenerImpl(*callbacks);
+    if (!listener->handle_)
+        LOG_ERROR() << "PublisherListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
@@ -88,6 +90,8 @@ hmw_domain_participant_create_publisher(
     auto f_pub = f_participant->create_publisher(f_qos, f_listener, f_mask);
     if (f_pub) {
         publisher->handle_ = new HmwPublisherImpl(f_pub, f_listener);
+        if (!publisher->handle_)
+            LOG_ERROR() << "HmwPublisherImpl memory allocation failed." << LOG_ENDL;
     }
 
     return publisher;
@@ -119,6 +123,8 @@ hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t * callbacks)
 {
     hmw_datawriter_listener_t * listener = hmw_datawriter_listener_allocate();
     listener->handle_ = new DataWriterListenerImpl(*callbacks);
+    if (!listener->handle_)
+        LOG_ERROR() << "DataWriterListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
@@ -175,6 +181,8 @@ hmw_publisher_create_datawriter(
     auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
     if (f_writer) {
         datawriter->handle_ = new HmwDataWriterImpl(f_writer, f_listener);
+        if (!datawriter->handle_)
+            LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
     }  
     
     return datawriter;

@@ -9,6 +9,7 @@
 
 #include "hmw_fastdds/listener_impl/DataWriterListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDataWriterImpl.hpp"
+#include "hmw_fastdds/utils/log.hpp"
 
 DataWriterListenerImpl::DataWriterListenerImpl(
     hmw_datawriter_listener_callbacks_t callbacks):
@@ -26,10 +27,13 @@ void DataWriterListenerImpl::on_liveliness_lost(
     hmw_datawriter_t hmw_writer;
     hmw_liveliness_lost_status_t hmw_status;
     HmwDataWriterImpl * writer_impl = new HmwDataWriterImpl(writer, nullptr);
-    hmw_writer.handle_ = writer_impl;
-    if (!StatusConverter::GetInstance()->ConvertLivelinessLostStatusFromFastddsToHmw(
-        &status, &hmw_status))
+    if (!writer_impl) {
+        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_writer.handle_ = writer_impl;
+    StatusConverter::GetInstance()->ConvertLivelinessLostStatusFromFastddsToHmw(
+        &status, &hmw_status);
     (callbacks_.on_liveliness_lost)(&hmw_writer, &hmw_status);
     delete writer_impl;
 }
@@ -44,10 +48,13 @@ void DataWriterListenerImpl::on_offered_deadline_missed(
     hmw_datawriter_t hmw_writer;
     hmw_offered_deadline_missed_status_t hmw_status;
     HmwDataWriterImpl * writer_impl = new HmwDataWriterImpl(writer, nullptr);
-    hmw_writer.handle_ = writer_impl;
-    if (!StatusConverter::GetInstance()->ConvertOfferedDeadlineMissedStatusFromFastddsToHmw(
-        &status, &hmw_status))
+    if (!writer_impl) {
+        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_writer.handle_ = writer_impl;
+    StatusConverter::GetInstance()->ConvertOfferedDeadlineMissedStatusFromFastddsToHmw(
+        &status, &hmw_status);
     (callbacks_.on_offered_deadline_missed)(&hmw_writer, &hmw_status);
     delete writer_impl;
 }
@@ -62,10 +69,13 @@ void DataWriterListenerImpl::on_offered_incompatible_qos(
     hmw_datawriter_t hmw_writer;
     hmw_offered_incompatible_qos_status_t hmw_status;
     HmwDataWriterImpl * writer_impl = new HmwDataWriterImpl(writer, nullptr);
-    hmw_writer.handle_ = writer_impl;
-    if (!StatusConverter::GetInstance()->ConvertOfferedIncompatibleQosStatusFromFastddsToHmw(
-        &status, &hmw_status))
+    if (!writer_impl) {
+        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_writer.handle_ = writer_impl;
+    StatusConverter::GetInstance()->ConvertOfferedIncompatibleQosStatusFromFastddsToHmw(
+        &status, &hmw_status);
     (callbacks_.on_offered_incompatible_qos)(&hmw_writer, &hmw_status);
     delete writer_impl;
 }
@@ -80,10 +90,13 @@ void DataWriterListenerImpl::on_publication_matched(
     hmw_datawriter_t hmw_writer;
     hmw_publication_matched_status_t hmw_status;
     HmwDataWriterImpl * writer_impl = new HmwDataWriterImpl(writer, nullptr);
-    hmw_writer.handle_ = writer_impl;
-    if (!StatusConverter::GetInstance()->ConvertPublicationMatchedStatusFromFastddsToHmw(
-        &info, &hmw_status))
+    if (!writer_impl) {
+        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
+    }
+    hmw_writer.handle_ = writer_impl;
+    StatusConverter::GetInstance()->ConvertPublicationMatchedStatusFromFastddsToHmw(
+        &info, &hmw_status);
     (callbacks_.on_publication_matched)(&hmw_writer, &hmw_status);
     delete writer_impl;
 }

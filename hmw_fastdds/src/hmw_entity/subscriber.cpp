@@ -32,6 +32,8 @@ hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t * callbacks)
 {
     hmw_subscriber_listener_t * listener = hmw_subscriber_listener_allocate();
     listener->handle_ = new SubscriberListenerImpl(*callbacks);
+    if (!listener->handle_)
+        LOG_ERROR() << "SubscriberListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
@@ -85,6 +87,8 @@ hmw_domain_participant_create_subscriber(
     auto f_sub = f_participant->create_subscriber(f_qos, f_listener, f_mask);
     if (f_sub) {
         subscriber->handle_ = new HmwSubscriberImpl(f_sub, f_listener);
+        if (!subscriber->handle_)
+            LOG_ERROR() << "HmwSubscriberImpl memory allocation failed." << LOG_ENDL;
     }
 
     return subscriber;
@@ -117,6 +121,8 @@ hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t * callbacks)
 {
     hmw_datareader_listener_t * listener = hmw_datareader_listener_allocate();
     listener->handle_ = (new DataReaderListenerImpl(*callbacks));
+    if (!listener->handle_)
+        LOG_ERROR() << "DataReaderListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
@@ -172,6 +178,8 @@ hmw_subscriber_create_datareader(
     auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
     if (f_reader) {
         datareader->handle_ = new HmwDataReaderImpl(f_reader, f_listener);
+        if (!datareader->handle_)
+            LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
     }
     return datareader;
 }

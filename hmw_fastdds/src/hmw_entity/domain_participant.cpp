@@ -31,6 +31,8 @@ hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks
 {
     hmw_domain_participant_listener_t * listener = hmw_domain_participant_listener_allocate();
     listener->handle_ = (new DomainParticipantListenerImpl(*callbacks));
+    if (!listener->handle_)
+        LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
@@ -85,6 +87,8 @@ hmw_create_domain_participant(
         create_participant(domain_id, f_qos, f_listener, f_mask);
     if (f_participant) {
         participant->handle_ = new HmwDomainParticipantImpl(f_participant, f_listener);
+        if (!participant->handle_)
+            LOG_ERROR() << "HmwDomainParticipantImpl memory allocation failed." << LOG_ENDL;
     }
 
     return participant;
