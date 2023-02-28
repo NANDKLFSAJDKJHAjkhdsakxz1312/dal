@@ -8,7 +8,6 @@
 */
 
 #include <iostream>
-#include <atomic>
 
 #include "hmw/allocator.h"
 #include "hmw/error_handling.h"
