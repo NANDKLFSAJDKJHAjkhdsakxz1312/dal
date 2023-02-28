@@ -19,7 +19,8 @@ HmwDataWriterImpl::HmwDataWriterImpl(
         listener_->ref_count.Increase();
 }
 
-HmwDataWriterImpl::~HmwDataWriterImpl(){
+HmwDataWriterImpl::~HmwDataWriterImpl()
+{
     if (listener_)
         listener_->ref_count.Decrease();
 }

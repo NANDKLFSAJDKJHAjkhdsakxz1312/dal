@@ -79,7 +79,7 @@ hmw_ret_t SampleInfoConverter::ConvertSampleInfoFromFastddsToHmw(
     dest->sample_rank = (int32_t)src->sample_rank;
     dest->generation_rank = (int32_t)src->generation_rank;
     dest->absolute_generation_rank = (int32_t)src->absolute_generation_rank;
-    if(src->valid_data){
+    if (src->valid_data) {
       dest->valid_data = 1;
     } else {
       dest->valid_data = 0;

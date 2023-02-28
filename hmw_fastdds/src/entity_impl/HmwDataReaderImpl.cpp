@@ -19,7 +19,8 @@ HmwDataReaderImpl::HmwDataReaderImpl(
         listener_->ref_count.Increase();
 }
 
-HmwDataReaderImpl::~HmwDataReaderImpl(){
+HmwDataReaderImpl::~HmwDataReaderImpl()
+{
     if (listener_)
         listener_->ref_count.Decrease();
 }

@@ -19,7 +19,8 @@ HmwPublisherImpl::HmwPublisherImpl(
         listener_->ref_count.Increase();
 }
 
-HmwPublisherImpl::~HmwPublisherImpl(){
+HmwPublisherImpl::~HmwPublisherImpl()
+{
     if (listener_)
         listener_->ref_count.Decrease();
 }

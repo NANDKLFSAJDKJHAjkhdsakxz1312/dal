@@ -19,6 +19,7 @@
 #include "hmw_fastdds/listener_impl/TopicListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwTopicImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
+#include "hmw_fastdds/utils/log.hpp"
 
 #include <fastdds/dds/topic/TypeSupport.hpp>
 
@@ -79,10 +80,10 @@ hmw_delete_topic_listener(hmw_topic_listener_t * listener)
 {
     TopicListenerImpl* f_listener_impl =
         reinterpret_cast<TopicListenerImpl *>(listener->handle_);
-    if (f_listener_impl->ref_count.Get() > 0){
-        std::cerr <<
-            "[hmw][ERROR]: can't delete topic listener because it's entity still exist."
-            << std::endl;
+    if (f_listener_impl->ref_count.Get() > 0) {
+        LOG_ERROR() <<
+            "can't delete topic listener because it's entity "
+            "still exist." << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
 
@@ -106,12 +107,14 @@ hmw_topic_t * hmw_domain_participant_create_topic(
     ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(
         qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
         return nullptr;
     }
 
     StatusMask f_mask;
     ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert qos statusmask failed." << LOG_ENDL;
         return nullptr;
     }
 
@@ -140,8 +143,10 @@ hmw_ret_t hmw_domain_participant_delete_topic(
     auto f_topic = topic_impl->fastddsTopic();
     ReturnCode_t fret = f_participant->delete_topic(f_topic);
     hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret)
+    if (HMW_RETCODE_OK != hret) {
+        LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
         return hret;
+    }
 
     delete topic_impl;
     hmw_topic_free(topic);

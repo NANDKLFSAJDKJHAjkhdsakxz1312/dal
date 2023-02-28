@@ -21,6 +21,7 @@
 #include "hmw_fastdds/entity_impl/HmwTopicImpl.hpp"
 #include "hmw_fastdds/listener_impl/PublisherListenerImpl.hpp"
 #include "hmw_fastdds/listener_impl/DataWriterListenerImpl.hpp"
+#include "hmw_fastdds/utils/log.hpp"
 
 using namespace eprosima::fastdds::dds;
 
@@ -40,10 +41,10 @@ hmw_delete_publisher_listener(hmw_publisher_listener_t * listener)
 {   
     PublisherListenerImpl* listener_impl =
         reinterpret_cast<PublisherListenerImpl *>(listener->handle_);
-    if (listener_impl->ref_count.Get() > 0){
-        std::cerr <<
-            "[hmw][ERROR]: can't delete publisher listener because it's publisher still exist."
-            << std::endl;
+    if (listener_impl->ref_count.Get() > 0) {
+        LOG_ERROR() <<
+            "can't delete publisher listener because it's entity "
+            "still exist." << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
 
@@ -66,12 +67,14 @@ hmw_domain_participant_create_publisher(
     ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(
         qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
         return nullptr;
     }
 
     StatusMask f_mask;
     ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
         return nullptr;
     }
 
@@ -102,6 +105,7 @@ hmw_domain_participant_delete_publisher(
     ReturnCode_t fret = f_participant->delete_publisher(f_pub);
     hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
     if (HMW_RETCODE_OK != hret)
+        LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
         return hret;
 
     delete pub_impl;
@@ -124,9 +128,9 @@ hmw_delete_datawriter_listener(hmw_datawriter_listener_t * listener)
     DataWriterListenerImpl * listener_impl =
         reinterpret_cast<DataWriterListenerImpl *>(listener->handle_);
     if (listener_impl->ref_count.Get() > 0) {
-        std::cerr <<
-            "[hmw][ERROR]: can't delete datawriter listener because it's entity still exist."
-            << std::endl;
+        LOG_ERROR() <<
+            "can't delete datawriter listener because it's entity "
+            "still exist." << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
 
@@ -150,12 +154,14 @@ hmw_publisher_create_datawriter(
     ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(
         qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
         return nullptr;
     }
     
     StatusMask f_mask;
     ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datawriter statusmask failed." << LOG_ENDL;
         return nullptr;
     }
 
@@ -185,8 +191,10 @@ hmw_publisher_delete_datawriter(
     
     ReturnCode_t fret = f_pub->delete_datawriter(f_writer);
     hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret)
+    if (HMW_RETCODE_OK != hret) {
+        LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
         return hret;
+    }
 
     delete writer_impl;
     hmw_datawriter_free(writer);

@@ -22,6 +22,7 @@
 #include "hmw_fastdds/entity_impl/HmwTopicImpl.hpp"
 #include "hmw_fastdds/listener_impl/SubscriberListenerImpl.hpp"
 #include "hmw_fastdds/listener_impl/DataReaderListenerImpl.hpp"
+#include "hmw_fastdds/utils/log.hpp"
 
 using namespace eprosima::fastdds::dds;
 
@@ -39,10 +40,10 @@ hmw_delete_subscriber_listener(hmw_subscriber_listener_t * listener)
 {
     SubscriberListenerImpl* listener_impl =
         reinterpret_cast<SubscriberListenerImpl *>(listener->handle_);
-    if (listener_impl->ref_count.Get() > 0){
-        std::cerr <<
-            "[hmw][ERROR]: can't delete subscriber listener because it's subscriber still exist."
-            << std::endl;
+    if (listener_impl->ref_count.Get() > 0) {
+        LOG_ERROR() <<
+            "can't delete subscriber listener because it's entity "
+            "still exist." << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
 
@@ -100,9 +101,11 @@ hmw_domain_participant_delete_subscriber(
     auto f_sub = sub_impl->fastddsSubscriber();
     ReturnCode_t fret = f_participant->delete_subscriber(f_sub);
     hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret)
+    if (HMW_RETCODE_OK != hret) {
+        LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
         return hret;
-
+    }
+        
     delete sub_impl;
     hmw_subscriber_free(sub);
     return HMW_RETCODE_OK;
@@ -123,10 +126,10 @@ hmw_delete_datareader_listener(hmw_datareader_listener_t * listener)
 
     DataReaderListenerImpl* listener_impl =
         reinterpret_cast<DataReaderListenerImpl *>(listener->handle_);
-    if (listener_impl->ref_count.Get() > 0){
-        std::cerr <<
-            "[hmw][ERROR]: can't delete datareader listener because it's entity still exist."
-            << std::endl;
+    if (listener_impl->ref_count.Get() > 0) {
+        LOG_ERROR() <<
+            "can't delete datareader listener because it's entity "
+            "still exist." << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
 
@@ -184,8 +187,11 @@ hmw_subscriber_delete_datareader(
 
     ReturnCode_t fret = f_sub->delete_datareader(f_reader);
     hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret)
+    if (HMW_RETCODE_OK != hret) {
+        LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << LOG_ENDL;
         return hret;
+    }
+        
 
     delete reader_impl;
     hmw_datareader_free(reader);
@@ -218,7 +224,7 @@ hmw_datareader_take_next_sample(
     auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->fastddsDataReader();
     void * f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
     ReturnCode_t fret = f_reader->take_next_sample(f_data, &_info);
-    if(ReturnCode_t::RETCODE_OK == fret) {
+    if (ReturnCode_t::RETCODE_OK == fret) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(sample_info, &_info);
     }
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret); 

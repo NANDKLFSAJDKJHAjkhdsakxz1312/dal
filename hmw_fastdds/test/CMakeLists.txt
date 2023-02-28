@@ -91,6 +91,9 @@ add_executable(hmw_test_convert_sample_info
     ${PROJECT_SOURCE_DIR}/../src/converter/SampleInfoConverter.cpp
     test_convert_sample_info.cc)
 
+add_executable(hmw_test_log
+    test_log.cc)
+
 target_link_libraries(hmw_test_convert_statusmask gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_convert_status gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_convert_qos gtest gtest_main pthread hmw fastrtps)
@@ -100,3 +103,4 @@ target_link_libraries(hmw_test_convert_sample_info gtest gtest_main pthread fast
 target_link_libraries(hmw_test_domain_participant gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_test_publisher gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_test_subscriber gtest gtest_main pthread hmw fastrtps fastcdr)
+target_link_libraries(hmw_test_log gtest gtest_main pthread)

@@ -20,6 +20,7 @@
 #include "hmw_fastdds/converter/RetTypeConverter.hpp"
 #include "hmw_fastdds/listener_impl/DomainParticipantListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
+#include "hmw_fastdds/utils/log.hpp"
 
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
 
@@ -40,9 +41,9 @@ hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t * liste
     DomainParticipantListenerImpl* listener_impl =
         reinterpret_cast<DomainParticipantListenerImpl *>(listener->handle_);
     if (listener_impl->ref_count.Get() > 0) {
-        std::cerr <<
-            "[hmw][ERROR]: can't delete domain participant listener because it's entity still exist."
-            << std::endl;
+        LOG_ERROR() <<
+            "can't delete domain participant listener because "
+            "it's entity still exist." << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
 
@@ -65,12 +66,14 @@ hmw_create_domain_participant(
     ret = QosConverter::GetInstance()->
         ConvertParticipantQosFromHmwToFastdds(qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
         return nullptr;
     }
 
     StatusMask f_mask;
     ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert domain participant statusmask failed." << LOG_ENDL;
         return nullptr;
     }
 
@@ -99,6 +102,7 @@ hmw_delete_domain_participant(hmw_domain_participant_t * participant)
 
     hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
     if (HMW_RETCODE_OK != hret)
+        LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
         return hret;
 
     delete participant_impl;

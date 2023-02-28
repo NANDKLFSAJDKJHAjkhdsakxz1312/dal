@@ -21,7 +21,7 @@ StatusConverter * StatusConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t  StatusConverter::ConvertInconsistentTopicStatusFromFastddsToHmw(
+hmw_ret_t StatusConverter::ConvertInconsistentTopicStatusFromFastddsToHmw(
     const InconsistentTopicStatus * fstatus, hmw_inconsistent_topic_status_t * hstatus)
 {
     if (fstatus == nullptr || hstatus == nullptr) {

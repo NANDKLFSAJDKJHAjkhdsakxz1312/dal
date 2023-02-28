@@ -14,7 +14,7 @@ void on_data_available_callbk(hmw_datareader_t * reader) {
     HelloWorld msg;
     hmw_sample_info_t info;
 
-    if(hmw_datareader_take_next_sample(reader, &msg, &info) == HMW_RETCODE_OK){
+    if (hmw_datareader_take_next_sample(reader, &msg, &info) == HMW_RETCODE_OK) {
         std::cout << "[lisener]: recv msg, index: " << msg.index() << std::endl;
     } else {
         std::cout << "[lisener]: take msg failed" << std::endl;
