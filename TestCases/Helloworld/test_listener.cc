@@ -55,7 +55,6 @@ int main(int argc, char * argv[]) {
         sleep(1);
     }
     
-
     hmw_subscriber_delete_datareader(sub, reader);
     hmw_delete_datareader_listener(reader_listener);
     hmw_domain_participant_delete_topic(part, topic);

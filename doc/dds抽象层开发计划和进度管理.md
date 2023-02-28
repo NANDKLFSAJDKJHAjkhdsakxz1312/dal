@@ -103,25 +103,25 @@
 
 细节
 
-1. status从fastdds到hmw的转换
+1. status从fastdds到hmw的转换（done）
 
-2. fastdds实现层中，类型转换使用c++方式（TODO）
+2. fastdds实现层中，类型转换使用c++方式（done）
 
 3. InstanceHandle_t转换存在大小端问题（TODO）
 
-4. converter抽象为类（TODO）
+4. converter抽象为类（done）
 
-5. 弱化topicdescription的概念，只使用topic
+5. 弱化topicdescription的概念，只使用topic（done）
 
-6. 不要用long long，用u32
+6. 不要用long long，用u32（done）
 
-7. 安全问题
+7. 安全问题（done）
 
    ![image-20230223182114568](.\images/problem_01.png)
 
 8. 内存安全问题
 
-   1. fastdds中，析构entity的同时，会不会同时析构其绑定的listener。如果事先手动析构了listener，enetity析构时会不会出错？
+   1. fastdds中，析构entity的同时，会不会同时析构其绑定的listener。如果事先手动析构了listener，enetity析构时会不会出错？（使用refcount保证删除顺序）
 
 
 
@@ -134,7 +134,7 @@
 5. Allocator的模板，参数可以不带前缀后缀（done）
 6. 清理未包含的h文件（需要借助静态检查）
 7. ![image-20230227172728327](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230227172728327.png)(done)
-8. 智能指针改造
+8. 智能指针改造(做不到，因为void*不能接收智能指针)
 9. 类型强转改造
-   1. 删掉delete的括号
-   2. 删掉reinterpret_cast的括号
+   1. 删掉delete的括号（done）
+   2. 删掉reinterpret_cast的括号（done）

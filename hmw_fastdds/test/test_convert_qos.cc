@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-#include "hmw_fastdds/QosConverter.hpp"
+#include "hmw_fastdds/converter/QosConverter.hpp"
 
 TEST(participant_qos_convert_default, test_convert_qos) {
     hmw_ret_t ret;

@@ -10,7 +10,7 @@
 #include <gtest/gtest.h>
 
 #include "hmw/qos_policy.h"
-#include "hmw_fastdds/StatusConverter.hpp"
+#include "hmw_fastdds/converter/StatusConverter.hpp"
 
 #include <fastdds/dds/core/status/BaseStatus.hpp>
 #include <fastdds/dds/core/status/SubscriptionMatchedStatus.hpp>

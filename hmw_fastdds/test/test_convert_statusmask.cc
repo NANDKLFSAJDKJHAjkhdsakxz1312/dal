@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-#include "hmw_fastdds/StatusMaskConverter.hpp"
+#include "hmw_fastdds/converter/StatusMaskConverter.hpp"
 #include <fastdds/dds/core/status/StatusMask.hpp>
 
 TEST(convert_statusmask, test_convert_statusmask) {

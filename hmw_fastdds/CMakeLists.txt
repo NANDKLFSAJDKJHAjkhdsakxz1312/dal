@@ -8,29 +8,29 @@ add_library(hmw_fastdds SHARED
     src/HelloWorld.cxx
     src/HelloWorldPubSubTypes.cxx
     src/hmw.cpp
-    src/domain_participant.cpp
-    src/topic.cpp
-    src/publisher.cpp
-    src/subscriber.cpp
-    src/StatusConverter.cpp
-    src/StatusMaskConverter.cpp
-    src/QosConverter.cpp
-    src/DataConverter.cpp
-    src/SampleInfoConverter.cpp
-    src/RetTypeConverter.cpp
-    src/InstanceHandleConverter.cpp
-    src/DomainParticipantListenerImpl.cpp
-    src/PublisherListenerImpl.cpp
-    src/SubscriberListenerImpl.cpp
-    src/TopicListenerImpl.cpp
-    src/DataWriterListenerImpl.cpp
-    src/DataReaderListenerImpl.cpp
-    src/HmwDomainParticipantImpl.cpp
-    src/HmwPublisherImpl.cpp
-    src/HmwSubscriberImpl.cpp
-    src/HmwTopicImpl.cpp
-    src/HmwDataWriterImpl.cpp
-    src/HmwDataReaderImpl.cpp)
+    src/hmw_entity/domain_participant.cpp
+    src/hmw_entity/topic.cpp
+    src/hmw_entity/publisher.cpp
+    src/hmw_entity/subscriber.cpp
+    src/converter/StatusConverter.cpp
+    src/converter/StatusMaskConverter.cpp
+    src/converter/QosConverter.cpp
+    src/converter/DataConverter.cpp
+    src/converter/SampleInfoConverter.cpp
+    src/converter/RetTypeConverter.cpp
+    src/converter/InstanceHandleConverter.cpp
+    src/listener_impl/DomainParticipantListenerImpl.cpp
+    src/listener_impl/PublisherListenerImpl.cpp
+    src/listener_impl/SubscriberListenerImpl.cpp
+    src/listener_impl/TopicListenerImpl.cpp
+    src/listener_impl/DataWriterListenerImpl.cpp
+    src/listener_impl/DataReaderListenerImpl.cpp
+    src/entity_impl/HmwDomainParticipantImpl.cpp
+    src/entity_impl/HmwPublisherImpl.cpp
+    src/entity_impl/HmwSubscriberImpl.cpp
+    src/entity_impl/HmwTopicImpl.cpp
+    src/entity_impl/HmwDataWriterImpl.cpp
+    src/entity_impl/HmwDataReaderImpl.cpp)
 
 target_link_libraries(hmw_fastdds fastrtps)
 

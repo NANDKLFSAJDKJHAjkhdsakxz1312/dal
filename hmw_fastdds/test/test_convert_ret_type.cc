@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-#include "hmw_fastdds/RetTypeConverter.hpp"
+#include "hmw_fastdds/converter/RetTypeConverter.hpp"
 
 TEST(ret_type_convert, test_ret_type_convert) {
 	EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(

@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-#include "hmw_fastdds/SampleInfoConverter.hpp"
+#include "hmw_fastdds/converter/SampleInfoConverter.hpp"
 
 TEST(test_sample_info_convert, sample_info_convert) {
     hmw_sample_info_t dest;

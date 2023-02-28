@@ -1,0 +1,212 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you and Black Sesame Technologies.  
+ Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
+*/
+
+#include "hmw/allocator.h"
+#include "hmw/publisher.h"
+#include "hmw_fastdds/converter/StatusConverter.hpp"
+#include "hmw_fastdds/converter/StatusMaskConverter.hpp"
+#include "hmw_fastdds/converter/QosConverter.hpp"
+#include "hmw_fastdds/converter/RetTypeConverter.hpp"
+#include "hmw_fastdds/converter/DataConverter.hpp"
+#include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
+#include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
+#include "hmw_fastdds/entity_impl/HmwPublisherImpl.hpp"
+#include "hmw_fastdds/entity_impl/HmwDataWriterImpl.hpp"
+#include "hmw_fastdds/entity_impl/HmwTopicImpl.hpp"
+#include "hmw_fastdds/listener_impl/PublisherListenerImpl.hpp"
+#include "hmw_fastdds/listener_impl/DataWriterListenerImpl.hpp"
+
+using namespace eprosima::fastdds::dds;
+
+const hmw_instance_handle_t HMW_HANDLE_NIL = {0, 0, 0, 0};
+
+// PUBLISHER
+hmw_publisher_listener_t *
+hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t * callbacks)
+{
+    hmw_publisher_listener_t * listener = hmw_publisher_listener_allocate();
+    listener->handle_ = new PublisherListenerImpl(*callbacks);
+    return listener;
+}
+
+hmw_ret_t
+hmw_delete_publisher_listener(hmw_publisher_listener_t * listener)
+{   
+    PublisherListenerImpl* listener_impl =
+        reinterpret_cast<PublisherListenerImpl *>(listener->handle_);
+    if (listener_impl->ref_count.Get() > 0){
+        std::cerr <<
+            "[hmw][ERROR]: can't delete publisher listener because it's publisher still exist."
+            << std::endl;
+        return HMW_RETCODE_PRECONDITION_NOT_MET;
+    }
+
+    delete listener_impl;
+    hmw_publisher_listener_free(listener);
+    return HMW_RETCODE_OK;
+}
+
+hmw_publisher_t *
+hmw_domain_participant_create_publisher(
+    hmw_domain_participant_t * participant,
+    hmw_publisher_qos_t * qos,
+    hmw_publisher_listener_t * listener,
+    hmw_status_mask_t mask)
+{
+    hmw_ret_t ret = HMW_RETCODE_OK;
+    hmw_publisher_t * publisher = hmw_publisher_allocate();
+
+    PublisherQos f_qos;
+    ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(
+        qos, &f_qos);
+    if (HMW_RETCODE_OK != ret) {
+        return nullptr;
+    }
+
+    StatusMask f_mask;
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
+    if (HMW_RETCODE_OK != ret) {
+        return nullptr;
+    }
+
+    PublisherListenerImpl * f_listener =
+        listener ?
+        reinterpret_cast<PublisherListenerImpl *>(listener->handle_) :
+        nullptr;
+
+    auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl *>(participant->handle_))->
+        fastddsDomainParticipant();
+    auto f_pub = f_participant->create_publisher(f_qos, f_listener, f_mask);
+    if (f_pub) {
+        publisher->handle_ = new HmwPublisherImpl(f_pub, f_listener);
+    }
+
+    return publisher;
+}
+
+hmw_ret_t
+hmw_domain_participant_delete_publisher(
+    hmw_domain_participant_t * participant,
+    hmw_publisher_t * pub)
+{
+    auto f_participant = reinterpret_cast<HmwDomainParticipantImpl *>(participant->handle_)->
+        fastddsDomainParticipant();
+    auto pub_impl = reinterpret_cast<HmwPublisherImpl *>(pub->handle_);
+    auto f_pub = pub_impl->fastddsPublisher();
+    ReturnCode_t fret = f_participant->delete_publisher(f_pub);
+    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+    if (HMW_RETCODE_OK != hret)
+        return hret;
+
+    delete pub_impl;
+    hmw_publisher_free(pub);
+    return HMW_RETCODE_OK;  
+}
+
+// DATAWRITER
+hmw_datawriter_listener_t *
+hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t * callbacks)
+{
+    hmw_datawriter_listener_t * listener = hmw_datawriter_listener_allocate();
+    listener->handle_ = new DataWriterListenerImpl(*callbacks);
+    return listener;
+}
+
+hmw_ret_t
+hmw_delete_datawriter_listener(hmw_datawriter_listener_t * listener)
+{
+    DataWriterListenerImpl * listener_impl =
+        reinterpret_cast<DataWriterListenerImpl *>(listener->handle_);
+    if (listener_impl->ref_count.Get() > 0) {
+        std::cerr <<
+            "[hmw][ERROR]: can't delete datawriter listener because it's entity still exist."
+            << std::endl;
+        return HMW_RETCODE_PRECONDITION_NOT_MET;
+    }
+
+    delete listener_impl;
+    hmw_datawriter_listener_free(listener);
+    return HMW_RETCODE_OK;
+}
+
+hmw_datawriter_t *
+hmw_publisher_create_datawriter(
+    hmw_publisher_t * pub,
+    hmw_topic_t * topic, 
+    hmw_datawriter_qos_t * qos,
+    hmw_datawriter_listener_t * listener,
+    hmw_status_mask_t mask)
+{
+    hmw_ret_t ret = HMW_RETCODE_OK;
+    hmw_datawriter_t * datawriter = hmw_datawriter_allocate();
+
+    DataWriterQos f_qos;
+    ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(
+        qos, &f_qos);
+    if (HMW_RETCODE_OK != ret) {
+        return nullptr;
+    }
+    
+    StatusMask f_mask;
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
+    if (HMW_RETCODE_OK != ret) {
+        return nullptr;
+    }
+
+    DataWriterListenerImpl* f_listener =
+        listener ?
+        reinterpret_cast<DataWriterListenerImpl *>(listener->handle_) :
+        nullptr;
+
+    auto f_topic = reinterpret_cast<HmwTopicImpl *>(topic->handle_)->fastddsTopic();
+    auto f_pub = reinterpret_cast<HmwPublisherImpl *>(pub->handle_)->fastddsPublisher();
+    auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
+    if (f_writer) {
+        datawriter->handle_ = new HmwDataWriterImpl(f_writer, f_listener);
+    }  
+    
+    return datawriter;
+}
+
+hmw_ret_t
+hmw_publisher_delete_datawriter(
+    hmw_publisher_t * pub,
+    hmw_datawriter_t * writer)
+{
+    auto writer_impl = reinterpret_cast<HmwDataWriterImpl *>(writer->handle_);
+    auto f_writer = writer_impl->fastddsDataWriter();
+    auto f_pub = reinterpret_cast<HmwPublisherImpl *>(pub->handle_)->fastddsPublisher();
+    
+    ReturnCode_t fret = f_pub->delete_datawriter(f_writer);
+    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+    if (HMW_RETCODE_OK != hret)
+        return hret;
+
+    delete writer_impl;
+    hmw_datawriter_free(writer);
+    return HMW_RETCODE_OK; 
+}
+
+hmw_ret_t
+hmw_datawriter_write(
+    hmw_datawriter_t * writer,
+    Data data,
+    hmw_instance_handle_t handle = HMW_HANDLE_NIL)
+{
+    InstanceHandle_t f_handle;
+    hmw_ret_t hret = InstanceHandleConverter::GetInstance()->
+        ConvertInstanceHandleFromHmwToFastdds(&handle, &f_handle);
+        if (HMW_RETCODE_OK != hret)
+        return hret;
+
+    void * f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
+    auto f_writer = reinterpret_cast<HmwDataWriterImpl *>(writer->handle_)->fastddsDataWriter();
+    ReturnCode_t fret = f_writer->write(f_data);
+    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+}

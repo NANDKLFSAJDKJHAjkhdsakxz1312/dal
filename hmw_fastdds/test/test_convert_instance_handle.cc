@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-#include "hmw_fastdds/InstanceHandleConverter.hpp"
+#include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
 
 TEST(test_convert_instance_handle_from_fastdds_to_hmw, instance_handle_convert_default) {
     hmw_instance_handle_t h_ins;
