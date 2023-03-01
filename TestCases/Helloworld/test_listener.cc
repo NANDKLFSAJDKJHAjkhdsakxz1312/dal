@@ -10,51 +10,61 @@
 #include "hmw_fastdds/HelloWorld.h"
 #include "hmw_fastdds/HelloWorldPubSubTypes.h"
 
-void on_data_available_callbk(hmw_datareader_t * reader) {
+void on_data_available_callbk(hmw_datareader_t* reader)
+{
     HelloWorld msg;
     hmw_sample_info_t info;
 
-    if (hmw_datareader_take_next_sample(reader, &msg, &info) == HMW_RETCODE_OK) {
+    if (hmw_datareader_take_next_sample(reader, &msg, &info) ==
+        HMW_RETCODE_OK) {
         std::cout << "[lisener]: recv msg, index: " << msg.index() << std::endl;
-    } else {
+    }
+    else {
         std::cout << "[lisener]: take msg failed" << std::endl;
     }
 }
 
-int main(int argc, char * argv[]) {
+int main(int argc, char* argv[])
+{
     // create participant
-    hmw_domain_participant_t * part = hmw_create_domain_participant(
+    hmw_domain_participant_t* part = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
-    
+
     // create subscriber
-    hmw_subscriber_t * sub = hmw_domain_participant_create_subscriber(
+    hmw_subscriber_t* sub = hmw_domain_participant_create_subscriber(
         part, HMW_SUBSCRIBER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
-    
+
     // register type
-    hmw_type_support_t * ts = hmw_create_type_support((void *)new HelloWorldPubSubType());
-    hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)new HelloWorldPubSubType());
+    hmw_type_support_register_type(
+        ts, part, hmw_type_support_get_type_name(ts));
 
     // create topic
-    hmw_topic_t * topic = hmw_domain_participant_create_topic(
-        part, "HelloWorldTopic", "HelloWorld", HMW_TOPIC_QOS_DEFAULT, nullptr, 0);
-    
+    hmw_topic_t* topic =
+        hmw_domain_participant_create_topic(part,
+                                            "HelloWorldTopic",
+                                            "HelloWorld",
+                                            HMW_TOPIC_QOS_DEFAULT,
+                                            nullptr,
+                                            0);
+
     // create data reader
     hmw_datareader_listener_callbacks_t reader_callbacks;
     reader_callbacks.on_data_available = &on_data_available_callbk;
-    hmw_datareader_listener_t * reader_listener = hmw_create_datareader_listener(&reader_callbacks);
-	hmw_datareader_t * reader = hmw_subscriber_create_datareader(
-      	sub,
-      	topic,
-      	HMW_DATAREADER_QOS_DEFAULT,
-      	reader_listener,
-      	HMW_ANY_STATUS
-    );
+    hmw_datareader_listener_t* reader_listener =
+        hmw_create_datareader_listener(&reader_callbacks);
+    hmw_datareader_t* reader =
+        hmw_subscriber_create_datareader(sub,
+                                         topic,
+                                         HMW_DATAREADER_QOS_DEFAULT,
+                                         reader_listener,
+                                         HMW_ANY_STATUS);
 
-    while (true)
-    {
+    while (true) {
         sleep(1);
     }
-    
+
     hmw_subscriber_delete_datareader(sub, reader);
     hmw_delete_datareader_listener(reader_listener);
     hmw_domain_participant_delete_topic(part, topic);

@@ -1,74 +1,82 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
- This computer software is protected by copyright law and international treaties.
- Use, reproduction, or distribution of this software is subject to the license agreement between you and Black Sesame Technologies.  
- Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
+ Platform] This computer software is protected by copyright law and
+ international treaties. Use, reproduction, or distribution of this software is
+ subject to the license agreement between you and Black Sesame Technologies.
+ Unauthorized reproduction or distribution of this program, or any portion of
+ it, may result in severe civil and criminal penalties and will be prosecuted to
+ the maximum extent possible under the law.
 */
 
 #include "hmw_fastdds/listener_impl/PublisherListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDataWriterImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
 
-PublisherListenerImpl::PublisherListenerImpl(hmw_publisher_listener_callbacks_t callbacks):
-    callbacks_(callbacks) {}
+PublisherListenerImpl::PublisherListenerImpl(
+    hmw_publisher_listener_callbacks_t callbacks)
+    : callbacks_(callbacks)
+{
+}
 
 PublisherListenerImpl::~PublisherListenerImpl() {}
 
 void PublisherListenerImpl::on_offered_deadline_missed(
-    DataWriter* writer,
-    const OfferedDeadlineMissedStatus& status)
+    DataWriter* writer, const OfferedDeadlineMissedStatus& status)
 {
-    if (callbacks_.on_offered_deadline_missed == nullptr) 
+    if (callbacks_.on_offered_deadline_missed == nullptr)
         return;
 
     hmw_datawriter_t hmw_writer;
     hmw_offered_deadline_missed_status_t hmw_status;
-    HmwDataWriterImpl * writer_impl = new HmwDataWriterImpl(writer, nullptr);
+    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(writer, nullptr);
     if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed."
+                    << LOG_ENDL;
         return;
     }
     hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertOfferedDeadlineMissedStatusFromFastddsToHmw(
-        &status, &hmw_status);
+    StatusConverter::GetInstance()
+        ->ConvertOfferedDeadlineMissedStatusFromFastddsToHmw(&status,
+                                                             &hmw_status);
     (callbacks_.on_offered_deadline_missed)(&hmw_writer, &hmw_status);
     delete writer_impl;
 }
 
 void PublisherListenerImpl::on_offered_incompatible_qos(
-    DataWriter* writer,
-    const OfferedIncompatibleQosStatus& status)
+    DataWriter* writer, const OfferedIncompatibleQosStatus& status)
 {
-    if (callbacks_.on_offered_incompatible_qos == nullptr) 
+    if (callbacks_.on_offered_incompatible_qos == nullptr)
         return;
     hmw_datawriter_t hmw_writer;
     hmw_offered_incompatible_qos_status_t hmw_status;
-    HmwDataWriterImpl * writer_impl = new HmwDataWriterImpl(writer, nullptr);
+    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(writer, nullptr);
     if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed."
+                    << LOG_ENDL;
         return;
     }
     hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertOfferedIncompatibleQosStatusFromFastddsToHmw(
-        &status, &hmw_status);
+    StatusConverter::GetInstance()
+        ->ConvertOfferedIncompatibleQosStatusFromFastddsToHmw(&status,
+                                                              &hmw_status);
     (callbacks_.on_offered_incompatible_qos)(&hmw_writer, &hmw_status);
     delete writer_impl;
 }
 
 void PublisherListenerImpl::on_liveliness_lost(
-    DataWriter* writer,
-    const LivelinessLostStatus& status)
+    DataWriter* writer, const LivelinessLostStatus& status)
 {
-    if (callbacks_.on_liveliness_lost == nullptr) 
+    if (callbacks_.on_liveliness_lost == nullptr)
         return;
 
     hmw_datawriter_t hmw_writer;
     hmw_liveliness_lost_status_t hmw_status;
-    HmwDataWriterImpl * writer_impl = new HmwDataWriterImpl(writer, nullptr);
+    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(writer, nullptr);
     if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed."
+                    << LOG_ENDL;
         return;
     }
     hmw_writer.handle_ = writer_impl;
@@ -79,22 +87,22 @@ void PublisherListenerImpl::on_liveliness_lost(
 }
 
 void PublisherListenerImpl::on_publication_matched(
-    DataWriter* writer,
-    const PublicationMatchedStatus& info)
+    DataWriter* writer, const PublicationMatchedStatus& info)
 {
-    if (callbacks_.on_publication_matched == nullptr) 
+    if (callbacks_.on_publication_matched == nullptr)
         return;
 
     hmw_datawriter_t hmw_writer;
     hmw_publication_matched_status_t hmw_status;
-    HmwDataWriterImpl * writer_impl = new HmwDataWriterImpl(writer, nullptr);
+    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(writer, nullptr);
     if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed."
+                    << LOG_ENDL;
         return;
     }
     hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertPublicationMatchedStatusFromFastddsToHmw(
-        &info, &hmw_status);
+    StatusConverter::GetInstance()
+        ->ConvertPublicationMatchedStatusFromFastddsToHmw(&info, &hmw_status);
     (callbacks_.on_publication_matched)(&hmw_writer, &hmw_status);
     delete writer_impl;
 }

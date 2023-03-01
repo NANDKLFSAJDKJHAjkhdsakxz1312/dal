@@ -10,38 +10,40 @@
 #include "hmw_fastdds/HelloWorld.h"
 #include "hmw_fastdds/HelloWorldPubSubTypes.h"
 
-int main(int argc, char * argv[]) {
+int main(int argc, char* argv[])
+{
     // create participant
-    hmw_domain_participant_t * part = hmw_create_domain_participant(
+    hmw_domain_participant_t* part = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
-    
+
     // create publisher
-    hmw_publisher_t * pub = hmw_domain_participant_create_publisher(
+    hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
         part, HMW_PUBLISHER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
-    
+
     // register type
-    hmw_type_support_t * ts = hmw_create_type_support((void *)new HelloWorldPubSubType());
-    hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)new HelloWorldPubSubType());
+    hmw_type_support_register_type(
+        ts, part, hmw_type_support_get_type_name(ts));
 
     // create topic
-    hmw_topic_t * topic = hmw_domain_participant_create_topic(
-        part, "HelloWorldTopic", "HelloWorld", HMW_TOPIC_QOS_DEFAULT, nullptr, 0);
-    
+    hmw_topic_t* topic =
+        hmw_domain_participant_create_topic(part,
+                                            "HelloWorldTopic",
+                                            "HelloWorld",
+                                            HMW_TOPIC_QOS_DEFAULT,
+                                            nullptr,
+                                            0);
+
     // create data writer
-    hmw_datawriter_t * writer = hmw_publisher_create_datawriter(
-      	pub,
-      	topic,
-      	HMW_DATAWRITER_QOS_DEFAULT,
-      	NULL,
-      	HMW_ANY_STATUS
-    );
-    
+    hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
+        pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+
     int seq = 0;
     HelloWorld msg;
-    while (true)
-    {
+    while (true) {
         msg.index(seq++);
-        hmw_datawriter_write(writer, &msg, {0,0,0,0});
+        hmw_datawriter_write(writer, &msg, {0, 0, 0, 0});
         std::cout << "[talker]: send msg, index: " << msg.index() << std::endl;
         sleep(1);
     }

@@ -1,10 +1,13 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
- This computer software is protected by copyright law and international treaties.
- Use, reproduction, or distribution of this software is subject to the license agreement between you and Black Sesame Technologies.  
- Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
+ Platform] This computer software is protected by copyright law and
+ international treaties. Use, reproduction, or distribution of this software is
+ subject to the license agreement between you and Black Sesame Technologies.
+ Unauthorized reproduction or distribution of this program, or any portion of
+ it, may result in severe civil and criminal penalties and will be prosecuted to
+ the maximum extent possible under the law.
 */
 
 #ifndef _QOS_CONVERTER_HPP_
@@ -21,45 +24,33 @@ using namespace eprosima::fastdds::dds;
 
 class QosConverter
 {
-
 protected:
     QosConverter();
-    static QosConverter * singleton_;
+    static QosConverter* singleton_;
 
 public:
     QosConverter(QosConverter& other) = delete;
-    void operator=(const QosConverter &) = delete;
-    static QosConverter * GetInstance();
+    void operator=(const QosConverter&) = delete;
+    static QosConverter* GetInstance();
 
-    hmw_ret_t 
-    ConvertParticipantQosFromHmwToFastdds(
-        hmw_domain_participant_qos_t * hqos,
-        DomainParticipantQos * fqos);
+    hmw_ret_t
+    ConvertParticipantQosFromHmwToFastdds(hmw_domain_participant_qos_t* hqos,
+                                          DomainParticipantQos* fqos);
 
-    hmw_ret_t 
-    ConvertPublisherQosFromHmwToFastdds(
-        hmw_publisher_qos_t * hqos,
-        PublisherQos * fqos);
-    
-    hmw_ret_t 
-    ConvertSubscriberQosFromHmwToFastdds(
-        hmw_subscriber_qos_t * hqos,
-        SubscriberQos * fqos);
+    hmw_ret_t ConvertPublisherQosFromHmwToFastdds(hmw_publisher_qos_t* hqos,
+                                                  PublisherQos* fqos);
 
-    hmw_ret_t 
-    ConvertTopicQosFromHmwToFastdds(
-        hmw_topic_qos_t * hqos,
-        TopicQos * fqos);
-    
-    hmw_ret_t 
-    ConvertDataWriterQosFromHmwToFastdds(
-        hmw_datawriter_qos_t * hqos,
-        DataWriterQos * fqos);
-    
-    hmw_ret_t 
-    ConvertDataReaderQosFromHmwToFastdds(
-        hmw_datareader_qos_t * hqos,
-        DataReaderQos * fqos);
+    hmw_ret_t ConvertSubscriberQosFromHmwToFastdds(hmw_subscriber_qos_t* hqos,
+                                                   SubscriberQos* fqos);
+
+    hmw_ret_t ConvertTopicQosFromHmwToFastdds(hmw_topic_qos_t* hqos,
+                                              TopicQos* fqos);
+
+    hmw_ret_t ConvertDataWriterQosFromHmwToFastdds(hmw_datawriter_qos_t* hqos,
+                                                   DataWriterQos* fqos);
+
+    hmw_ret_t ConvertDataReaderQosFromHmwToFastdds(hmw_datareader_qos_t* hqos,
+                                                   DataReaderQos* fqos);
 };
 
 #endif  // _QOS_CONVERTER_HPP_

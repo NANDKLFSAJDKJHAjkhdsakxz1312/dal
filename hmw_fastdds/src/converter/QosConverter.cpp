@@ -1,19 +1,22 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
- This computer software is protected by copyright law and international treaties.
- Use, reproduction, or distribution of this software is subject to the license agreement between you and Black Sesame Technologies.  
- Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
+ Platform] This computer software is protected by copyright law and
+ international treaties. Use, reproduction, or distribution of this software is
+ subject to the license agreement between you and Black Sesame Technologies.
+ Unauthorized reproduction or distribution of this program, or any portion of
+ it, may result in severe civil and criminal penalties and will be prosecuted to
+ the maximum extent possible under the law.
 */
 
 #include "hmw_fastdds/converter/QosConverter.hpp"
 
-QosConverter * QosConverter::singleton_ = nullptr;
+QosConverter* QosConverter::singleton_ = nullptr;
 
 QosConverter::QosConverter() {}
 
-QosConverter * QosConverter::GetInstance()
+QosConverter* QosConverter::GetInstance()
 {
     if (singleton_ == nullptr) {
         singleton_ = new QosConverter();
@@ -21,10 +24,8 @@ QosConverter * QosConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t 
-QosConverter::ConvertParticipantQosFromHmwToFastdds(
-    hmw_domain_participant_qos_t * hqos,
-    DomainParticipantQos * fqos)
+hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(
+    hmw_domain_participant_qos_t* hqos, DomainParticipantQos* fqos)
 {
     if (hqos == HMW_PARTICIPANT_QOS_DEFAULT) {
         (*fqos) = PARTICIPANT_QOS_DEFAULT;
@@ -46,10 +47,9 @@ QosConverter::ConvertParticipantQosFromHmwToFastdds(
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t 
-QosConverter::ConvertPublisherQosFromHmwToFastdds(
-    hmw_publisher_qos_t * hqos,
-    PublisherQos * fqos)
+hmw_ret_t
+QosConverter::ConvertPublisherQosFromHmwToFastdds(hmw_publisher_qos_t* hqos,
+                                                  PublisherQos* fqos)
 {
     if (hqos == HMW_PUBLISHER_QOS_DEFAULT) {
         (*fqos) = PUBLISHER_QOS_DEFAULT;
@@ -59,11 +59,14 @@ QosConverter::ConvertPublisherQosFromHmwToFastdds(
     switch (hqos->presentation.access_scope) {
         default:
         case HMW_INSTANCE_PRESENTATION_QOS:
-            fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS; break;
+            fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS;
+            break;
         case HMW_TOPIC_PRESENTATION_QOS:
-            fqos->presentation().access_scope = TOPIC_PRESENTATION_QOS; break;
+            fqos->presentation().access_scope = TOPIC_PRESENTATION_QOS;
+            break;
         case HMW_GROUP_PRESENTATION_QOS:
-            fqos->presentation().access_scope = GROUP_PRESENTATION_QOS; break;
+            fqos->presentation().access_scope = GROUP_PRESENTATION_QOS;
+            break;
     }
     fqos->presentation().coherent_access = hqos->presentation.coherent_access;
     fqos->presentation().ordered_access = hqos->presentation.ordered_access;
@@ -87,10 +90,9 @@ QosConverter::ConvertPublisherQosFromHmwToFastdds(
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t 
-QosConverter::ConvertSubscriberQosFromHmwToFastdds(
-    hmw_subscriber_qos_t * hqos,
-    SubscriberQos * fqos)
+hmw_ret_t
+QosConverter::ConvertSubscriberQosFromHmwToFastdds(hmw_subscriber_qos_t* hqos,
+                                                   SubscriberQos* fqos)
 {
     if (hqos == HMW_SUBSCRIBER_QOS_DEFAULT) {
         (*fqos) = SUBSCRIBER_QOS_DEFAULT;
@@ -100,11 +102,14 @@ QosConverter::ConvertSubscriberQosFromHmwToFastdds(
     switch (hqos->presentation.access_scope) {
         default:
         case HMW_INSTANCE_PRESENTATION_QOS:
-            fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS; break;
+            fqos->presentation().access_scope = INSTANCE_PRESENTATION_QOS;
+            break;
         case HMW_TOPIC_PRESENTATION_QOS:
-            fqos->presentation().access_scope = TOPIC_PRESENTATION_QOS; break;
+            fqos->presentation().access_scope = TOPIC_PRESENTATION_QOS;
+            break;
         case HMW_GROUP_PRESENTATION_QOS:
-            fqos->presentation().access_scope = GROUP_PRESENTATION_QOS; break;
+            fqos->presentation().access_scope = GROUP_PRESENTATION_QOS;
+            break;
     }
     fqos->presentation().coherent_access = hqos->presentation.coherent_access;
     fqos->presentation().ordered_access = hqos->presentation.ordered_access;
@@ -128,10 +133,8 @@ QosConverter::ConvertSubscriberQosFromHmwToFastdds(
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t 
-QosConverter::ConvertTopicQosFromHmwToFastdds(
-    hmw_topic_qos_t * hqos,
-    TopicQos * fqos)
+hmw_ret_t QosConverter::ConvertTopicQosFromHmwToFastdds(hmw_topic_qos_t* hqos,
+                                                        TopicQos* fqos)
 {
     if (hqos == HMW_TOPIC_QOS_DEFAULT) {
         (*fqos) = TOPIC_QOS_DEFAULT;
@@ -152,13 +155,17 @@ QosConverter::ConvertTopicQosFromHmwToFastdds(
     switch (hqos->durability.kind) {
         default:
         case HMW_VOLATILE_DURABILITY_QOS:
-            fqos->durability().kind = VOLATILE_DURABILITY_QOS; break;
+            fqos->durability().kind = VOLATILE_DURABILITY_QOS;
+            break;
         case HMW_TRANSIENT_LOCAL_DURABILITY_QOS:
-            fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS; break;
+            fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS;
+            break;
         case HMW_TRANSIENT_DURABILITY_QOS:
-            fqos->durability().kind = TRANSIENT_DURABILITY_QOS; break;
+            fqos->durability().kind = TRANSIENT_DURABILITY_QOS;
+            break;
         case HMW_PERSISTENT_DURABILITY_QOS:
-            fqos->durability().kind = PERSISTENT_DURABILITY_QOS; break;
+            fqos->durability().kind = PERSISTENT_DURABILITY_QOS;
+            break;
     }
 
     fqos->durability_service().service_cleanup_delay.seconds =
@@ -168,13 +175,18 @@ QosConverter::ConvertTopicQosFromHmwToFastdds(
     switch (hqos->durability_service.history_kind) {
         default:
         case HMW_KEEP_LAST_HISTORY_QOS:
-            fqos->durability_service().history_kind = KEEP_LAST_HISTORY_QOS; break;
+            fqos->durability_service().history_kind = KEEP_LAST_HISTORY_QOS;
+            break;
         case HMW_KEEP_ALL_HISTORY_QOS:
-            fqos->durability_service().history_kind = KEEP_ALL_HISTORY_QOS; break;
+            fqos->durability_service().history_kind = KEEP_ALL_HISTORY_QOS;
+            break;
     }
-    fqos->durability_service().history_depth = hqos->durability_service.history_depth;
-    fqos->durability_service().max_samples = hqos->durability_service.max_samples;
-    fqos->durability_service().max_instances = hqos->durability_service.max_instances;
+    fqos->durability_service().history_depth =
+        hqos->durability_service.history_depth;
+    fqos->durability_service().max_samples =
+        hqos->durability_service.max_samples;
+    fqos->durability_service().max_instances =
+        hqos->durability_service.max_instances;
     fqos->durability_service().max_samples_per_instance =
         hqos->durability_service.max_samples_per_instance;
 
@@ -182,44 +194,60 @@ QosConverter::ConvertTopicQosFromHmwToFastdds(
     fqos->deadline().period.nanosec = hqos->deadline.period.nanosec;
 
     fqos->latency_budget().duration.seconds = hqos->latency_budget.duration.sec;
-    fqos->latency_budget().duration.nanosec = hqos->latency_budget.duration.nanosec;
+    fqos->latency_budget().duration.nanosec =
+        hqos->latency_budget.duration.nanosec;
 
     switch (hqos->liveliness.kind) {
         default:
         case HMW_AUTOMATIC_LIVELINESS_QOS:
-            fqos->liveliness().kind = AUTOMATIC_LIVELINESS_QOS; break;
+            fqos->liveliness().kind = AUTOMATIC_LIVELINESS_QOS;
+            break;
         case HMW_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS:
-            fqos->liveliness().kind = MANUAL_BY_PARTICIPANT_LIVELINESS_QOS; break;
+            fqos->liveliness().kind = MANUAL_BY_PARTICIPANT_LIVELINESS_QOS;
+            break;
         case HMW_MANUAL_BY_TOPIC_LIVELINESS_QOS:
-            fqos->liveliness().kind = MANUAL_BY_TOPIC_LIVELINESS_QOS; break;
+            fqos->liveliness().kind = MANUAL_BY_TOPIC_LIVELINESS_QOS;
+            break;
     }
-    fqos->liveliness().lease_duration.seconds = hqos->liveliness.lease_duration.sec;
-    fqos->liveliness().lease_duration.nanosec = hqos->liveliness.lease_duration.nanosec;
-    
+    fqos->liveliness().lease_duration.seconds =
+        hqos->liveliness.lease_duration.sec;
+    fqos->liveliness().lease_duration.nanosec =
+        hqos->liveliness.lease_duration.nanosec;
+
     switch (hqos->reliability.kind) {
         default:
         case HMW_BEST_EFFORT_RELIABILITY_QOS:
-            fqos->reliability().kind = BEST_EFFORT_RELIABILITY_QOS; break;
+            fqos->reliability().kind = BEST_EFFORT_RELIABILITY_QOS;
+            break;
         case HMW_RELIABLE_RELIABILITY_QOS:
-            fqos->reliability().kind = RELIABLE_RELIABILITY_QOS; break;
+            fqos->reliability().kind = RELIABLE_RELIABILITY_QOS;
+            break;
     }
-    fqos->reliability().max_blocking_time.seconds = hqos->reliability.max_blocking_time.sec;
-    fqos->reliability().max_blocking_time.nanosec = hqos->reliability.max_blocking_time.nanosec;
+    fqos->reliability().max_blocking_time.seconds =
+        hqos->reliability.max_blocking_time.sec;
+    fqos->reliability().max_blocking_time.nanosec =
+        hqos->reliability.max_blocking_time.nanosec;
 
     switch (hqos->destination_order.kind) {
         default:
         case HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
-            fqos->destination_order().kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS; break;
+            fqos->destination_order().kind =
+                BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
+            break;
         case HMW_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS:
-            fqos->destination_order().kind = BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS; break;
+            fqos->destination_order().kind =
+                BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
+            break;
     }
-    
+
     switch (hqos->history.kind) {
         default:
         case HMW_KEEP_LAST_HISTORY_QOS:
-            fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
         case HMW_KEEP_ALL_HISTORY_QOS:
-            fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
     }
     fqos->history().depth = hqos->history.depth;
 
@@ -235,17 +263,20 @@ QosConverter::ConvertTopicQosFromHmwToFastdds(
 
     switch (hqos->ownership.kind) {
         default:
-        case HMW_SHARED_OWNERSHIP_QOS: fqos->ownership().kind = SHARED_OWNERSHIP_QOS; break;
-        case HMW_EXCLUSIVE_OWNERSHIP_QOS: fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS; break;
+        case HMW_SHARED_OWNERSHIP_QOS:
+            fqos->ownership().kind = SHARED_OWNERSHIP_QOS;
+            break;
+        case HMW_EXCLUSIVE_OWNERSHIP_QOS:
+            fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS;
+            break;
     }
 
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t 
-QosConverter::ConvertDataWriterQosFromHmwToFastdds(
-    hmw_datawriter_qos_t * hqos,
-    DataWriterQos * fqos)
+hmw_ret_t
+QosConverter::ConvertDataWriterQosFromHmwToFastdds(hmw_datawriter_qos_t* hqos,
+                                                   DataWriterQos* fqos)
 {
     if (hqos == HMW_DATAWRITER_QOS_DEFAULT) {
         (*fqos) = DATAWRITER_QOS_DEFAULT;
@@ -255,13 +286,17 @@ QosConverter::ConvertDataWriterQosFromHmwToFastdds(
     switch (hqos->durability.kind) {
         default:
         case HMW_VOLATILE_DURABILITY_QOS:
-            fqos->durability().kind = VOLATILE_DURABILITY_QOS; break;
+            fqos->durability().kind = VOLATILE_DURABILITY_QOS;
+            break;
         case HMW_TRANSIENT_LOCAL_DURABILITY_QOS:
-            fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS; break;
+            fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS;
+            break;
         case HMW_TRANSIENT_DURABILITY_QOS:
-            fqos->durability().kind = TRANSIENT_DURABILITY_QOS; break;
+            fqos->durability().kind = TRANSIENT_DURABILITY_QOS;
+            break;
         case HMW_PERSISTENT_DURABILITY_QOS:
-            fqos->durability().kind = PERSISTENT_DURABILITY_QOS; break;
+            fqos->durability().kind = PERSISTENT_DURABILITY_QOS;
+            break;
     }
 
     fqos->durability_service().service_cleanup_delay.seconds =
@@ -271,13 +306,18 @@ QosConverter::ConvertDataWriterQosFromHmwToFastdds(
     switch (hqos->durability_service.history_kind) {
         default:
         case HMW_KEEP_LAST_HISTORY_QOS:
-            fqos->durability_service().history_kind = KEEP_LAST_HISTORY_QOS; break;
+            fqos->durability_service().history_kind = KEEP_LAST_HISTORY_QOS;
+            break;
         case HMW_KEEP_ALL_HISTORY_QOS:
-            fqos->durability_service().history_kind = KEEP_ALL_HISTORY_QOS; break;
+            fqos->durability_service().history_kind = KEEP_ALL_HISTORY_QOS;
+            break;
     }
-    fqos->durability_service().history_depth = hqos->durability_service.history_depth;
-    fqos->durability_service().max_samples = hqos->durability_service.max_samples;
-    fqos->durability_service().max_instances = hqos->durability_service.max_instances;
+    fqos->durability_service().history_depth =
+        hqos->durability_service.history_depth;
+    fqos->durability_service().max_samples =
+        hqos->durability_service.max_samples;
+    fqos->durability_service().max_instances =
+        hqos->durability_service.max_instances;
     fqos->durability_service().max_samples_per_instance =
         hqos->durability_service.max_samples_per_instance;
 
@@ -285,44 +325,60 @@ QosConverter::ConvertDataWriterQosFromHmwToFastdds(
     fqos->deadline().period.nanosec = hqos->deadline.period.nanosec;
 
     fqos->latency_budget().duration.seconds = hqos->latency_budget.duration.sec;
-    fqos->latency_budget().duration.nanosec = hqos->latency_budget.duration.nanosec;
+    fqos->latency_budget().duration.nanosec =
+        hqos->latency_budget.duration.nanosec;
 
     switch (hqos->liveliness.kind) {
         default:
         case HMW_AUTOMATIC_LIVELINESS_QOS:
-            fqos->liveliness().kind = AUTOMATIC_LIVELINESS_QOS; break;
+            fqos->liveliness().kind = AUTOMATIC_LIVELINESS_QOS;
+            break;
         case HMW_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS:
-            fqos->liveliness().kind = MANUAL_BY_PARTICIPANT_LIVELINESS_QOS; break;
+            fqos->liveliness().kind = MANUAL_BY_PARTICIPANT_LIVELINESS_QOS;
+            break;
         case HMW_MANUAL_BY_TOPIC_LIVELINESS_QOS:
-            fqos->liveliness().kind = MANUAL_BY_TOPIC_LIVELINESS_QOS; break;
+            fqos->liveliness().kind = MANUAL_BY_TOPIC_LIVELINESS_QOS;
+            break;
     }
-    fqos->liveliness().lease_duration.seconds = hqos->liveliness.lease_duration.sec;
-    fqos->liveliness().lease_duration.nanosec = hqos->liveliness.lease_duration.nanosec;
-    
+    fqos->liveliness().lease_duration.seconds =
+        hqos->liveliness.lease_duration.sec;
+    fqos->liveliness().lease_duration.nanosec =
+        hqos->liveliness.lease_duration.nanosec;
+
     switch (hqos->reliability.kind) {
         default:
         case HMW_BEST_EFFORT_RELIABILITY_QOS:
-            fqos->reliability().kind = BEST_EFFORT_RELIABILITY_QOS; break;
+            fqos->reliability().kind = BEST_EFFORT_RELIABILITY_QOS;
+            break;
         case HMW_RELIABLE_RELIABILITY_QOS:
-            fqos->reliability().kind = RELIABLE_RELIABILITY_QOS; break;
+            fqos->reliability().kind = RELIABLE_RELIABILITY_QOS;
+            break;
     }
-    fqos->reliability().max_blocking_time.seconds = hqos->reliability.max_blocking_time.sec;
-    fqos->reliability().max_blocking_time.nanosec = hqos->reliability.max_blocking_time.nanosec;
+    fqos->reliability().max_blocking_time.seconds =
+        hqos->reliability.max_blocking_time.sec;
+    fqos->reliability().max_blocking_time.nanosec =
+        hqos->reliability.max_blocking_time.nanosec;
 
     switch (hqos->destination_order.kind) {
         default:
         case HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
-            fqos->destination_order().kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS; break;
+            fqos->destination_order().kind =
+                BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
+            break;
         case HMW_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS:
-            fqos->destination_order().kind = BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS; break;
+            fqos->destination_order().kind =
+                BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
+            break;
     }
-    
+
     switch (hqos->history.kind) {
         default:
         case HMW_KEEP_LAST_HISTORY_QOS:
-            fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
         case HMW_KEEP_ALL_HISTORY_QOS:
-            fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
     }
     fqos->history().depth = hqos->history.depth;
 
@@ -349,10 +405,14 @@ QosConverter::ConvertDataWriterQosFromHmwToFastdds(
 
     switch (hqos->ownership.kind) {
         default:
-        case HMW_SHARED_OWNERSHIP_QOS: fqos->ownership().kind = SHARED_OWNERSHIP_QOS; break;
-        case HMW_EXCLUSIVE_OWNERSHIP_QOS: fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS; break;
+        case HMW_SHARED_OWNERSHIP_QOS:
+            fqos->ownership().kind = SHARED_OWNERSHIP_QOS;
+            break;
+        case HMW_EXCLUSIVE_OWNERSHIP_QOS:
+            fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS;
+            break;
     }
-    
+
     fqos->ownership_strength().value = hqos->ownership_strength.value;
 
     fqos->writer_data_lifecycle().autodispose_unregistered_instances =
@@ -361,10 +421,9 @@ QosConverter::ConvertDataWriterQosFromHmwToFastdds(
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t 
-QosConverter::ConvertDataReaderQosFromHmwToFastdds(
-    hmw_datareader_qos_t * hqos,
-    DataReaderQos * fqos)
+hmw_ret_t
+QosConverter::ConvertDataReaderQosFromHmwToFastdds(hmw_datareader_qos_t* hqos,
+                                                   DataReaderQos* fqos)
 {
     if (hqos == HMW_DATAREADER_QOS_DEFAULT) {
         (*fqos) = DATAREADER_QOS_DEFAULT;
@@ -374,57 +433,77 @@ QosConverter::ConvertDataReaderQosFromHmwToFastdds(
     switch (hqos->durability.kind) {
         default:
         case HMW_VOLATILE_DURABILITY_QOS:
-            fqos->durability().kind = VOLATILE_DURABILITY_QOS; break;
+            fqos->durability().kind = VOLATILE_DURABILITY_QOS;
+            break;
         case HMW_TRANSIENT_LOCAL_DURABILITY_QOS:
-            fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS; break;
+            fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS;
+            break;
         case HMW_TRANSIENT_DURABILITY_QOS:
-            fqos->durability().kind = TRANSIENT_DURABILITY_QOS; break;
+            fqos->durability().kind = TRANSIENT_DURABILITY_QOS;
+            break;
         case HMW_PERSISTENT_DURABILITY_QOS:
-            fqos->durability().kind = PERSISTENT_DURABILITY_QOS; break;
+            fqos->durability().kind = PERSISTENT_DURABILITY_QOS;
+            break;
     }
 
     fqos->deadline().period.seconds = hqos->deadline.period.sec;
     fqos->deadline().period.nanosec = hqos->deadline.period.nanosec;
 
     fqos->latency_budget().duration.seconds = hqos->latency_budget.duration.sec;
-    fqos->latency_budget().duration.nanosec = hqos->latency_budget.duration.nanosec;
+    fqos->latency_budget().duration.nanosec =
+        hqos->latency_budget.duration.nanosec;
 
     switch (hqos->liveliness.kind) {
         default:
         case HMW_AUTOMATIC_LIVELINESS_QOS:
-            fqos->liveliness().kind = AUTOMATIC_LIVELINESS_QOS; break;
+            fqos->liveliness().kind = AUTOMATIC_LIVELINESS_QOS;
+            break;
         case HMW_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS:
-            fqos->liveliness().kind = MANUAL_BY_PARTICIPANT_LIVELINESS_QOS; break;
+            fqos->liveliness().kind = MANUAL_BY_PARTICIPANT_LIVELINESS_QOS;
+            break;
         case HMW_MANUAL_BY_TOPIC_LIVELINESS_QOS:
-            fqos->liveliness().kind = MANUAL_BY_TOPIC_LIVELINESS_QOS; break;
+            fqos->liveliness().kind = MANUAL_BY_TOPIC_LIVELINESS_QOS;
+            break;
     }
-    fqos->liveliness().lease_duration.seconds = hqos->liveliness.lease_duration.sec;
-    fqos->liveliness().lease_duration.nanosec = hqos->liveliness.lease_duration.nanosec;
-    
+    fqos->liveliness().lease_duration.seconds =
+        hqos->liveliness.lease_duration.sec;
+    fqos->liveliness().lease_duration.nanosec =
+        hqos->liveliness.lease_duration.nanosec;
+
     switch (hqos->reliability.kind) {
         default:
         case HMW_BEST_EFFORT_RELIABILITY_QOS:
-            fqos->reliability().kind = BEST_EFFORT_RELIABILITY_QOS; break;
+            fqos->reliability().kind = BEST_EFFORT_RELIABILITY_QOS;
+            break;
         case HMW_RELIABLE_RELIABILITY_QOS:
-            fqos->reliability().kind = RELIABLE_RELIABILITY_QOS; break;
+            fqos->reliability().kind = RELIABLE_RELIABILITY_QOS;
+            break;
     }
-    fqos->reliability().max_blocking_time.seconds = hqos->reliability.max_blocking_time.sec;
-    fqos->reliability().max_blocking_time.nanosec = hqos->reliability.max_blocking_time.nanosec;
+    fqos->reliability().max_blocking_time.seconds =
+        hqos->reliability.max_blocking_time.sec;
+    fqos->reliability().max_blocking_time.nanosec =
+        hqos->reliability.max_blocking_time.nanosec;
 
     switch (hqos->destination_order.kind) {
         default:
         case HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
-            fqos->destination_order().kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS; break;
+            fqos->destination_order().kind =
+                BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
+            break;
         case HMW_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS:
-            fqos->destination_order().kind = BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS; break;
+            fqos->destination_order().kind =
+                BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
+            break;
     }
-    
+
     switch (hqos->history.kind) {
         default:
         case HMW_KEEP_LAST_HISTORY_QOS:
-            fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
         case HMW_KEEP_ALL_HISTORY_QOS:
-            fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
     }
     fqos->history().depth = hqos->history.depth;
 
@@ -446,10 +525,14 @@ QosConverter::ConvertDataReaderQosFromHmwToFastdds(
 
     switch (hqos->ownership.kind) {
         default:
-        case HMW_SHARED_OWNERSHIP_QOS: fqos->ownership().kind = SHARED_OWNERSHIP_QOS; break;
-        case HMW_EXCLUSIVE_OWNERSHIP_QOS: fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS; break;
+        case HMW_SHARED_OWNERSHIP_QOS:
+            fqos->ownership().kind = SHARED_OWNERSHIP_QOS;
+            break;
+        case HMW_EXCLUSIVE_OWNERSHIP_QOS:
+            fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS;
+            break;
     }
-    
+
     fqos->time_based_filter().minimum_separation.seconds =
         hqos->time_based_filter.minimum_separation.sec;
     fqos->time_based_filter().minimum_separation.nanosec =

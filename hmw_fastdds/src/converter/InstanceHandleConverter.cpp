@@ -1,10 +1,13 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
- This computer software is protected by copyright law and international treaties.
- Use, reproduction, or distribution of this software is subject to the license agreement between you and Black Sesame Technologies.  
- Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
+ Platform] This computer software is protected by copyright law and
+ international treaties. Use, reproduction, or distribution of this software is
+ subject to the license agreement between you and Black Sesame Technologies.
+ Unauthorized reproduction or distribution of this program, or any portion of
+ it, may result in severe civil and criminal penalties and will be prosecuted to
+ the maximum extent possible under the law.
 */
 
 #include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
@@ -13,11 +16,11 @@ const uint32_t bit_24 = 24;
 const uint32_t bit_16 = 16;
 const uint32_t bit_8 = 8;
 
-InstanceHandleConverter * InstanceHandleConverter::singleton_ = nullptr;
+InstanceHandleConverter* InstanceHandleConverter::singleton_ = nullptr;
 
 InstanceHandleConverter::InstanceHandleConverter() {}
 
-InstanceHandleConverter * InstanceHandleConverter::GetInstance()
+InstanceHandleConverter* InstanceHandleConverter::GetInstance()
 {
     if (singleton_ == nullptr) {
         singleton_ = new InstanceHandleConverter();
@@ -25,9 +28,8 @@ InstanceHandleConverter * InstanceHandleConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t
-InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(
-    hmw_instance_handle_t * h_ins, InstanceHandle_t * f_ins)
+hmw_ret_t InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(
+    hmw_instance_handle_t* h_ins, InstanceHandle_t* f_ins)
 {
     if (f_ins == nullptr || h_ins == nullptr)
         return HMW_RETCODE_BAD_PARAMETER;
@@ -51,28 +53,27 @@ InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t
-InstanceHandleConverter::ConvertInstanceHandleFromFastddsToHmw(
-    InstanceHandle_t * f_ins, hmw_instance_handle_t * h_ins)
+hmw_ret_t InstanceHandleConverter::ConvertInstanceHandleFromFastddsToHmw(
+    InstanceHandle_t* f_ins, hmw_instance_handle_t* h_ins)
 {
     if (f_ins == nullptr || h_ins == nullptr)
         return HMW_RETCODE_BAD_PARAMETER;
     h_ins->segment_0_ = static_cast<uint32_t>((f_ins->value)[0]) |
-        static_cast<uint32_t>((f_ins->value)[1]) << bit_8 |
-        static_cast<uint32_t>((f_ins->value)[2]) << bit_16 |
-        static_cast<uint32_t>((f_ins->value)[3]) << bit_24;
+                        static_cast<uint32_t>((f_ins->value)[1]) << bit_8 |
+                        static_cast<uint32_t>((f_ins->value)[2]) << bit_16 |
+                        static_cast<uint32_t>((f_ins->value)[3]) << bit_24;
     h_ins->segment_1_ = static_cast<uint32_t>((f_ins->value)[4]) |
-        static_cast<uint32_t>((f_ins->value)[5]) << bit_8 |
-        static_cast<uint32_t>((f_ins->value)[6]) << bit_16 |
-        static_cast<uint32_t>((f_ins->value)[7]) << bit_24;
+                        static_cast<uint32_t>((f_ins->value)[5]) << bit_8 |
+                        static_cast<uint32_t>((f_ins->value)[6]) << bit_16 |
+                        static_cast<uint32_t>((f_ins->value)[7]) << bit_24;
     h_ins->segment_2_ = static_cast<uint32_t>((f_ins->value)[8]) |
-        static_cast<uint32_t>((f_ins->value)[9]) << bit_8 |
-        static_cast<uint32_t>((f_ins->value)[10]) << bit_16 |
-        static_cast<uint32_t>((f_ins->value)[11]) << bit_24;
+                        static_cast<uint32_t>((f_ins->value)[9]) << bit_8 |
+                        static_cast<uint32_t>((f_ins->value)[10]) << bit_16 |
+                        static_cast<uint32_t>((f_ins->value)[11]) << bit_24;
     h_ins->segment_3_ = static_cast<uint32_t>((f_ins->value)[12]) |
-        static_cast<uint32_t>((f_ins->value)[13]) << bit_8 |
-        static_cast<uint32_t>((f_ins->value)[14]) << bit_16 |
-        static_cast<uint32_t>((f_ins->value)[15]) << bit_24;
+                        static_cast<uint32_t>((f_ins->value)[13]) << bit_8 |
+                        static_cast<uint32_t>((f_ins->value)[14]) << bit_16 |
+                        static_cast<uint32_t>((f_ins->value)[15]) << bit_24;
 
     return HMW_RETCODE_OK;
 }
