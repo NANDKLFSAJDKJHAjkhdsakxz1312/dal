@@ -1,10 +1,13 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
- This computer software is protected by copyright law and international treaties.
- Use, reproduction, or distribution of this software is subject to the license agreement between you and Black Sesame Technologies.  
- Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
+ Platform] This computer software is protected by copyright law and
+ international treaties. Use, reproduction, or distribution of this software is
+ subject to the license agreement between you and Black Sesame Technologies.
+ Unauthorized reproduction or distribution of this program, or any portion of
+ it, may result in severe civil and criminal penalties and will be prosecuted to
+ the maximum extent possible under the law.
 */
 
 #ifndef _HMW_SAMPLE_INFO_H_
@@ -16,21 +19,23 @@
 #include "hmw/instance_handle.h"
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
-typedef enum hmw_sample_state_kind {
+typedef enum hmw_sample_state_kind
+{
     HMW_READ_SAMPLE_STATE = 0x0001 << 0,
     HMW_NOT_READ_SAMPLE_STATE = 0x0001 << 1
 } hmw_sample_state_kind_e;
 
-typedef enum hmw_view_state_kind {
+typedef enum hmw_view_state_kind
+{
     HMW_NEW_VIEW_STATE = 0x0001 << 0,
     HMW_NOT_NEW_VIEW_STATE = 0x0001 << 1
 } hmw_view_state_kind_e;
 
-typedef enum hmw_instance_state_kind {
+typedef enum hmw_instance_state_kind
+{
     HMW_ANY_INSTANCE_STATE = 0xffff,
     HMW_NOT_ALIVE_INSTANCE_STATE = 0x006,
     HMW_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE = 0x0001 << 2
@@ -50,7 +55,7 @@ typedef struct hmw_sample_info
     int32_t generation_rank;
     int32_t absolute_generation_rank;
     BOOLEAN valid_data;
-    
+
 } hmw_sample_info_t;
 
 typedef SEQUENCE(hmw_sample_info_t) hmw_sample_info_seq_t;
@@ -59,4 +64,4 @@ typedef SEQUENCE(hmw_sample_info_t) hmw_sample_info_seq_t;
 }
 #endif
 
-#endif // _HMW_SAMPLE_INFO_H_
+#endif  // _HMW_SAMPLE_INFO_H_

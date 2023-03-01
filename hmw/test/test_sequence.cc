@@ -1,10 +1,13 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
- This computer software is protected by copyright law and international treaties.
- Use, reproduction, or distribution of this software is subject to the license agreement between you and Black Sesame Technologies.  
- Unauthorized reproduction or distribution of this program, or any portion of it, may result in severe civil and criminal penalties and will be prosecuted to the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
+ Platform] This computer software is protected by copyright law and
+ international treaties. Use, reproduction, or distribution of this software is
+ subject to the license agreement between you and Black Sesame Technologies.
+ Unauthorized reproduction or distribution of this program, or any portion of
+ it, may result in severe civil and criminal penalties and will be prosecuted to
+ the maximum extent possible under the law.
 */
 
 #include <gtest/gtest.h>
@@ -12,7 +15,8 @@
 #include "hmw/sequence_base.h"
 #include "hmw/string_sequence.h"
 
-TEST(test_hmw_sequence_init, hmw_sequence) {
+TEST(test_hmw_sequence_init, hmw_sequence)
+{
     SEQUENCE(uint16_t) seq_int = {};
     INIT_SEQUENCE(uint16_t, &seq_int);
 
@@ -25,7 +29,8 @@ TEST(test_hmw_sequence_init, hmw_sequence) {
     DEEP_CLEAR_SEQUENCE(uint16_t, &seq_int);
 }
 
-TEST(test_hmw_sequence_init_with_cap, hmw_sequence) {
+TEST(test_hmw_sequence_init_with_cap, hmw_sequence)
+{
     SEQUENCE(uint16_t) seq_int = {};
     INIT_SEQUENCE_WITH_CAPACITY(uint16_t, &seq_int, 100);
 
@@ -33,7 +38,8 @@ TEST(test_hmw_sequence_init_with_cap, hmw_sequence) {
     DEEP_CLEAR_SEQUENCE(uint16_t, &seq_int);
 }
 
-TEST(test_hmw_sequence_deep_delete, hmw_sequence) {
+TEST(test_hmw_sequence_deep_delete, hmw_sequence)
+{
     SEQUENCE(uint16_t) seq_int;
     INIT_SEQUENCE(uint16_t, &seq_int);
 
@@ -42,7 +48,8 @@ TEST(test_hmw_sequence_deep_delete, hmw_sequence) {
     EXPECT_EQ(seq_int._handle, nullptr);
 }
 
-TEST(test_hmw_sequence_copy, hmw_sequence) {
+TEST(test_hmw_sequence_copy, hmw_sequence)
+{
     SEQUENCE(uint16_t) seq_int_src = {};
     INIT_SEQUENCE(uint16_t, &seq_int_src);
     int ret = -1;
@@ -51,18 +58,19 @@ TEST(test_hmw_sequence_copy, hmw_sequence) {
     ASSERT_EQ(ret, 0) << "PUSH_BACK_SEQUENCE falied";
     PUSH_BACK_SEQUENCE(uint16_t, &seq_int_src, 20);
     PUSH_BACK_SEQUENCE(uint16_t, &seq_int_src, 30);
-    
+
     ASSERT_EQ(seq_int_src._size, 3);
 
     SEQUENCE(uint16_t) seq_int_des = {};
-    
+
     INIT_SEQUENCE(uint16_t, &seq_int_des);
-    
+
     ret = COPY_SEQUENCE(uint16_t, &seq_int_des, &seq_int_src);
-    
+
     EXPECT_EQ(ret, 0) << "copy seq_inti  failed";
 
-    ASSERT_EQ(seq_int_des._size, 3) << "seq_int_src size: " << seq_int_src._size;
+    ASSERT_EQ(seq_int_des._size, 3)
+        << "seq_int_src size: " << seq_int_src._size;
     ASSERT_EQ(seq_int_des._capacity, HMW_DEFAULT_CAPACITY);
     EXPECT_STREQ(seq_int_des._type_name, "uint16_t");
     ASSERT_EQ(seq_int_des._element_size, sizeof(uint16_t));
@@ -72,7 +80,8 @@ TEST(test_hmw_sequence_copy, hmw_sequence) {
     DEEP_CLEAR_SEQUENCE(uint16_t, &seq_int_des);
 }
 
-TEST(test_hmw_sequence_clear, hmw_sequence) {
+TEST(test_hmw_sequence_clear, hmw_sequence)
+{
     SEQUENCE(uint16_t) seq_int = {};
     INIT_SEQUENCE(uint16_t, &seq_int);
     PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 10);
@@ -80,14 +89,13 @@ TEST(test_hmw_sequence_clear, hmw_sequence) {
     PUSH_BACK_SEQUENCE(uint16_t, &seq_int, 30);
 
     CLEAR_SEQUENCE(uint16_t, &seq_int);
-    
+
     ASSERT_EQ(seq_int._size, 0);
     DEEP_CLEAR_SEQUENCE(uint16_t, &seq_int);
-
 }
 
-
-TEST(test_hmw_sequence_push_pop, hmw_sequence) {
+TEST(test_hmw_sequence_push_pop, hmw_sequence)
+{
     SEQUENCE(uint16_t) seq_int = {};
     INIT_SEQUENCE(uint16_t, &seq_int);
     EXPECT_EQ(SIZE_SEQUENCE(uint16_t, &seq_int), 0);
@@ -110,7 +118,8 @@ TEST(test_hmw_sequence_push_pop, hmw_sequence) {
     DEEP_CLEAR_SEQUENCE(uint16_t, &seq_int);
 }
 
-TEST(test_hmw_sequence_get_set, hmw_sequence) {
+TEST(test_hmw_sequence_get_set, hmw_sequence)
+{
     SEQUENCE(uint16_t) seq_int = {};
     INIT_SEQUENCE(uint16_t, &seq_int);
     int ret = -1;
@@ -141,7 +150,8 @@ TEST(test_hmw_sequence_get_set, hmw_sequence) {
     DEEP_CLEAR_SEQUENCE(uint16_t, &seq_int);
 }
 
-TEST(test_hmw_string_seq_init, hmw_string_seq) {
+TEST(test_hmw_string_seq_init, hmw_string_seq)
+{
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
     ASSERT_NE(str_seq.strs, (string_t*)NULL);
@@ -149,15 +159,16 @@ TEST(test_hmw_string_seq_init, hmw_string_seq) {
     ASSERT_EQ(str_seq.length, 0);
 }
 
-TEST(test_hmw_string_seq_expansion, hmw_string_seq) {
+TEST(test_hmw_string_seq_expansion, hmw_string_seq)
+{
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
     ASSERT_EQ(string_seq_expansion(&str_seq, 20), 0);
     ASSERT_EQ(str_seq.capacity, 20);
 }
 
-
-TEST(test_hmw_string_seq_reset, hmw_string_seq) {
+TEST(test_hmw_string_seq_reset, hmw_string_seq)
+{
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
     ASSERT_EQ(string_seq_reset(&str_seq), 0);
@@ -167,31 +178,34 @@ TEST(test_hmw_string_seq_reset, hmw_string_seq) {
     ASSERT_EQ(str_seq.strs, (string_t*)NULL);
 }
 
-TEST(test_hmw_string_seq_push, hmw_string_seq) {
+TEST(test_hmw_string_seq_push, hmw_string_seq)
+{
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
     string_t str = DEFAULT_STRING;
     SET_STRING(&str, "test_string", 11);
     ASSERT_EQ(string_seq_push(&str_seq, &str), 0);
     ASSERT_EQ(str_seq.length, 1);
-        
+
     RESET_STRING(&str);
     string_seq_reset(&str_seq);
 }
 
-TEST(test_hmw_string_seq_size, hmw_string_seq) {
+TEST(test_hmw_string_seq_size, hmw_string_seq)
+{
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
     string_t str = DEFAULT_STRING;
     SET_STRING(&str, "test_string", 11);
     ASSERT_EQ(string_seq_push(&str_seq, &str), 0);
-    ASSERT_EQ(str_seq.length, string_seq_size(&str_seq));  
+    ASSERT_EQ(str_seq.length, string_seq_size(&str_seq));
 
     RESET_STRING(&str);
     string_seq_reset(&str_seq);
 }
 
-TEST(test_hmw_string_seq_clear, hmw_string_seq) {
+TEST(test_hmw_string_seq_clear, hmw_string_seq)
+{
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
     string_t str = DEFAULT_STRING;
@@ -202,15 +216,16 @@ TEST(test_hmw_string_seq_clear, hmw_string_seq) {
 
     ASSERT_EQ(string_seq_clear(&str_seq), 0);
     ASSERT_EQ(string_seq_size(&str_seq), 0);
-        
+
     RESET_STRING(&str);
     string_seq_reset(&str_seq);
 }
 
-TEST(test_hmw_string_seq_pop, hmw_string_seq) {
+TEST(test_hmw_string_seq_pop, hmw_string_seq)
+{
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
-    
+
     string_t str = DEFAULT_STRING;
     SET_STRING(&str, "test_string", 11);
 
@@ -220,33 +235,36 @@ TEST(test_hmw_string_seq_pop, hmw_string_seq) {
 
     ASSERT_EQ(string_seq_pop(&str_seq), 0);
     ASSERT_EQ(string_seq_size(&str_seq), 1);
-    
+
     RESET_STRING(&str);
     string_seq_reset(&str_seq);
 }
 
-TEST(test_hmw_string_seq_get, hmw_string_seq) {
+TEST(test_hmw_string_seq_get, hmw_string_seq)
+{
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
-    
+
     string_t str = DEFAULT_STRING;
     SET_STRING(&str, "test_string", 11);
-    
+
     ASSERT_EQ(string_seq_push(&str_seq, &str), 0);
 
     string_t str_tmp = {NULL, 0};
     ASSERT_EQ(string_seq_get(&str_seq, &str_tmp, 0), 0);
     ASSERT_EQ(str_tmp.length, str.length);
-    ASSERT_EQ(strcmp(str_tmp.str, str.str), 0) << "str_tmp: " << str_tmp.str << ", str: " << str.str;
+    ASSERT_EQ(strcmp(str_tmp.str, str.str), 0)
+        << "str_tmp: " << str_tmp.str << ", str: " << str.str;
 
     RESET_STRING(&str);
     string_seq_reset(&str_seq);
 }
 
-TEST(test_hmw_string_seq_set, hmw_string_seq) {
+TEST(test_hmw_string_seq_set, hmw_string_seq)
+{
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
-    
+
     string_t str1 = DEFAULT_STRING;
     SET_STRING(&str1, "test_string 1", 13);
 
