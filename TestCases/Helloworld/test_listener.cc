@@ -50,10 +50,10 @@ int main(int argc, char* argv[])
                                             0);
 
     // create data reader
-    hmw_datareader_listener_callbacks_t reader_callbacks;
+    hmw_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callbk;
     hmw_datareader_listener_t* reader_listener =
-        hmw_create_datareader_listener(&reader_callbacks);
+        hmw_create_datareader_listener(reader_callbacks);
     hmw_datareader_t* reader =
         hmw_subscriber_create_datareader(sub,
                                          topic,

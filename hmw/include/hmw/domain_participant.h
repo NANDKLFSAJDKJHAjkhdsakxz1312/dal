@@ -55,6 +55,7 @@ typedef struct hmw_domain_participant_s
     void* handle_;
 } hmw_domain_participant_t;
 
+// User must init callbacks' memory to 0 before using.
 typedef struct hmw_domain_participant_listener_callbacks_s
 {
     void (*on_inconsistent_topic)(hmw_topic_t*,
@@ -88,7 +89,7 @@ typedef struct hmw_domain_participant_listener_s
 } hmw_domain_participant_listener_t;
 
 hmw_domain_participant_listener_t* hmw_create_domain_participant_listener(
-    hmw_domain_participant_listener_callbacks_t* callbacks);
+    hmw_domain_participant_listener_callbacks_t callbacks);
 hmw_ret_t hmw_delete_domain_participant_listener(
     hmw_domain_participant_listener_t* listener);
 

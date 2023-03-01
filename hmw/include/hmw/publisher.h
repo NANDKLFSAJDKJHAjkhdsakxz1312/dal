@@ -32,6 +32,7 @@ typedef struct hmw_datawriter_s
     void* handle_;
 } hmw_datawriter_t;
 
+// User must init callbacks' memory to 0 before using.
 typedef struct hmw_publisher_listener_callbacks_s
 {
     void (*on_offered_deadline_missed)(hmw_datawriter_t*,
@@ -49,6 +50,7 @@ typedef struct hmw_publisher_listener_s
     void* handle_;
 } hmw_publisher_listener_t;
 
+// User must init callbacks' memory to 0 before using.
 typedef struct hmw_datawriter_listener_callbacks_s
 {
     void (*on_offered_deadline_missed)(hmw_datawriter_t*,
@@ -67,11 +69,11 @@ typedef struct hmw_datawriter_listener_s
 } hmw_datawriter_listener_t;
 
 hmw_publisher_listener_t*
-hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t* callbacks);
+hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t callbacks);
 hmw_ret_t hmw_delete_publisher_listener(hmw_publisher_listener_t* listener);
 
 hmw_datawriter_listener_t*
-hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t* callbacks);
+hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t callbacks);
 hmw_ret_t hmw_delete_datawriter_listener(hmw_datawriter_listener_t* listener);
 
 hmw_ret_t hmw_publisher_enable(hmw_publisher_t* pub);

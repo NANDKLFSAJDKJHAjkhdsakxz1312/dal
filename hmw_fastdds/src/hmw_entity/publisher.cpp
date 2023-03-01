@@ -32,10 +32,10 @@ const hmw_instance_handle_t HMW_HANDLE_NIL = {0, 0, 0, 0};
 
 // PUBLISHER
 hmw_publisher_listener_t*
-hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t* callbacks)
+hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t callbacks)
 {
     hmw_publisher_listener_t* listener = hmw_publisher_listener_allocate();
-    listener->handle_ = new PublisherListenerImpl(*callbacks);
+    listener->handle_ = new PublisherListenerImpl(callbacks);
     if (!listener->handle_)
         LOG_ERROR() << "PublisherListenerImpl memory allocation failed."
                     << LOG_ENDL;
@@ -115,9 +115,10 @@ hmw_domain_participant_delete_publisher(hmw_domain_participant_t* participant,
     ReturnCode_t fret = f_participant->delete_publisher(f_pub);
     hmw_ret_t hret =
         RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret)
+    if (HMW_RETCODE_OK != hret) {
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
-    return hret;
+        return hret;
+    }
 
     delete pub_impl;
     hmw_publisher_free(pub);
@@ -126,10 +127,10 @@ hmw_domain_participant_delete_publisher(hmw_domain_participant_t* participant,
 
 // DATAWRITER
 hmw_datawriter_listener_t*
-hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t* callbacks)
+hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t callbacks)
 {
     hmw_datawriter_listener_t* listener = hmw_datawriter_listener_allocate();
-    listener->handle_ = new DataWriterListenerImpl(*callbacks);
+    listener->handle_ = new DataWriterListenerImpl(callbacks);
     if (!listener->handle_)
         LOG_ERROR() << "DataWriterListenerImpl memory allocation failed."
                     << LOG_ENDL;

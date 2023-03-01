@@ -30,11 +30,11 @@ using namespace eprosima::fastdds::dds;
 
 // PARTICIPANT
 hmw_domain_participant_listener_t* hmw_create_domain_participant_listener(
-    hmw_domain_participant_listener_callbacks_t* callbacks)
+    hmw_domain_participant_listener_callbacks_t callbacks)
 {
     hmw_domain_participant_listener_t* listener =
         hmw_domain_participant_listener_allocate();
-    listener->handle_ = (new DomainParticipantListenerImpl(*callbacks));
+    listener->handle_ = (new DomainParticipantListenerImpl(callbacks));
     if (!listener->handle_)
         LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed."
                     << LOG_ENDL;
@@ -116,10 +116,11 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
 
     hmw_ret_t hret =
         RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret)
+    if (HMW_RETCODE_OK != hret) {
         LOG_ERROR_WITH_LOCATION()
             << "delete domain participant failed." << LOG_ENDL;
-    return hret;
+        return hret;
+    }
 
     delete participant_impl;
     hmw_domain_participant_free(participant);

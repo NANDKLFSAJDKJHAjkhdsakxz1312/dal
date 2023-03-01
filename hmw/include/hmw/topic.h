@@ -47,6 +47,7 @@ typedef struct hmw_topic_s
 
 typedef hmw_topic_t hmw_topic_description_t;
 
+// User must init callbacks' memory to 0 before using.
 typedef struct hmw_topic_listener_callbacks_s
 {
     void (*on_inconsistent_topic)(hmw_topic_t*,
@@ -59,7 +60,7 @@ typedef struct hmw_topic_listener_s
 } hmw_topic_listener_t;
 
 hmw_topic_listener_t*
-hmw_create_topic_listener(hmw_topic_listener_callbacks_t* callbacks);
+hmw_create_topic_listener(hmw_topic_listener_callbacks_t callbacks);
 hmw_ret_t hmw_delete_topic_listener(hmw_topic_listener_t* listener);
 
 hmw_ret_t hmw_topic_enable(hmw_topic_t* topic);

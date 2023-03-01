@@ -67,10 +67,10 @@ hmw_ret_t hmw_type_support_register_type(hmw_type_support_t* ts,
 }
 
 hmw_topic_listener_t*
-hmw_create_topic_listener(hmw_topic_listener_callbacks_t* callbacks)
+hmw_create_topic_listener(hmw_topic_listener_callbacks_t callbacks)
 {
     hmw_topic_listener_t* listener = hmw_topic_listener_allocate();
-    listener->handle_ = new TopicListenerImpl(*callbacks);
+    listener->handle_ = new TopicListenerImpl(callbacks);
     if (!listener->handle_)
         LOG_ERROR() << "TopicListenerImpl memory allocation failed."
                     << LOG_ENDL;

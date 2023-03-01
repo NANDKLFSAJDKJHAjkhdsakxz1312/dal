@@ -34,6 +34,7 @@ typedef struct hmw_datareader_s
     void* handle_;
 } hmw_datareader_t;
 
+// User must init callbacks' memory to 0 before using.
 typedef struct hmw_subscriber_listener_callbacks_s
 {
     void (*on_data_on_readers)(hmw_subscriber_t*);
@@ -56,6 +57,7 @@ typedef struct hmw_subscriber_listener_s
     void* handle_;
 } hmw_subscriber_listener_t;
 
+// User must init callbacks' memory to 0 before using.
 typedef struct hmw_datareader_listener_callbacks_s
 {
     void (*on_requested_deadline_missed)(
@@ -78,11 +80,11 @@ typedef struct hmw_datareader_listener_s
 } hmw_datareader_listener_t;
 
 hmw_subscriber_listener_t*
-hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t* callbacks);
+hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t callbacks);
 hmw_ret_t hmw_delete_subscriber_listener(hmw_subscriber_listener_t* listener);
 
 hmw_datareader_listener_t*
-hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t* callbacks);
+hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t callbacks);
 hmw_ret_t hmw_delete_datareader_listener(hmw_datareader_listener_t* listener);
 
 hmw_ret_t hmw_subscriber_enable(hmw_subscriber_t* sub);

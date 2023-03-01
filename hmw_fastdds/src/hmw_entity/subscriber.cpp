@@ -31,10 +31,10 @@ using namespace eprosima::fastdds::dds;
 
 // SUBSCRIBER
 hmw_subscriber_listener_t*
-hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t* callbacks)
+hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t callbacks)
 {
     hmw_subscriber_listener_t* listener = hmw_subscriber_listener_allocate();
-    listener->handle_ = new SubscriberListenerImpl(*callbacks);
+    listener->handle_ = new SubscriberListenerImpl(callbacks);
     if (!listener->handle_)
         LOG_ERROR() << "SubscriberListenerImpl memory allocation failed."
                     << LOG_ENDL;
@@ -123,10 +123,10 @@ hmw_domain_participant_delete_subscriber(hmw_domain_participant_t* participant,
 
 // DATAREADER
 hmw_datareader_listener_t*
-hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t* callbacks)
+hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t callbacks)
 {
     hmw_datareader_listener_t* listener = hmw_datareader_listener_allocate();
-    listener->handle_ = (new DataReaderListenerImpl(*callbacks));
+    listener->handle_ = (new DataReaderListenerImpl(callbacks));
     if (!listener->handle_)
         LOG_ERROR() << "DataReaderListenerImpl memory allocation failed."
                     << LOG_ENDL;
