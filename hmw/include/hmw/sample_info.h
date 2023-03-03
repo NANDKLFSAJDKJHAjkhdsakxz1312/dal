@@ -36,8 +36,8 @@ typedef enum hmw_view_state_kind
 
 typedef enum hmw_instance_state_kind
 {
-    HMW_ANY_INSTANCE_STATE = 0xffff,
-    HMW_NOT_ALIVE_INSTANCE_STATE = 0x006,
+    HMW_ALIVE_INSTANCE_STATE = 0x0001 << 0,
+    HMW_NOT_ALIVE_DISPOSED_INSTANCE_STATE = 0x0001 << 1,
     HMW_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE = 0x0001 << 2
 } hmw_instance_state_kind_e;
 

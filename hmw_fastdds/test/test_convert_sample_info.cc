@@ -55,7 +55,7 @@ TEST(test_sample_info_convert, sample_info_convert)
         SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(
             &dest, &src),
         HMW_RETCODE_OK);
-    EXPECT_EQ(dest.instance_state, HMW_ANY_INSTANCE_STATE);
+    EXPECT_EQ(dest.instance_state, HMW_ALIVE_INSTANCE_STATE);
 
     src.instance_state =
         eprosima::fastdds::dds::NOT_ALIVE_DISPOSED_INSTANCE_STATE;
@@ -63,7 +63,7 @@ TEST(test_sample_info_convert, sample_info_convert)
         SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(
             &dest, &src),
         HMW_RETCODE_OK);
-    EXPECT_EQ(dest.instance_state, HMW_NOT_ALIVE_INSTANCE_STATE);
+    EXPECT_EQ(dest.instance_state, HMW_NOT_ALIVE_DISPOSED_INSTANCE_STATE);
 
     src.instance_state =
         eprosima::fastdds::dds::NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;

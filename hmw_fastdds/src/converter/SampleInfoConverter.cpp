@@ -56,11 +56,11 @@ SampleInfoConverter::ConvertSampleInfoFromFastddsToHmw(hmw_sample_info_t* dest,
     // instance_state;
     switch (src->instance_state) {
         case eprosima::fastdds::dds::ALIVE_INSTANCE_STATE:
-            dest->instance_state = HMW_ANY_INSTANCE_STATE;
+            dest->instance_state = HMW_ALIVE_INSTANCE_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_ALIVE_DISPOSED_INSTANCE_STATE:
-            dest->instance_state = HMW_NOT_ALIVE_INSTANCE_STATE;
+            dest->instance_state = HMW_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_ALIVE_NO_WRITERS_INSTANCE_STATE:

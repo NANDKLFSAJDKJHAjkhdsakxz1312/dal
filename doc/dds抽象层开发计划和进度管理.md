@@ -203,7 +203,9 @@
 
 4. cyberRT的fastdds替换
 
-   1. hmw添加make install
-   2. 
-
+   1. hmw添加make install（done）
+   2. manager
+   3. rtps_transmitter
+   4. rtps_dispatcher
+   5. topologymanager
 
