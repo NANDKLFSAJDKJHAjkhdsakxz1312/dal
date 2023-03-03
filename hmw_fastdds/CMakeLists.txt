@@ -33,5 +33,9 @@ add_library(hmw_fastdds SHARED
     src/entity_impl/HmwDataReaderImpl.cpp)
 
 target_link_libraries(hmw_fastdds fastrtps)
-
 add_subdirectory(test)
+
+install(TARGETS hmw_fastdds
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
+        DESTINATION include)

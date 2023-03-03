@@ -6,7 +6,7 @@
 | ------------------ | ------------------------------------------------------------ |
 | ? ~ 2023/2/1       | 开展技术讨论，拟定dds抽象层软件架构，消息类型统一方案等技术点 |
 | 2023/2/2~2023/2/28 | 完成第一版api和ds设计，完成hmw_fastdds的开发，覆盖cyberRT中依赖dds的所有场景 |
-| ？                 |                                                              |
+| 2023/3/1~2023/3/17 | 完成cyberRT中对dds的依赖从fastdds切换到dds抽象层的切换工作   |
 | ？                 |                                                              |
 | ？                 |                                                              |
 | ？                 |                                                              |
@@ -125,7 +125,7 @@
 
 
 
-### 2023/2/27~2023/3/3
+### 2023/2/27~2023/2/28
 
 1. 解决封装修改后的编译问题，将HmwEntityImpl拆分大文件，h文件（done）
 2. Entity依赖converter，converter依赖两个数据结构（done）
@@ -133,8 +133,77 @@
 4. Listener的引用计数应该在entity真正创建时绑定listener和entity被销毁时，增减(不修改)
 5. Allocator的模板，参数可以不带前缀后缀（done）
 6. 清理未包含的h文件（需要借助静态检查）
-7. ![image-20230227172728327](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230227172728327.png)(done)
-8. 智能指针改造(做不到，因为void*不能接收智能指针)
+7. 智能指针改造(做不到，因为void*不能接收智能指针)
 9. 类型强转改造
    1. 删掉delete的括号（done）
    2. 删掉reinterpret_cast的括号（done）
+
+
+
+### 2023/3/1~2023/3/3
+
+1. 分析拆分后的cyber，哪些部分对dds有依赖
+
+   | name              | 是否依赖dds                                                  |
+   | ----------------- | ------------------------------------------------------------ |
+   | cyberrt-infra     | no                                                           |
+   | cyberrt-tools     | 依赖动态库fastrtps，fastcdr（因为依赖cyber，而cyber依赖这两个库），不直接依赖源码 |
+   | cyberrt-scheduler | no                                                           |
+   | adsp-com          | yes                                                          |
+
+2. 分析adsp-com中对fastdds的依赖（先关注1即可）
+
+   1. ./cyber：可替换dds抽象层
+   2. ./env_check_tools/fastrtps_HelloWorld：基于fastdds的HelloWorld用例（fastrtps风格），是否保留？
+   3. ./examples/DDS_Security_Unittest/HelloWorldxxx：又保存了一份基于fastdds的HelloWorld用例（fastdds风格），是否保留？
+   4. ./examples/DDS_Security_Unittest/certs：
+   5. ./examples/DDS_Security_Unittest/certs/certs：
+   6. ./examples/GenerateX509CA：
+   7. ./examples/SecureHelloWorldExample：基于fastdds的HelloWorld用例（fastrtps风格） + certs
+   8. ./TestCases/certs：
+   9. ./TestCases/HelloWorldExample：基于fastdds的HelloWorld用例（fastdds风格）
+   10. ./TestCases/SecureHelloWorldExample：基于fastdds的HelloWorld用例（fastdds风格）
+   11. ./TestCases/SecureHelloWorldExample/certs
+   12. ./TestCases/SecureHelloWorldExample/conf
+
+3. 梳理cyber中有哪些依赖，dds抽象层还未覆盖
+
+   | 模块                  | 类型                                                         |
+   | --------------------- | ------------------------------------------------------------ |
+   | topology_manager      | eprosima::fastrtps::rtps::ParticipantDiscoverypnfo           |
+   | topology_manager      | eprosima::fastrtps::rtps::GUID_t                             |
+   | participant_listener  | 回调函数：on_participant_discovery，                                               数据结构：eprosima::fastrtps::rtps::ParticipantDiscoveryInfo |
+   | participant_listener  | ParticipantAttributes                                        |
+   | attributes_filler     | eprosima::fastrtps::rtps::qos策略  eprosima::fastrtps::qos策略 |
+   | participant           | domainPartQos的qos策略                                       |
+   | participant           | eprosima::fastdds::rtps::UDPv4TransportDescriptor            |
+   | participant           | eprosima::fastrtps::rtps::Locator_t                          |
+   | rtps_test             | 包含很多rtps层的qos                                          |
+   | underlay_message_type | 由fastdds的idl生成，依赖fastcdr                              |
+   | underlay_message      | 由fastdds的idl生成，依赖fastcdr                              |
+   | rtps_transmitter      | eprosima::fastrtps::rtps::WriteParams                        |
+
+   - qos策略，见《cyber使用到的fastdds接口梳理》
+
+   - ParticipantDiscoveryinfo：rtps层，PDP，调研其他dds是否暴露类似数据结构
+
+     - 雨燕dds：有，RemoteParticipantInfo
+
+     - cyclonedds文档中没发现，源码量大
+       1. 尝试通过gdb发现SPDP过程（No）
+       2. github上体issus给cyclonedds
+          1. 创建reader监听DDS_BUILTIN_TOPIC_DCPSPARTICIPANT，能拿到participant上线消息，但下线拿不到
+          2. 继续问
+
+   - ParticipantAttributes如果没用就去掉头文件包含（done）
+
+   - 第一轮讨论结果：
+
+     ![image-20230302103901061](./images/func_beside_dds.png)
+
+4. cyberRT的fastdds替换
+
+   1. hmw添加make install
+   2. 
+
+
