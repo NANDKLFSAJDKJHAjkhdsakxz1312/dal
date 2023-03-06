@@ -59,28 +59,37 @@ typedef struct hmw_domain_participant_s
 typedef struct hmw_domain_participant_listener_callbacks_s
 {
     void (*on_inconsistent_topic)(hmw_topic_t*,
-                                  hmw_inconsistent_topic_status_t*);
+                                  hmw_inconsistent_topic_status_t*,
+                                  void*);
     void (*on_liveliness_lost)(hmw_datawriter_t*,
-                               hmw_liveliness_lost_status_t*);
+                               hmw_liveliness_lost_status_t*,
+                               void*);
     void (*on_offered_deadline_missed)(hmw_datawriter_t*,
-                                       hmw_offered_deadline_missed_status_t*);
+                                       hmw_offered_deadline_missed_status_t*,
+                                       void*);
     void (*on_offered_incompatible_qos)(hmw_datawriter_t*,
-                                        hmw_offered_incompatible_qos_status_t*);
-    void (*on_data_on_readers)(hmw_subscriber_t*);
-    void (*on_sample_lost)(hmw_datareader_t*, hmw_sample_lost_status_t*);
-    void (*on_data_available)(hmw_datareader_t*);
+                                        hmw_offered_incompatible_qos_status_t*,
+                                        void*);
+    void (*on_data_on_readers)(hmw_subscriber_t*, void*);
+    void (*on_sample_lost)(hmw_datareader_t*, hmw_sample_lost_status_t*, void*);
+    void (*on_data_available)(hmw_datareader_t*, void*);
     void (*on_sample_rejected)(hmw_datareader_t*,
-                               hmw_sample_rejected_status_t*);
+                               hmw_sample_rejected_status_t*,
+                               void*);
     void (*on_liveliness_changed)(hmw_datareader_t*,
-                                  hmw_liveliness_changed_status_t*);
+                                  hmw_liveliness_changed_status_t*,
+                                  void*);
     void (*on_requested_deadline_missed)(
-        hmw_datareader_t*, hmw_requested_deadline_missed_status_t*);
+        hmw_datareader_t*, hmw_requested_deadline_missed_status_t*, void*);
     void (*on_requested_incompatible_qos)(
-        hmw_datareader_t*, hmw_requested_incompatible_qos_status_t*);
+        hmw_datareader_t*, hmw_requested_incompatible_qos_status_t*, void*);
     void (*on_publication_matched)(hmw_datawriter_t*,
-                                   hmw_publication_matched_status_t*);
+                                   hmw_publication_matched_status_t*,
+                                   void*);
     void (*on_subscription_matched)(hmw_datareader_t*,
-                                    hmw_subscription_matched_status_t*);
+                                    hmw_subscription_matched_status_t*,
+                                    void*);
+    void* data_;
 } hmw_domain_participant_listener_callbacks_t;
 
 typedef struct hmw_domain_participant_listener_s

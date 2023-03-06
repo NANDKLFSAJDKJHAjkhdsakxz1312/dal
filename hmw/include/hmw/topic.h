@@ -51,7 +51,8 @@ typedef hmw_topic_t hmw_topic_description_t;
 typedef struct hmw_topic_listener_callbacks_s
 {
     void (*on_inconsistent_topic)(hmw_topic_t*,
-                                  hmw_inconsistent_topic_status_t*);
+                                  hmw_inconsistent_topic_status_t*, void*);
+    void* data_;
 } hmw_topic_listener_callbacks_t;
 
 typedef struct hmw_topic_listener_s

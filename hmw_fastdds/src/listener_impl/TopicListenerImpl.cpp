@@ -38,6 +38,8 @@ void TopicListenerImpl::on_inconsistent_topic(Topic* topic,
     hmw_topic.handle_ = topic_impl;
     StatusConverter::GetInstance()
         ->ConvertInconsistentTopicStatusFromFastddsToHmw(&status, &hmw_status);
-    (callbacks_.on_inconsistent_topic)(&hmw_topic, &hmw_status);
+
+    void* data = callbacks_.data_;
+    (callbacks_.on_inconsistent_topic)(&hmw_topic, &hmw_status, data);
     delete topic_impl;
 }

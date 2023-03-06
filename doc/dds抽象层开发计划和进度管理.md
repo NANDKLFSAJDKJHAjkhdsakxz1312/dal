@@ -140,7 +140,7 @@
 
 
 
-### 2023/3/1~2023/3/3
+### 2023/3/1~2023/3/3 2023/3/6~2023/3/10
 
 1. 分析拆分后的cyber，哪些部分对dds有依赖
 
@@ -204,8 +204,33 @@
 4. cyberRT的fastdds替换
 
    1. hmw添加make install（done）
+   
    2. manager
-   3. rtps_transmitter
-   4. rtps_dispatcher
-   5. topologymanager
+   
+      ![image-20230303173121610](./images/proc1.png)
+   
+   3. participant
+   
+   4. rtps_transmitter
+   
+   5. rtps_dispatcher
+   
+   6. topologymanager
+   
+   7. （难点）dds抽象层中的listener的回调函数如何访问到外界？
+   
+      1. fastdds中，c++下，用户可以自行继承Listener，重写后的on_xxx_callback也能访问到Listener的对象
+      2. hmw提供的c风格callback，无法访问到除callback入参之外的资源
+      3. 解决方式：hmw的callback提供void\*，on_xxx_callback传入这个 void\*，为callback提供访问外部资源的能力
+   
+
+
+
+计划
+
+1. 3.6这一周：先把不包含以下3个功能的cyber编译并调试通过
+   1. 无participantListener的监测particiapnt（进程）异常下线功能
+   2. qos暂不支持fastdds特有的策略
+   3. RtpsTransmitter在write时，不带WriteParams
+   4. 暂不使用TopicManager
 

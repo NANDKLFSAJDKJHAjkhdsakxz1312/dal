@@ -39,7 +39,9 @@ void DataWriterListenerImpl::on_liveliness_lost(
     hmw_writer.handle_ = writer_impl;
     StatusConverter::GetInstance()->ConvertLivelinessLostStatusFromFastddsToHmw(
         &status, &hmw_status);
-    (callbacks_.on_liveliness_lost)(&hmw_writer, &hmw_status);
+
+    void* data = callbacks_.data_;
+    (callbacks_.on_liveliness_lost)(&hmw_writer, &hmw_status, data);
     delete writer_impl;
 }
 
@@ -61,7 +63,9 @@ void DataWriterListenerImpl::on_offered_deadline_missed(
     StatusConverter::GetInstance()
         ->ConvertOfferedDeadlineMissedStatusFromFastddsToHmw(&status,
                                                              &hmw_status);
-    (callbacks_.on_offered_deadline_missed)(&hmw_writer, &hmw_status);
+
+    void* data = callbacks_.data_;
+    (callbacks_.on_offered_deadline_missed)(&hmw_writer, &hmw_status, data);
     delete writer_impl;
 }
 
@@ -83,7 +87,9 @@ void DataWriterListenerImpl::on_offered_incompatible_qos(
     StatusConverter::GetInstance()
         ->ConvertOfferedIncompatibleQosStatusFromFastddsToHmw(&status,
                                                               &hmw_status);
-    (callbacks_.on_offered_incompatible_qos)(&hmw_writer, &hmw_status);
+
+    void* data = callbacks_.data_;
+    (callbacks_.on_offered_incompatible_qos)(&hmw_writer, &hmw_status, data);
     delete writer_impl;
 }
 
@@ -104,6 +110,8 @@ void DataWriterListenerImpl::on_publication_matched(
     hmw_writer.handle_ = writer_impl;
     StatusConverter::GetInstance()
         ->ConvertPublicationMatchedStatusFromFastddsToHmw(&info, &hmw_status);
-    (callbacks_.on_publication_matched)(&hmw_writer, &hmw_status);
+
+    void* data = callbacks_.data_;
+    (callbacks_.on_publication_matched)(&hmw_writer, &hmw_status, data);
     delete writer_impl;
 }

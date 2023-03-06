@@ -10,8 +10,9 @@
 #include "hmw_fastdds/HelloWorld.h"
 #include "hmw_fastdds/HelloWorldPubSubTypes.h"
 
-void on_data_available_callbk(hmw_datareader_t* reader)
+void on_data_available_callback(hmw_datareader_t* reader, void* data)
 {
+    (void*)data;
     HelloWorld msg;
     hmw_sample_info_t info;
 
@@ -51,7 +52,7 @@ int main(int argc, char* argv[])
 
     // create data reader
     hmw_datareader_listener_callbacks_t reader_callbacks = {0};
-    reader_callbacks.on_data_available = &on_data_available_callbk;
+    reader_callbacks.on_data_available = &on_data_available_callback;
     hmw_datareader_listener_t* reader_listener =
         hmw_create_datareader_listener(reader_callbacks);
     hmw_datareader_t* reader =

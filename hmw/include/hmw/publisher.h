@@ -36,13 +36,18 @@ typedef struct hmw_datawriter_s
 typedef struct hmw_publisher_listener_callbacks_s
 {
     void (*on_offered_deadline_missed)(hmw_datawriter_t*,
-                                       hmw_offered_deadline_missed_status_t*);
+                                       hmw_offered_deadline_missed_status_t*,
+                                       void*);
     void (*on_offered_incompatible_qos)(hmw_datawriter_t*,
-                                        hmw_offered_incompatible_qos_status_t*);
+                                        hmw_offered_incompatible_qos_status_t*,
+                                        void*);
     void (*on_liveliness_lost)(hmw_datawriter_t*,
-                               hmw_liveliness_lost_status_t*);
+                               hmw_liveliness_lost_status_t*,
+                               void*);
     void (*on_publication_matched)(hmw_datawriter_t*,
-                                   hmw_publication_matched_status_t*);
+                                   hmw_publication_matched_status_t*,
+                                   void*);
+    void* data_;
 } hmw_publisher_listener_callbacks_t;
 
 typedef struct hmw_publisher_listener_s
@@ -54,13 +59,18 @@ typedef struct hmw_publisher_listener_s
 typedef struct hmw_datawriter_listener_callbacks_s
 {
     void (*on_offered_deadline_missed)(hmw_datawriter_t*,
-                                       hmw_offered_deadline_missed_status_t*);
+                                       hmw_offered_deadline_missed_status_t*,
+                                       void*);
     void (*on_offered_incompatible_qos)(hmw_datawriter_t*,
-                                        hmw_offered_incompatible_qos_status_t*);
+                                        hmw_offered_incompatible_qos_status_t*,
+                                        void*);
     void (*on_liveliness_lost)(hmw_datawriter_t*,
-                               hmw_liveliness_lost_status_t*);
+                               hmw_liveliness_lost_status_t*,
+                               void*);
     void (*on_publication_matched)(hmw_datawriter_t*,
-                                   hmw_publication_matched_status_t*);
+                                   hmw_publication_matched_status_t*,
+                                   void*);
+    void* data_;
 } hmw_datawriter_listener_callbacks_t;
 
 typedef struct hmw_datawriter_listener_s
