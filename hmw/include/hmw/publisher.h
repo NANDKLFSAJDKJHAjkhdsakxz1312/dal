@@ -21,6 +21,7 @@ extern "C" {
 #include "hmw/base_type.h"
 #include "hmw/status.h"
 #include "hmw/instance_handle.h"
+#include "hmw/topic.h"
 
 typedef struct hmw_publisher_s
 {

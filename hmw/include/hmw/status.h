@@ -24,19 +24,19 @@ extern "C" {
 typedef unsigned long hmw_status_mask_t;
 #define HMW_ANY_STATUS (hmw_status_mask_t)(0x7fe7u)
 // StatusKind
-#define HMW_INCONSISTENT_TOPIC_STATUS 0x0001 << 0;
-#define HMW_OFFERED_DEADLINE_MISSED_STATUS 0x0001 << 1;
-#define HMW_REQUESTED_DEADLINE_MISSED_STATUS 0x0001 << 2;
-#define HMW_OFFERED_INCOMPATIBLE_QOS_STATUS 0x0001 << 5;
-#define HMW_REQUESTED_INCOMPATIBLE_QOS_STATUS 0x0001 << 6;
-#define HMW_SAMPLE_LOST_STATUS 0x0001 << 7;
-#define HMW_SAMPLE_REJECTED_STATUS 0x0001 << 8;
-#define HMW_DATA_ON_READERS_STATUS 0x0001 << 9;
-#define HMW_DATA_AVAILABLE_STATUS 0x0001 << 10;
-#define HMW_LIVELINESS_LOST_STATUS 0x0001 << 11;
-#define HMW_LIVELINESS_CHANGED_STATUS 0x0001 << 12;
-#define HMW_PUBLICATION_MATCHED_STATUS 0x0001 << 13;
-#define HMW_SUBSCRIPTION_MATCHED_STATUS 0x0001 << 14;
+#define HMW_INCONSISTENT_TOPIC_STATUS (hmw_status_mask_t)(0x0001 << 0)
+#define HMW_OFFERED_DEADLINE_MISSED_STATUS (hmw_status_mask_t)(0x0001 << 1)
+#define HMW_REQUESTED_DEADLINE_MISSED_STATUS (hmw_status_mask_t)(0x0001 << 2)
+#define HMW_OFFERED_INCOMPATIBLE_QOS_STATUS (hmw_status_mask_t)(0x0001 << 5)
+#define HMW_REQUESTED_INCOMPATIBLE_QOS_STATUS (hmw_status_mask_t)(0x0001 << 6)
+#define HMW_SAMPLE_LOST_STATUS (hmw_status_mask_t)(0x0001 << 7)
+#define HMW_SAMPLE_REJECTED_STATUS (hmw_status_mask_t)(0x0001 << 8)
+#define HMW_DATA_ON_READERS_STATUS (hmw_status_mask_t)(0x0001 << 9)
+#define HMW_DATA_AVAILABLE_STATUS (hmw_status_mask_t)(0x0001 << 10)
+#define HMW_LIVELINESS_LOST_STATUS (hmw_status_mask_t)(0x0001 << 11)
+#define HMW_LIVELINESS_CHANGED_STATUS (hmw_status_mask_t)(0x0001 << 12)
+#define HMW_PUBLICATION_MATCHED_STATUS (hmw_status_mask_t)(0x0001 << 13)
+#define HMW_SUBSCRIPTION_MATCHED_STATUS (hmw_status_mask_t)(0x0001 << 14)
 
 typedef unsigned long hmw_sample_state_mask_t;
 #define HMW_ANY_SAMPLE_STATE (hmw_sample_state_mask_t)(0xffff)

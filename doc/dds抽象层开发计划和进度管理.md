@@ -232,5 +232,5 @@
    1. 无participantListener的监测particiapnt（进程）异常下线功能
    2. qos暂不支持fastdds特有的策略
    3. RtpsTransmitter在write时，不带WriteParams
-   4. 暂不使用TopicManager
+   4. 不使用TopicManager
 
