@@ -29,6 +29,7 @@ add_executable(hmw_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/RetTypeConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDomainParticipantImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwTopicImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwSubscriberImpl.cpp
@@ -50,6 +51,7 @@ add_executable(hmw_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/converter/RetTypeConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/DataConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/InstanceHandleConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDomainParticipantImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwPublisherImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwSubscriberImpl.cpp
@@ -74,6 +76,7 @@ add_executable(hmw_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/converter/RetTypeConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/DataConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/SampleInfoConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDomainParticipantImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwSubscriberImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDataWriterImpl.cpp
@@ -91,6 +94,24 @@ add_executable(hmw_test_convert_sample_info
     ${PROJECT_SOURCE_DIR}/../src/converter/SampleInfoConverter.cpp
     test_convert_sample_info.cc)
 
+add_executable(hmw_test_convert_guid
+    ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw_entity/domain_participant.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw_entity/topic.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/StatusMaskConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/StatusConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/RetTypeConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDomainParticipantImpl.cpp
+    ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwTopicImpl.cpp
+    ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwSubscriberImpl.cpp
+    ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDataWriterImpl.cpp
+    ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDataReaderImpl.cpp
+    ${PROJECT_SOURCE_DIR}/../src/listener_impl/DomainParticipantListenerImpl.cpp
+    ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
+    test_convert_guid.cc)
+
 add_executable(hmw_test_log
     test_log.cc)
 
@@ -100,6 +121,7 @@ target_link_libraries(hmw_test_convert_qos gtest gtest_main pthread hmw fastrtps
 target_link_libraries(hmw_test_convert_ret_type gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_convert_instance_handle gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_convert_sample_info gtest gtest_main pthread fastrtps)
+target_link_libraries(hmw_test_convert_guid gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_test_domain_participant gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_test_publisher gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_test_subscriber gtest gtest_main pthread hmw fastrtps fastcdr)

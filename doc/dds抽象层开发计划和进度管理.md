@@ -201,7 +201,7 @@
 
      ![image-20230302103901061](./images/func_beside_dds.png)
 
-4. cyberRT的fastdds替换
+4. cyberRT的fastdds替换（done）
 
    1. hmw添加make install（done）
    
@@ -215,7 +215,7 @@
    
    6. topologymanager
    
-   7. （难点）dds抽象层中的listener的回调函数如何访问到外界？
+   7. （难点）dds抽象层中的listener的回调函数如何访问到外界？（done）
    
       1. fastdds中，c++下，用户可以自行继承Listener，重写后的on_xxx_callback也能访问到Listener的对象
       2. hmw提供的c风格callback，无法访问到除callback入参之外的资源
@@ -228,15 +228,15 @@
 
 1. 3.6这一周：先把不包含以下3个功能的cyber编译并调试通过（done）
 
-   1. 无participantListener的监测particiapnt（进程）异常下线功能
+   1. 无participantListener的监测particiapnt（进程）异常下线功能（TODO）
    2. qos暂不支持fastdds特有的策略
    3. RtpsTransmitter在write时，不带WriteParams
    4. 不使用TopicManager
    5. 屏蔽participant qos中节点隔离功能
 
-2. 解决ctrl+c时，无法delete_datareader_listener的问题：已解决：redmine32054
+2. 解决ctrl+c时，无法delete_datareader_listener的问题：已解决：redmine32054（done）
 
-3. 测试cyclonedds监测participant下线的方案
+3. 测试cyclonedds监测participant下线的方案（done）
 
    1. eboasson提供了listtopics的例程：cyclonedds/examples/listtopics/listtopics.c
 
@@ -248,5 +248,7 @@
 
       1. info.valid_data==true：接收到正常sample
       2. info.instance_state == DDS_NOT_ALIVE_DISPOSED_INSTANCE_STATE：participant下线，对应内置topic的writer下线前dispose
+      3. 代码传到hmw/cyclonedds
 
+4. 
 

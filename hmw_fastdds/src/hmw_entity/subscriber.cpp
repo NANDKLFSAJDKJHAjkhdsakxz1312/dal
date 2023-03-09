@@ -19,6 +19,7 @@
 #include "hmw_fastdds/converter/RetTypeConverter.hpp"
 #include "hmw_fastdds/converter/DataConverter.hpp"
 #include "hmw_fastdds/converter/SampleInfoConverter.hpp"
+#include "hmw_fastdds/converter/GuidConverter.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwSubscriberImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDataReaderImpl.hpp"
@@ -246,4 +247,12 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
             ->ConvertSampleInfoFromFastddsToHmw(sample_info, &_info);
     }
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+}
+
+hmw_guid_t hmw_datareader_get_guid(hmw_datareader_t* reader)
+{
+    auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)
+                        ->fastddsDataReader();
+    auto f_guid = f_reader->guid();
+    return GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(f_guid);
 }

@@ -20,6 +20,7 @@
 #include "hmw_fastdds/converter/StatusMaskConverter.hpp"
 #include "hmw_fastdds/converter/QosConverter.hpp"
 #include "hmw_fastdds/converter/RetTypeConverter.hpp"
+#include "hmw_fastdds/converter/GuidConverter.hpp"
 #include "hmw_fastdds/listener_impl/DomainParticipantListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
@@ -125,4 +126,15 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
     delete participant_impl;
     hmw_domain_participant_free(participant);
     return HMW_RETCODE_OK;
+}
+
+hmw_guid_t
+hmw_domain_participant_get_guid(hmw_domain_participant_t* participant)
+{
+    hmw_guid_t guid = {0};
+    auto f_participant =
+        reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
+            ->fastddsDomainParticipant();
+    auto f_guid = f_participant->guid();
+    return GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(f_guid);
 }

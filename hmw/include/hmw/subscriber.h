@@ -24,6 +24,7 @@ extern "C" {
 #include "hmw/instance_handle.h"
 #include "hmw/string_sequence.h"
 #include "hmw/topic.h"
+#include "hmw/guid.h"
 
 typedef struct hmw_subscriber_s
 {
@@ -100,6 +101,7 @@ hmw_ret_t hmw_subscriber_enable(hmw_subscriber_t* sub);
 StatusCondition hmw_subscriber_get_statuscondition(hmw_subscriber_t* sub);
 hmw_status_mask_t hmw_subscriber_get_status_changes(hmw_subscriber_t* sub);
 hmw_instance_handle_t hmw_subscriber_get_instance_handle(hmw_subscriber_t* sub);
+
 
 hmw_datareader_t*
 hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
@@ -280,6 +282,9 @@ hmw_ret_t hmw_datareader_get_matched_publication_data(
     hmw_datareader_t* reader,
     PublicationBuiltinTopicData* publication_data,
     hmw_instance_handle_t publication_handle);
+
+hmw_guid_t
+hmw_datareader_get_guid(hmw_datareader_t* reader);
 
 #ifdef __cplusplus
 }

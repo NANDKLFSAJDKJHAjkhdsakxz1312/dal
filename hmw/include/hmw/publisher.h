@@ -22,6 +22,7 @@ extern "C" {
 #include "hmw/status.h"
 #include "hmw/instance_handle.h"
 #include "hmw/topic.h"
+#include "hmw/guid.h"
 
 typedef struct hmw_publisher_s
 {
@@ -191,6 +192,9 @@ hmw_ret_t hmw_datawriter_get_matched_subscription_data(
     SubscriptionBuiltinTopicData* subscription_data,
     hmw_instance_handle_t subscription_handle);
 hmw_ret_t hmw_datawriter_assert_liveliness(hmw_datawriter_t* writer);
+
+hmw_guid_t
+hmw_datawriter_get_guid(hmw_datawriter_t* writer);
 
 #ifdef __cplusplus
 }

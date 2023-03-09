@@ -18,6 +18,7 @@
 #include "hmw_fastdds/converter/RetTypeConverter.hpp"
 #include "hmw_fastdds/converter/DataConverter.hpp"
 #include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
+#include "hmw_fastdds/converter/GuidConverter.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwPublisherImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDataWriterImpl.hpp"
@@ -243,4 +244,12 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
         fret = HMW_RETCODE_ERROR;
     }
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+}
+
+hmw_guid_t hmw_datawriter_get_guid(hmw_datawriter_t* writer)
+{
+    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)
+                        ->fastddsDataWriter();
+    auto f_guid = f_writer->guid();
+    return GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(f_guid);
 }
