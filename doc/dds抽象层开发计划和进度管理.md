@@ -207,8 +207,6 @@
    
    2. manager
    
-      ![image-20230303173121610](./images/proc1.png)
-   
    3. participant
    
    4. rtps_transmitter
@@ -228,9 +226,27 @@
 
 计划
 
-1. 3.6这一周：先把不包含以下3个功能的cyber编译并调试通过
+1. 3.6这一周：先把不包含以下3个功能的cyber编译并调试通过（done）
+
    1. 无participantListener的监测particiapnt（进程）异常下线功能
    2. qos暂不支持fastdds特有的策略
    3. RtpsTransmitter在write时，不带WriteParams
    4. 不使用TopicManager
+   5. 屏蔽participant qos中节点隔离功能
+
+2. 解决ctrl+c时，无法delete_datareader_listener的问题：已解决：redmine32054
+
+3. 测试cyclonedds监测participant下线的方案
+
+   1. eboasson提供了listtopics的例程：cyclonedds/examples/listtopics/listtopics.c
+
+   2. 启动例程后，再启动HelloworldPublisher：系开启topic discovery
+
+       ![image-20230308170142497](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230308170142497.png)
+
+   3. 根据eboasson建议，创建reader监听DDS_BUILTIN_TOPIC_DCPSPARTICIPANT的消息，
+
+      1. info.valid_data==true：接收到正常sample
+      2. info.instance_state == DDS_NOT_ALIVE_DISPOSED_INSTANCE_STATE：participant下线，对应内置topic的writer下线前dispose
+
 

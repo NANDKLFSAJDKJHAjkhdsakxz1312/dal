@@ -228,6 +228,7 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
                                hmw_instance_handle_t handle = HMW_HANDLE_NIL)
 {
     InstanceHandle_t f_handle;
+    ReturnCode_t fret = HMW_RETCODE_OK;
     hmw_ret_t hret =
         InstanceHandleConverter::GetInstance()
             ->ConvertInstanceHandleFromHmwToFastdds(&handle, &f_handle);
@@ -238,6 +239,8 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
         DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
     auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)
                         ->fastddsDataWriter();
-    ReturnCode_t fret = f_writer->write(f_data);
+    if (!f_writer->write(f_data)) {
+        fret = HMW_RETCODE_ERROR;
+    }
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
 }
