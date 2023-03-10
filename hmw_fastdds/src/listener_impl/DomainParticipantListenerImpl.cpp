@@ -324,6 +324,12 @@ void DomainParticipantListenerImpl::set_participant_monitor_callback(
     participant_monitor_callback_ = callback;
 }
 
+void DomainParticipantListenerImpl::set_participant_monitor_callback_data(
+    void* data)
+{
+    participant_monitor_callback_data_ = data;
+}
+
 void DomainParticipantListenerImpl::on_participant_discovery(
     DomainParticipant* participant, ParticipantDiscoveryInfo&& info)
 {
@@ -353,6 +359,7 @@ void DomainParticipantListenerImpl::on_participant_discovery(
                info.info.m_participantName.c_str(),
                info.info.m_participantName.size());
 
-    participant_monitor_callback_(&monitor_info);
+    participant_monitor_callback_(&monitor_info,
+                                  participant_monitor_callback_data_);
     RESET_STRING(&(monitor_info.participant_name));
 }

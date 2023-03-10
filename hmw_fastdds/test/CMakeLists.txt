@@ -38,6 +38,7 @@ add_executable(hmw_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DomainParticipantListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/rtps/Guid.cpp
+    ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
     ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
     test_domain_participant.cc)

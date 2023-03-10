@@ -82,11 +82,16 @@ public:
     void
     set_participant_monitor_callback(hmw_participant_monitor_callback callback);
 
+    void set_participant_monitor_callback_data(void* data);
+
     ReferenceCount ref_count;
 
 private:
     hmw_domain_participant_listener_callbacks_t callbacks_;
     hmw_participant_monitor_callback participant_monitor_callback_;
+    // offer callback the ability to access external resources, like binding
+    // parameters;
+    void* participant_monitor_callback_data_;
 };
 
 #endif  // _HMW_DOMAINPARTICIPANT_LISTENER_IMPL_HPP_

@@ -36,7 +36,7 @@ typedef struct hmw_participant_monitor_info_s
 } hmw_participant_monitor_info_t;
 
 typedef void (*hmw_participant_monitor_callback)(
-    hmw_participant_monitor_info_t*);
+    hmw_participant_monitor_info_t*, void*);
 
 #ifdef __cplusplus
 }

@@ -22,7 +22,6 @@ extern "C" {
 #include "hmw/status.h"
 #include "hmw/instance_handle.h"
 #include "hmw/string_sequence.h"
-#include "hmw/guid.h"
 #include "hmw/participant_monitor.h"
 
 #ifndef _HMW_BASE_TYPE_
@@ -91,6 +90,9 @@ typedef struct hmw_domain_participant_listener_callbacks_s
     void (*on_subscription_matched)(hmw_datareader_t*,
                                     hmw_subscription_matched_status_t*,
                                     void*);
+
+    // offer callbacks the ability to access external resources, like binding
+    // parameters;
     void* data_;
 } hmw_domain_participant_listener_callbacks_t;
 
@@ -273,7 +275,8 @@ hmw_domain_participant_get_guid(hmw_domain_participant_t* participant);
 
 void hmw_domain_participant_listener_set_participant_monitor_callback(
     hmw_domain_participant_listener_t* listener,
-    hmw_participant_monitor_callback callback);
+    hmw_participant_monitor_callback callback,
+    void* callback_data);
 
 #ifdef __cplusplus
 }

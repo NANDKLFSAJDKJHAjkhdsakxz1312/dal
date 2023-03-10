@@ -55,6 +55,9 @@ typedef struct hmw_subscriber_listener_callbacks_s
                                     hmw_subscription_matched_status_t*,
                                     void*);
     void (*on_sample_lost)(hmw_datareader_t*, hmw_sample_lost_status_t*, void*);
+
+    // offer callbacks the ability to access external resources, like binding
+    // parameters;
     void* data_;
 } hmw_subscriber_listener_callbacks_t;
 
@@ -81,6 +84,9 @@ typedef struct hmw_datareader_listener_callbacks_s
                                     hmw_subscription_matched_status_t*,
                                     void*);
     void (*on_sample_lost)(hmw_datareader_t*, hmw_sample_lost_status_t*, void*);
+
+    // offer callbacks the ability to access external resources, like binding
+    // parameters;
     void* data_;
 } hmw_datareader_listener_callbacks_t;
 

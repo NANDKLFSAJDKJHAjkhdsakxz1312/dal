@@ -52,6 +52,9 @@ typedef struct hmw_topic_listener_callbacks_s
 {
     void (*on_inconsistent_topic)(hmw_topic_t*,
                                   hmw_inconsistent_topic_status_t*, void*);
+
+    // offer callbacks the ability to access external resources, like binding
+    // parameters;
     void* data_;
 } hmw_topic_listener_callbacks_t;
 

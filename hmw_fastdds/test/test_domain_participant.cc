@@ -11,16 +11,15 @@
 */
 
 #include <gtest/gtest.h>
-#include <sstream>
 
 #include "hmw/domain_participant.h"
 #include "hmw/publisher.h"
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
-#include "hmw/guid.h"
 #include "hmw/participant_monitor.h"
 
 #include "hmw_fastdds/HelloWorldPubSubTypes.h"
+#include "hmw_fastdds/rtps/GuidUtils.hpp"
 
 #include <fastdds/dds/topic/TopicDataType.hpp>
 #include <fastdds/dds/domain/DomainParticipantListener.hpp>
@@ -86,8 +85,9 @@ TEST(topic_create_and_delete, test_domain_participant)
     hmw_delete_domain_participant_listener(participant_listener);
 }
 
-void monitor_callback(hmw_participant_monitor_info_t* monitor_info)
+void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
 {
+    (void*)data;
     int i;
     std::string participant_name(monitor_info->participant_name.str,
                                  0,
@@ -113,21 +113,6 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info)
     std::cout << " participant_name: " << participant_name << std::endl;
 }
 
-std::string convertHmwGuidToString(hmw_guid_t* guid)
-{
-    int i;
-    std::stringstream ss;
-    for (i = 0; i < GUIDPREFIX_SIZE; i++) {
-        ss << std::setfill('0') << std::setw(2)
-           << (int)(guid->guidprefix.value[i]);
-    }
-    for (i = 0; i < ENTITYID_SIZE; i++) {
-        ss << std::setfill('0') << std::setw(2)
-           << (int)(guid->entity_id.value[i]);
-    }
-    return ss.str();
-}
-
 static hmw_guid_t participant_2_guid = {0};
 
 TEST(participant_monitor, test_domain_participant)
@@ -138,7 +123,7 @@ TEST(participant_monitor, test_domain_participant)
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
     hmw_domain_participant_listener_set_participant_monitor_callback(
-        participant_listener, monitor_callback);
+        participant_listener, monitor_callback, nullptr);
 
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
