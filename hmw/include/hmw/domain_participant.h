@@ -23,6 +23,7 @@ extern "C" {
 #include "hmw/instance_handle.h"
 #include "hmw/string_sequence.h"
 #include "hmw/guid.h"
+#include "hmw/participant_monitor.h"
 
 #ifndef _HMW_BASE_TYPE_
 typedef struct hmw_time_s hmw_time_t;
@@ -265,11 +266,14 @@ hmw_create_domain_participant(hmw_domain_id domain_id,
                               hmw_domain_participant_listener_t* listener,
                               hmw_status_mask_t mask);
 
-hmw_ret_t
-hmw_delete_domain_participant(hmw_domain_participant_t* participant);
+hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant);
 
 hmw_guid_t
 hmw_domain_participant_get_guid(hmw_domain_participant_t* participant);
+
+void hmw_domain_participant_listener_set_participant_monitor_callback(
+    hmw_domain_participant_listener_t* listener,
+    hmw_participant_monitor_callback callback);
 
 #ifdef __cplusplus
 }

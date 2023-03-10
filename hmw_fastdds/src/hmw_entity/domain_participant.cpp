@@ -138,3 +138,12 @@ hmw_domain_participant_get_guid(hmw_domain_participant_t* participant)
     auto f_guid = f_participant->guid();
     return GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(f_guid);
 }
+
+void hmw_domain_participant_listener_set_participant_monitor_callback(
+    hmw_domain_participant_listener_t* listener,
+    hmw_participant_monitor_callback callback)
+{
+    auto listener_impl =
+        reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
+    listener_impl->set_participant_monitor_callback(callback);
+}

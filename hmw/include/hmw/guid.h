@@ -22,6 +22,7 @@ extern "C" {
 
 #define GUIDPREFIX_SIZE 12
 #define ENTITYID_SIZE 4
+#define GUID_SIZE (GUIDPREFIX_SIZE + ENTITYID_SIZE)
 
 typedef struct hmw_guid_prefix_s
 {
@@ -41,6 +42,7 @@ typedef struct hmw_guid_s
 
 BOOLEAN hmw_guid_is_on_same_host(hmw_guid_t* guid_1, hmw_guid_t* guid_2);
 BOOLEAN hmw_guid_is_on_same_process(hmw_guid_t* guid_1, hmw_guid_t* guid_2);
+BOOLEAN hmw_guidprefix_is_same(hmw_guid_t* guid_1, hmw_guid_t* guid_2);
 
 #ifdef __cplusplus
 }

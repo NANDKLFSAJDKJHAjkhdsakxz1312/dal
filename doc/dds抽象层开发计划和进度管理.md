@@ -250,5 +250,17 @@
       2. info.instance_state == DDS_NOT_ALIVE_DISPOSED_INSTANCE_STATE：participant下线，对应内置topic的writer下线前dispose
       3. 代码传到hmw/cyclonedds
 
-4. 
+4. 设计监测participant下线的接口
+
+   想法：
+
+   1. OnParticipantChange在任何dds实现中均作为participant上线/异常下线的回调函数
+   2. OnParticipantChange传入struct，struct中包含① participant_name ② guid，保留①是为了兼容原生cyber
+
+   TODO：
+   研究guid中什么字段表示host，什么字段表示pid，什么字段表示同一个DomainParticipant下的entity
+
+
+
+TODO：将hmw中的string_t修改为hmw_string_t
 

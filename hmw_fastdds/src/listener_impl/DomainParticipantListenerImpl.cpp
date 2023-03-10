@@ -19,8 +19,9 @@
 
 DomainParticipantListenerImpl::DomainParticipantListenerImpl(
     hmw_domain_participant_listener_callbacks_t callbacks)
-    : callbacks_(callbacks)
 {
+    callbacks_ = callbacks;
+    participant_monitor_callback_ = nullptr;
 }
 
 DomainParticipantListenerImpl::~DomainParticipantListenerImpl() {}
@@ -315,4 +316,43 @@ void DomainParticipantListenerImpl::on_subscription_matched(
     void* data = callbacks_.data_;
     (callbacks_.on_subscription_matched)(&hmw_reader, &hmw_status, data);
     delete reader_impl;
+}
+
+void DomainParticipantListenerImpl::set_participant_monitor_callback(
+    hmw_participant_monitor_callback callback)
+{
+    participant_monitor_callback_ = callback;
+}
+
+void DomainParticipantListenerImpl::on_participant_discovery(
+    DomainParticipant* participant, ParticipantDiscoveryInfo&& info)
+{
+    if (!participant_monitor_callback_)
+        return;
+
+    hmw_participant_monitor_info_t monitor_info;
+    memset(&monitor_info, 0, sizeof(hmw_participant_monitor_info_t));
+
+    auto status = info.status;
+    switch (status) {
+        case ParticipantDiscoveryInfo::DISCOVERED_PARTICIPANT:
+            monitor_info.status = HMW_PARTICIPANT_ONLINE;
+            break;
+        case ParticipantDiscoveryInfo::REMOVED_PARTICIPANT:
+            monitor_info.status = HMW_PARTICIPANT_OFFLINE_NORMALLY;
+            break;
+        case ParticipantDiscoveryInfo::DROPPED_PARTICIPANT:
+            monitor_info.status = HMW_PARTICIPANT_OFFLINE_ABNORMALLY;
+            break;
+        default: break;
+    }
+    monitor_info.guid =
+        GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(
+            info.info.m_guid);
+    SET_STRING(&(monitor_info.participant_name),
+               info.info.m_participantName.c_str(),
+               info.info.m_participantName.size());
+
+    participant_monitor_callback_(&monitor_info);
+    RESET_STRING(&(monitor_info.participant_name));
 }
