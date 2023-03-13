@@ -140,7 +140,7 @@
 
 
 
-### 2023/3/1~2023/3/3 2023/3/6~2023/3/10
+### 2023/3/1~2023/3/3 2023/3/6~2023/3/10 
 
 1. 分析拆分后的cyber，哪些部分对dds有依赖
 
@@ -224,7 +224,7 @@
 
 
 
-计划
+week2
 
 1. 3.6这一周：先把不包含以下3个功能的cyber编译并调试通过（done）
 
@@ -263,4 +263,20 @@
 
 
 TODO：将hmw中的string_t修改为hmw_string_t
+
+
+
+week3
+
+participant_listener改造
+
+1. 当前将participant_name的设置取消了，导致Topology_manager的participant的名称在fastdds中为默认“RTPSParticipant”
+
+   暂不将participant_name恢复为host+ip，维持现状，先调通participant上下线时使用guid来维护拓扑的功能
+
+2. 3个manager的OnTopoModuleLeave改造
+
+   1. 加参数
+
+3. TopoModuleCacheProcess改造
 
