@@ -142,6 +142,8 @@
 
 ### 2023/3/1~2023/3/3 2023/3/6~2023/3/10 
 
+#### week1
+
 1. 分析拆分后的cyber，哪些部分对dds有依赖
 
    | name              | 是否依赖dds                                                  |
@@ -203,7 +205,7 @@
 
 4. cyberRT的fastdds替换（done）
 
-   1. hmw添加make install（done）
+   1. hmw添加make install
    
    2. manager
    
@@ -224,15 +226,15 @@
 
 
 
-week2
+#### week2
 
 1. 3.6这一周：先把不包含以下3个功能的cyber编译并调试通过（done）
 
    1. 无participantListener的监测particiapnt（进程）异常下线功能（TODO）
-   2. qos暂不支持fastdds特有的策略
-   3. RtpsTransmitter在write时，不带WriteParams
-   4. 不使用TopicManager
-   5. 屏蔽participant qos中节点隔离功能
+   2. qos暂不支持fastdds特有的策略（TODO）
+   3. RtpsTransmitter在write时，不带WriteParams（TODO）
+   4. 不使用TopicManager（TODO）
+   5. 屏蔽participant qos中节点隔离功能（TODO）
 
 2. 解决ctrl+c时，无法delete_datareader_listener的问题：已解决：redmine32054（done）
 
@@ -244,7 +246,7 @@ week2
 
        ![image-20230308170142497](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230308170142497.png)
 
-   3. 根据eboasson建议，创建reader监听DDS_BUILTIN_TOPIC_DCPSPARTICIPANT的消息，
+   3. 根据eboasson建议，创建reader监听DDS_BUILTIN_TOPIC_DCPSPARTICIPANT的消息（done）
 
       1. info.valid_data==true：接收到正常sample
       2. info.instance_state == DDS_NOT_ALIVE_DISPOSED_INSTANCE_STATE：participant下线，对应内置topic的writer下线前dispose
@@ -266,7 +268,7 @@ TODO：将hmw中的string_t修改为hmw_string_t
 
 
 
-week3
+### 2023/3/13~2023/3/17 
 
 participant_listener改造
 
@@ -274,9 +276,93 @@ participant_listener改造
 
    暂不将participant_name恢复为host+ip，维持现状，先调通participant上下线时使用guid来维护拓扑的功能
 
-2. 3个manager的OnTopoModuleLeave改造
+2. 3个manager的OnTopoModuleLeave改造（done）
 
    1. 加参数
+   2. 改造WareHouse的Search，Remove，
 
-3. TopoModuleCacheProcess改造
+3. TopoModuleCacheProcess改造（done）
+
+4. 测试（出现问题）
+
+   1. 两台主机间未替换dds抽象层的TestCase不能互通（已解决，换新版本`ads-platform_version:V3.0.1-20230313`）
+   2. 两主机间替换dds抽象层的TestCase不能互通（writeParam相关，分析见下）
+      1. 进程间改成rtps
+         1. 配置相同domainid，服务发现reader能进回调，rtps层没问题（done）
+         2. cyber中校验sender_id出错（**问题在这里**）
+      2. 检查主机内/主机间的服务发现的reader有没有进on_data_available回调（有）
+      3. locator未配置（不是这个原因）
+   3. 修改后的cyber之间，服务发现
+      1. 上线（通过）
+      2. 正常下线（通过）
+      3. 异常下线（需要另一台A1000b，运行时拔掉网线，观察是否进入对应分支）
+   4. 与未修改的cyber之间，服务发现（不能进入participant_discovery的回调，Qos配置？或者其他？）
+      1. 上线（不通过）
+      2. 正常下线（不通过）
+      3. 异常下线
+   5. 缓存
+      1. TopoModuleCacheProcess是否进入正确分支
+         1. 上线（通过）
+         2. 正常下线（通过）
+         3. 异常下线
+
+
+
+
+
+#### WriteParam导致切换dds抽象层之后，cyber不能互通的原因分析
+
+##### rtps发送时
+
+1. `Transmitter<M>Transmitter`构造器中，设置`msg_info_`字段
+   1. `sender_id_`设置为Transmitter的父类Endpoint的属性：`Identity id_`
+      1. `Identity`的无参构造：
+         1. `char[8] data_`：随机生成
+         2. `hash_value_`：将`data_`作为string，取hash
+         3. `hash_value_str_`：将`hash_value_`作为string
+   2. `seq_num_`设置为Transmitter的属性`seq_num_`，每次`Transmit`时，调用`NextSeqNum`将`seq_num_`递增
+2. `RtpsTransmitter<M>::Transmit`传输时，携带了`WriteParams`，其`related_sample_identity`字段中两个字段都被设置
+   1. `writer_guid_`：前8字节填充`msg_info_.sender_id`，后8字节填充`msg_info_.spare_id`
+   2. `sequence_number_`：填充`msg_info_.msg_seq`，high和low分别表示32bit，共64bit
+
+##### **rtps接收时**
+
+1. 数据收发的`reader`均会绑定`sub_listener`，`sub_listener`定义了`on_data_available_callback`，rtps层接收到数据即触发
+   1. fastdds中，`API: datareader_take_next_sample`接收的SampleInfo除了包含dds规定的SampleInfo，还额外包含`related_sample_identity`
+      1. 提取`related_sample_identity.writer_guid_`，前8字节放到`sender_id`，后8字节放到`spare_id`
+      2. 提取`related_sample_identity.seq_num_`
+      3. 将sender_id，spare_id，seq_num_放进`MessageInfo`
+2. 调用绑定的回调函数，执行`RtpsDispatcher::OnMessage`
+   1. RtpsReceiver初始化时
+      1. `msg_listeners_`：当`RtpsReceiver`初始化时，将**处理接收的函数**对象放在ListenerHandler中，而`[channel_id:handler]`以kv对的形式放在这里
+      2. `ListenerHandler`中的`signals_[oppo_id]`存放真正的**处理接收的函数**，在ListenerHandler::Connect时设置
+   2. 执行`RtpsDispatcher::OnMessage`
+      1. 基于`channel_id`拿到`handler`，调用`ListenerHandler::Run`
+      2. 从`MessageInfo`中提取`sender_id`，即writer的`rtps_tranmsitter`的`sender_id_`，以此为key从`signals_`中寻找
+   3. `Transport::Instance()->CreateReceiver`时，**处理接收的函数**中获取`MessageInfo`中的`seq_num`，以此作为包序号
+
+##### **图示**
+
+![image-20230315104724321](./images/sender_id2.png)
+
+##### **代码**
+
+![image-20230315104640633](./images/sender_id.png)
+
+##### 解决方案
+
+目标：
+
+1. 切换dds抽象层的cyber与未切换的cyber互通
+2. 兼容fastdds之外的其他dds
+
+方案
+
+| 方案                   | 优点 | 缺点 |
+| ---------------------- | ---- | ---- |
+| 将MessageInfo放进Msg中 |      |      |
+|                        |      |      |
+|                        |      |      |
+
+
 
