@@ -352,13 +352,12 @@ void DomainParticipantListenerImpl::on_participant_discovery(
             break;
         default: break;
     }
-    monitor_info.guid =
-        GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(
-            info.info.m_guid);
+    GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(
+        &(info.info.m_guid), &(monitor_info.guid));
+
     SET_STRING(&(monitor_info.participant_name),
                info.info.m_participantName.c_str(),
                info.info.m_participantName.size());
-
     participant_monitor_callback_(&monitor_info,
                                   participant_monitor_callback_data_);
     RESET_STRING(&(monitor_info.participant_name));

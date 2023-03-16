@@ -11,6 +11,7 @@
 */
 
 #include "hmw_fastdds/converter/StatusConverter.hpp"
+#include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
 
 StatusConverter* StatusConverter::singleton_ = nullptr;
 
@@ -104,8 +105,11 @@ hmw_ret_t StatusConverter::ConvertLivelinessChangedStatusFromFastddsToHmw(
     hstatus->not_alive_count = fstatus->not_alive_count;
     hstatus->alive_count_change = fstatus->alive_count_change;
     hstatus->not_alive_count_change = fstatus->not_alive_count_change;
-    // TODO: InstanceHandle_t
-    // hstatus->last_publication_handle = 0;
+
+    InstanceHandleConverter::GetInstance()
+        ->ConvertInstanceHandleFromFastddsToHmw(
+            &fstatus->last_publication_handle,
+            &hstatus->last_publication_handle);
     return HMW_RETCODE_OK;
 }
 
@@ -119,8 +123,10 @@ hmw_ret_t StatusConverter::ConvertOfferedDeadlineMissedStatusFromFastddsToHmw(
 
     hstatus->total_count = fstatus->total_count;
     hstatus->total_count_change = fstatus->total_count_change;
-    // TODO: InstanceHandle_t
-    // hstatus->last_instance_handle = 0;
+
+    InstanceHandleConverter::GetInstance()
+        ->ConvertInstanceHandleFromFastddsToHmw(&fstatus->last_instance_handle,
+                                                &hstatus->last_instance_handle);
     return HMW_RETCODE_OK;
 }
 
@@ -134,8 +140,10 @@ hmw_ret_t StatusConverter::ConvertRequestedDeadlineMissedStatusFromFastddsToHmw(
 
     hstatus->total_count = fstatus->total_count;
     hstatus->total_count_change = fstatus->total_count_change;
-    // TODO: InstanceHandle_t
-    // hstatus->last_instance_handle = 0;
+
+    InstanceHandleConverter::GetInstance()
+        ->ConvertInstanceHandleFromFastddsToHmw(&fstatus->last_instance_handle,
+                                                &hstatus->last_instance_handle);
     return HMW_RETCODE_OK;
 }
 
@@ -184,8 +192,11 @@ hmw_ret_t StatusConverter::ConvertPublicationMatchedStatusFromFastddsToHmw(
     hstatus->total_count_change = fstatus->total_count_change;
     hstatus->current_count = fstatus->current_count;
     hstatus->current_count_change = fstatus->current_count_change;
-    // TODO: InstanceHandle_t
-    // hstatus->last_subscription_handle = 0;
+
+    InstanceHandleConverter::GetInstance()
+        ->ConvertInstanceHandleFromFastddsToHmw(
+            &fstatus->last_subscription_handle,
+            &hstatus->last_subscription_handle);
     return HMW_RETCODE_OK;
 }
 
@@ -201,7 +212,11 @@ hmw_ret_t StatusConverter::ConvertSubscriptionMatchedStatusFromFastddsToHmw(
     hstatus->total_count_change = fstatus->total_count_change;
     hstatus->current_count = fstatus->current_count;
     hstatus->current_count_change = fstatus->current_count_change;
-    // TODO: InstanceHandle_t
+
+    InstanceHandleConverter::GetInstance()
+        ->ConvertInstanceHandleFromFastddsToHmw(
+            &fstatus->last_publication_handle,
+            &hstatus->last_publication_handle);
     // hstatus->last_publication_handle = 0;
     return HMW_RETCODE_OK;
 }

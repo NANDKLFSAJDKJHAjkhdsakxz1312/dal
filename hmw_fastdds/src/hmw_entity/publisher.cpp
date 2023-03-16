@@ -28,6 +28,7 @@
 #include "hmw_fastdds/utils/log.hpp"
 
 using namespace eprosima::fastdds::dds;
+using namespace eprosima::fastrtps::rtps;
 
 const hmw_instance_handle_t HMW_HANDLE_NIL = {0, 0, 0, 0};
 
@@ -246,10 +247,28 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
 }
 
+hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
+                                           Data data,
+                                           void* write_params)
+{
+    ReturnCode_t fret = HMW_RETCODE_OK;
+    void* f_data =
+        DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
+    WriteParams* f_params = reinterpret_cast<WriteParams*>(write_params);
+    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)
+                        ->fastddsDataWriter();
+    if (!f_writer->write(f_data, *f_params)) {
+        fret = HMW_RETCODE_ERROR;
+    }
+    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+}
+
 hmw_guid_t hmw_datawriter_get_guid(hmw_datawriter_t* writer)
 {
+    hmw_guid_t h_guid = {0};
     auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)
                         ->fastddsDataWriter();
     auto f_guid = f_writer->guid();
-    return GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(f_guid);
+    GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(&f_guid, &h_guid);
+    return h_guid;
 }

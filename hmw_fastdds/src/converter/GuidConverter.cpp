@@ -24,11 +24,16 @@ GuidConverter* GuidConverter::GetInstance()
     return singleton_;
 }
 
-hmw_guid_t GuidConverter::ConvertGuidFromFastddsToHmw(const GUID_t& f_guid)
+void GuidConverter::ConvertGuidFromFastddsToHmw(const GUID_t* f_guid,
+                                                hmw_guid_t* h_guid)
 {
-    hmw_guid_t guid;
-    memcpy(guid.guidprefix.value, f_guid.guidPrefix.value, GUIDPREFIX_SIZE);
-    memcpy(guid.entity_id.value, f_guid.entityId.value, ENTITYID_SIZE);
-    return guid;
+    memcpy(h_guid->guidprefix.value, f_guid->guidPrefix.value, GUIDPREFIX_SIZE);
+    memcpy(h_guid->entity_id.value, f_guid->entityId.value, ENTITYID_SIZE);
 }
 
+void GuidConverter::ConvertGuidFromHmwToFastdds(hmw_guid_t* h_guid,
+                                                GUID_t* f_guid)
+{
+    memcpy(f_guid->guidPrefix.value, h_guid->guidprefix.value, GUIDPREFIX_SIZE);
+    memcpy(f_guid->entityId.value, h_guid->entity_id.value, ENTITYID_SIZE);
+}

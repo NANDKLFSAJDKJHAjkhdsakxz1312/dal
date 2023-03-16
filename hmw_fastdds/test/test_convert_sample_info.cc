@@ -108,8 +108,4 @@ TEST(test_sample_info_convert, sample_info_convert)
             &dest, &src),
         HMW_RETCODE_OK);
     EXPECT_EQ(dest.valid_data, 0);
-
-    // instance_handle; TODO:
-
-    // publication_handle; TODO:
 }

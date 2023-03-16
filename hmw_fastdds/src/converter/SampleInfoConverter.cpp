@@ -11,6 +11,7 @@
 */
 
 #include "hmw_fastdds/converter/SampleInfoConverter.hpp"
+#include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
 #include <fastdds/dds/subscriber/SampleState.hpp>
 
 using namespace eprosima::fastrtps::types;
@@ -72,9 +73,14 @@ SampleInfoConverter::ConvertSampleInfoFromFastddsToHmw(hmw_sample_info_t* dest,
     dest->source_timestamp.sec = src->source_timestamp.seconds();
     dest->source_timestamp.nanosec = src->source_timestamp.nanosec();
 
-    // instance_handle; TODO:
-
-    // publication_handle; TODO:
+    // instance_handle;
+    InstanceHandleConverter::GetInstance()
+        ->ConvertInstanceHandleFromFastddsToHmw(&src->instance_handle,
+                                                &dest->instance_handle);
+    // publication_handle;
+    InstanceHandleConverter::GetInstance()
+        ->ConvertInstanceHandleFromFastddsToHmw(&src->publication_handle,
+                                                &dest->publication_handle);
 
     dest->disposed_generation_count = (int32_t)src->disposed_generation_count;
     dest->no_writers_generation_count =

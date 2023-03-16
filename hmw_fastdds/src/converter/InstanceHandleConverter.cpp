@@ -54,7 +54,7 @@ hmw_ret_t InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(
 }
 
 hmw_ret_t InstanceHandleConverter::ConvertInstanceHandleFromFastddsToHmw(
-    InstanceHandle_t* f_ins, hmw_instance_handle_t* h_ins)
+    const InstanceHandle_t* f_ins, hmw_instance_handle_t* h_ins)
 {
     if (f_ins == nullptr || h_ins == nullptr)
         return HMW_RETCODE_BAD_PARAMETER;

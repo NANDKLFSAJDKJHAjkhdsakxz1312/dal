@@ -18,7 +18,7 @@
 
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
 
-TEST(test_convert_guid_from_fastdds_to_hmw, guid_convert_default)
+TEST(test_domain_participant_guid, guid_convert_default)
 {
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
@@ -30,7 +30,7 @@ TEST(test_convert_guid_from_fastdds_to_hmw, guid_convert_default)
 
     auto ret =
         memcmp(f_guid.guidPrefix.value, guid.guidprefix.value, GUIDPREFIX_SIZE);
-    EXPECT_EQ(0,ret);
+    EXPECT_EQ(0, ret);
 
     ret = memcmp(f_guid.entityId.value, guid.entity_id.value, ENTITYID_SIZE);
     EXPECT_EQ(0, ret);

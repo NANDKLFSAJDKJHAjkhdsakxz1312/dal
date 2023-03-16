@@ -18,8 +18,6 @@ static const hmw_duration_t duration_100ms = {0, 100000000};
 static const hmw_duration_t duration_infinite = {HMW_INFINITE_SECONDS,
                                                  HMW_INFINITE_NANOSECONDS};
 
-#define TODO_CONTENT 1
-
 hmw_domain_participant_qos_t* create_default_participant_qos()
 {
     hmw_domain_participant_qos_t* qos = hmw_domain_participant_qos_allocate();

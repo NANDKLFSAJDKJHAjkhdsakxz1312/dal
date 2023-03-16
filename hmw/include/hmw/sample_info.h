@@ -17,6 +17,7 @@
 #include <stddef.h>
 #include "base_type.h"
 #include "hmw/instance_handle.h"
+#include "hmw/write_params.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,6 +56,10 @@ typedef struct hmw_sample_info
     int32_t generation_rank;
     int32_t absolute_generation_rank;
     BOOLEAN valid_data;
+
+    // Compatible with FastDDS, only useful in FastDDS
+    hmw_sample_identity_t sample_identity;
+    hmw_sample_identity_t related_sample_identity;
 
 } hmw_sample_info_t;
 

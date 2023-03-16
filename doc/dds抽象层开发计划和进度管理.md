@@ -353,16 +353,43 @@ participant_listener改造
 
 目标：
 
-1. 切换dds抽象层的cyber与未切换的cyber互通
-2. 兼容fastdds之外的其他dds
+1. 切换dds抽象层的cyber与未切换的cyber兼容
+2. fastdds之外的其他dds兼容
 
-方案
 
-| 方案                   | 优点 | 缺点 |
-| ---------------------- | ---- | ---- |
-| 将MessageInfo放进Msg中 |      |      |
-|                        |      |      |
-|                        |      |      |
+
+20230315讨论：
+
+1. 必须在cyber中识别用了哪个dds
+
+   1. 增加通过环境变量识别dds_type的功能
+   2. fastdds：需要带WriteParams
+   3. 非fastdds：只能调用write(void *)
+
+2. 在fastdds实现层增加对WriteParams的支持
+
+   1. 增加writeparams数据结构
+   2. hmw实现层增加带writeparams的api，hmw_fastdds实现此api
+
+3. 测试在idl加字段前后，是否能互通（结论：可以互通）
+
+   1. 如果能互通，就可以在underlaymessage中加字段。①保证新旧cyber互通，②保证所有dds格式统一
+
+   2. 如果不能互通？
+
+   3. 测试结论：可以互通
+
+      1. > 测试用例：
+         >
+         > ~/fastdds/workspace_DDSHelloWorld/                  # 2字段
+         >
+         > ~/fastdds/workspace_DDSHelloWorld_idl_modified      # 4字段
+
+      2. 要求
+
+         1. 无论idl是否一致，pub和sub的topic_name和type_name需要一致（需要在xxxPubSubTypes.cxx中修改）
+         2. 多字段pub -> 少字段sub：OK
+         3. 少字段pub -> 多字段sub：需要在xxx::deserialize()中将多余的字段try...catch
 
 
 

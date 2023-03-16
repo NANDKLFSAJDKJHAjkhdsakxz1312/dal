@@ -29,7 +29,8 @@ public:
     void operator=(const GuidConverter&) = delete;
     static GuidConverter* GetInstance();
 
-    hmw_guid_t ConvertGuidFromFastddsToHmw(const GUID_t& f_guid);
+    void ConvertGuidFromFastddsToHmw(const GUID_t* f_guid, hmw_guid_t* h_guid);
+    void ConvertGuidFromHmwToFastdds(hmw_guid_t* h_guid, GUID_t* f_guid);
 };
 
 #endif  // _GUID_CONVERT_HPP_

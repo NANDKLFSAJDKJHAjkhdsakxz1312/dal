@@ -151,6 +151,10 @@ hmw_datawriter_unregister_instance_w_timestamp(hmw_datawriter_t* writer,
 hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
                                Data instance_data,
                                hmw_instance_handle_t handle);
+// only used in fastdds
+hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
+                                           Data data,
+                                           void* write_params);
 hmw_ret_t hmw_datawriter_write_w_timestamp(hmw_datawriter_t* writer,
                                            Data instance_data,
                                            hmw_instance_handle_t handle,
@@ -199,8 +203,7 @@ hmw_ret_t hmw_datawriter_get_matched_subscription_data(
     hmw_instance_handle_t subscription_handle);
 hmw_ret_t hmw_datawriter_assert_liveliness(hmw_datawriter_t* writer);
 
-hmw_guid_t
-hmw_datawriter_get_guid(hmw_datawriter_t* writer);
+hmw_guid_t hmw_datawriter_get_guid(hmw_datawriter_t* writer);
 
 #ifdef __cplusplus
 }

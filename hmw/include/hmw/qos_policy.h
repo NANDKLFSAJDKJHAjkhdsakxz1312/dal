@@ -151,7 +151,6 @@ typedef struct hmw_time_based_filter_qos_policy_t
     hmw_duration_t minimum_separation;
 } hmw_time_based_filter_qos_policy_t;
 
-// TODO:
 typedef struct hmw_partition_qos_policy_t
 {
     StringSeq_t name;

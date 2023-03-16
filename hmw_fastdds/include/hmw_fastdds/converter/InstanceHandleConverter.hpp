@@ -36,7 +36,7 @@ public:
                                           InstanceHandle_t* f_ins);
 
     hmw_ret_t
-    ConvertInstanceHandleFromFastddsToHmw(InstanceHandle_t* f_ins,
+    ConvertInstanceHandleFromFastddsToHmw(const InstanceHandle_t* f_ins,
                                           hmw_instance_handle_t* h_ins);
 };
 

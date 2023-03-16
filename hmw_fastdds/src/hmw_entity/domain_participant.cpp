@@ -131,12 +131,13 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
 hmw_guid_t
 hmw_domain_participant_get_guid(hmw_domain_participant_t* participant)
 {
-    hmw_guid_t guid = {0};
+    hmw_guid_t h_guid = {0};
     auto f_participant =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
             ->fastddsDomainParticipant();
     auto f_guid = f_participant->guid();
-    return GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(f_guid);
+    GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(&f_guid, &h_guid);
+    return h_guid;
 }
 
 void hmw_domain_participant_listener_set_participant_monitor_callback(

@@ -251,8 +251,10 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
 
 hmw_guid_t hmw_datareader_get_guid(hmw_datareader_t* reader)
 {
+    hmw_guid_t h_guid = {0};
     auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)
                         ->fastddsDataReader();
     auto f_guid = f_reader->guid();
-    return GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(f_guid);
+    GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(&f_guid, &h_guid);
+    return h_guid;
 }
