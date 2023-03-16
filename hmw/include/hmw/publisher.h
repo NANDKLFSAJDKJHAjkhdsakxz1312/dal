@@ -23,6 +23,7 @@ extern "C" {
 #include "hmw/instance_handle.h"
 #include "hmw/topic.h"
 #include "hmw/guid.h"
+#include "hmw/write_params.h"
 
 typedef struct hmw_publisher_s
 {
@@ -154,7 +155,7 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
 // only used in fastdds
 hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
                                            Data data,
-                                           void* write_params);
+                                           hmw_write_params_t* write_params);
 hmw_ret_t hmw_datawriter_write_w_timestamp(hmw_datawriter_t* writer,
                                            Data instance_data,
                                            hmw_instance_handle_t handle,

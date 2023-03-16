@@ -19,6 +19,7 @@
 #include "hmw_fastdds/converter/DataConverter.hpp"
 #include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
 #include "hmw_fastdds/converter/GuidConverter.hpp"
+#include "hmw_fastdds/converter/WriteParamsConverter.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwPublisherImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDataWriterImpl.hpp"
@@ -249,15 +250,18 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
 
 hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
                                            Data data,
-                                           void* write_params)
+                                           hmw_write_params_t* write_params)
 {
     ReturnCode_t fret = HMW_RETCODE_OK;
+    WriteParams f_params;
+
     void* f_data =
         DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
-    WriteParams* f_params = reinterpret_cast<WriteParams*>(write_params);
+    WriteParamsConverter::GetInstance()->ConvertWriteParamsFromHmwToFastdds(
+        write_params, &f_params);
     auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)
                         ->fastddsDataWriter();
-    if (!f_writer->write(f_data, *f_params)) {
+    if (!f_writer->write(f_data, f_params)) {
         fret = HMW_RETCODE_ERROR;
     }
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);

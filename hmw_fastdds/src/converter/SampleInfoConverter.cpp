@@ -12,6 +12,7 @@
 
 #include "hmw_fastdds/converter/SampleInfoConverter.hpp"
 #include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
+#include "hmw_fastdds/converter/GuidConverter.hpp"
 #include <fastdds/dds/subscriber/SampleState.hpp>
 
 using namespace eprosima::fastrtps::types;
@@ -28,72 +29,94 @@ SampleInfoConverter* SampleInfoConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t
-SampleInfoConverter::ConvertSampleInfoFromFastddsToHmw(hmw_sample_info_t* dest,
-                                                       SampleInfo* src)
+hmw_ret_t SampleInfoConverter::ConvertSampleInfoFromFastddsToHmw(
+    hmw_sample_info_t* h_sampleinfo, SampleInfo* f_sampleinfo)
 {
     // sample_state
-    switch (src->sample_state) {
+    switch (f_sampleinfo->sample_state) {
         case eprosima::fastdds::dds::READ_SAMPLE_STATE:
-            dest->sample_state = HMW_READ_SAMPLE_STATE;
+            h_sampleinfo->sample_state = HMW_READ_SAMPLE_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_READ_SAMPLE_STATE:
-            dest->sample_state = HMW_NOT_READ_SAMPLE_STATE;
+            h_sampleinfo->sample_state = HMW_NOT_READ_SAMPLE_STATE;
             break;
     }
 
     // view_state;
-    switch (src->view_state) {
+    switch (f_sampleinfo->view_state) {
         case eprosima::fastdds::dds::NEW_VIEW_STATE:
-            dest->view_state = HMW_NEW_VIEW_STATE;
+            h_sampleinfo->view_state = HMW_NEW_VIEW_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_NEW_VIEW_STATE:
-            dest->view_state = HMW_NOT_NEW_VIEW_STATE;
+            h_sampleinfo->view_state = HMW_NOT_NEW_VIEW_STATE;
             break;
     }
 
     // instance_state;
-    switch (src->instance_state) {
+    switch (f_sampleinfo->instance_state) {
         case eprosima::fastdds::dds::ALIVE_INSTANCE_STATE:
-            dest->instance_state = HMW_ALIVE_INSTANCE_STATE;
+            h_sampleinfo->instance_state = HMW_ALIVE_INSTANCE_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_ALIVE_DISPOSED_INSTANCE_STATE:
-            dest->instance_state = HMW_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
+            h_sampleinfo->instance_state =
+                HMW_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_ALIVE_NO_WRITERS_INSTANCE_STATE:
-            dest->instance_state = HMW_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
+            h_sampleinfo->instance_state =
+                HMW_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
             break;
     }
 
     // source_timestamp;
-    dest->source_timestamp.sec = src->source_timestamp.seconds();
-    dest->source_timestamp.nanosec = src->source_timestamp.nanosec();
+    h_sampleinfo->source_timestamp.sec =
+        f_sampleinfo->source_timestamp.seconds();
+    h_sampleinfo->source_timestamp.nanosec =
+        f_sampleinfo->source_timestamp.nanosec();
 
     // instance_handle;
     InstanceHandleConverter::GetInstance()
-        ->ConvertInstanceHandleFromFastddsToHmw(&src->instance_handle,
-                                                &dest->instance_handle);
+        ->ConvertInstanceHandleFromFastddsToHmw(&f_sampleinfo->instance_handle,
+                                                &h_sampleinfo->instance_handle);
     // publication_handle;
     InstanceHandleConverter::GetInstance()
-        ->ConvertInstanceHandleFromFastddsToHmw(&src->publication_handle,
-                                                &dest->publication_handle);
+        ->ConvertInstanceHandleFromFastddsToHmw(
+            &f_sampleinfo->publication_handle,
+            &h_sampleinfo->publication_handle);
 
-    dest->disposed_generation_count = (int32_t)src->disposed_generation_count;
-    dest->no_writers_generation_count =
-        (int32_t)src->no_writers_generation_count;
-    dest->sample_rank = (int32_t)src->sample_rank;
-    dest->generation_rank = (int32_t)src->generation_rank;
-    dest->absolute_generation_rank = (int32_t)src->absolute_generation_rank;
-    if (src->valid_data) {
-        dest->valid_data = 1;
+    h_sampleinfo->disposed_generation_count =
+        (int32_t)f_sampleinfo->disposed_generation_count;
+    h_sampleinfo->no_writers_generation_count =
+        (int32_t)f_sampleinfo->no_writers_generation_count;
+    h_sampleinfo->sample_rank = (int32_t)f_sampleinfo->sample_rank;
+    h_sampleinfo->generation_rank = (int32_t)f_sampleinfo->generation_rank;
+    h_sampleinfo->absolute_generation_rank =
+        (int32_t)f_sampleinfo->absolute_generation_rank;
+    if (f_sampleinfo->valid_data) {
+        h_sampleinfo->valid_data = 1;
     }
     else {
-        dest->valid_data = 0;
+        h_sampleinfo->valid_data = 0;
     }
+
+    GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(
+        &(f_sampleinfo->sample_identity.writer_guid()),
+        &(h_sampleinfo->sample_identity.writer_guid));
+    h_sampleinfo->sample_identity.sequence_number.high =
+        f_sampleinfo->sample_identity.sequence_number().high;
+    h_sampleinfo->sample_identity.sequence_number.low =
+        f_sampleinfo->sample_identity.sequence_number().low;
+
+    GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(
+        &(f_sampleinfo->related_sample_identity.writer_guid()),
+        &(h_sampleinfo->related_sample_identity.writer_guid));
+    h_sampleinfo->related_sample_identity.sequence_number.high =
+        f_sampleinfo->related_sample_identity.sequence_number().high;
+    h_sampleinfo->related_sample_identity.sequence_number.low =
+        f_sampleinfo->related_sample_identity.sequence_number().low;
 
     return HMW_RETCODE_OK;
 }

@@ -20,6 +20,7 @@ add_library(hmw_fastdds SHARED
     src/converter/RetTypeConverter.cpp
     src/converter/InstanceHandleConverter.cpp
     src/converter/GuidConverter.cpp
+    src/converter/WriteParamsConverter.cpp
     src/listener_impl/DomainParticipantListenerImpl.cpp
     src/listener_impl/PublisherListenerImpl.cpp
     src/listener_impl/SubscriberListenerImpl.cpp

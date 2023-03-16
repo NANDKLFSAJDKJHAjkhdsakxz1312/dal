@@ -286,7 +286,7 @@ participant_listener改造
 4. 测试（出现问题）
 
    1. 两台主机间未替换dds抽象层的TestCase不能互通（已解决，换新版本`ads-platform_version:V3.0.1-20230313`）
-   2. 两主机间替换dds抽象层的TestCase不能互通（writeParam相关，分析见下）
+   2. 两主机间替换dds抽象层的TestCase不能互通（writeParam相关，分析见下）（done）
       1. 进程间改成rtps
          1. 配置相同domainid，服务发现reader能进回调，rtps层没问题（done）
          2. cyber中校验sender_id出错（**问题在这里**）
@@ -295,7 +295,7 @@ participant_listener改造
    3. 修改后的cyber之间，服务发现
       1. 上线（通过）
       2. 正常下线（通过）
-      3. 异常下线（需要另一台A1000b，运行时拔掉网线，观察是否进入对应分支）
+      3. 异常下线（需要另一台A1000b，运行时拔掉网线，观察是否进入对应分支）（通过）
    4. 与未修改的cyber之间，服务发现（不能进入participant_discovery的回调，Qos配置？或者其他？）
       1. 上线（不通过）
       2. 正常下线（不通过）
@@ -360,18 +360,18 @@ participant_listener改造
 
 20230315讨论：
 
-1. 必须在cyber中识别用了哪个dds
+1. 必须在cyber中识别用了哪个dds（done）
 
    1. 增加通过环境变量识别dds_type的功能
    2. fastdds：需要带WriteParams
    3. 非fastdds：只能调用write(void *)
 
-2. 在fastdds实现层增加对WriteParams的支持
+2. 在fastdds实现层增加对WriteParams的支持（done）
 
    1. 增加writeparams数据结构
    2. hmw实现层增加带writeparams的api，hmw_fastdds实现此api
 
-3. 测试在idl加字段前后，是否能互通（结论：可以互通）
+3. 测试在idl加字段前后，是否能互通（done。结论：可以互通）
 
    1. 如果能互通，就可以在underlaymessage中加字段。①保证新旧cyber互通，②保证所有dds格式统一
 
@@ -390,6 +390,17 @@ participant_listener改造
          1. 无论idl是否一致，pub和sub的topic_name和type_name需要一致（需要在xxxPubSubTypes.cxx中修改）
          2. 多字段pub -> 少字段sub：OK
          3. 少字段pub -> 多字段sub：需要在xxx::deserialize()中将多余的字段try...catch
+
+4. cyber的underlay_message中增加字段（done）
+
+   1. fastdds增加此字段本身无用，依旧使用带writeParams的write，并从take_next_sampe中related_sample_identity获取信息。增加字段只是为了切换dds后underlay_message字段统一，为后续不同dds实现层互通做准备
+
+5. 在cyber中write和read处增加对writeparams的支持
+
+   1. seq_num
+   2. sender_id
+   3. spare_id
+
 
 
 

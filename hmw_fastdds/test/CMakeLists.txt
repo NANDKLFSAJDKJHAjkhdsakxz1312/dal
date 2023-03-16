@@ -56,6 +56,7 @@ add_executable(hmw_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/converter/DataConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/InstanceHandleConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/WriteParamsConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDomainParticipantImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwPublisherImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwSubscriberImpl.cpp
@@ -98,6 +99,7 @@ add_executable(hmw_test_subscriber
 add_executable(hmw_test_convert_sample_info
     ${PROJECT_SOURCE_DIR}/../src/converter/SampleInfoConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/InstanceHandleConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
     test_convert_sample_info.cc)
 
 add_executable(hmw_test_convert_guid
