@@ -14,6 +14,7 @@
 #define _HMW_QOS_POLICIES_
 
 #include "base_type.h"
+#include "locator.h"
 #include "hmw/string_sequence.h"
 
 #ifdef __cplusplus
@@ -231,8 +232,12 @@ typedef struct hmw_domain_participant_factory_qos_t
 
 typedef struct hmw_domain_participant_qos_t
 {
+    // DDS spec.
     hmw_user_data_qos_policy_t user_data;
     hmw_entity_factory_qos_policy_t entity_factory;
+    // extra
+    BOOLEAN localhost_only;
+    hmw_multicast_locators_t multicast_locators;
 } hmw_domain_participant_qos_t;
 
 typedef struct hmw_topic_qos_t

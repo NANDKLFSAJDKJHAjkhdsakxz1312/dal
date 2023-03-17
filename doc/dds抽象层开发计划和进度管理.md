@@ -252,7 +252,7 @@
       2. info.instance_state == DDS_NOT_ALIVE_DISPOSED_INSTANCE_STATE：participant下线，对应内置topic的writer下线前dispose
       3. 代码传到hmw/cyclonedds
 
-4. 设计监测participant下线的接口
+4. 设计监测participant下线的接口（TODO）
 
    想法：
 
@@ -292,21 +292,21 @@ participant_listener改造
          2. cyber中校验sender_id出错（**问题在这里**）
       2. 检查主机内/主机间的服务发现的reader有没有进on_data_available回调（有）
       3. locator未配置（不是这个原因）
-   3. 修改后的cyber之间，服务发现
+   3. 修改后的cyber之间，服务发现（done）
       1. 上线（通过）
       2. 正常下线（通过）
       3. 异常下线（需要另一台A1000b，运行时拔掉网线，观察是否进入对应分支）（通过）
-   4. 与未修改的cyber之间，服务发现（不能进入participant_discovery的回调，Qos配置？或者其他？）
-      1. 上线（不通过）
-      2. 正常下线（不通过）
-      3. 异常下线
    5. 缓存
       1. TopoModuleCacheProcess是否进入正确分支
          1. 上线（通过）
          2. 正常下线（通过）
-         3. 异常下线
-
-
+         3. 异常下线（通过）
+   5. 与切换dds抽线曾的cyber之间，服务发现（不能进入participant_discovery的回调，Qos配置？或者其他？）
+      1. 上线（不通过）
+      2. 正常下线（不通过）
+      3. 异常下线
+      4. 排查手段：
+         1. 用库上版本，一个不做改动，一个设置participant的qos为默认，看能否进入OnParticipantChange回调（不能）
 
 
 
@@ -395,7 +395,7 @@ participant_listener改造
 
    1. fastdds增加此字段本身无用，依旧使用带writeParams的write，并从take_next_sampe中related_sample_identity获取信息。增加字段只是为了切换dds后underlay_message字段统一，为后续不同dds实现层互通做准备
 
-5. 在cyber中write和read处增加对writeparams的支持
+5. 在cyber中write和read处增加对writeparams的支持（done）
 
    1. seq_num
    2. sender_id
@@ -403,4 +403,34 @@ participant_listener改造
 
 
 
+#### 解决cyber的participant和默认qos配置的participant不能服务发现的问题
 
+根因：qos配置不匹配
+
+解决：实际上是解决如何设置dds规格之外的qos的问题
+
+讨论结果：
+
+1. 在hmw_domain_participant_qos_t中增加
+   1. localhost
+   2. multicast_group
+2. 在cyber中增加目录，存放不同dds的配置文件（xml/json），hmw中增加接口，读取配置文件，设置对应的qos
+3. 针对fastdds的service/client功能，cyber判断如果使用fastdds，就执行init.cc中的配置；否则直接报错（节点隔离）
+
+
+
+步骤
+
+1. 看cyber中如何通过环境变量和配置文件，设置localhost和multicast_group（节点隔离）
+   1. localhost：true/false
+   2. multicast_group：string[]（cyber_infra/cyber/proto/node_isolate.proto）
+2. 在hmw中修改 hmw_xxx_qos_t，增加相应字段，在hmw_fastdds修改converter，写测试用例
+3. 在cyber中应用新的hmw_xxx_qos_t
+4. 在cyber中增加不同dds的配置文件目录，放入fastdds的xml文件，用于配置participant，reader/writer的qos
+5. 在cyber中判断dds类型，是fastdds才在init.cc中启用service/client功能
+
+
+
+TODO
+
+1. 在hmw中增加检查自己是什么dds实现的接口

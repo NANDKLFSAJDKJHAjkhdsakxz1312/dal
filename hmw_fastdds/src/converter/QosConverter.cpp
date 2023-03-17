@@ -11,6 +11,7 @@
 */
 
 #include "hmw_fastdds/converter/QosConverter.hpp"
+#include "hmw_fastdds/converter/LocatorKindConverter.hpp"
 
 QosConverter* QosConverter::singleton_ = nullptr;
 
@@ -22,6 +23,18 @@ QosConverter* QosConverter::GetInstance()
         singleton_ = new QosConverter();
     }
     return singleton_;
+}
+
+std::vector<std::string> Split(const std::string& s)
+{
+    std::string des = src;
+	int index = 0;
+	if (!des.empty()) {
+		while((index = des.find(' ', index)) != std::string::npos) {
+			des.erase(index,1);
+		}
+	}
+    return des;
 }
 
 hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(
@@ -44,6 +57,31 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(
     }
 
     fqos->entity_factory(hqos->entity_factory.autoenable_created_entities);
+
+    if (hqos->localhost_only == TRUE) {
+        fqos->transport().user_transports.clear();
+        fqos->transport().use_builtin_transports = false;
+        auto udp_transport = std::make_shared<eprosima::fastdds::rtps::UDPv4TransportDescriptor>();
+        udp_transport->interfaceWhiteList.emplace_back("127.0.0.1");
+        fqos->transport().user_transports.push_back(udp_transport);
+#ifndef __QNXNTO__
+        auto shm_transport = std::make_shared<eprosima::fastdds::rtps::SharedMemTransportDescriptor>();
+        fqos->transport().user_transports.push_back(shm_transport);
+#endif
+    }
+
+    if (hqos->multicast_locators.num > 0) {
+        for (int i = 0; i < hqos->multicast_locators.num; i++) {
+            auto& h_locator = hqos->multicast_locators.locators[i];
+
+            eprosima::fastrtps::rtps::Locator_t f_locator;
+            f_locator.kind = LocatorKindConverter::GetInstance()->
+                ConvertLocatorkindFromHmwToFastdds(h_locator.kind);
+            auto ips = common::StringSplit(address,".");
+
+        }
+    }
+
     return HMW_RETCODE_OK;
 }
 
@@ -71,7 +109,7 @@ QosConverter::ConvertPublisherQosFromHmwToFastdds(hmw_publisher_qos_t* hqos,
     fqos->presentation().coherent_access = hqos->presentation.coherent_access;
     fqos->presentation().ordered_access = hqos->presentation.ordered_access;
 
-    // TODO: hmw_partition_qos_policy_t
+    // ! TODO: hmw_partition_qos_policy_t
 
     int seq_size = SIZE_SEQUENCE(octet, &hqos->group_data.value);
     if (0l != seq_size) {

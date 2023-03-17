@@ -14,6 +14,7 @@
 #define _QOS_CONVERTER_HPP_
 
 #include "hmw/ret_type.h"
+#include "hmw/locator.h"
 #include "hmw/domain_participant.h"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
@@ -32,6 +33,8 @@ public:
     QosConverter(QosConverter& other) = delete;
     void operator=(const QosConverter&) = delete;
     static QosConverter* GetInstance();
+
+    std::vector<std::string> Split(const std::string& s);
 
     hmw_ret_t
     ConvertParticipantQosFromHmwToFastdds(hmw_domain_participant_qos_t* hqos,
