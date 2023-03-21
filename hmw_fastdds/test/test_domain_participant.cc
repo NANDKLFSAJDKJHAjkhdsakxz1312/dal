@@ -1,26 +1,22 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include <gtest/gtest.h>
-
 #include "hmw/domain_participant.h"
 #include "hmw/publisher.h"
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
 #include "hmw/participant_monitor.h"
-
 #include "hmw_fastdds/HelloWorldPubSubTypes.h"
 #include "hmw_fastdds/rtps/GuidUtils.hpp"
-
 #include <fastdds/dds/topic/TopicDataType.hpp>
 #include <fastdds/dds/domain/DomainParticipantListener.hpp>
 
@@ -30,11 +26,10 @@ TEST(domain_participant_create_and_delete, test_domain_participant)
 {
     hmw_ret_t ret;
     hmw_domain_participant_listener_callbacks_t callbacks;
-    hmw_domain_participant_listener_t* listener =
-        hmw_create_domain_participant_listener(callbacks);
+    hmw_domain_participant_listener_t* listener = hmw_create_domain_participant_listener(callbacks);
 
-    hmw_domain_participant_t* participant = hmw_create_domain_participant(
-        20, HMW_PARTICIPANT_QOS_DEFAULT, listener, HMW_ANY_STATUS);
+    hmw_domain_participant_t* participant =
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, listener, HMW_ANY_STATUS);
     EXPECT_NE(participant->handle_, nullptr);
 
     ret = hmw_delete_domain_participant_listener(listener);
@@ -54,22 +49,18 @@ TEST(topic_create_and_delete, test_domain_participant)
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
 
-    hmw_type_support_t* ts =
-        hmw_create_type_support((void*)new HelloWorldPubSubType());
-    ret = hmw_type_support_register_type(
-        ts, participant, hmw_type_support_get_type_name(ts));
+    hmw_type_support_t* ts = hmw_create_type_support((void*)new HelloWorldPubSubType());
+    ret = hmw_type_support_register_type(ts, participant, hmw_type_support_get_type_name(ts));
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
     hmw_topic_listener_callbacks_t topic_callbacks;
-    hmw_topic_listener_t* topic_listener =
-        hmw_create_topic_listener(topic_callbacks);
-    hmw_topic_t* topic =
-        hmw_domain_participant_create_topic(participant,
-                                            "HelloWorldTopic",
-                                            hmw_type_support_get_type_name(ts),
-                                            HMW_TOPIC_QOS_DEFAULT,
-                                            topic_listener,
-                                            HMW_ANY_STATUS);
+    hmw_topic_listener_t* topic_listener = hmw_create_topic_listener(topic_callbacks);
+    hmw_topic_t* topic = hmw_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             hmw_type_support_get_type_name(ts),
+                                                             HMW_TOPIC_QOS_DEFAULT,
+                                                             topic_listener,
+                                                             HMW_ANY_STATUS);
 
     EXPECT_NE(topic->handle_, nullptr);
 
@@ -89,14 +80,11 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
 {
     (void*)data;
     int i;
-    std::string participant_name(monitor_info->participant_name.str,
-                                 0,
-                                 monitor_info->participant_name.length);
+    std::string participant_name(
+        monitor_info->participant_name.str, 0, monitor_info->participant_name.length);
 
     switch (monitor_info->status) {
-        case HMW_PARTICIPANT_ONLINE:
-            std::cout << "[HMW_PARTICIPANT_ONLINE] guid:";
-            break;
+        case HMW_PARTICIPANT_ONLINE: std::cout << "[HMW_PARTICIPANT_ONLINE] guid:"; break;
         case HMW_PARTICIPANT_OFFLINE_NORMALLY:
             std::cout << "[HMW_PARTICIPANT_OFFLINE_NORMALLY] guid:";
             break;
@@ -129,17 +117,15 @@ TEST(participant_monitor, test_domain_participant)
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
     participant_guid = hmw_domain_participant_get_guid(participant);
 
-    hmw_domain_participant_t* participant_2 = hmw_create_domain_participant(
-        20, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
+    hmw_domain_participant_t* participant_2 =
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
 
     participant_2_guid = hmw_domain_participant_get_guid(participant_2);
 
     std::this_thread::sleep_for(std::chrono::seconds(3));
 
-    EXPECT_EQ(hmw_guid_is_on_same_host(&participant_guid, &participant_2_guid),
-              1);
-    EXPECT_EQ(
-        hmw_guid_is_on_same_process(&participant_guid, &participant_2_guid), 1);
+    EXPECT_EQ(hmw_guid_is_on_same_host(&participant_guid, &participant_2_guid), 1);
+    EXPECT_EQ(hmw_guid_is_on_same_process(&participant_guid, &participant_2_guid), 1);
     EXPECT_EQ(hmw_guidprefix_is_same(&participant_guid, &participant_2_guid), 0)
         << "guid1: " << convertHmwGuidToString(&participant_guid) << "\n"
         << "guid2: " << convertHmwGuidToString(&participant_2_guid);
@@ -151,5 +137,4 @@ TEST(participant_monitor, test_domain_participant)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
     hmw_delete_domain_participant_listener(participant_listener);
-
 }

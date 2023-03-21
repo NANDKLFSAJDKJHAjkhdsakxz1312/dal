@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include "hmw/allocator.h"
@@ -40,8 +39,7 @@ hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t callbacks)
     hmw_publisher_listener_t* listener = hmw_publisher_listener_allocate();
     listener->handle_ = new PublisherListenerImpl(callbacks);
     if (!listener->handle_)
-        LOG_ERROR() << "PublisherListenerImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "PublisherListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
@@ -61,63 +59,52 @@ hmw_ret_t hmw_delete_publisher_listener(hmw_publisher_listener_t* listener)
     return HMW_RETCODE_OK;
 }
 
-hmw_publisher_t*
-hmw_domain_participant_create_publisher(hmw_domain_participant_t* participant,
-                                        hmw_publisher_qos_t* qos,
-                                        hmw_publisher_listener_t* listener,
-                                        hmw_status_mask_t mask)
+hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_t* participant,
+                                                         hmw_publisher_qos_t* qos,
+                                                         hmw_publisher_listener_t* listener,
+                                                         hmw_status_mask_t mask)
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_publisher_t* publisher = hmw_publisher_allocate();
 
     PublisherQos f_qos;
-    ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(
-        qos, &f_qos);
+    ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION()
-            << "convert publisher qos failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(
-        mask, &f_mask);
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
     if (HMW_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION()
-            << "convert publisher statusmask failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
         return nullptr;
     }
 
     PublisherListenerImpl* f_listener =
-        listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) :
-                   nullptr;
+        listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_participant =
-        (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
-            ->fastddsDomainParticipant();
+    auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
+                             ->fastddsDomainParticipant();
     auto f_pub = f_participant->create_publisher(f_qos, f_listener, f_mask);
     if (f_pub) {
         publisher->handle_ = new HmwPublisherImpl(f_pub, f_listener);
         if (!publisher->handle_)
-            LOG_ERROR() << "HmwPublisherImpl memory allocation failed."
-                        << LOG_ENDL;
+            LOG_ERROR() << "HmwPublisherImpl memory allocation failed." << LOG_ENDL;
     }
 
     return publisher;
 }
 
-hmw_ret_t
-hmw_domain_participant_delete_publisher(hmw_domain_participant_t* participant,
-                                        hmw_publisher_t* pub)
+hmw_ret_t hmw_domain_participant_delete_publisher(hmw_domain_participant_t* participant,
+                                                  hmw_publisher_t* pub)
 {
-    auto f_participant =
-        reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
-            ->fastddsDomainParticipant();
+    auto f_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
+                             ->fastddsDomainParticipant();
     auto pub_impl = reinterpret_cast<HmwPublisherImpl*>(pub->handle_);
     auto f_pub = pub_impl->fastddsPublisher();
     ReturnCode_t fret = f_participant->delete_publisher(f_pub);
-    hmw_ret_t hret =
-        RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
     if (HMW_RETCODE_OK != hret) {
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
         return hret;
@@ -135,8 +122,7 @@ hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t callbacks)
     hmw_datawriter_listener_t* listener = hmw_datawriter_listener_allocate();
     listener->handle_ = new DataWriterListenerImpl(callbacks);
     if (!listener->handle_)
-        LOG_ERROR() << "DataWriterListenerImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "DataWriterListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
@@ -156,66 +142,52 @@ hmw_ret_t hmw_delete_datawriter_listener(hmw_datawriter_listener_t* listener)
     return HMW_RETCODE_OK;
 }
 
-hmw_datawriter_t*
-hmw_publisher_create_datawriter(hmw_publisher_t* pub,
-                                hmw_topic_t* topic,
-                                hmw_datawriter_qos_t* qos,
-                                hmw_datawriter_listener_t* listener,
-                                hmw_status_mask_t mask)
+hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
+                                                  hmw_topic_t* topic,
+                                                  hmw_datawriter_qos_t* qos,
+                                                  hmw_datawriter_listener_t* listener,
+                                                  hmw_status_mask_t mask)
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_datawriter_t* datawriter = hmw_datawriter_allocate();
 
     DataWriterQos f_qos;
-    ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(
-        qos, &f_qos);
+    ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION()
-            << "convert datawriter qos failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(
-        mask, &f_mask);
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
     if (HMW_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION()
-            << "convert datawriter statusmask failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "convert datawriter statusmask failed." << LOG_ENDL;
         return nullptr;
     }
 
     DataWriterListenerImpl* f_listener =
-        listener ?
-            reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) :
-            nullptr;
+        listener ? reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_topic =
-        reinterpret_cast<HmwTopicImpl*>(topic->handle_)->fastddsTopic();
-    auto f_pub =
-        reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->fastddsPublisher();
-    auto f_writer =
-        f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
+    auto f_topic = reinterpret_cast<HmwTopicImpl*>(topic->handle_)->fastddsTopic();
+    auto f_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->fastddsPublisher();
+    auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
     if (f_writer) {
         datawriter->handle_ = new HmwDataWriterImpl(f_writer, f_listener);
         if (!datawriter->handle_)
-            LOG_ERROR() << "HmwDataWriterImpl memory allocation failed."
-                        << LOG_ENDL;
+            LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
     }
 
     return datawriter;
 }
 
-hmw_ret_t hmw_publisher_delete_datawriter(hmw_publisher_t* pub,
-                                          hmw_datawriter_t* writer)
+hmw_ret_t hmw_publisher_delete_datawriter(hmw_publisher_t* pub, hmw_datawriter_t* writer)
 {
     auto writer_impl = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_);
     auto f_writer = writer_impl->fastddsDataWriter();
-    auto f_pub =
-        reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->fastddsPublisher();
+    auto f_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->fastddsPublisher();
 
     ReturnCode_t fret = f_pub->delete_datawriter(f_writer);
-    hmw_ret_t hret =
-        RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
     if (HMW_RETCODE_OK != hret) {
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
         return hret;
@@ -232,16 +204,13 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
 {
     InstanceHandle_t f_handle;
     ReturnCode_t fret = HMW_RETCODE_OK;
-    hmw_ret_t hret =
-        InstanceHandleConverter::GetInstance()
-            ->ConvertInstanceHandleFromHmwToFastdds(&handle, &f_handle);
+    hmw_ret_t hret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromHmwToFastdds(
+        &handle, &f_handle);
     if (HMW_RETCODE_OK != hret)
         return hret;
 
-    void* f_data =
-        DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
-    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)
-                        ->fastddsDataWriter();
+    void* f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
+    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->fastddsDataWriter();
     if (!f_writer->write(f_data)) {
         fret = HMW_RETCODE_ERROR;
     }
@@ -255,12 +224,10 @@ hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
     ReturnCode_t fret = HMW_RETCODE_OK;
     WriteParams f_params;
 
-    void* f_data =
-        DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
-    WriteParamsConverter::GetInstance()->ConvertWriteParamsFromHmwToFastdds(
-        write_params, &f_params);
-    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)
-                        ->fastddsDataWriter();
+    void* f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
+    WriteParamsConverter::GetInstance()->ConvertWriteParamsFromHmwToFastdds(write_params,
+                                                                            &f_params);
+    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->fastddsDataWriter();
     if (!f_writer->write(f_data, f_params)) {
         fret = HMW_RETCODE_ERROR;
     }
@@ -270,8 +237,7 @@ hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
 hmw_guid_t hmw_datawriter_get_guid(hmw_datawriter_t* writer)
 {
     hmw_guid_t h_guid = {0};
-    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)
-                        ->fastddsDataWriter();
+    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->fastddsDataWriter();
     auto f_guid = f_writer->guid();
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(&f_guid, &h_guid);
     return h_guid;

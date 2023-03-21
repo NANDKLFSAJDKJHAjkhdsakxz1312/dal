@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #ifndef _HMW_TOPIC_H_
@@ -50,8 +49,7 @@ typedef hmw_topic_t hmw_topic_description_t;
 // User must init callbacks' memory to 0 before using.
 typedef struct hmw_topic_listener_callbacks_s
 {
-    void (*on_inconsistent_topic)(hmw_topic_t*,
-                                  hmw_inconsistent_topic_status_t*, void*);
+    void (*on_inconsistent_topic)(hmw_topic_t*, hmw_inconsistent_topic_status_t*, void*);
 
     // offer callbacks the ability to access external resources, like binding
     // parameters;
@@ -63,8 +61,7 @@ typedef struct hmw_topic_listener_s
     void* handle_;
 } hmw_topic_listener_t;
 
-hmw_topic_listener_t*
-hmw_create_topic_listener(hmw_topic_listener_callbacks_t callbacks);
+hmw_topic_listener_t* hmw_create_topic_listener(hmw_topic_listener_callbacks_t callbacks);
 hmw_ret_t hmw_delete_topic_listener(hmw_topic_listener_t* listener);
 
 hmw_ret_t hmw_topic_enable(hmw_topic_t* topic);
@@ -73,13 +70,12 @@ hmw_status_mask_t hmw_topic_get_status_changes(hmw_topic_t* topic);
 hmw_instance_handle_t hmw_topic_get_instance_handle(hmw_topic_t* topic);
 hmw_ret_t hmw_topic_set_qos(hmw_topic_t* topic, hmw_topic_qos_t qos);
 hmw_ret_t hmw_topic_get_qos(hmw_topic_t* topic, hmw_topic_qos_t* qos);
-hmw_ret_t hmw_topic_set_listener(hmw_topic_t* topic,
-                                 hmw_topic_listener_t* listener,
-                                 hmw_status_mask_t mask);
+hmw_ret_t
+hmw_topic_set_listener(hmw_topic_t* topic, hmw_topic_listener_t* listener, hmw_status_mask_t mask);
 hmw_topic_listener_t* hmw_topic_get_listener(hmw_topic_t* topic);
 // Access the status
-hmw_ret_t hmw_topic_get_inconsistent_topic_status(
-    hmw_topic_t* topic, hmw_inconsistent_topic_status_t* a_status);
+hmw_ret_t hmw_topic_get_inconsistent_topic_status(hmw_topic_t* topic,
+                                                  hmw_inconsistent_topic_status_t* a_status);
 
 // interface ContentFilteredTopic : TopicDescription
 // {

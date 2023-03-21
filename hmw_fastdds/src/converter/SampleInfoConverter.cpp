@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include "hmw_fastdds/converter/SampleInfoConverter.hpp"
@@ -29,8 +28,8 @@ SampleInfoConverter* SampleInfoConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t SampleInfoConverter::ConvertSampleInfoFromFastddsToHmw(
-    hmw_sample_info_t* h_sampleinfo, SampleInfo* f_sampleinfo)
+hmw_ret_t SampleInfoConverter::ConvertSampleInfoFromFastddsToHmw(hmw_sample_info_t* h_sampleinfo,
+                                                                 SampleInfo* f_sampleinfo)
 {
     // sample_state
     switch (f_sampleinfo->sample_state) {
@@ -61,40 +60,30 @@ hmw_ret_t SampleInfoConverter::ConvertSampleInfoFromFastddsToHmw(
             break;
 
         case eprosima::fastdds::dds::NOT_ALIVE_DISPOSED_INSTANCE_STATE:
-            h_sampleinfo->instance_state =
-                HMW_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
+            h_sampleinfo->instance_state = HMW_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_ALIVE_NO_WRITERS_INSTANCE_STATE:
-            h_sampleinfo->instance_state =
-                HMW_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
+            h_sampleinfo->instance_state = HMW_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
             break;
     }
 
     // source_timestamp;
-    h_sampleinfo->source_timestamp.sec =
-        f_sampleinfo->source_timestamp.seconds();
-    h_sampleinfo->source_timestamp.nanosec =
-        f_sampleinfo->source_timestamp.nanosec();
+    h_sampleinfo->source_timestamp.sec = f_sampleinfo->source_timestamp.seconds();
+    h_sampleinfo->source_timestamp.nanosec = f_sampleinfo->source_timestamp.nanosec();
 
     // instance_handle;
-    InstanceHandleConverter::GetInstance()
-        ->ConvertInstanceHandleFromFastddsToHmw(&f_sampleinfo->instance_handle,
-                                                &h_sampleinfo->instance_handle);
+    InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToHmw(
+        &f_sampleinfo->instance_handle, &h_sampleinfo->instance_handle);
     // publication_handle;
-    InstanceHandleConverter::GetInstance()
-        ->ConvertInstanceHandleFromFastddsToHmw(
-            &f_sampleinfo->publication_handle,
-            &h_sampleinfo->publication_handle);
+    InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToHmw(
+        &f_sampleinfo->publication_handle, &h_sampleinfo->publication_handle);
 
-    h_sampleinfo->disposed_generation_count =
-        (int32_t)f_sampleinfo->disposed_generation_count;
-    h_sampleinfo->no_writers_generation_count =
-        (int32_t)f_sampleinfo->no_writers_generation_count;
+    h_sampleinfo->disposed_generation_count = (int32_t)f_sampleinfo->disposed_generation_count;
+    h_sampleinfo->no_writers_generation_count = (int32_t)f_sampleinfo->no_writers_generation_count;
     h_sampleinfo->sample_rank = (int32_t)f_sampleinfo->sample_rank;
     h_sampleinfo->generation_rank = (int32_t)f_sampleinfo->generation_rank;
-    h_sampleinfo->absolute_generation_rank =
-        (int32_t)f_sampleinfo->absolute_generation_rank;
+    h_sampleinfo->absolute_generation_rank = (int32_t)f_sampleinfo->absolute_generation_rank;
     if (f_sampleinfo->valid_data) {
         h_sampleinfo->valid_data = 1;
     }

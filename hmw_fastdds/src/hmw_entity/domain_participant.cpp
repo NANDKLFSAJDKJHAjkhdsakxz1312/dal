@@ -1,21 +1,18 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include <iostream>
-
 #include "hmw/allocator.h"
 #include "hmw/error_handling.h"
 #include "hmw/domain_participant.h"
-
 #include "hmw_fastdds/converter/StatusConverter.hpp"
 #include "hmw_fastdds/converter/StatusMaskConverter.hpp"
 #include "hmw_fastdds/converter/QosConverter.hpp"
@@ -24,26 +21,22 @@
 #include "hmw_fastdds/listener_impl/DomainParticipantListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
-
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
 
 using namespace eprosima::fastdds::dds;
 
 // PARTICIPANT
-hmw_domain_participant_listener_t* hmw_create_domain_participant_listener(
-    hmw_domain_participant_listener_callbacks_t callbacks)
+hmw_domain_participant_listener_t*
+hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t callbacks)
 {
-    hmw_domain_participant_listener_t* listener =
-        hmw_domain_participant_listener_allocate();
+    hmw_domain_participant_listener_t* listener = hmw_domain_participant_listener_allocate();
     listener->handle_ = (new DomainParticipantListenerImpl(callbacks));
     if (!listener->handle_)
-        LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
-hmw_ret_t hmw_delete_domain_participant_listener(
-    hmw_domain_participant_listener_t* listener)
+hmw_ret_t hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t* listener)
 {
     DomainParticipantListenerImpl* listener_impl =
         reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
@@ -59,47 +52,37 @@ hmw_ret_t hmw_delete_domain_participant_listener(
     return HMW_RETCODE_OK;
 }
 
-hmw_domain_participant_t*
-hmw_create_domain_participant(hmw_domain_id domain_id,
-                              hmw_domain_participant_qos_t* qos,
-                              hmw_domain_participant_listener_t* listener,
-                              hmw_status_mask_t mask)
+hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
+                                                        hmw_domain_participant_qos_t* qos,
+                                                        hmw_domain_participant_listener_t* listener,
+                                                        hmw_status_mask_t mask)
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_domain_participant_t* participant = hmw_domain_participant_allocate();
 
     DomainParticipantQos f_qos;
-    ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(
-        qos, &f_qos);
+    ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION()
-            << "convert domain participant qos failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(
-        mask, &f_mask);
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
     if (HMW_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION()
-            << "convert domain participant statusmask failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "convert domain participant statusmask failed." << LOG_ENDL;
         return nullptr;
     }
 
     DomainParticipantListenerImpl* f_listener =
-        listener ? reinterpret_cast<DomainParticipantListenerImpl*>(
-                       listener->handle_) :
-                   nullptr;
+        listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
 
-    DomainParticipant* f_participant =
-        DomainParticipantFactory::get_instance()->create_participant(
-            domain_id, f_qos, f_listener, f_mask);
+    DomainParticipant* f_participant = DomainParticipantFactory::get_instance()->create_participant(
+        domain_id, f_qos, f_listener, f_mask);
     if (f_participant) {
-        participant->handle_ =
-            new HmwDomainParticipantImpl(f_participant, f_listener);
+        participant->handle_ = new HmwDomainParticipantImpl(f_participant, f_listener);
         if (!participant->handle_)
-            LOG_ERROR() << "HmwDomainParticipantImpl memory allocation failed."
-                        << LOG_ENDL;
+            LOG_ERROR() << "HmwDomainParticipantImpl memory allocation failed." << LOG_ENDL;
     }
 
     return participant;
@@ -109,17 +92,12 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
 {
     HmwDomainParticipantImpl* participant_impl =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
-    DomainParticipant* f_participant =
-        participant_impl->fastddsDomainParticipant();
-    ReturnCode_t fret =
-        DomainParticipantFactory::get_instance()->delete_participant(
-            f_participant);
+    DomainParticipant* f_participant = participant_impl->fastddsDomainParticipant();
+    ReturnCode_t fret = DomainParticipantFactory::get_instance()->delete_participant(f_participant);
 
-    hmw_ret_t hret =
-        RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
     if (HMW_RETCODE_OK != hret) {
-        LOG_ERROR_WITH_LOCATION()
-            << "delete domain participant failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
         return hret;
     }
 
@@ -128,13 +106,11 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
     return HMW_RETCODE_OK;
 }
 
-hmw_guid_t
-hmw_domain_participant_get_guid(hmw_domain_participant_t* participant)
+hmw_guid_t hmw_domain_participant_get_guid(hmw_domain_participant_t* participant)
 {
     hmw_guid_t h_guid = {0};
-    auto f_participant =
-        reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
-            ->fastddsDomainParticipant();
+    auto f_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
+                             ->fastddsDomainParticipant();
     auto f_guid = f_participant->guid();
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(&f_guid, &h_guid);
     return h_guid;
@@ -145,8 +121,7 @@ void hmw_domain_participant_listener_set_participant_monitor_callback(
     hmw_participant_monitor_callback callback,
     void* callback_data)
 {
-    auto listener_impl =
-        reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
+    auto listener_impl = reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
     listener_impl->set_participant_monitor_callback(callback);
     listener_impl->set_participant_monitor_callback_data(callback_data);
 }

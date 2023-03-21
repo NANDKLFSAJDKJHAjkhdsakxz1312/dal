@@ -1,20 +1,18 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include <dlfcn.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <iostream>
-
 #include "hmw/hmw.h"
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
@@ -47,8 +45,7 @@ static struct PluginHandle
     {
         handle_ = dlopen(get_plugin_path().c_str(), RTLD_NOW);
         if (handle_ == nullptr) {
-            std::cerr << "ERROR: Unable to open plugin: " << dlerror()
-                      << std::endl;
+            std::cerr << "ERROR: Unable to open plugin: " << dlerror() << std::endl;
             exit(1);
         }
     }
@@ -59,103 +56,92 @@ static struct PluginHandle
     }
 } plugin_handle;
 
-#define COMM_FUNCTION_ARG_0(func, return_type)                                 \
-    return_type func()                                                         \
-    {                                                                          \
-        static void* func_handle = dlsym(plugin_handle.handle_, #func);        \
-        if (func_handle == nullptr) {                                          \
-            std::cerr << "ERROR: Unable to find symbol '" << #func             \
-                      << "': " << dlerror() << std::endl;                      \
-            exit(1);                                                           \
-        }                                                                      \
-        return reinterpret_cast<return_type (*)()>(func_handle)();             \
+#define COMM_FUNCTION_ARG_0(func, return_type)                                                     \
+    return_type func()                                                                             \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)()>(func_handle)();                                 \
     }
 
-#define COMM_FUNCTION_ARG_1(func, type, return_type)                           \
-    return_type func(type arg)                                                 \
-    {                                                                          \
-        static void* func_handle = dlsym(plugin_handle.handle_, #func);        \
-        if (func_handle == nullptr) {                                          \
-            std::cerr << "ERROR: Unable to find symbol '" << #func             \
-                      << "': " << dlerror() << std::endl;                      \
-            exit(1);                                                           \
-        }                                                                      \
-        return reinterpret_cast<return_type (*)(type)>(func_handle)(arg);      \
+#define COMM_FUNCTION_ARG_1(func, type, return_type)                                               \
+    return_type func(type arg)                                                                     \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type)>(func_handle)(arg);                          \
     }
 
-#define COMM_FUNCTION_ARG_2(func, type1, type2, return_type)                   \
-    return_type func(type1 arg1, type2 arg2)                                   \
-    {                                                                          \
-        static void* func_handle = dlsym(plugin_handle.handle_, #func);        \
-        if (func_handle == nullptr) {                                          \
-            std::cerr << "ERROR: Unable to find symbol '" << #func             \
-                      << "': " << dlerror() << std::endl;                      \
-            exit(1);                                                           \
-        }                                                                      \
-        return reinterpret_cast<return_type (*)(type1, type2)>(func_handle)(   \
-            arg1, arg2);                                                       \
+#define COMM_FUNCTION_ARG_2(func, type1, type2, return_type)                                       \
+    return_type func(type1 arg1, type2 arg2)                                                       \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2)>(func_handle)(arg1, arg2);           \
     }
 
-#define COMM_FUNCTION_ARG_3(func, type1, type2, type3, return_type)            \
-    return_type func(type1 arg1, type2 arg2, type3 arg3)                       \
-    {                                                                          \
-        static void* func_handle = dlsym(plugin_handle.handle_, #func);        \
-        if (func_handle == nullptr) {                                          \
-            std::cerr << "ERROR: Unable to find symbol '" << #func             \
-                      << "': " << dlerror() << std::endl;                      \
-            exit(1);                                                           \
-        }                                                                      \
-        return reinterpret_cast<return_type (*)(type1, type2, type3)>(         \
-            func_handle)(arg1, arg2, arg3);                                    \
+#define COMM_FUNCTION_ARG_3(func, type1, type2, type3, return_type)                                \
+    return_type func(type1 arg1, type2 arg2, type3 arg3)                                           \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2, type3)>(func_handle)(                \
+            arg1, arg2, arg3);                                                                     \
     }
 
-#define COMM_FUNCTION_ARG_4(func, type1, type2, type3, type4, return_type)     \
-    return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4)           \
-    {                                                                          \
-        static void* func_handle = dlsym(plugin_handle.handle_, #func);        \
-        if (func_handle == nullptr) {                                          \
-            std::cerr << "ERROR: Unable to find symbol '" << #func             \
-                      << "': " << dlerror() << std::endl;                      \
-            exit(1);                                                           \
-        }                                                                      \
-        return reinterpret_cast<return_type (*)(type1, type2, type3, type4)>(  \
-            func_handle)(arg1, arg2, arg3, arg4);                              \
+#define COMM_FUNCTION_ARG_4(func, type1, type2, type3, type4, return_type)                         \
+    return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4)                               \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2, type3, type4)>(func_handle)(         \
+            arg1, arg2, arg3, arg4);                                                               \
     }
 
-#define COMM_FUNCTION_ARG_5(                                                   \
-    func, type1, type2, type3, type4, type5, return_type)                      \
-    return_type func(                                                          \
-        type1 arg1, type2 arg2, type3 arg3, type4 arg4, type5 arg5)            \
-    {                                                                          \
-        static void* func_handle = dlsym(plugin_handle.handle_, #func);        \
-        if (func_handle == nullptr) {                                          \
-            std::cerr << "ERROR: Unable to find symbol '" << #func             \
-                      << "': " << dlerror() << std::endl;                      \
-            exit(1);                                                           \
-        }                                                                      \
-        return reinterpret_cast<return_type (*)(                               \
-            type1, type2, type3, type4, type5)>(func_handle)(                  \
-            arg1, arg2, arg3, arg4, arg5);                                     \
+#define COMM_FUNCTION_ARG_5(func, type1, type2, type3, type4, type5, return_type)                  \
+    return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4, type5 arg5)                   \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2, type3, type4, type5)>(func_handle)(  \
+            arg1, arg2, arg3, arg4, arg5);                                                         \
     }
 
-#define COMM_FUNCTION_ARG_6(                                                   \
-    func, type1, type2, type3, type4, type5, type6, return_type)               \
-    return_type func(type1 arg1,                                               \
-                     type2 arg2,                                               \
-                     type3 arg3,                                               \
-                     type4 arg4,                                               \
-                     type5 arg5,                                               \
-                     type6 arg6)                                               \
-    {                                                                          \
-        static void* func_handle = dlsym(plugin_handle.handle_, #func);        \
-        if (func_handle == nullptr) {                                          \
-            std::cerr << "ERROR: Unable to find symbol '" << #func             \
-                      << "': " << dlerror() << std::endl;                      \
-            exit(1);                                                           \
-        }                                                                      \
-        return reinterpret_cast<return_type (*)(                               \
-            type1, type2, type3, type4, type5, type6)>(func_handle)(           \
-            arg1, arg2, arg3, arg4, arg5, arg6);                               \
+#define COMM_FUNCTION_ARG_6(func, type1, type2, type3, type4, type5, type6, return_type)           \
+    return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4, type5 arg5, type6 arg6)       \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2, type3, type4, type5, type6)>(        \
+            func_handle)(arg1, arg2, arg3, arg4, arg5, arg6);                                      \
     }
 
 #ifdef __cplusplus
@@ -176,9 +162,7 @@ COMM_FUNCTION_ARG_4(hmw_create_domain_participant,
                     hmw_status_mask_t,
                     hmw_domain_participant_t*)
 
-COMM_FUNCTION_ARG_1(hmw_delete_domain_participant,
-                    hmw_domain_participant_t*,
-                    hmw_ret_t)
+COMM_FUNCTION_ARG_1(hmw_delete_domain_participant, hmw_domain_participant_t*, hmw_ret_t)
 
 COMM_FUNCTION_ARG_6(hmw_domain_participant_create_topic,
                     hmw_domain_participant_t*,
@@ -226,10 +210,7 @@ COMM_FUNCTION_ARG_5(hmw_publisher_create_datawriter,
                     hmw_status_mask_t,
                     hmw_datawriter_t*)
 
-COMM_FUNCTION_ARG_2(hmw_publisher_delete_datawriter,
-                    hmw_publisher_t*,
-                    hmw_datawriter_t*,
-                    hmw_ret_t)
+COMM_FUNCTION_ARG_2(hmw_publisher_delete_datawriter, hmw_publisher_t*, hmw_datawriter_t*, hmw_ret_t)
 
 COMM_FUNCTION_ARG_5(hmw_subscriber_create_datareader,
                     hmw_subscriber_t*,

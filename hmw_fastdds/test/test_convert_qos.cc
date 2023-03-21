@@ -1,17 +1,15 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include <gtest/gtest.h>
-
 #include "hmw_fastdds/converter/QosConverter.hpp"
 
 TEST(participant_qos_convert_default, test_convert_qos)
@@ -51,8 +49,8 @@ TEST(topic_qos_convert_default, test_convert_qos)
     hmw_ret_t ret;
     TopicQos fqos;
 
-    ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(
-        HMW_TOPIC_QOS_DEFAULT, &fqos);
+    ret =
+        QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(HMW_TOPIC_QOS_DEFAULT, &fqos);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos, TOPIC_QOS_DEFAULT);
 }
@@ -117,8 +115,7 @@ TEST(participant_qos_convert_with_locator, test_convert_qos)
     PUSH_BACK_SEQUENCE(hmw_locator_t, &hqos.unicast_locator_seq, u_locator_1);
     PUSH_BACK_SEQUENCE(hmw_locator_t, &hqos.unicast_locator_seq, u_locator_2);
 
-    ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(
-        &hqos, &fqos);
+    ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(&hqos, &fqos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos.user_data().data_vec().at(0), 11);
@@ -151,9 +148,7 @@ TEST(participant_qos_convert_no_locator, test_convert_qos)
     CLEAR_SEQUENCE(hmw_locator_t, &hqos.multicast_locator_seq);
     CLEAR_SEQUENCE(hmw_locator_t, &hqos.unicast_locator_seq);
 
-
-    ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(
-        &hqos, &fqos);
+    ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(&hqos, &fqos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos.user_data().data_vec().at(0), 11);
@@ -180,8 +175,7 @@ TEST(publisher_qos_convert, test_convert_qos)
     PUSH_BACK_SEQUENCE(octet, &hqos.group_data.value, 22);
     hqos.entity_factory.autoenable_created_entities = TRUE;
 
-    ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(
-        &hqos, &fqos);
+    ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(&hqos, &fqos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos.presentation().access_scope, TOPIC_PRESENTATION_QOS);
@@ -207,8 +201,7 @@ TEST(subscriber_qos_convert, test_convert_qos)
     PUSH_BACK_SEQUENCE(octet, &hqos.group_data.value, 22);
     hqos.entity_factory.autoenable_created_entities = TRUE;
 
-    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToFastdds(
-        &hqos, &fqos);
+    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToFastdds(&hqos, &fqos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos.presentation().access_scope, GROUP_PRESENTATION_QOS);
@@ -257,8 +250,7 @@ TEST(topic_qos_convert, test_convert_qos)
     hqos.lifespan.duration.nanosec = 222;
     hqos.ownership.kind = HMW_EXCLUSIVE_OWNERSHIP_QOS;
 
-    ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(&hqos,
-                                                                       &fqos);
+    ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(&hqos, &fqos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos.topic_data().data_vec().at(0), 11);
@@ -281,8 +273,7 @@ TEST(topic_qos_convert, test_convert_qos)
     EXPECT_EQ(fqos.reliability().kind, RELIABLE_RELIABILITY_QOS);
     EXPECT_EQ(fqos.reliability().max_blocking_time.seconds, 333);
     EXPECT_EQ(fqos.reliability().max_blocking_time.nanosec, 444);
-    EXPECT_EQ(fqos.destination_order().kind,
-              BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS);
+    EXPECT_EQ(fqos.destination_order().kind, BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS);
     EXPECT_EQ(fqos.history().kind, KEEP_LAST_HISTORY_QOS);
     EXPECT_EQ(fqos.history().depth, 555);
     EXPECT_EQ(fqos.resource_limits().max_samples, 666);
@@ -334,8 +325,7 @@ TEST(datawriter_qos_convert, test_convert_qos)
     hqos.ownership_strength.value = 4;
     hqos.writer_data_lifecycle.autodispose_unregistered_instances = 5;
 
-    ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(
-        &hqos, &fqos);
+    ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(&hqos, &fqos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos.durability().kind, TRANSIENT_LOCAL_DURABILITY_QOS);
@@ -356,8 +346,7 @@ TEST(datawriter_qos_convert, test_convert_qos)
     EXPECT_EQ(fqos.reliability().kind, RELIABLE_RELIABILITY_QOS);
     EXPECT_EQ(fqos.reliability().max_blocking_time.seconds, 333);
     EXPECT_EQ(fqos.reliability().max_blocking_time.nanosec, 444);
-    EXPECT_EQ(fqos.destination_order().kind,
-              BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS);
+    EXPECT_EQ(fqos.destination_order().kind, BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS);
     EXPECT_EQ(fqos.history().kind, KEEP_LAST_HISTORY_QOS);
     EXPECT_EQ(fqos.history().depth, 555);
     EXPECT_EQ(fqos.resource_limits().max_samples, 666);
@@ -370,8 +359,7 @@ TEST(datawriter_qos_convert, test_convert_qos)
     EXPECT_EQ(fqos.user_data().data_vec().at(1), 22);
     EXPECT_EQ(fqos.ownership().kind, EXCLUSIVE_OWNERSHIP_QOS);
     EXPECT_EQ(fqos.ownership_strength().value, 4);
-    EXPECT_EQ(fqos.writer_data_lifecycle().autodispose_unregistered_instances,
-              true);
+    EXPECT_EQ(fqos.writer_data_lifecycle().autodispose_unregistered_instances, true);
 }
 
 TEST(datareader_qos_convert, test_convert_qos)
@@ -408,8 +396,7 @@ TEST(datareader_qos_convert, test_convert_qos)
     hqos.reader_data_lifecycle.autopurge_disposed_samples_delay.sec = 55;
     hqos.reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec = 66;
 
-    ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToFastdds(
-        &hqos, &fqos);
+    ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToFastdds(&hqos, &fqos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos.durability().kind, TRANSIENT_LOCAL_DURABILITY_QOS);
@@ -423,8 +410,7 @@ TEST(datareader_qos_convert, test_convert_qos)
     EXPECT_EQ(fqos.reliability().kind, RELIABLE_RELIABILITY_QOS);
     EXPECT_EQ(fqos.reliability().max_blocking_time.seconds, 333);
     EXPECT_EQ(fqos.reliability().max_blocking_time.nanosec, 444);
-    EXPECT_EQ(fqos.destination_order().kind,
-              BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS);
+    EXPECT_EQ(fqos.destination_order().kind, BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS);
     EXPECT_EQ(fqos.history().kind, KEEP_LAST_HISTORY_QOS);
     EXPECT_EQ(fqos.history().depth, 555);
     EXPECT_EQ(fqos.resource_limits().max_samples, 666);
@@ -435,16 +421,8 @@ TEST(datareader_qos_convert, test_convert_qos)
     EXPECT_EQ(fqos.ownership().kind, EXCLUSIVE_OWNERSHIP_QOS);
     EXPECT_EQ(fqos.time_based_filter().minimum_separation.seconds, 11);
     EXPECT_EQ(fqos.time_based_filter().minimum_separation.nanosec, 22);
-    EXPECT_EQ(
-        fqos.reader_data_lifecycle().autopurge_no_writer_samples_delay.seconds,
-        33);
-    EXPECT_EQ(
-        fqos.reader_data_lifecycle().autopurge_no_writer_samples_delay.nanosec,
-        44);
-    EXPECT_EQ(
-        fqos.reader_data_lifecycle().autopurge_disposed_samples_delay.seconds,
-        55);
-    EXPECT_EQ(
-        fqos.reader_data_lifecycle().autopurge_disposed_samples_delay.nanosec,
-        66);
+    EXPECT_EQ(fqos.reader_data_lifecycle().autopurge_no_writer_samples_delay.seconds, 33);
+    EXPECT_EQ(fqos.reader_data_lifecycle().autopurge_no_writer_samples_delay.nanosec, 44);
+    EXPECT_EQ(fqos.reader_data_lifecycle().autopurge_disposed_samples_delay.seconds, 55);
+    EXPECT_EQ(fqos.reader_data_lifecycle().autopurge_disposed_samples_delay.nanosec, 66);
 }

@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include "hmw/string_sequence.h"
@@ -18,15 +17,14 @@
 extern "C" {
 #endif
 
-#define CHECK_STRING_SEQ(str_seq, command)                                     \
-    if ((str_seq)->strs == NULL) {                                             \
-        command;                                                               \
+#define CHECK_STRING_SEQ(str_seq, command)                                                         \
+    if ((str_seq)->strs == NULL) {                                                                 \
+        command;                                                                                   \
     }
 
 int string_seq_init(StringSeq_t* str_seq, uint64_t capacity)
 {
-    if (str_seq->strs != NULL || str_seq->length != 0 ||
-        str_seq->capacity != 0) {
+    if (str_seq->strs != NULL || str_seq->length != 0 || str_seq->capacity != 0) {
         return -1;
     }
 
@@ -84,8 +82,7 @@ int string_seq_push(StringSeq_t* str_seq, string_t* str)
 {
     CHECK_STRING_SEQ(str_seq, return -1)
     if (str_seq->capacity <= str_seq->length) {
-        if (string_seq_expansion(
-                str_seq, str_seq->capacity + DEFAULT_STR_SEQ_CAPACITY) <= 0) {
+        if (string_seq_expansion(str_seq, str_seq->capacity + DEFAULT_STR_SEQ_CAPACITY) <= 0) {
             return -1;
         }
     }

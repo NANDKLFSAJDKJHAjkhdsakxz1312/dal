@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #ifndef _HMW_STRING_SEQUENCE_H_
@@ -22,9 +21,9 @@ extern "C" {
 #endif
 
 #define DEFAULT_STR_SEQ_CAPACITY 0xff
-#define DEFAULT_STR_SEQ                                                        \
-    {                                                                          \
-        0, 0, 0                                                                \
+#define DEFAULT_STR_SEQ                                                                            \
+    {                                                                                              \
+        0, 0, 0                                                                                    \
     }
 
 // after using this structure, you must call 'string_seq_reset' explicitly,
@@ -46,10 +45,10 @@ uint64_t string_seq_size(StringSeq_t* str_seq);
 int string_seq_get(StringSeq_t* str_seq, string_t* str, int index);
 int string_seq_set(StringSeq_t* str_seq, string_t* str, int index);
 
-#define FOR_ALL_STRING(str_seq, str, operations)                               \
-    for (uint64_t index = 0; index < (str_seq)->length; ++index) {             \
-        string_t str = (str_seq)->strs[index];                                 \
-        operations;                                                            \
+#define FOR_ALL_STRING(str_seq, str, operations)                                                   \
+    for (uint64_t index = 0; index < (str_seq)->length; ++index) {                                 \
+        string_t str = (str_seq)->strs[index];                                                     \
+        operations;                                                                                \
     }
 
 #ifdef __cplusplus

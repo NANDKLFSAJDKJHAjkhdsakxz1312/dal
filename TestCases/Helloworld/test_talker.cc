@@ -1,7 +1,17 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
+*/
+
 #include <thread>
 #include <iostream>
 #include <unistd.h>
-
 #include "hmw/init.h"
 #include "hmw/hmw.h"
 #include "hmw/domain_participant.h"
@@ -13,27 +23,20 @@
 int main(int argc, char* argv[])
 {
     // create participant
-    hmw_domain_participant_t* part = hmw_create_domain_participant(
-        20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+    hmw_domain_participant_t* part =
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
 
     // create publisher
     hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
         part, HMW_PUBLISHER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
 
     // register type
-    hmw_type_support_t* ts =
-        hmw_create_type_support((void*)new HelloWorldPubSubType());
-    hmw_type_support_register_type(
-        ts, part, hmw_type_support_get_type_name(ts));
+    hmw_type_support_t* ts = hmw_create_type_support((void*)new HelloWorldPubSubType());
+    hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
 
     // create topic
-    hmw_topic_t* topic =
-        hmw_domain_participant_create_topic(part,
-                                            "HelloWorldTopic",
-                                            "HelloWorld",
-                                            HMW_TOPIC_QOS_DEFAULT,
-                                            nullptr,
-                                            0);
+    hmw_topic_t* topic = hmw_domain_participant_create_topic(
+        part, "HelloWorldTopic", "HelloWorld", HMW_TOPIC_QOS_DEFAULT, nullptr, 0);
 
     // create data writer
     hmw_datawriter_t* writer = hmw_publisher_create_datawriter(

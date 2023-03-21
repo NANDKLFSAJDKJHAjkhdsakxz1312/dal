@@ -10,13 +10,11 @@
  the maximum extent possible under the law.
 */
 
-#ifndef _HMW_TOPIC_IMPL_HPP_
-#define _HMW_TOPIC_IMPL_HPP_
+#ifndef _HMW_FASTDDS_HMW_TOPIC_IMPL_HPP_
+#define _HMW_FASTDDS_HMW_TOPIC_IMPL_HPP_
 
-#include "hmw_fastdds//utils/ReferenceCount.hpp"
+#include "hmw_fastdds/utils/ReferenceCount.hpp"
 #include "hmw_fastdds/listener_impl/TopicListenerImpl.hpp"
-
-// #include <fastdds/dds/subscriber/Subscriber.hpp>
 
 using namespace eprosima::fastdds::dds;
 
@@ -34,4 +32,4 @@ private:
     Topic* fastdds_topic_ = nullptr;
 };
 
-#endif  // _HMW_TOPIC_IMPL_HPP_
+#endif  // _HMW_FASTDDS_HMW_TOPIC_IMPL_HPP_

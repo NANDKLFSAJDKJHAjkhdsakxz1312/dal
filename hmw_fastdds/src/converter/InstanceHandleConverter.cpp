@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
@@ -28,8 +27,9 @@ InstanceHandleConverter* InstanceHandleConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(
-    hmw_instance_handle_t* h_ins, InstanceHandle_t* f_ins)
+hmw_ret_t
+InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(hmw_instance_handle_t* h_ins,
+                                                               InstanceHandle_t* f_ins)
 {
     if (f_ins == nullptr || h_ins == nullptr)
         return HMW_RETCODE_BAD_PARAMETER;
@@ -53,8 +53,9 @@ hmw_ret_t InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t InstanceHandleConverter::ConvertInstanceHandleFromFastddsToHmw(
-    const InstanceHandle_t* f_ins, hmw_instance_handle_t* h_ins)
+hmw_ret_t
+InstanceHandleConverter::ConvertInstanceHandleFromFastddsToHmw(const InstanceHandle_t* f_ins,
+                                                               hmw_instance_handle_t* h_ins)
 {
     if (f_ins == nullptr || h_ins == nullptr)
         return HMW_RETCODE_BAD_PARAMETER;

@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include <gtest/gtest.h>
@@ -69,8 +68,7 @@ TEST(test_hmw_sequence_copy, hmw_sequence)
 
     EXPECT_EQ(ret, 0) << "copy seq_inti  failed";
 
-    ASSERT_EQ(seq_int_des._size, 3)
-        << "seq_int_src size: " << seq_int_src._size;
+    ASSERT_EQ(seq_int_des._size, 3) << "seq_int_src size: " << seq_int_src._size;
     ASSERT_EQ(seq_int_des._capacity, HMW_DEFAULT_CAPACITY);
     EXPECT_STREQ(seq_int_des._type_name, "uint16_t");
     ASSERT_EQ(seq_int_des._element_size, sizeof(uint16_t));

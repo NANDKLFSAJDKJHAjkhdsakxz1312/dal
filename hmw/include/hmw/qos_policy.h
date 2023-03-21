@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #ifndef _HMW_QOS_POLICIES_
@@ -30,30 +29,28 @@ enum hmw_qos_policy_e
     HMW_INVALID_QOS_POLICY_ID = 0,  //< Does not refer to any valid QosPolicy
 
     // Standard QosPolicies
-    HMW_USERDATA_QOS_POLICY_ID = 1,           //< UserDataQosPolicy
-    HMW_DURABILITY_QOS_POLICY_ID = 2,         //< DurabilityQosPolicy
-    HMW_PRESENTATION_QOS_POLICY_ID = 3,       //< PresentationQosPolicy
-    HMW_DEADLINE_QOS_POLICY_ID = 4,           //< DeadlineQosPolicy
-    HMW_LATENCYBUDGET_QOS_POLICY_ID = 5,      //< LatencyBudgetQosPolicy
-    HMW_OWNERSHIP_QOS_POLICY_ID = 6,          //< OwnershipQosPolicy
-    HMW_OWNERSHIPSTRENGTH_QOS_POLICY_ID = 7,  //< OwnershipStrengthQosPolicy
-    HMW_LIVELINESS_QOS_POLICY_ID = 8,         //< LivelinessQosPolicy
-    HMW_TIMEBASEDFILTER_QOS_POLICY_ID = 9,    //< TimeBasedFilterQosPolicy
-    HMW_PARTITION_QOS_POLICY_ID = 10,         //< PartitionQosPolicy
-    HMW_RELIABILITY_QOS_POLICY_ID = 11,       //< ReliabilityQosPolicy
-    HMW_DESTINATIONORDER_QOS_POLICY_ID = 12,  //< DestinationOrderQosPolicy
-    HMW_HISTORY_QOS_POLICY_ID = 13,           //< HistoryQosPolicy
-    HMW_RESOURCELIMITS_QOS_POLICY_ID = 14,    //< ResourceLimitsQosPolicy
-    HMW_ENTITYFACTORY_QOS_POLICY_ID = 15,     //< EntityFactoryQosPolicy
-    HMW_WRITERDATALIFECYCLE_QOS_POLICY_ID =
-        16,  //< WriterDataLifecycleQosPolicy
-    HMW_READERDATALIFECYCLE_QOS_POLICY_ID =
-        17,                                    //< ReaderDataLifecycleQosPolicy
-    HMW_TOPICDATA_QOS_POLICY_ID = 18,          //< TopicDataQosPolicy
-    HMW_GROUPDATA_QOS_POLICY_ID = 19,          //< GroupDataQosPolicy
-    HMW_TRANSPORTPRIORITY_QOS_POLICY_ID = 20,  //< TransportPriorityQosPolicy
-    HMW_LIFESPAN_QOS_POLICY_ID = 21,           //< LifespanQosPolicy
-    HMW_DURABILITYSERVICE_QOS_POLICY_ID = 22,  //< DurabilityServiceQosPolicy
+    HMW_USERDATA_QOS_POLICY_ID = 1,              //< UserDataQosPolicy
+    HMW_DURABILITY_QOS_POLICY_ID = 2,            //< DurabilityQosPolicy
+    HMW_PRESENTATION_QOS_POLICY_ID = 3,          //< PresentationQosPolicy
+    HMW_DEADLINE_QOS_POLICY_ID = 4,              //< DeadlineQosPolicy
+    HMW_LATENCYBUDGET_QOS_POLICY_ID = 5,         //< LatencyBudgetQosPolicy
+    HMW_OWNERSHIP_QOS_POLICY_ID = 6,             //< OwnershipQosPolicy
+    HMW_OWNERSHIPSTRENGTH_QOS_POLICY_ID = 7,     //< OwnershipStrengthQosPolicy
+    HMW_LIVELINESS_QOS_POLICY_ID = 8,            //< LivelinessQosPolicy
+    HMW_TIMEBASEDFILTER_QOS_POLICY_ID = 9,       //< TimeBasedFilterQosPolicy
+    HMW_PARTITION_QOS_POLICY_ID = 10,            //< PartitionQosPolicy
+    HMW_RELIABILITY_QOS_POLICY_ID = 11,          //< ReliabilityQosPolicy
+    HMW_DESTINATIONORDER_QOS_POLICY_ID = 12,     //< DestinationOrderQosPolicy
+    HMW_HISTORY_QOS_POLICY_ID = 13,              //< HistoryQosPolicy
+    HMW_RESOURCELIMITS_QOS_POLICY_ID = 14,       //< ResourceLimitsQosPolicy
+    HMW_ENTITYFACTORY_QOS_POLICY_ID = 15,        //< EntityFactoryQosPolicy
+    HMW_WRITERDATALIFECYCLE_QOS_POLICY_ID = 16,  //< WriterDataLifecycleQosPolicy
+    HMW_READERDATALIFECYCLE_QOS_POLICY_ID = 17,  //< ReaderDataLifecycleQosPolicy
+    HMW_TOPICDATA_QOS_POLICY_ID = 18,            //< TopicDataQosPolicy
+    HMW_GROUPDATA_QOS_POLICY_ID = 19,            //< GroupDataQosPolicy
+    HMW_TRANSPORTPRIORITY_QOS_POLICY_ID = 20,    //< TransportPriorityQosPolicy
+    HMW_LIFESPAN_QOS_POLICY_ID = 21,             //< LifespanQosPolicy
+    HMW_DURABILITYSERVICE_QOS_POLICY_ID = 22,    //< DurabilityServiceQosPolicy
 };
 
 typedef struct hmw_user_data_qos_policy_t
