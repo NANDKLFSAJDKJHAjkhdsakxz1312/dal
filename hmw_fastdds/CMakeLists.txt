@@ -21,6 +21,7 @@ add_library(hmw_fastdds SHARED
     src/converter/InstanceHandleConverter.cpp
     src/converter/GuidConverter.cpp
     src/converter/WriteParamsConverter.cpp
+    src/converter/LocatorKindConverter.cpp
     src/listener_impl/DomainParticipantListenerImpl.cpp
     src/listener_impl/PublisherListenerImpl.cpp
     src/listener_impl/SubscriberListenerImpl.cpp
@@ -33,6 +34,7 @@ add_library(hmw_fastdds SHARED
     src/entity_impl/HmwTopicImpl.cpp
     src/entity_impl/HmwDataWriterImpl.cpp
     src/entity_impl/HmwDataReaderImpl.cpp
+    src/utils/StringUtils.cpp
     src/rtps/Guid.cpp)
 
 target_link_libraries(hmw_fastdds fastrtps)

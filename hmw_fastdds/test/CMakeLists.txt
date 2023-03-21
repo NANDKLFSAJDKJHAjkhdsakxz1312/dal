@@ -13,6 +13,8 @@ add_executable(hmw_test_convert_status
 
 add_executable(hmw_test_convert_qos
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_convert_qos.cc)
 
 add_executable(hmw_test_convert_ret_type
@@ -32,6 +34,7 @@ add_executable(hmw_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/converter/RetTypeConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/InstanceHandleConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDomainParticipantImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwTopicImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwSubscriberImpl.cpp
@@ -41,6 +44,7 @@ add_executable(hmw_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/rtps/Guid.cpp
     ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
     ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
     test_domain_participant.cc)
@@ -52,6 +56,7 @@ add_executable(hmw_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusMaskConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/RetTypeConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/DataConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/InstanceHandleConverter.cpp
@@ -69,6 +74,7 @@ add_executable(hmw_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
     ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_publisher.cc)
 
 add_executable(hmw_test_subscriber
@@ -83,6 +89,7 @@ add_executable(hmw_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/converter/SampleInfoConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/InstanceHandleConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDomainParticipantImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwSubscriberImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDataWriterImpl.cpp
@@ -94,6 +101,7 @@ add_executable(hmw_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
     ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_subscriber.cc)
 
 add_executable(hmw_test_convert_sample_info
@@ -112,6 +120,7 @@ add_executable(hmw_test_convert_guid
     ${PROJECT_SOURCE_DIR}/../src/converter/RetTypeConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/InstanceHandleConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDomainParticipantImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwTopicImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwSubscriberImpl.cpp
@@ -119,6 +128,7 @@ add_executable(hmw_test_convert_guid
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDataReaderImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DomainParticipantListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_convert_guid.cc)
 
 add_executable(hmw_test_convert_write_params

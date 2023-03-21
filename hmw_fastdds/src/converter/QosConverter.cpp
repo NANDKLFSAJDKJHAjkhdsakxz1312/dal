@@ -12,6 +12,13 @@
 
 #include "hmw_fastdds/converter/QosConverter.hpp"
 #include "hmw_fastdds/converter/LocatorKindConverter.hpp"
+#include "hmw_fastdds/utils/StringUtils.hpp"
+#include "hmw_fastdds/utils/log.hpp"
+
+#include <fastdds/rtps/transport/UDPv4TransportDescriptor.h>
+#ifndef __QNXNTO__
+#include <fastdds/rtps/transport/shared_mem/SharedMemTransportDescriptor.h>
+#endif
 
 QosConverter* QosConverter::singleton_ = nullptr;
 
@@ -25,16 +32,78 @@ QosConverter* QosConverter::GetInstance()
     return singleton_;
 }
 
-std::vector<std::string> Split(const std::string& s)
+hmw_ret_t QosConverter::SetMulticastLocatorsToFastddsParticipantQos(
+    SEQUENCE_BASE* seq, DomainParticipantQos* fqos)
 {
-    std::string des = src;
-	int index = 0;
-	if (!des.empty()) {
-		while((index = des.find(' ', index)) != std::string::npos) {
-			des.erase(index,1);
-		}
-	}
-    return des;
+    eprosima::fastrtps::rtps::Locator_t f_locator;
+    uint32_t multicast_locator_num = SIZE_SEQUENCE(hmw_locator_t, seq);
+
+    if (multicast_locator_num == 0) {
+        eprosima::fastrtps::rtps::IPLocator::setIPv4(f_locator, "239.255.0.1");
+        fqos->wire_protocol().builtin.metatrafficMulticastLocatorList.push_back(f_locator);
+        return HMW_RETCODE_OK;
+    }
+
+    hmw_locator_t* h_locator = (hmw_locator_t*)calloc(sizeof(hmw_locator_t), 1);
+    for (int i = 0; i < multicast_locator_num; i++) {
+        memset(h_locator, 0, sizeof(hmw_locator_t));
+        GET_ELEMENT_SEQUENCE(hmw_locator_t, seq, i, h_locator);
+        f_locator.kind = LocatorKindConverter::GetInstance()->
+            ConvertLocatorkindFromHmwToFastdds((*h_locator).kind);
+
+        auto ip_str = std::string((const char*)(h_locator->address), GetStringLengthInByteArray(h_locator->address));
+        auto ips = Split(ip_str, '.');
+        if (ips.size() != 4) {
+            LOG_ERROR_WITH_LOCATION() << "multicast_locator invalid address: " << LOG_ENDL;
+            return HMW_RETCODE_BAD_PARAMETER;
+        }
+
+        eprosima::fastrtps::rtps::IPLocator::setIPv4(f_locator,
+            (octet)std::stoi(ips.at(0)),
+            (octet)std::stoi(ips.at(1)),
+            (octet)std::stoi(ips.at(2)),
+            (octet)std::stoi(ips.at(3)));
+        fqos->wire_protocol().builtin.metatrafficMulticastLocatorList.push_back(f_locator);
+    }
+    free(h_locator);
+
+    return HMW_RETCODE_OK;
+}
+
+hmw_ret_t QosConverter::SetUnicastLocatorsToFastddsParticipantQos(
+    SEQUENCE_BASE* seq, DomainParticipantQos* fqos)
+{
+    eprosima::fastrtps::rtps::Locator_t f_locator;
+    uint32_t unicast_locator_num = SIZE_SEQUENCE(hmw_locator_t, seq);
+
+    if (unicast_locator_num == 0)
+        return HMW_RETCODE_OK;
+
+    hmw_locator_t* h_locator = (hmw_locator_t*)calloc(sizeof(hmw_locator_t), 1);
+    for (int i = 0; i < unicast_locator_num; i++) {
+        memset(h_locator, 0, sizeof(hmw_locator_t));
+        GET_ELEMENT_SEQUENCE(hmw_locator_t, seq, i, h_locator);
+        f_locator.kind = LocatorKindConverter::GetInstance()->
+            ConvertLocatorkindFromHmwToFastdds(h_locator->kind);
+
+        auto ip_str = std::string((const char*)(h_locator->address), GetStringLengthInByteArray(h_locator->address));
+        auto ips = Split(ip_str, '.');
+        if (ips.size() != 4) {
+            LOG_ERROR_WITH_LOCATION() << "unicast_locator invalid address: " << LOG_ENDL;
+            return HMW_RETCODE_BAD_PARAMETER;
+        }
+
+        eprosima::fastrtps::rtps::IPLocator::setIPv4(f_locator,
+            (octet)std::stoi(ips.at(0)),
+            (octet)std::stoi(ips.at(1)),
+            (octet)std::stoi(ips.at(2)),
+            (octet)std::stoi(ips.at(3)));
+        fqos->wire_protocol().default_unicast_locator_list.push_back(f_locator);
+        fqos->wire_protocol().builtin.metatrafficUnicastLocatorList.push_back(f_locator);
+    }
+    free(h_locator);
+
+    return HMW_RETCODE_OK;
 }
 
 hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(
@@ -58,6 +127,12 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(
 
     fqos->entity_factory(hqos->entity_factory.autoenable_created_entities);
 
+    // name
+    if (hqos->participant_name) {
+        fqos->name(std::string(hqos->participant_name));
+    }
+
+    // localhost_only
     if (hqos->localhost_only == TRUE) {
         fqos->transport().user_transports.clear();
         fqos->transport().use_builtin_transports = false;
@@ -70,17 +145,70 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(
 #endif
     }
 
-    if (hqos->multicast_locators.num > 0) {
-        for (int i = 0; i < hqos->multicast_locators.num; i++) {
-            auto& h_locator = hqos->multicast_locators.locators[i];
-
-            eprosima::fastrtps::rtps::Locator_t f_locator;
-            f_locator.kind = LocatorKindConverter::GetInstance()->
-                ConvertLocatorkindFromHmwToFastdds(h_locator.kind);
-            auto ips = common::StringSplit(address,".");
-
-        }
+    if (HMW_RETCODE_OK != SetMulticastLocatorsToFastddsParticipantQos(&hqos->multicast_locator_seq, fqos)) {
+        return HMW_RETCODE_BAD_PARAMETER;
     }
+
+    if (HMW_RETCODE_OK != SetUnicastLocatorsToFastddsParticipantQos(&hqos->unicast_locator_seq, fqos)) {
+        return HMW_RETCODE_BAD_PARAMETER;
+    }
+
+    fqos->wire_protocol().port.domainIDGain = static_cast<uint16_t>(200);
+    fqos->wire_protocol().port.portBase = static_cast<uint16_t>(10000);
+
+  // default discovery_config
+  // domainPartQos.wire_protocol().builtin.discovery_config.discoveryProtocol = eprosima::fastrtps::rtps::DiscoveryProtocol_t::SIMPLE;
+  // domainPartQos.wire_protocol().builtin.discovery_config.use_SIMPLE_EndpointDiscoveryProtocol = true;
+  // domainPartQos.wire_protocol().builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter = true;
+  // domainPartQos.wire_protocol().builtin.discovery_config.m_simpleEDP.use_PublicationWriterANDSubscriptionReader = true;
+  /**
+   * The user should set the lease_duration and the announcement_period with
+   * values that differ in at least 30%. Values too close to each other may
+   * cause the failure of the writer liveliness assertion in networks with high
+   * latency or with lots of communication errors.
+   */
+  // domainPartQos.wire_protocol().builtin.discovery_config.leaseDuration.seconds = part_attr_conf->lease_duration();
+  // domainPartQos.wire_protocol().builtin.discovery_config.leaseDuration_announcementperiod.seconds =
+  //     part_attr_conf->announcement_period();
+  // bool transport_seted = false;
+
+//   domainPartQos.transport().use_builtin_transports = false;
+//   if(global_conf.has_rtps_transport_conf()){
+//     if(global_conf.rtps_transport_conf().user_transports().size()>0) {
+//       domainPartQos.transport().user_transports.clear();
+//     }
+//     for (int i=0; i< global_conf.rtps_transport_conf().user_transports().size(); i++)
+//     {
+//       std::shared_ptr<eprosima::fastdds::rtps::UDPv4TransportDescriptor> udp_transport =
+//               std::make_shared<eprosima::fastdds::rtps::UDPv4TransportDescriptor>();
+//       udp_transport->interfaceWhiteList.push_back(LOCALHOST_IP);
+//       if(!localhost_only && (cyber_ip != LOCALHOST_IP) ){
+//         udp_transport->interfaceWhiteList.push_back(cyber_ip);
+//       }
+//       udp_transport->maxMessageSize = global_conf.rtps_transport_conf().user_transports(i).maxmessagesize();
+//       udp_transport->maxInitialPeersRange = global_conf.rtps_transport_conf().user_transports(i).maxinitialpeersrange();
+//       domainPartQos.transport().user_transports.push_back(udp_transport);
+//       transport_seted = true;
+//     }
+// #ifndef __QNXNTO__
+//     auto shm_transport = std::make_shared<eprosima::fastdds::rtps::SharedMemTransportDescriptor>();
+//     domainPartQos.transport().user_transports.push_back(shm_transport);
+// #endif
+//     domainPartQos.transport().send_socket_buffer_size = global_conf.rtps_transport_conf().send_socket_buffer_size();
+//     domainPartQos.transport().listen_socket_buffer_size = global_conf.rtps_transport_conf().listen_socket_buffer_size();
+//   }
+//   if(!transport_seted){
+//     auto udp_transport = std::make_shared<eprosima::fastdds::rtps::UDPv4TransportDescriptor>();
+//     udp_transport->interfaceWhiteList.push_back(LOCALHOST_IP);
+//     if(!localhost_only && (cyber_ip != LOCALHOST_IP) ){
+//       udp_transport->interfaceWhiteList.push_back(cyber_ip);
+//     }
+//     domainPartQos.transport().user_transports.push_back(udp_transport);
+// #ifndef __QNXNTO__
+//     auto shm_transport = std::make_shared<eprosima::fastdds::rtps::SharedMemTransportDescriptor>();
+//     domainPartQos.transport().user_transports.push_back(shm_transport);
+// #endif
+//   }
 
     return HMW_RETCODE_OK;
 }
@@ -152,7 +280,7 @@ QosConverter::ConvertSubscriberQosFromHmwToFastdds(hmw_subscriber_qos_t* hqos,
     fqos->presentation().coherent_access = hqos->presentation.coherent_access;
     fqos->presentation().ordered_access = hqos->presentation.ordered_access;
 
-    // TODO: hmw_partition_qos_policy_t
+    // ! TODO: hmw_partition_qos_policy_t
 
     int seq_size = SIZE_SEQUENCE(octet, &hqos->group_data.value);
     if (0l != seq_size) {

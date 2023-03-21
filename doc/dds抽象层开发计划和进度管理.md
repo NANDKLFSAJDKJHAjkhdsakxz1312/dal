@@ -421,16 +421,23 @@ participant_listener改造
 
 步骤
 
-1. 看cyber中如何通过环境变量和配置文件，设置localhost和multicast_group（节点隔离）
+1. 看cyber中如何通过环境变量和配置文件，设置localhost和multicast_group（节点隔离）（done）
    1. localhost：true/false
    2. multicast_group：string[]（cyber_infra/cyber/proto/node_isolate.proto）
-2. 在hmw中修改 hmw_xxx_qos_t，增加相应字段，在hmw_fastdds修改converter，写测试用例
-3. 在cyber中应用新的hmw_xxx_qos_t
+2. 在hmw中修改 hmw_xxx_qos_t，增加相应字段，在hmw_fastdds修改converter，写测试用例（done）
+3. 在cyber中应用新的hmw_xxx_qos_t（done）
 4. 在cyber中增加不同dds的配置文件目录，放入fastdds的xml文件，用于配置participant，reader/writer的qos
 5. 在cyber中判断dds类型，是fastdds才在init.cc中启用service/client功能
+
+
+
+结果：切换dds前后的CYBER可以互通了
 
 
 
 TODO
 
 1. 在hmw中增加检查自己是什么dds实现的接口
+1. 节点隔离中使用到了日志功能
+3. 分类：哪些dds规格之外的qos，其他dds也有，那些没有，分类讨论
+   1. 临时做法：做进DomainParticipantQos

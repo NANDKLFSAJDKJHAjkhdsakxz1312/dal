@@ -21,8 +21,11 @@ static const hmw_duration_t duration_infinite = {HMW_INFINITE_SECONDS,
 hmw_domain_participant_qos_t* create_default_participant_qos()
 {
     hmw_domain_participant_qos_t* qos = hmw_domain_participant_qos_allocate();
-    INIT_SEQUENCE(octet, &(qos->user_data.value));
+    INIT_SEQUENCE(octet, &qos->user_data.value);
     qos->entity_factory.autoenable_created_entities = TRUE;
+    qos->localhost_only = FALSE;
+    INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &qos->multicast_locator_seq, 5);
+    INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &qos->unicast_locator_seq, 5);
 
     return qos;
 }
@@ -31,7 +34,9 @@ void delete_participant_qos(hmw_domain_participant_qos_t* qos)
 {
     if (NULL == qos)
         return;
-    CLEAR_SEQUENCE(octet, &(qos->user_data.value));
+    DEEP_CLEAR_SEQUENCE(octet, &qos->user_data.value);
+    DEEP_CLEAR_SEQUENCE(hmw_locator_t, &qos->multicast_locator_seq);
+    DEEP_CLEAR_SEQUENCE(hmw_locator_t, &qos->unicast_locator_seq);
     hmw_domain_participant_qos_free(qos);
 }
 

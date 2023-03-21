@@ -19,6 +19,8 @@
 extern "C" {
 #endif
 
+#define HMW_LOCATOR_ADDR_LEN 16
+
 typedef enum hmw_locator_kind_e
 {
     HMW_LOCATOR_INVALID = 0,
@@ -36,17 +38,11 @@ typedef enum hmw_locator_kind_e
 typedef struct hmw_locator_s
 {
     hmw_locator_kind_t kind;
-    octet address[16];
+    octet address[HMW_LOCATOR_ADDR_LEN];
     uint32_t port;
 } hmw_locator_t;
 
 typedef hmw_locator_t hmw_unicast_locator_t;
-
-typedef struct hmw_multicast_locators_s
-{
-    hmw_locator_t* locators;
-    uint32_t num;
-} hmw_multicast_locators_t;
 
 #ifdef __cplusplus
 }

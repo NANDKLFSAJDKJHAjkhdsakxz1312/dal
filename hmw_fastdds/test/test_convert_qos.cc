@@ -79,22 +79,90 @@ TEST(datareader_qos_convert_default, test_convert_qos)
     EXPECT_EQ(fqos, DATAREADER_QOS_DEFAULT);
 }
 
-TEST(participant_qos_convert, test_convert_qos)
+TEST(participant_qos_convert_with_locator, test_convert_qos)
 {
     hmw_ret_t ret;
-    hmw_domain_participant_qos_t hqos;
+    hmw_domain_participant_qos_t hqos = {0};
+    DomainParticipantQos fqos;
+    const char* multicast_ip_1 = "239.123.121.1";
+    const char* multicast_ip_2 = "239.111.222.2";
+    const char* unicast_ip_1 = "192.168.131.132";
+    const char* unicast_ip_2 = "192.168.131.145";
+    hmw_locator_t m_locator_1;
+    hmw_locator_t m_locator_2;
+    hmw_locator_t u_locator_1;
+    hmw_locator_t u_locator_2;
+    m_locator_1.kind = HMW_LOCATOR_KIND_UDPv4;
+    m_locator_2.kind = HMW_LOCATOR_KIND_UDPv4;
+    u_locator_1.kind = HMW_LOCATOR_KIND_UDPv4;
+    u_locator_2.kind = HMW_LOCATOR_KIND_UDPv4;
+    memcpy(&m_locator_1.address, multicast_ip_1, strlen(multicast_ip_1));
+    memcpy(&m_locator_2.address, multicast_ip_2, strlen(multicast_ip_2));
+    memcpy(&u_locator_1.address, unicast_ip_1, strlen(unicast_ip_1));
+    memcpy(&u_locator_2.address, unicast_ip_2, strlen(unicast_ip_2));
+
+    INIT_SEQUENCE(octet, &hqos.user_data.value);
+    PUSH_BACK_SEQUENCE(octet, &hqos.user_data.value, 11);
+    PUSH_BACK_SEQUENCE(octet, &hqos.user_data.value, 22);
+
+    hqos.entity_factory.autoenable_created_entities = TRUE;
+    hqos.participant_name = "DefinedParticipant";
+    hqos.localhost_only = TRUE;
+
+    INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &hqos.multicast_locator_seq, 5);
+    INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &hqos.unicast_locator_seq, 5);
+
+    PUSH_BACK_SEQUENCE(hmw_locator_t, &hqos.multicast_locator_seq, m_locator_1);
+    PUSH_BACK_SEQUENCE(hmw_locator_t, &hqos.multicast_locator_seq, m_locator_2);
+    PUSH_BACK_SEQUENCE(hmw_locator_t, &hqos.unicast_locator_seq, u_locator_1);
+    PUSH_BACK_SEQUENCE(hmw_locator_t, &hqos.unicast_locator_seq, u_locator_2);
+
+    ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(
+        &hqos, &fqos);
+
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+    EXPECT_EQ(fqos.user_data().data_vec().at(0), 11);
+    EXPECT_EQ(fqos.user_data().data_vec().at(1), 22);
+    EXPECT_EQ(fqos.entity_factory().autoenable_created_entities, true);
+
+    EXPECT_EQ(fqos.name(), "DefinedParticipant");
+
+    EXPECT_EQ(fqos.transport().use_builtin_transports, false);
+    EXPECT_EQ(fqos.transport().user_transports.size(), 2);
+
+    EXPECT_EQ(fqos.wire_protocol().builtin.metatrafficMulticastLocatorList.size(), 2);
+    EXPECT_EQ(fqos.wire_protocol().default_unicast_locator_list.size(), 2);
+    EXPECT_EQ(fqos.wire_protocol().builtin.metatrafficUnicastLocatorList.size(), 2);
+}
+
+TEST(participant_qos_convert_no_locator, test_convert_qos)
+{
+    hmw_ret_t ret;
+    hmw_domain_participant_qos_t hqos = {0};
     DomainParticipantQos fqos;
 
     INIT_SEQUENCE(octet, &hqos.user_data.value);
     PUSH_BACK_SEQUENCE(octet, &hqos.user_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &hqos.user_data.value, 22);
-    hqos.entity_factory.autoenable_created_entities = TRUE;
+
+    hqos.localhost_only = FALSE;
+    INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &hqos.multicast_locator_seq, 5);
+    INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &hqos.unicast_locator_seq, 5);
+    CLEAR_SEQUENCE(hmw_locator_t, &hqos.multicast_locator_seq);
+    CLEAR_SEQUENCE(hmw_locator_t, &hqos.unicast_locator_seq);
+
+
     ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(
         &hqos, &fqos);
+
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(fqos.user_data().data_vec().at(0), 11);
     EXPECT_EQ(fqos.user_data().data_vec().at(1), 22);
-    EXPECT_EQ(fqos.entity_factory().autoenable_created_entities, true);
+
+    EXPECT_EQ(fqos.transport().user_transports.size(), 0);
+    EXPECT_EQ(fqos.wire_protocol().builtin.metatrafficMulticastLocatorList.size(), 1);
+    EXPECT_EQ(fqos.wire_protocol().default_unicast_locator_list.size(), 0);
+    EXPECT_EQ(fqos.wire_protocol().builtin.metatrafficUnicastLocatorList.size(), 0);
 }
 
 TEST(publisher_qos_convert, test_convert_qos)

@@ -14,17 +14,18 @@
 #define _DATA_CONVERT_HPP_
 
 #include "hmw/locator.h"
+#include <fastdds/rtps/common/Locator.h>
 
-class LocatorkindConverter
+class LocatorKindConverter
 {
 protected:
-    LocatorkindConverter();
-    static LocatorkindConverter* singleton_;
+    LocatorKindConverter();
+    static LocatorKindConverter* singleton_;
 
 public:
-    LocatorkindConverter(LocatorkindConverter& other) = delete;
-    void operator=(const LocatorkindConverter&) = delete;
-    static LocatorkindConverter* GetInstance();
+    LocatorKindConverter(LocatorKindConverter& other) = delete;
+    void operator=(const LocatorKindConverter&) = delete;
+    static LocatorKindConverter* GetInstance();
 
     int32_t ConvertLocatorkindFromHmwToFastdds(hmw_locator_kind_t h_kind);
 };

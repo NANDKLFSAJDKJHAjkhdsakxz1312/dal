@@ -10,21 +10,21 @@
  the maximum extent possible under the law.
 */
 
-#include "hmw_fastdds/converter/LocatorkindConverter.hpp"
+#include "hmw_fastdds/converter/LocatorKindConverter.hpp"
 
-LocatorkindConverter* LocatorkindConverter::singleton_ = nullptr;
+LocatorKindConverter* LocatorKindConverter::singleton_ = nullptr;
 
-LocatorkindConverter::LocatorkindConverter() {}
+LocatorKindConverter::LocatorKindConverter() {}
 
-LocatorkindConverter* LocatorkindConverter::GetInstance()
+LocatorKindConverter* LocatorKindConverter::GetInstance()
 {
     if (singleton_ == nullptr) {
-        singleton_ = new LocatorkindConverter();
+        singleton_ = new LocatorKindConverter();
     }
     return singleton_;
 }
 
-int32_t LocatorkindConverter::ConvertLocatorkindFromHmwToFastdds(hmw_locator_kind_t h_kind)
+int32_t LocatorKindConverter::ConvertLocatorkindFromHmwToFastdds(hmw_locator_kind_t h_kind)
 {
     int f_kind = LOCATOR_KIND_INVALID;
 

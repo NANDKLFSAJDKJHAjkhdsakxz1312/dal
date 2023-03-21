@@ -35,7 +35,7 @@ typedef struct SEQUENCE_BASE
 
 #define SEQUENCE(Type) SEQUENCE_BASE
 
-// must deep_clear before reinit seq3uence
+// must deep_clear before reinit sequence
 #define INIT_SEQUENCE_WITH_CAPACITY(Type, sequence, capacity)                  \
     {                                                                          \
         (sequence)->_size = 0;                                                 \

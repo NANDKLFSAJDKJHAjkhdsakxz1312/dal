@@ -236,8 +236,10 @@ typedef struct hmw_domain_participant_qos_t
     hmw_user_data_qos_policy_t user_data;
     hmw_entity_factory_qos_policy_t entity_factory;
     // extra
+    const char* participant_name;
     BOOLEAN localhost_only;
-    hmw_multicast_locators_t multicast_locators;
+    SEQUENCE(hmw_locator_t) multicast_locator_seq;
+    SEQUENCE(hmw_locator_t) unicast_locator_seq;
 } hmw_domain_participant_qos_t;
 
 typedef struct hmw_topic_qos_t

@@ -26,7 +26,7 @@ extern "C" {
 
 // after using this structure, you must call RESET_STRING explicitly,
 // otherwise it will cause a memory leak.
-typedef struct string
+typedef struct string_t
 {
     char* str;
     uint64_t length;
