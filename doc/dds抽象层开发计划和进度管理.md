@@ -431,7 +431,7 @@ participant_listener改造
 
 
 
-结果：切换dds前后的CYBER可以互通了
+结果：切换dds前后的CYBER可以互通了，原因是particpantQos的portBase和gain未配置
 
 
 

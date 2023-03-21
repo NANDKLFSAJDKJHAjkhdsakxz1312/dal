@@ -1,0 +1,228 @@
+1. Acceptance.
+
+(a) In order to use the SDK, you must first agree to this SDK License Agreement (the “License Agreement”). You may not use the SDK if you do not accept the License Agreement.
+
+(b) By accessing and/or using this SDK, you hereby agree to the terms of the License Agreement.
+
+(c) If you are agreeing to be bound by the License Agreement on behalf of your employer or other entity, you represent and warrant that you have full legal authority to bind your employer or such entity to the License Agreement. If you do not have the requisite authority, you may not accept the License Agreement or use the SDK on behalf of your employer or other entity.
+
+(d) You agree that this License Agreement is enforceable like any written negotiated agreement signed by you.  If you do not agree to the terms of the Agreement, do not use the SDK.
+
+1. 接受。
+
+(a) 若要使用 本SDK，您必须首先同意本 SDK 许可协议（“许可协议”）。如果您不接受许可协议，则不得使用 SDK。
+
+(b) 如果接入和/或使用本 SDK，您在此同意本许可协议的条款。
+
+(c) 如果您代表您的雇主或其他实体同意受本许可协议的约束，则您声明并保证您拥有代表您的雇主或此类实体接受许可协议约束的完全合法权力。如果您没有必要的权限，则您不得接受许可协议或代表您的雇主或其他实体使用本 SDK。
+
+(d) 您同意本许可协议与您签署的任何书面协商协议一样具有可执行性。如果您不同意本协议的条款，请勿使用 SDK。
+
+
+2. Definitions.
+
+(a) “BST” means Black Sesame Technologies, a corporation duly registered in China, located at 32nd Floor, Shenzhen State Investment Center, 1278 Heping Avenue, Qingshan Distirct, Wuhan.  
+
+(b) “Authorized Developer Application” means any software or hardware that is (i) designed to function with a BST Product only (and no third-party product or service), (ii) described in an SDK Access Request that is approved by BST and (iii) subsequently developed by or on behalf of the Developer. 
+
+(c) “Developer”, “You” and “Your” refers to any person or entity acquiring or using the SDK under the terms of this License Agreement.  
+
+(d) “Documentation” means any documentation accompanying the SDK. 
+
+(e) "Intellectual Property Rights" means any and all rights under patent law, copyright law, trade secret law, trademark law, and any and all other proprietary rights.
+
+(f) "Product" or "BST Product" means any BST hardware or software product or service offerings for which BST has provided you.  
+
+(g) “SDK” means the BST Software Development Kit(s) for the software, including sample code, tools, API Information, Documentation in on-line format, and related items and includes any upgrades, modified versions, updates, additions, and copies of the SDK. 
+
+2. 定义。
+
+(a) “BST”指黑芝麻科技，一家在中国正式注册的公司，地址为湖北省武汉市青山区和平大道1278号印力中心32层。
+
+(b) “授权开发者应用程序”是指 (i) 仅与 BST 产品（而不是第三方产品或服务）一起运行而设计的任何软件或硬件，(ii) 已经得到BST批准的 SDK 访问请求中描述的软件或硬件，且(iii) 随后由开发商或代表开发商开发。
+
+(c) “开发者”、“您”和“您的”是指根据本许可协议的条款获取或使用 SDK 的任何个人或实体。
+
+(d) “文档”是指 SDK 随附的任何文档。
+
+(e) “知识产权”是指专利法、版权法、商业秘密法、商标法下的任何和所有权利，以及任何和所有其它专有权利。
+
+(f) “产品”或“BST 产品”是指 BST 为您提供的任何 BST 硬件或软件产品或服务。
+
+(g) “SDK”是指软件的 BST 软件开发工具包，包括示例代码、工具、API 信息、在线格式的文档和相关项目，包括任何升级、修改、更新、添加、和 SDK 的副本。
+
+3. License.
+
+(a) Subject to the terms of the License Agreement, BST grants you a limited, worldwide, royalty-free, non-assignable, non-exclusive, and non-sublicensable license to use the SDK solely to develop applications for compatible implementations of BST Product.
+
+(b) Under this License Agreement, You may Use, modify or merge all or portions of the sample code with Authorized Developer Applications and distribute it only as part of Authorized Developer Applications for use in connection with BST Product. Any modified or merged portion of Sample Code remains our exclusive property and is subject to this License Agreement. Except for the foregoing, You are not granted any right or license to modify, improve or create derivative works of the SDK, or any of the items in the SDK.
+
+(c) You agree that BST or third parties own all legal right, title and interest in and to the SDK, including any Intellectual Property Rights that subsist in the SDK. BST reserves all rights not expressly granted to you.
+
+(d) You may not use the SDK for any purpose not expressly permitted by the License Agreement. Except as expressly set forth in this Agreement, You may not, directly or indirectly, sell, sublicense, rent, loan, share, disclose, transfer or lease the SDK, or any portion of the SDK, to any third party. You may not, directly or indirectly, reverse engineer, decompile, disassemble or otherwise attempt to discover the source code and/or file formats of any portion of the SDK. 
+
+(e) In addition to all of the terms and conditions herein, you agree to comply with any rules or best practices made available in connection with the SDK by BST from time to time.  Without limiting BST’s rights to evoke your access to the SDK or terminate this License Agreement at any time without cause, BST may revoke your access to the SDK or terminate this License Agreement immediately if you fail to comply with any such rules or best practices or any other terms or conditions herein.
+
+(f) You agree that the form and nature of the SDK that BST provides may change without prior notice to you and that future versions of the SDK may be incompatible with applications developed on previous versions of the SDK. You agree that BST may stop (permanently or temporarily) providing the SDK (or any features within the SDK) to you or to users generally at BST’s sole discretion, without prior notice to you.
+
+3. 许可。
+
+(a) 根据本许可协议的条款，BST 授予您有限的、全球性的、免版税的、不可转让的、非独占的和不可再许可的许可，允许您仅将 SDK 用于开发适用于兼容BST产品的应用程序产品。
+
+(b) 根据本许可协议，与 BST 产品一起使用，您可以使用、修改或合并全部或部分示例代码与授权开发者应用程序，并仅将其作为授权开发者应用程序的一部分分发。示例代码的任何修改或合并部分仍然是我们的专有财产，并受本许可协议的约束。除上述规定外，您无权修改、改进或创建 SDK 的衍生作品或 SDK 中的任何项目。
+
+(c) 您同意 BST 或第三方拥有 SDK 的所有合法权利、所有权和利益，包括存在于 SDK 中的任何知识产权。 BST 保留所有未明确授予您的权利。
+
+(d) 您不得将 SDK 用于本许可协议未明确允许的任何目的。除本协议明确规定外，您不得直接或间接向任何第三方出售、再许可、出租、出借、共享、披露、转让或许可 SDK 或 SDK 的任何部分。您不得直接或间接进行反向工程、反编译、反汇编或以其他方式尝试发掘 SDK 任何部分的源代码和/或文件格式。
+
+(e) 除了此处的所有条款和条件外，您同意遵守 BST 不时提供的与 SDK 相关的任何规则或最佳实践。在不限制 BST 随时可以无由撤销取消您对 SDK 的访问权限或终止本许可协议的权利的情况下，如果您不遵守任何此类规则或最佳实践或任何相关规定，BST 可以立即撤销您对 SDK 的访问权限或终止本许可协议。此处的其他条款或条件。
+
+(f) 您同意 BST 提供的 SDK 的形式和性质可能会在不事先通知您的情况下发生变化，并且未来版本的 SDK 可能与在以前版本的 SDK 上开发的应用程序不兼容。您同意 BST 可自行决定停止（永久或暂时）向您或用户提供 SDK（或 SDK 中的任何功能），而无需事先通知您。
+
+4. Use of the SDK.
+
+(a) You agree to use the SDK and write applications only for purposes that are permitted by (i) the License Agreement and (ii) any applicable law, regulation or generally accepted practices or guidelines in the relevant jurisdictions (including any laws regarding the export of data or software to and from the United States, China or other relevant countries).
+
+(b) You agree that you will not engage in any activity with the SDK, including the development or distribution of an application, that interferes with, disrupts, damages, or accesses in an unauthorized manner the servers, networks, or other properties or services of any third party.
+
+(c) (i)You will not use the SDK for any purpose other than developing and providing Authorized Developer Applications. (ii) You will not use the SDK or any Authorized Developer Application in any manner that is competitive with BST or any BST affiliates, including, without limitation, in connection with any application, website or other product or service that also includes, features, endorses, or otherwise supports in any way a third party that provides services competitive to any BST’s Product, as determined in BST’s sole discretion. (iii) You will not use web scraping, web harvesting, or web data extraction methods to extract data from any BST Product. (iv) You will not use the SDK or any Authorized Developer Application to distribute any virus, spyware, adware, malware, or other harmful or malicious component.
+
+(d) You agree that you are solely responsible for (and that BST has no responsibility to you or to any third party for) any data, content, or resources that you create, transmit or display, and for the consequences of your actions by doing so.
+
+(e) You agree that you will not remove, obscure, or alter any proprietary rights notices (including copyright and trademark notices) that may be affixed to or contained within the SDK.
+
+(f) You must not impose any terms on users of any Authorized Developer Application that are inconsistent with this License Agreement.  You will require each user of an Authorized Developer Application to agree to terms of service that (i) disclaim all warranties on behalf of third-party service providers, including a disclaimer of implied warranties of merchantability, fitness for a particular purpose and non-infringement and (ii) exclude third party service providers from all liability for direct, indirect, consequential, special and punitive damages, to the fullest extent permitted under applicable law.
+
+4. SDK的使用。
+
+(a) 您同意仅将 SDK和编写应用程序用于 (i) 本许可协议和 (ii) 任何适用的法律、法规或相关司法管辖区普遍接受的惯例或指南（包括有关向美国、中国或其他相关国家/地区出口数据或软件）允许的目的。
+
+(b) 您同意您不会使用 SDK 从事任何干扰、中断、损坏或以未经授权的方式访问服务器、网络或其他财产或服务的活动，包括开发或分发应用程序任何第三方的。
+
+(c) (i) 您不得将 SDK 用于开发和提供授权开发者应用程序以外的任何目的。 (ii) 您不会以任何与 BST 或BST 关联实体竞争的方式使用 SDK 或任何授权开发者应用程序，包括但不限于以任何应用程序、网站或其他产品或服务，包括展示、背书，或以任何方式由 BST 自行认定对任何 BST 产品具有竞争力的服务的第三方，提供支持。 (iii) 您不会使用网络抓取、网络收集或网络数据提取方法从任何 BST 产品中提取数据。 (iv) 您不得使用 SDK 或任何授权开发者应用程序分发任何病毒、间​​谍软件、广告软件、恶意软件或其他有害或恶意组件。
+
+(d) 您同意对您将单独对创建、传输或显示的任何数据、内容或资源以及您的行为的后果承担全部责任（BST 对您或任何第三方不承担任何责任）。
+
+(e) 您同意不会删除、隐藏或更改 SDK 中可能附加或包含的任何所有权声明（包括版权和商标声明）。
+
+(f) 您不得对任何授权开发者应用程序的用户强加任何与本许可协议不一致的条款。您将要求授权开发者应用程序的每个用户同意以下服务条款：(i) 代表第三方服务提供商放弃所有保证，包括对适销性、特定用途适用性和不侵权的默示保证的免责声明 (ii) 在适用法律允许的最大范围内，排除第三方服务提供商对直接、间接、后果性、特殊和惩罚性损害的所有责任。
+
+5. Third-party Applications.
+
+5.1 If you use the SDK to run applications developed by a third party or that access data, content or resources provided by a third party, you agree that BST is not responsible for those applications, data, content, or resources. You understand that all data, content or resources which you may access through such third-party applications are the sole responsibility of the person from which they originated, and that BST is not liable for any loss or damage that you may experience as a result of the use or access of any of those third-party applications, data, content, or resources.
+
+5. 第三方应用程序。
+
+5.1 如果您使用SDK运行第三方开发的应用程序或访问第三方提供的数据、内容或资源，您同意BST不对这些应用程序、数据、内容或资源负责。您了解，您通过此类第三方应用程序访问的所有数据、内容或资源均由其来源人承担全部责任，并且 BST 对您可能因使用或访问任何第三方应用程序、数据、内容或资源而遭受的任何损失或损害不承担任何责任。
+
+6. Intellectual Property.
+
+6.1 BST shall be the sole and exclusive owner of any and all modifications, derivative works and improvements of the SDK (collectively, “Improvements”), and all items in the SDK, and the intellectual property rights therein.  You hereby assign to BST (and will ensure that each of Your affiliates and contractors and your and their respective personnel assign to BST) all right, title and interest (including intellectual property rights) in and to any Improvements.  You agree not to remove, obscure, or deface any intellectual property or confidentiality legends of BST and/or delete any program files. Notwithstanding any provisions of this Agreement, this License Agreement does not grant you any rights to patents, copyrights, trade secrets, trademarks or any other intellectual property or proprietary rights in respect of the SDK, and the items in the SDK.
+
+6. 知识产权。
+
+6.1 BST 是 SDK 的任何和所有修改、衍生作品和改进（统称“改进”）以及 SDK 中的所有项目及其知识产权的唯一和独家所有者。您特此将任何改进的所有权利、所有权和利益（包括知识产权）转让给 BST（并将确保您的每个关联公司和承包商以及您和他们各自的员工将任何改进的所有权利、所有权和利益（包括知识产权）转让给 BST）。您同意不删除、模糊或污损 BST 的任何知识产权或保密图例和/或删除任何程序文件。无论本协议有何规定，本许可协议并未授予您任何与 SDK 和 SDK 中的项目相关的专利、版权、商业秘密、商标或任何其他知识产权或专有权利。
+
+7. Term and Termination.
+
+7.1 This License Agreement is effective until terminated. If you want to terminate the License Agreement, you may do so by ceasing your use of the SDK and any relevant developer credentials.
+
+7.2 BST may at any time, terminate the License Agreement with you, without judicial intervention, for any reason or no reason at all, including without limitation if you fail to comply with any term herein.
+
+7.3 Upon any such termination (i) all licenses granted to you with respect to the SDK will immediately terminate, (ii) you will immediately discontinue all distribution, support and use of any Authorized Developer Applications, (iii) you must remove all full and partial copies of the items in the SDK from your computers, systems and servers and discontinue use of the items in the SDK and (iv) all of the legal rights, obligations and liabilities that you and BST have benefited from, been subject to (or which have accrued over time whilst the License Agreement has been in force) or which are expressed to continue indefinitely, shall be unaffected by this cessation, and the provisions of Section 12(i) shall continue to apply to such rights, obligations and liabilities indefinitely.
+
+7. 期限和终止。
+
+7.1 本许可协议在终止前有效。如果您想终止许可协议，您可以通过停止使用 SDK 和任何相关的开发人员凭据来实现。
+
+7.2 BST 可随时以任何理由或完全无理由终止与您的许可协议，而无需司法干预，包括但不限于您未能遵守本许可协议的任何条款。
+
+7.3 在任何此类终止后 (i) 授予您的与 SDK 有关的所有许可将立即终止，(ii) 您将立即停止对任何授权开发者应用程序的所有分发、支持和使用， (iii) 您必须从您的计算机、系统和服务器中删除所有全部完整和部分SDK ，并停止使用 SDK ，以及 (iv) 您和 BST 已经从中受益、已经受限于（或在许可协议生效期间逐步累积的）或明确表示将无限期继续的权利、义务和责任。将不受此停止的影响。第 12(i) 条的规定应无限期地继续适用于此类权利、义务和责任。
+
+8. DISCLAIMER OF WARRANTIES.
+
+8.1 YOU EXPRESSLY UNDERSTAND AND AGREE THAT YOUR USE OF THE SDK IS AT YOUR SOLE RISK AND THAT THE SDK IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTY OR REPRESENTATION, EXPRESS OR IMPLIED, OF ANY KIND FROM BST.
+
+8.2 YOUR USE OF THE SDK AND ANY MATERIAL DOWNLOADED OR OTHERWISE OBTAINED THROUGH THE USE OF THE SDK IS AT YOUR OWN DISCRETION AND RISK AND YOU ASSUME THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE SDK AND ANY DESIGN OR PRODUCT IN WHICH THE SDK MAY BE USED, INCLUDING, WITHOUT LIMITATION, ANY DEVELOPER PRODUCTS.
+
+8.3 BST FURTHER EXPRESSLY DISCLAIMS ALL WARRANTIES AND CONDITIONS OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING, BUT NOT LIMITED TO THE IMPLIED WARRANTIES AND CONDITIONS OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. NO PERSON IS AUTHORIZED TO MAKE ANY OTHER WARRANTY OR REPRESENTATION CONCERNING THE PERFORMANCE OF THE SDK. 
+
+8. 免责声明。
+
+8.1 您明确理解并同意您自行承担使用 SDK 的风险，并且 SDK 按“现况”和“现有”提供，BST 不提供任何形式的明示或暗示的保证或陈述。
+
+8.2 您对 SDK 以及通过应用SDK 下载或以其他方式获得的任何材料的使用由您自行决定并承担风险，并且您对 SDK 以及包含 SDK 的任何设计或产品的质量和性能承担全部风险可以使用，包括但不限于任何开发者产品。
+
+8.3 BST 进一步明确否认所有明示或暗示的保证和条件，包括但不限于适销性、特定用途适用性和非侵权的暗示保证和条件。任何人均无权就 SDK 的功能做出任何其他保证或陈述。
+
+9. LIMITATION OF LIABILITY.
+
+(a) TO THE EXTENT NOT PROHIBITED BY LAW, IN NO EVENT WILL BST, BST’S AFFILIATES, SUBSIDIARIES, SUPPLIERS, CUSTOMERS, MANAGEMENT, DIRECTORS OF THE BOARD, SHAREHOLDERS, OFFICERS, CONTRACTORS AND/OR AGENTS BE LIABLE FOR ANY DIRECT, INDIRECT, PUNITIVE, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGE IN CONNECTION WITH OR ARISING OUT OF THIS LICENSE AGREEMENT (INCLUDING WITHOUT LIMITATION LOSS OF BUSINESS, REVENUE, PROFITS, USE, DATA OR OTHER ECONOMIC ADVANTAGE), HOWEVER IT ARISES, WHETHER FOR BREACH OR IN TORT. YOU ACKNOWLEDGE THAT BST HAS NO RESPONSIBILITY OR DUTY TO DEFEND, INDEMNIFY, OR HOLD YOU HARMLESS FROM AND AGAINST ANY CLAIMS, SUITS, PROCEEDINGS, DAMAGES, LOSS, COSTS AND EXPENSES BASED ON COPYRIGHT, PATENT OR OTHER INTELLECTUAL PROPERTY CLAIMS.
+
+(b) TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAWS, YOU HEREBY RELEASE BST, BST’S AFFILIATES, SUBSIDIARIES, SUPPLIERS, CUSTOMERS, MANAGEMENT, DIRECTORS OF THE BOARD, SHAREHOLDERS, EMPLOYEES, CONTRACTORS AND/OR AGENTS FROM ALL LIABILITY AND DAMAGES (INCLUDING, WITHOUT LIMITATION, DIRECT, INCIDENTAL AND CONSEQUENTIAL DAMAGES, LOST PROFITS, OR DAMAGES RESULTING FROM LOST DATA OR BUSINESS INTERRUPTION), WHETHER BASED ON WARRANTY, CONTRACT, TORT (INCLUDING NEGLIGENCE), OR ANY OTHER LEGAL THEORY, EVEN IF WE HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+(c) BST is under no obligation to provide any support under this License Agreement, including upgrades or further versions of the SDK or any portion thereof, to you, to any end user or to any other party.
+
+9. 责任限制。
+
+(a) 在法律未禁止的范围内，在任何情况下，BST、BST 的关联公司、子公司、供应商、客户、管理层、董事会董事、股东、管理人员、承包商和/或代理均不对任何直接、间接、与本许可协议相关或由本许可协议引起的惩罚性、特殊、附带或后果性损害（包括但不限于业务、收入、利润、使用、数据或其他经济优势的损失），无论其如何出现，无论是由于违约还是侵权，付有任何责任。您承认 BST 没有责任或义务为基于版权、专利或其他知识产权的任何索赔、诉讼、法律程序、损害、损失、成本和费用进行辩护、赔偿或使您免受伤害。
+
+(b) 在适用法律允许的最大范围内，您特此免除 BST、BST 的关联公司、子公司、供应商、客户、管理层、董事会董事、股东、员工、承包商和/或代理的所有责任和损害（包括，不限于直接、附带和后果性的损害、利润损失或因数据丢失或业务中断而导致的损害），无论是基于保证、合同、侵权（包括疏忽）还是任何其他法律理论，即使我们已被告知此类损害的可能性。
+
+(c) BST 没有义务根据本许可协议向您、任何最终用户或任何其他方提供任何支持，包括 SDK 或其任何部分的进行升级或提供新的版本。
+
+10. Indemnification.
+
+To the maximum extent permitted by law, you agree to defend, indemnify and hold harmless BST, its affiliates and their respective directors, officers, employees and agents from and against any and all claims, actions, suits or proceedings, as well as any and all losses, liabilities, damages, costs and expenses (including reasonable attorney’s fees) arising out of or accruing from (a) your use of the SDK, (b) any application you develop on the SDK that infringes any copyright, trademark, trade secret, trade dress, patent or other intellectual property right of any person or defames any person or violates their rights of publicity or privacy, and (c) any non-compliance by you with the License Agreement.
+
+10. 赔偿。
+
+在法律允许的最大范围内，您同意就因 (a) 您使用 SDK，(b) 您在 SDK 上开发中任何侵犯任何版权、商标、商业机密、商业外观、专利或其他知识产权，诽谤任何人或侵犯​​他们的公开权或隐私权，以及 (c) 您不遵守许可协议的任何行为，引起的任何和所有索赔、诉讼、起诉或法律程序和相关的任何和所有的损失、责任、损害、成本和费用（包括合理的律师费用），对BST、BST 的关联公司、董事会董事、管理层、员工、和代理进行辩护、赔偿或使其免受伤害。
+
+11. BST Future Product Development.
+
+You acknowledge that BST is currently developing or may develop technologies and products in the future that have or may have design and/or functionality similar to products that you may develop based on your license herein. Nothing in this License Agreement shall impair, limit or curtail BST’s right to continue with its development, maintenance and/or distribution of BST’s technology or products. You agree that you shall not assert in any way any patent owned by You arising out of or in connection with this SDK or modifications made thereto against BST, its subsidiaries or affiliates, or their customers, direct or indirect, agents and contractors for the manufacture, use, import, licensing, offer for sale or sale of any BST products.
+
+11. BST 未来产品开发。
+
+您承认 BST 目前正在开发或将来可能开发具有或可能具有与您根据本许可协议开发的产品类似的设计和/或功能的技术和产品。本许可协议中的任何内容均不得损害、限制或削弱 BST 继续开发、维护和/或分发 BST 技术或产品的权利。您同意，您不得以任何方式针对 BST、其子公司或关联公司或其客户（直接或间接）、制造外包商和承包商的使用、进口、许可、营销或销售任何 BST 产品之行为主张您拥有的因本 SDK 或其修改而产生或与之相关的专利。
+
+12. General Legal Terms.
+
+(a) The License Agreement constitutes the whole legal agreement between you and BST and governs your use of the SDK (excluding any services which BST may provide to you under a separate written agreement), and completely replaces any prior agreements between you and BST in relation to the SDK.
+
+(b) None of the provisions of this License Agreement shall be deemed to have been waived by any act or acquiescence on the part of BST, its agents or employees, but only by an instrument in writing signed by an officer of BST.
+
+(c) If any court of law, having competent jurisdiction to decide on this matter, rules that any provision of the License Agreement is invalid, then that provision will be removed from the License Agreement without affecting the rest of the License Agreement. The remaining provisions of the License Agreement will continue to be valid and enforceable.
+
+(d) You acknowledge and agree that each member of the group of companies of BST shall be third party beneficiaries to the License Agreement and that such other companies shall be entitled to directly enforce, and rely upon, any provision of the License Agreement that confers a benefit on (or rights in favor of) them. Other than this, no other person or company shall be third party beneficiaries to the License Agreement.
+
+(e) You may not assign, sublicense, delegate or otherwise transfer all or any part of this License Agreement without prior written consent from BST. You shall not be permitted to delegate your responsibilities or obligations under the License Agreement without the prior written consent from BST. Any such attempted assignment or delegation will be null and void.
+
+(f) BST may make changes to the License Agreement as it distributes new versions of the SDK. When these changes are made, BST will make a new version of the License Agreement available on the website where the SDK is made available.
+
+(g) EXPORT RESTRICTIONS. THE SDK MAY BE SUBJECT TO UNITED STATES AND OTHER COUNTRY EXPORT LAWS AND REGULATIONS. YOU MUST COMPLY WITH ALL DOMESTIC AND INTERNATIONAL EXPORT LAWS AND REGULATIONS THAT APPLY TO THE SDK. THESE LAWS INCLUDE RESTRICTIONS ON DESTINATIONS, END USERS AND END USE.
+
+(h) It is understood and agreed that, notwithstanding any other provision of this License Agreement, Your breach of the provisions of Sections 3, 4 and/or 6 of this License Agreement will cause BST irreparable damage for which recovery of monetary damages will be inadequate, and that BST will therefore be entitled to seek timely injunctive relief to protect BST’s rights under this License Agreement in addition to any and all remedies available at law, without the necessity of posting a bond or other security.
+
+(i) The License Agreement, and your relationship with BST under the License Agreement, shall be governed by the laws of People’s Republic of China without regard to its conflict of laws provisions. You and BST agree to submit to the exclusive jurisdiction of the courts located within the City of Wuhan, Hubei Province to resolve any legal matter arising from the License Agreement. 
+
+12. 一般法律条款。
+
+(a) 本许可协议构成您与 BST 之间的完整法律协议，适用于您对 SDK 的使用（不包括 BST 根据另外的书面协议向您提供的任何服务），并完全取代您与BST 之前与 SDK 相关的协议。
+
+(b) BST、其代理人或雇员的任何行为或默许均不得视为已放弃本许可协议的任何条款，放弃本许可协议的任何条款只能通过由 BST 的高级人员签署的书面文书。
+
+(c) 如果任何对此事有管辖权的法院裁定许可协议的任何条款无效，则该条款将从许可协议中删除，而不影响许可协议的其余部分。许可协议的其余条款将继续有效和可执行。
+
+(d) 您承认并同意 BST 公司集团的每个成员都是许可协议的第三方受益人，并且这些公司应有权直接强制执行本协议和依赖本许可协议中授予的任何对他们有利（或有利于他们的权利）的条款。除此之外，任何其他人或公司均不得成为许可协议的第三方受益人。
+
+(e) 未经 BST 事先书面同意，您不得转让、再许可、委托或以其他方式转让本许可协议的全部或任何部分。未经 BST 事先书面同意，您不得委托您在许可协议下的责任或义务。任何此类尝试的转让或委托都将无效。
+
+(f) BST 可能会在分发新版本的 SDK 时更改许可协议。进行这些更改后，BST将在提供 SDK 的网站上提供新版本的许可协议。
+
+(g) 出口管制。 SDK 可能受美国和其他国家/地区出口法律和法规的约束。您必须遵守适用于 SDK 的所有国内和国际出口法律法规。这些法律包括对目的地、最终用户和最终用途的限制。
+
+(h) 理解并同意，尽管本许可协议有任何其他规定，但您违反本许可协议第 3、4 和/或 6 节的规定将导致 BST 无法弥补的损失，赔偿金将不足以弥补该项损失，因此 BST 将有权寻求及时的禁令救济，以保护 BST 在本许可协议下的权利，以及法律上可用的任何和所有补救措施，而无需提供保证金或其他担保。
+
+(i) 许可协议以及您在许可协议下与 BST 的关系应受中华人民共和国法律管辖，不考虑其法律冲突规定。您和 BST 同意位于湖北省武汉市的法院的专属管辖权，以解决因许可协议引起的任何法律问题。
