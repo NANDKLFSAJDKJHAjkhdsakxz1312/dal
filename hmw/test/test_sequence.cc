@@ -152,7 +152,7 @@ TEST(test_hmw_string_seq_init, hmw_string_seq)
 {
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
-    ASSERT_NE(str_seq.strs, (string_t*)NULL);
+    ASSERT_NE(str_seq.strs, (hmw_string_t*)NULL);
     ASSERT_EQ(str_seq.capacity, 10);
     ASSERT_EQ(str_seq.length, 0);
 }
@@ -173,14 +173,14 @@ TEST(test_hmw_string_seq_reset, hmw_string_seq)
 
     ASSERT_EQ(str_seq.capacity, 0);
     ASSERT_EQ(str_seq.length, 0);
-    ASSERT_EQ(str_seq.strs, (string_t*)NULL);
+    ASSERT_EQ(str_seq.strs, (hmw_string_t*)NULL);
 }
 
 TEST(test_hmw_string_seq_push, hmw_string_seq)
 {
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
-    string_t str = DEFAULT_STRING;
+    hmw_string_t str = DEFAULT_STRING;
     SET_STRING(&str, "test_string", 11);
     ASSERT_EQ(string_seq_push(&str_seq, &str), 0);
     ASSERT_EQ(str_seq.length, 1);
@@ -193,7 +193,7 @@ TEST(test_hmw_string_seq_size, hmw_string_seq)
 {
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
-    string_t str = DEFAULT_STRING;
+    hmw_string_t str = DEFAULT_STRING;
     SET_STRING(&str, "test_string", 11);
     ASSERT_EQ(string_seq_push(&str_seq, &str), 0);
     ASSERT_EQ(str_seq.length, string_seq_size(&str_seq));
@@ -206,7 +206,7 @@ TEST(test_hmw_string_seq_clear, hmw_string_seq)
 {
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
-    string_t str = DEFAULT_STRING;
+    hmw_string_t str = DEFAULT_STRING;
     SET_STRING(&str, "test_string", 11);
 
     ASSERT_EQ(string_seq_push(&str_seq, &str), 0);
@@ -224,7 +224,7 @@ TEST(test_hmw_string_seq_pop, hmw_string_seq)
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
 
-    string_t str = DEFAULT_STRING;
+    hmw_string_t str = DEFAULT_STRING;
     SET_STRING(&str, "test_string", 11);
 
     ASSERT_EQ(string_seq_push(&str_seq, &str), 0);
@@ -243,12 +243,12 @@ TEST(test_hmw_string_seq_get, hmw_string_seq)
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
 
-    string_t str = DEFAULT_STRING;
+    hmw_string_t str = DEFAULT_STRING;
     SET_STRING(&str, "test_string", 11);
 
     ASSERT_EQ(string_seq_push(&str_seq, &str), 0);
 
-    string_t str_tmp = {NULL, 0};
+    hmw_string_t str_tmp = {NULL, 0};
     ASSERT_EQ(string_seq_get(&str_seq, &str_tmp, 0), 0);
     ASSERT_EQ(str_tmp.length, str.length);
     ASSERT_EQ(strcmp(str_tmp.str, str.str), 0)
@@ -263,15 +263,15 @@ TEST(test_hmw_string_seq_set, hmw_string_seq)
     StringSeq_t str_seq = DEFAULT_STR_SEQ;
     ASSERT_EQ(string_seq_init(&str_seq, 10), 0);
 
-    string_t str1 = DEFAULT_STRING;
+    hmw_string_t str1 = DEFAULT_STRING;
     SET_STRING(&str1, "test_string 1", 13);
 
-    string_t str2 = DEFAULT_STRING;
+    hmw_string_t str2 = DEFAULT_STRING;
     SET_STRING(&str2, "test_string 2", 13);
 
     ASSERT_EQ(string_seq_push(&str_seq, &str1), 0);
 
-    string_t str_tmp = {NULL, 0};
+    hmw_string_t str_tmp = {NULL, 0};
     ASSERT_EQ(string_seq_set(&str_seq, &str2, 0), 0);
 
     ASSERT_EQ(string_seq_get(&str_seq, &str_tmp, 0), 0);

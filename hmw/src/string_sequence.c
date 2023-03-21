@@ -33,7 +33,7 @@ int string_seq_init(StringSeq_t* str_seq, uint64_t capacity)
         _capacity = DEFAULT_STR_SEQ_CAPACITY;
     }
     str_seq->capacity = _capacity;
-    str_seq->strs = (string_t*)malloc(sizeof(string_t) * _capacity);
+    str_seq->strs = (hmw_string_t*)malloc(sizeof(hmw_string_t) * _capacity);
     str_seq->length = 0;
     return str_seq->strs != NULL ? 0 : -1;
 }
@@ -57,19 +57,19 @@ int string_seq_clear(StringSeq_t* str_seq)
         str.str = NULL;
         str.length = 0;
     });
-    memset(str_seq->strs, 0, str_seq->capacity * sizeof(string_t));
+    memset(str_seq->strs, 0, str_seq->capacity * sizeof(hmw_string_t));
     str_seq->length = 0;
     return 0;
 }
 
 int string_seq_expansion(StringSeq_t* str_seq, uint64_t capacity)
 {
-    string_t* _new_handle = (string_t*)malloc(sizeof(string_t) * capacity);
+    hmw_string_t* _new_handle = (hmw_string_t*)malloc(sizeof(hmw_string_t) * capacity);
     if (!_new_handle) {
         return -1;
     }
     if (str_seq->strs != NULL) {
-        memcpy(_new_handle, str_seq->strs, sizeof(string_t) * str_seq->length);
+        memcpy(_new_handle, str_seq->strs, sizeof(hmw_string_t) * str_seq->length);
         free(str_seq->strs);
     }
 
@@ -78,7 +78,7 @@ int string_seq_expansion(StringSeq_t* str_seq, uint64_t capacity)
     return 0;
 }
 
-int string_seq_push(StringSeq_t* str_seq, string_t* str)
+int string_seq_push(StringSeq_t* str_seq, hmw_string_t* str)
 {
     CHECK_STRING_SEQ(str_seq, return -1)
     if (str_seq->capacity <= str_seq->length) {
@@ -114,7 +114,7 @@ uint64_t string_seq_size(StringSeq_t* str_seq)
     return str_seq->length;
 }
 
-int string_seq_get(StringSeq_t* str_seq, string_t* str, int index)
+int string_seq_get(StringSeq_t* str_seq, hmw_string_t* str, int index)
 {
     CHECK_STRING_SEQ(str_seq, return -1)
     if (str == NULL || (str->length > 0 && str->str == NULL) || index < 0) {
@@ -133,7 +133,7 @@ int string_seq_get(StringSeq_t* str_seq, string_t* str, int index)
     return 0;
 }
 
-int string_seq_set(StringSeq_t* str_seq, string_t* str, int index)
+int string_seq_set(StringSeq_t* str_seq, hmw_string_t* str, int index)
 {
     CHECK_STRING_SEQ(str_seq, return -1)
     if (str == NULL || str->length <= 0 || str->str == NULL || index < 0 ||

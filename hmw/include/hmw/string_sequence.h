@@ -30,7 +30,7 @@ extern "C" {
 // otherwise it will cause a memory leak.
 typedef struct StringSeq
 {
-    string_t* strs;
+    hmw_string_t* strs;
     uint64_t length;
     uint64_t capacity;
 } StringSeq_t;
@@ -39,15 +39,15 @@ int string_seq_init(StringSeq_t* str_seq, uint64_t size);
 int string_seq_reset(StringSeq_t* str_seq);
 int string_seq_clear(StringSeq_t* str_seq);
 int string_seq_expansion(StringSeq_t* str_seq, uint64_t capacity);
-int string_seq_push(StringSeq_t* str_seq, string_t* str);
+int string_seq_push(StringSeq_t* str_seq, hmw_string_t* str);
 int string_seq_pop(StringSeq_t* str_seq);
 uint64_t string_seq_size(StringSeq_t* str_seq);
-int string_seq_get(StringSeq_t* str_seq, string_t* str, int index);
-int string_seq_set(StringSeq_t* str_seq, string_t* str, int index);
+int string_seq_get(StringSeq_t* str_seq, hmw_string_t* str, int index);
+int string_seq_set(StringSeq_t* str_seq, hmw_string_t* str, int index);
 
 #define FOR_ALL_STRING(str_seq, str, operations)                                                   \
     for (uint64_t index = 0; index < (str_seq)->length; ++index) {                                 \
-        string_t str = (str_seq)->strs[index];                                                     \
+        hmw_string_t str = (str_seq)->strs[index];                                                     \
         operations;                                                                                \
     }
 

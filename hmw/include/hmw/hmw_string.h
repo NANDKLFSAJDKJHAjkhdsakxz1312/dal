@@ -25,11 +25,11 @@ extern "C" {
 
 // after using this structure, you must call RESET_STRING explicitly,
 // otherwise it will cause a memory leak.
-typedef struct string_t
+typedef struct hmw_string_s
 {
     char* str;
     uint64_t length;
-} string_t;
+} hmw_string_t;
 
 #define RESET_STRING(obj)                                                                          \
     {                                                                                              \

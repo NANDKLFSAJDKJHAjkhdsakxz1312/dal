@@ -30,7 +30,7 @@ typedef struct hmw_participant_monitor_info_s
 {
     hmw_participant_status_t status;
     hmw_guid_t guid;
-    string_t participant_name;
+    hmw_string_t participant_name;
 
 } hmw_participant_monitor_info_t;
 
