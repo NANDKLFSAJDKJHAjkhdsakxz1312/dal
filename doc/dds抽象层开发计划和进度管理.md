@@ -424,10 +424,15 @@ participant_listener改造
 1. 看cyber中如何通过环境变量和配置文件，设置localhost和multicast_group（节点隔离）（done）
    1. localhost：true/false
    2. multicast_group：string[]（cyber_infra/cyber/proto/node_isolate.proto）
-2. 在hmw中修改 hmw_xxx_qos_t，增加相应字段，在hmw_fastdds修改converter，写测试用例（done）
+2. 在hmw中修改 hmw_xxx_qos_t，增加1中字段，在hmw_fastdds修改converter，写测试用例（done）
 3. 在cyber中应用新的hmw_xxx_qos_t（done）
-4. 在cyber中增加不同dds的配置文件目录，放入fastdds的xml文件，用于配置participant，reader/writer的qos
-5. 在cyber中判断dds类型，是fastdds才在init.cc中启用service/client功能
+4. 在cyber中判断dds类型，是fastdds才在init.cc中启用service/client功能
+5. 不同dds如何配置qos
+   1. cyber/conf中增加dds文件夹，存放每个dds的qos配置文件
+   2. dds抽象层提供一个接口，功能为：获取本dds的qos配置文件的真实路径，设置到实现层中
+   3. 抽象层中对dds层的qos策略要优先于配置文件
+   4. 某些qos修改为配置文件来配置之后，涉及到文档修改的，需要修改对应的文档说明
+
 
 
 
@@ -437,7 +442,53 @@ participant_listener改造
 
 TODO
 
-1. 在hmw中增加检查自己是什么dds实现的接口
-1. 节点隔离中使用到了日志功能
-3. 分类：哪些dds规格之外的qos，其他dds也有，那些没有，分类讨论
-   1. 临时做法：做进DomainParticipantQos
+1. 在hmw中增加检查自己是什么dds实现的接口（done）
+2. 节点隔离中使用到了日志功能
+3. 分类：哪些dds规格之外的qos，其他dds也有，那些没有，分类讨论（done）
+
+   ```
+   domainPartQos
+   ├── wire_protocol
+   │   ├── port
+   │   │   ├── domainIDGain (conf)
+   │   │   └── portBase (conf)
+   │   └── builtin
+   │       └── discovery_config
+   │           ├── discoveryProtocol
+   │           ├── use_SIMPLE_EndpointDiscoveryProtocol
+   │           ├── m_simpleEDP
+   │           │   ├── use_PublicationReaderANDSubscriptionWriter
+   │           │   └── use_PublicationWriterANDSubscriptionReader
+   │           ├── leaseDuration
+   │           │   └── seconds
+   │           └── leaseDuration_announcementperiod
+   │               └── seconds
+   ├── transport (conf)
+   │   ├── use_builtin_transports
+   │   ├── send_socket_buffer_size
+   │   ├── listen_socket_buffer_size
+   │   └── user_transports
+   │       ├── Add UDPv4TransportDescriptor
+   │       │   ├── interfaceWhiteList
+   │       │   ├── maxMessageSize
+   │       │   └── maxInitialPeersRange
+   │       └── Add SharedMemTransportDescriptor
+   └── flow_controllers (conf)
+       └── Add FlowControllerDescriptor
+           ├── name
+           ├── scheduler
+           ├── max_bytes_per_period
+           └── period_ms
+   ```
+
+4. hmw项目在CI服务器上编译通过（done）
+
+   > // 编译命令
+   >
+   > xiyan.dong@44:/data2/xiyan.dong/linux/bstos/meta-ads-platform/recipes-middleware/hmw$ bitbake hmw
+   >
+   > // 编译结果
+   >
+   > xiyan.dong@44:/data2/xiyan.dong/linux/bstos/build/tmp/work/aarch64-bst-linux/hmw/1.0-r0/build/hmw
+
+5. 修改hmw的make install，可以安装lib/bin/include（done）

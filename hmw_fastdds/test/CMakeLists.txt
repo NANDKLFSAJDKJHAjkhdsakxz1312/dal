@@ -139,6 +139,10 @@ add_executable(hmw_fastdds_test_convert_write_params
 add_executable(hmw_fastdds_test_log
     test_log.cc)
 
+add_executable(hmw_fastdds_test_identifier
+${PROJECT_SOURCE_DIR}/../src/identifier.cpp
+    test_identifier.cc)
+
 target_link_libraries(hmw_fastdds_test_convert_statusmask gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_fastdds_test_convert_status gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_fastdds_test_convert_qos gtest gtest_main pthread hmw fastrtps)
@@ -151,6 +155,7 @@ target_link_libraries(hmw_fastdds_test_domain_participant gtest gtest_main pthre
 target_link_libraries(hmw_fastdds_test_publisher gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_fastdds_test_subscriber gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_fastdds_test_log gtest gtest_main pthread)
+target_link_libraries(hmw_fastdds_test_identifier gtest gtest_main pthread hmw)
 
 install(TARGETS
         hmw_fastdds_test_convert_statusmask hmw_fastdds_test_convert_status

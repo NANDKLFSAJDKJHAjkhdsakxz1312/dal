@@ -35,7 +35,8 @@ add_library(hmw_fastdds SHARED
     src/entity_impl/HmwDataWriterImpl.cpp
     src/entity_impl/HmwDataReaderImpl.cpp
     src/utils/StringUtils.cpp
-    src/rtps/Guid.cpp)
+    src/rtps/Guid.cpp
+    src/identifier.cpp)
 
 target_link_libraries(hmw_fastdds fastrtps)
 add_subdirectory(test)
