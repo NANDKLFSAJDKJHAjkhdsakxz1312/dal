@@ -7,7 +7,8 @@ include_directories(${PROJECT_SOURCE_DIR}/include)
 add_library(hmw_fastdds SHARED
     src/HelloWorld.cxx
     src/HelloWorldPubSubTypes.cxx
-    src/hmw.cpp
+    src/hmw/hmw.cpp
+    src/hmw/identifier.cpp
     src/hmw_entity/domain_participant.cpp
     src/hmw_entity/topic.cpp
     src/hmw_entity/publisher.cpp
@@ -35,8 +36,7 @@ add_library(hmw_fastdds SHARED
     src/entity_impl/HmwDataWriterImpl.cpp
     src/entity_impl/HmwDataReaderImpl.cpp
     src/utils/StringUtils.cpp
-    src/rtps/Guid.cpp
-    src/identifier.cpp)
+    src/rtps/Guid.cpp)
 
 target_link_libraries(hmw_fastdds fastrtps)
 add_subdirectory(test)

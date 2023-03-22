@@ -13,7 +13,7 @@
 #define _HMW_FASTDDS_TOPIC_LISTENER_IMPL_HPP_
 
 #include "hmw/topic.h"
-#include "hmw_fastdds//utils/ReferenceCount.hpp"
+#include "hmw_fastdds/utils/ReferenceCount.hpp"
 #include "hmw_fastdds/converter/StatusConverter.hpp"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>

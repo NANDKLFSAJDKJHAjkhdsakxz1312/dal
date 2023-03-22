@@ -12,7 +12,7 @@
 #ifndef _HMW_FASTDDS_HMW_PUBLISHER_IMPL_HPP_
 #define _HMW_FASTDDS_HMW_PUBLISHER_IMPL_HPP_
 
-#include "hmw_fastdds//utils/ReferenceCount.hpp"
+#include "hmw_fastdds/utils/ReferenceCount.hpp"
 #include "hmw_fastdds/listener_impl/PublisherListenerImpl.hpp"
 #include <fastdds/dds/publisher/Publisher.hpp>
 

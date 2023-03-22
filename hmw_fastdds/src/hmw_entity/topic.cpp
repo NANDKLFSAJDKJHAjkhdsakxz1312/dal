@@ -11,7 +11,7 @@
 
 #include "hmw/allocator.h"
 #include "hmw/topic.h"
-#include "hmw_fastdds//utils/ReferenceCount.hpp"
+#include "hmw_fastdds/utils/ReferenceCount.hpp"
 #include "hmw_fastdds/converter/StatusConverter.hpp"
 #include "hmw_fastdds/converter/StatusMaskConverter.hpp"
 #include "hmw_fastdds/converter/QosConverter.hpp"

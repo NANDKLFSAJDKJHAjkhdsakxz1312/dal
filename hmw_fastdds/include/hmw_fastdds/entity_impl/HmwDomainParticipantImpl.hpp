@@ -12,9 +12,8 @@
 #ifndef _HMW_FASTDDS_HMW_DOMAINPARTICIPANT_IMPL_HPP_
 #define _HMW_FASTDDS_HMW_DOMAINPARTICIPANT_IMPL_HPP_
 
-#include "hmw_fastdds//utils/ReferenceCount.hpp"
+#include "hmw_fastdds/utils/ReferenceCount.hpp"
 #include "hmw_fastdds/listener_impl/DomainParticipantListenerImpl.hpp"
-
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 
 using namespace eprosima::fastdds::dds;

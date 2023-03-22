@@ -12,6 +12,8 @@
 #ifndef _HMW_FASTDDS_LOG_HPP_
 #define _HMW_FASTDDS_LOG_HPP_
 
+#include <iostream>
+
 #define LOG_ERROR() std::cerr
 #define LOG_ERROR_WITH_LOCATION()                                                                  \
     std::cerr << "[" << __FILE__ << ":" << __LINE__ << " " << __FUNCTION__ << "][ERROR]: "

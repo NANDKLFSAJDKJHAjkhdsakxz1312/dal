@@ -14,7 +14,7 @@
 
 #include "hmw/topic.h"
 #include "hmw/subscriber.h"
-#include "hmw_fastdds//utils/ReferenceCount.hpp"
+#include "hmw_fastdds/utils/ReferenceCount.hpp"
 #include "hmw_fastdds/converter/StatusConverter.hpp"
 
 #include <fastdds/dds/subscriber/SubscriberListener.hpp>

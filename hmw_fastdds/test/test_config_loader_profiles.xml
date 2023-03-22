@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<dds>
+    <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles" >
+        <participant profile_name="participant_profile_01">
+            <domainId>45</domainId>
+            <rtps>
+                <name>TestParticipant_01</name>
+
+                <defaultUnicastLocatorList>
+                    <locator>
+                        <udpv4>
+                            <port>82334</port>
+                            <address>192.168.2.100</address>
+                        </udpv4>
+                    </locator>
+                </defaultUnicastLocatorList>
+
+                <sendSocketBufferSize>8192</sendSocketBufferSize>
+
+                <listenSocketBufferSize>1024</listenSocketBufferSize>
+
+                <builtin>
+                    <discovery_config>
+                        <discoveryProtocol>SIMPLE</discoveryProtocol>
+
+                        <EDP>SIMPLE</EDP>
+
+                        <leaseDuration>
+                            <sec>12</sec>
+                        </leaseDuration>
+
+                        <leaseAnnouncement>
+                            <sec>3</sec>
+                        </leaseAnnouncement>
+
+                        <simpleEDP>
+                            <PUBWRITER_SUBREADER>true</PUBWRITER_SUBREADER>
+                            <PUBREADER_SUBWRITER>true</PUBREADER_SUBWRITER>
+                        </simpleEDP>
+                    </discovery_config>
+
+                    <metatrafficUnicastLocatorList>
+                        <locator>
+                            <udpv4>
+                                <port>7400</port>
+                                <address>192.168.1.60</address>
+                            </udpv4>
+                        </locator>
+                        <locator>
+                            <udpv4>
+                                <port>7500</port>
+                                <address>192.168.1.61</address>
+                            </udpv4>
+                        </locator>
+                    </metatrafficUnicastLocatorList>
+
+                    <metatrafficMulticastLocatorList>
+                        <locator>
+                            <udpv4>
+                                <port>7600</port>
+                                <address>192.168.1.62</address>
+                            </udpv4>
+                        </locator>
+                        <locator>
+                            <udpv4>
+                                <port>7700</port>
+                                <address>192.168.1.63</address>
+                            </udpv4>
+                        </locator>
+                    </metatrafficMulticastLocatorList>
+                </builtin>
+
+                <port>
+                    <portBase>20000</portBase>
+                    <domainIDGain>100</domainIDGain>
+                </port>
+
+                <!-- 与cyber.pb.conf rtps_transport_conf相关 -->
+                <!-- <userTransports>
+
+                </userTransports> -->
+
+                <!-- fastdds v2.6.1版本中，flow controller相关配置无法在xml中设置 -->
+            </rtps>
+        </participant>
+    </profiles>
+</dds>

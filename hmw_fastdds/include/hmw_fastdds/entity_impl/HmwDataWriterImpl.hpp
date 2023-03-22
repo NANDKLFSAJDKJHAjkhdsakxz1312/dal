@@ -12,7 +12,7 @@
 #ifndef _HMW_FASTDDS_HMW_DATAWRITER_IMPL_HPP_
 #define _HMW_FASTDDS_HMW_DATAWRITER_IMPL_HPP_
 
-#include "hmw_fastdds//utils/ReferenceCount.hpp"
+#include "hmw_fastdds/utils/ReferenceCount.hpp"
 #include "hmw_fastdds/listener_impl/DataWriterListenerImpl.hpp"
 #include <fastdds/dds/publisher/DataWriter.hpp>
 

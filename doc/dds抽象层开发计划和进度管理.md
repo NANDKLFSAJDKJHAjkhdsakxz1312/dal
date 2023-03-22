@@ -443,7 +443,9 @@ participant_listener改造
 TODO
 
 1. 在hmw中增加检查自己是什么dds实现的接口（done）
+
 2. 节点隔离中使用到了日志功能
+
 3. 分类：哪些dds规格之外的qos，其他dds也有，那些没有，分类讨论（done）
 
    ```
@@ -492,3 +494,9 @@ TODO
    > xiyan.dong@44:/data2/xiyan.dong/linux/bstos/build/tmp/work/aarch64-bst-linux/hmw/1.0-r0/build/hmw
 
 5. 修改hmw的make install，可以安装lib/bin/include（done）
+
+6. 调研切换抽象层对service/client的影响
+
+7. 调研切换抽象层对tools的影响
+
+8. cyber只依赖hmw，hmw动态加载hmw_fastdds

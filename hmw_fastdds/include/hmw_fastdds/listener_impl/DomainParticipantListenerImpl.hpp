@@ -17,7 +17,7 @@
 #include "hmw/publisher.h"
 #include "hmw/subscriber.h"
 #include "hmw/participant_monitor.h"
-#include "hmw_fastdds//utils/ReferenceCount.hpp"
+#include "hmw_fastdds/utils/ReferenceCount.hpp"
 #include "hmw_fastdds/converter/StatusConverter.hpp"
 #include "hmw_fastdds/converter/GuidConverter.hpp"
 #include <fastdds/dds/domain/DomainParticipantListener.hpp>

@@ -140,8 +140,12 @@ add_executable(hmw_fastdds_test_log
     test_log.cc)
 
 add_executable(hmw_fastdds_test_identifier
-${PROJECT_SOURCE_DIR}/../src/identifier.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/identifier.cpp
     test_identifier.cc)
+
+add_executable(hmw_fastdds_test_config_loader
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
+    test_config_loader.cc)
 
 target_link_libraries(hmw_fastdds_test_convert_statusmask gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_fastdds_test_convert_status gtest gtest_main pthread hmw fastrtps)
@@ -156,6 +160,7 @@ target_link_libraries(hmw_fastdds_test_publisher gtest gtest_main pthread hmw fa
 target_link_libraries(hmw_fastdds_test_subscriber gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_fastdds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_fastdds_test_identifier gtest gtest_main pthread hmw)
+target_link_libraries(hmw_fastdds_test_config_loader gtest gtest_main pthread hmw fastrtps)
 
 install(TARGETS
         hmw_fastdds_test_convert_statusmask hmw_fastdds_test_convert_status
@@ -165,3 +170,6 @@ install(TARGETS
         hmw_fastdds_test_domain_participant hmw_fastdds_test_publisher
         hmw_fastdds_test_subscriber hmw_fastdds_test_log
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_fastdds/test)
+install(DIRECTORY ./
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_fastdds/test
+        FILES_MATCHING PATTERN "*.xml")

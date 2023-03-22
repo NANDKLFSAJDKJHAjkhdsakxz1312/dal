@@ -9,8 +9,8 @@
  maximum extent possible under the law.
 */
 
-#ifndef _GUID_H_
-#define _GUID_H_
+#ifndef _HMW_GUID_H_
+#define _HMW_GUID_H_
 
 #include <stdint.h>
 #include "hmw/base_type.h"
@@ -47,4 +47,4 @@ BOOLEAN hmw_guidprefix_is_same(hmw_guid_t* guid_1, hmw_guid_t* guid_2);
 }
 #endif
 
-#endif  // _GUID_H_
+#endif  // _HMW_GUID_H_
