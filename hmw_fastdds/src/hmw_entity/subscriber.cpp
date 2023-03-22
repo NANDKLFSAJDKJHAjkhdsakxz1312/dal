@@ -11,6 +11,7 @@
 
 #include "hmw/allocator.h"
 #include "hmw/subscriber.h"
+#include "hmw/config_loader.h"
 #include "hmw_fastdds/converter/StatusConverter.hpp"
 #include "hmw_fastdds/converter/StatusMaskConverter.hpp"
 #include "hmw_fastdds/converter/RetTypeConverter.hpp"
@@ -145,8 +146,15 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_datareader_t* datareader = hmw_datareader_allocate();
+    auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->fastddsSubscriber();
 
     DataReaderQos f_qos;
+    try {
+        f_sub->get_datareader_qos_from_profile("datareader_profile", f_qos);
+    } catch(...) {
+        LOG_ERROR_WITH_LOCATION() << "load xml failed, datareader qos in xml are not effective.";
+    }
+
     ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToFastdds(qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
         return nullptr;
@@ -162,7 +170,6 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
     auto f_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->fastddsTopic();
-    auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->fastddsSubscriber();
     auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
     if (f_reader) {
         datareader->handle_ = new HmwDataReaderImpl(f_reader, f_listener);

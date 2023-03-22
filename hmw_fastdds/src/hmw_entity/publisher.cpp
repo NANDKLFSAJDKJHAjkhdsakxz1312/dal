@@ -11,6 +11,7 @@
 
 #include "hmw/allocator.h"
 #include "hmw/publisher.h"
+#include "hmw/config_loader.h"
 #include "hmw_fastdds/converter/StatusConverter.hpp"
 #include "hmw_fastdds/converter/StatusMaskConverter.hpp"
 #include "hmw_fastdds/converter/QosConverter.hpp"
@@ -150,8 +151,15 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_datawriter_t* datawriter = hmw_datawriter_allocate();
+    auto f_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->fastddsPublisher();
 
     DataWriterQos f_qos;
+    try {
+        f_pub->get_datawriter_qos_from_profile("datawriter_profile", f_qos);
+    } catch(...) {
+        LOG_ERROR_WITH_LOCATION() << "load xml failed, datawriter qos in xml are not effective.";
+    }
+
     ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
@@ -169,7 +177,6 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         listener ? reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) : nullptr;
 
     auto f_topic = reinterpret_cast<HmwTopicImpl*>(topic->handle_)->fastddsTopic();
-    auto f_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->fastddsPublisher();
     auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
     if (f_writer) {
         datawriter->handle_ = new HmwDataWriterImpl(f_writer, f_listener);

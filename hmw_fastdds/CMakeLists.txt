@@ -9,6 +9,7 @@ add_library(hmw_fastdds SHARED
     src/HelloWorldPubSubTypes.cxx
     src/hmw/hmw.cpp
     src/hmw/identifier.cpp
+    src/hmw/config_loader.cpp
     src/hmw_entity/domain_participant.cpp
     src/hmw_entity/topic.cpp
     src/hmw_entity/publisher.cpp
