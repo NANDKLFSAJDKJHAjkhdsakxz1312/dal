@@ -425,13 +425,17 @@ participant_listener改造
    1. localhost：true/false
    2. multicast_group：string[]（cyber_infra/cyber/proto/node_isolate.proto）
 2. 在hmw中修改 hmw_xxx_qos_t，增加1中字段，在hmw_fastdds修改converter，写测试用例（done）
-3. 在cyber中应用新的hmw_xxx_qos_t（done）
+3. 在cyber中应用2中定义的新的hmw_xxx_qos_t（done）
 4. 在cyber中判断dds类型，是fastdds才在init.cc中启用service/client功能
 5. 不同dds如何配置qos
    1. cyber/conf中增加dds文件夹，存放每个dds的qos配置文件
    2. dds抽象层提供一个接口，功能为：获取本dds的qos配置文件的真实路径，设置到实现层中
    3. 抽象层中对dds层的qos策略要优先于配置文件
    4. 某些qos修改为配置文件来配置之后，涉及到文档修改的，需要修改对应的文档说明
+   5. （TODO）
+      1. 2.6.1版本，flow_controller不能通过xml进行设置
+      2. cyber中，writer和reader的qos是通过RoleAttr中的QosProfile进行设置，如何兼容？
+      3. writer用到flow_controller
 
 
 
@@ -495,8 +499,8 @@ TODO
 
 5. 修改hmw的make install，可以安装lib/bin/include（done）
 
-6. 调研切换抽象层对service/client的影响
+6. 调研切换抽象层对service/client的影响（后期）
 
-7. 调研切换抽象层对tools的影响
+7. 调研切换抽象层对tools的影响（后期）
 
-8. cyber只依赖hmw，hmw动态加载hmw_fastdds
+8. cyber只依赖hmw，hmw动态加载hmw_fastdds（后期）

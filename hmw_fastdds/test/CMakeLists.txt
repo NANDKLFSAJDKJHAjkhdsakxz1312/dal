@@ -145,6 +145,10 @@ add_executable(hmw_fastdds_test_identifier
 
 add_executable(hmw_fastdds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.h
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.h
     test_config_loader.cc)
 
 target_link_libraries(hmw_fastdds_test_convert_statusmask gtest gtest_main pthread hmw fastrtps)
@@ -160,7 +164,7 @@ target_link_libraries(hmw_fastdds_test_publisher gtest gtest_main pthread hmw fa
 target_link_libraries(hmw_fastdds_test_subscriber gtest gtest_main pthread hmw fastrtps fastcdr)
 target_link_libraries(hmw_fastdds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_fastdds_test_identifier gtest gtest_main pthread hmw)
-target_link_libraries(hmw_fastdds_test_config_loader gtest gtest_main pthread hmw fastrtps)
+target_link_libraries(hmw_fastdds_test_config_loader gtest gtest_main pthread hmw fastrtps fastcdr)
 
 install(TARGETS
         hmw_fastdds_test_convert_statusmask hmw_fastdds_test_convert_status

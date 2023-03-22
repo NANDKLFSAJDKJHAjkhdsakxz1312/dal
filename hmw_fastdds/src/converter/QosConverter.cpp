@@ -157,75 +157,8 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(hmw_domain_partici
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    fqos->wire_protocol().port.domainIDGain = static_cast<uint16_t>(200);
-    fqos->wire_protocol().port.portBase = static_cast<uint16_t>(10000);
-
-    // default discovery_config
-    // domainPartQos.wire_protocol().builtin.discovery_config.discoveryProtocol =
-    // eprosima::fastrtps::rtps::DiscoveryProtocol_t::SIMPLE;
-    // domainPartQos.wire_protocol().builtin.discovery_config.use_SIMPLE_EndpointDiscoveryProtocol =
-    // true;
-    // domainPartQos.wire_protocol().builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter
-    // = true;
-    // domainPartQos.wire_protocol().builtin.discovery_config.m_simpleEDP.use_PublicationWriterANDSubscriptionReader
-    // = true;
-    /**
-     * The user should set the lease_duration and the announcement_period with
-     * values that differ in at least 30%. Values too close to each other may
-     * cause the failure of the writer liveliness assertion in networks with high
-     * latency or with lots of communication errors.
-     */
-    // domainPartQos.wire_protocol().builtin.discovery_config.leaseDuration.seconds =
-    // part_attr_conf->lease_duration();
-    // domainPartQos.wire_protocol().builtin.discovery_config.leaseDuration_announcementperiod.seconds
-    // =
-    //     part_attr_conf->announcement_period();
-    // bool transport_seted = false;
-
-    //   domainPartQos.transport().use_builtin_transports = false;
-    //   if(global_conf.has_rtps_transport_conf()){
-    //     if(global_conf.rtps_transport_conf().user_transports().size()>0) {
-    //       domainPartQos.transport().user_transports.clear();
-    //     }
-    //     for (int i=0; i< global_conf.rtps_transport_conf().user_transports().size(); i++)
-    //     {
-    //       std::shared_ptr<eprosima::fastdds::rtps::UDPv4TransportDescriptor> udp_transport =
-    //               std::make_shared<eprosima::fastdds::rtps::UDPv4TransportDescriptor>();
-    //       udp_transport->interfaceWhiteList.push_back(LOCALHOST_IP);
-    //       if(!localhost_only && (cyber_ip != LOCALHOST_IP) ){
-    //         udp_transport->interfaceWhiteList.push_back(cyber_ip);
-    //       }
-    //       udp_transport->maxMessageSize =
-    //       global_conf.rtps_transport_conf().user_transports(i).maxmessagesize();
-    //       udp_transport->maxInitialPeersRange =
-    //       global_conf.rtps_transport_conf().user_transports(i).maxinitialpeersrange();
-    //       domainPartQos.transport().user_transports.push_back(udp_transport);
-    //       transport_seted = true;
-    //     }
-    // #ifndef __QNXNTO__
-    //     auto shm_transport =
-    //     std::make_shared<eprosima::fastdds::rtps::SharedMemTransportDescriptor>();
-    //     domainPartQos.transport().user_transports.push_back(shm_transport);
-    // #endif
-    //     domainPartQos.transport().send_socket_buffer_size =
-    //     global_conf.rtps_transport_conf().send_socket_buffer_size();
-    //     domainPartQos.transport().listen_socket_buffer_size =
-    //     global_conf.rtps_transport_conf().listen_socket_buffer_size();
-    //   }
-    //   if(!transport_seted){
-    //     auto udp_transport =
-    //     std::make_shared<eprosima::fastdds::rtps::UDPv4TransportDescriptor>();
-    //     udp_transport->interfaceWhiteList.push_back(LOCALHOST_IP);
-    //     if(!localhost_only && (cyber_ip != LOCALHOST_IP) ){
-    //       udp_transport->interfaceWhiteList.push_back(cyber_ip);
-    //     }
-    //     domainPartQos.transport().user_transports.push_back(udp_transport);
-    // #ifndef __QNXNTO__
-    //     auto shm_transport =
-    //     std::make_shared<eprosima::fastdds::rtps::SharedMemTransportDescriptor>();
-    //     domainPartQos.transport().user_transports.push_back(shm_transport);
-    // #endif
-    //   }
+    // fqos->wire_protocol().port.domainIDGain = static_cast<uint16_t>(200);
+    // fqos->wire_protocol().port.portBase = static_cast<uint16_t>(10000);
 
     return HMW_RETCODE_OK;
 }

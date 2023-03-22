@@ -83,5 +83,68 @@
                 <!-- fastdds v2.6.1版本中，flow controller相关配置无法在xml中设置 -->
             </rtps>
         </participant>
+
+        <data_writer profile_name="datawriter_profile_01">
+            <topic>
+                <historyQos>
+                    <kind>KEEP_LAST</kind>
+                    <depth>2</depth>
+                </historyQos>
+
+                <resourceLimitsQos>
+                    <max_samples>10000</max_samples>
+                </resourceLimitsQos>
+            </topic>
+
+            <qos>
+                <durability>
+                    <kind>VOLATILE</kind>
+                </durability>
+
+                <reliability>
+                    <kind>BEST_EFFORT</kind>
+                    <max_blocking_time>
+                        <sec>1</sec>
+                        <nanosec>856000</nanosec>
+                    </max_blocking_time>
+                </reliability>
+
+                <publishMode>
+                    <kind>ASYNCHRONOUS</kind>
+                </publishMode>
+            </qos>
+
+            <times>
+                <heartbeatPeriod>
+                    <sec>1</sec>
+                    <nanosec>0</nanosec>
+                </heartbeatPeriod>
+            </times>
+
+            <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
+
+            <!-- fastdds v2.6.1版本中，flow controller相关配置无法在xml中设置 -->
+        </data_writer>
+
+        <data_reader profile_name="datareader_profile_01">
+            <qos>
+                <durability>
+                    <kind>VOLATILE</kind>
+                </durability>
+            </qos>
+
+            <topic>
+                <historyQos>
+                    <kind>KEEP_LAST</kind>
+                    <depth>2</depth>
+                </historyQos>
+
+                <resourceLimitsQos>
+                    <max_samples>10000</max_samples>
+                </resourceLimitsQos>
+            </topic>
+
+            <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
+        </data_reader>
     </profiles>
 </dds>

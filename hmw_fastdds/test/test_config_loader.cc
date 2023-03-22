@@ -11,12 +11,16 @@
 
 #include <gtest/gtest.h>
 #include "hmw/config_loader.h"
-#include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
+#include <fastdds/dds/domain/DomainParticipant.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
+#include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/topic/TypeSupport.hpp>
+#include "test_config_loader_resource/HelloWorldPubSubTypes.h"
 
 using namespace eprosima::fastdds::dds;
 
-TEST(config_loader_qos_policy_check, test_config_loader)
+TEST(config_loader_participant_qos_policy_check, test_config_loader)
 {
     hmw_ret_t ret = HMW_RETCODE_ERROR;
     ret = hmw_load_config_from_path("test_config_loader_profiles.xml", nullptr);
@@ -51,4 +55,60 @@ TEST(config_loader_qos_policy_check, test_config_loader)
     EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficMulticastLocatorList.isValid(), true);
     EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficUnicastLocatorList.size(), 2);
     EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficUnicastLocatorList.isValid(), true);
+}
+
+TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
+{
+    hmw_ret_t ret = HMW_RETCODE_ERROR;
+    DomainParticipant* participant_;
+    Publisher* publisher_;
+    Subscriber* subscriber_;
+    Topic* topic_;
+    DataWriterQos writer_qos;
+    DataReaderQos reader_qos;
+    TypeSupport* type_ = new TypeSupport(new HelloWorldPubSubType());
+
+    ret = hmw_load_config_from_path("test_config_loader_profiles.xml", nullptr);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+
+    DomainParticipantQos participantQos;
+    participant_ =
+        DomainParticipantFactory::get_instance()->create_participant(0, participantQos);
+    EXPECT_NE(participant_, nullptr);
+
+    type_->register_type(participant_);
+    topic_ = participant_->create_topic("HelloWorldTopic", "HelloWorld", TOPIC_QOS_DEFAULT);
+    EXPECT_NE(topic_, nullptr);
+
+    publisher_ = participant_->create_publisher(PUBLISHER_QOS_DEFAULT, nullptr);
+    EXPECT_NE(publisher_, nullptr);
+    subscriber_ = participant_->create_subscriber(SUBSCRIBER_QOS_DEFAULT, nullptr);
+    EXPECT_NE(subscriber_, nullptr);
+
+    publisher_->get_datawriter_qos_from_profile("datawriter_profile_01", writer_qos);
+    subscriber_->get_datareader_qos_from_profile("datareader_profile_01", reader_qos);
+
+    EXPECT_EQ(writer_qos.resource_limits().max_samples, 10000);
+    EXPECT_EQ(writer_qos.history().depth, 2);
+
+    EXPECT_EQ(writer_qos.history().kind, eprosima::fastrtps::KEEP_LAST_HISTORY_QOS);
+    EXPECT_EQ(writer_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
+
+    EXPECT_EQ(writer_qos.publish_mode().kind, eprosima::fastrtps::ASYNCHRONOUS_PUBLISH_MODE);
+    EXPECT_EQ(writer_qos.endpoint().history_memory_policy,
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
+
+    EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.seconds, 1);
+    EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.nanosec, 0);
+
+    EXPECT_EQ(reader_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
+    EXPECT_EQ(reader_qos.history().depth, 2);
+    EXPECT_EQ(reader_qos.resource_limits().max_samples, 10000);
+    EXPECT_EQ(reader_qos.endpoint().history_memory_policy,
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
+
+    participant_->delete_topic(topic_);
+    participant_->delete_publisher(publisher_);
+    participant_->delete_subscriber(subscriber_);
+    DomainParticipantFactory::get_instance()->delete_participant(participant_);
 }
