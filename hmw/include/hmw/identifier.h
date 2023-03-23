@@ -16,10 +16,10 @@
 extern "C" {
 #endif
 
-#define HMW_FASTDDS_IDENTIFIER "hmw_fastdds"
-#define HMW_GREENSTONE_IDENTIFIER "hmw_greenstonedds"
-#define HMW_CYCLONE_IDENTIFIER "hmw_cyclonedds"
-#define HMW_CONNEXT_IDENTIFIER "hmw_connextdds"
+#define HMW_FASTDDS_IDENTIFIER "FASTDDS"
+#define HMW_GREENSTONE_IDENTIFIER "GREENSTONEDDS"
+#define HMW_CYCLONE_IDENTIFIER "CYCLONEDDS"
+#define HMW_CONNEXT_IDENTIFIER "CONNEXTDDS"
 
 const char* hmw_get_identifier();
 

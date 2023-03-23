@@ -107,6 +107,29 @@ hmw_ret_t QosConverter::SetUnicastLocatorsToFastddsParticipantQos(SEQUENCE_BASE*
     return HMW_RETCODE_OK;
 }
 
+void QosConverter::AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParticipantQos* fqos)
+{
+    uint32_t unicast_locator_num = SIZE_SEQUENCE(hmw_locator_t, seq);
+    if (unicast_locator_num == 0)
+        return;
+
+    hmw_locator_t* h_locator = (hmw_locator_t*)calloc(sizeof(hmw_locator_t), 1);
+    for (int i = 0; i < unicast_locator_num; i++) {
+        memset(h_locator, 0, sizeof(hmw_locator_t));
+        GET_ELEMENT_SEQUENCE(hmw_locator_t, seq, i, h_locator);
+        auto ip_str = std::string((const char*)(h_locator->address),
+                                  GetStringLengthInByteArray(h_locator->address));
+        std::shared_ptr<eprosima::fastdds::rtps::UDPv4TransportDescriptor> udp_transport =
+              std::make_shared<eprosima::fastdds::rtps::UDPv4TransportDescriptor>();
+        udp_transport->interfaceWhiteList.push_back(ip_str);
+        fqos->transport().user_transports.push_back(udp_transport);
+    }
+#ifndef __QNXNTO__
+    auto shm_transport = std::make_shared<eprosima::fastdds::rtps::SharedMemTransportDescriptor>();
+    fqos->transport().user_transports.push_back(shm_transport);
+#endif
+}
+
 hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(hmw_domain_participant_qos_t* hqos,
                                                               DomainParticipantQos* fqos)
 {
@@ -157,8 +180,7 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(hmw_domain_partici
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    // fqos->wire_protocol().port.domainIDGain = static_cast<uint16_t>(200);
-    // fqos->wire_protocol().port.portBase = static_cast<uint16_t>(10000);
+    AddUnicastLocatorsToWhiteList(&hqos->unicast_locator_seq, fqos);
 
     return HMW_RETCODE_OK;
 }

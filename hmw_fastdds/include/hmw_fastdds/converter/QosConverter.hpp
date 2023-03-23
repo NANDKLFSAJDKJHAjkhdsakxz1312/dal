@@ -38,6 +38,8 @@ public:
     hmw_ret_t SetMulticastLocatorsToFastddsParticipantQos(SEQUENCE_BASE* seq,
                                                           DomainParticipantQos* fqos);
 
+    void AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParticipantQos* fqos);
+
     hmw_ret_t ConvertParticipantQosFromHmwToFastdds(hmw_domain_participant_qos_t* hqos,
                                                     DomainParticipantQos* fqos);
 

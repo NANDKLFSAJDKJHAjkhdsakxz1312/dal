@@ -414,7 +414,22 @@ participant_listener改造
 1. 在hmw_domain_participant_qos_t中增加
    1. localhost
    2. multicast_group
+
 2. 在cyber中增加目录，存放不同dds的配置文件（xml/json），hmw中增加接口，读取配置文件，设置对应的qos
+
+   1. participant qos：rtps_transport_conf（TODO）
+
+   2. 节点隔离（TODO）
+
+      ```
+      http://bstcd-nas-httpdir.bstai.top/Build_Version_Package/a1000-gcc-FAD-project-release-ADSP_release/v2.3.0.0-20230318/v2.3.0.0-20230318-0853/document_release/platform/%5BBST-platform-SDK-user-guide%5DBST-Platform-SDK%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97.pdf
+      
+      《支持TransportConfigQos》
+      《节点隔离》
+      ```
+
+   3. participant qos：flow_controller（TODO）
+
 3. 针对fastdds的service/client功能，cyber判断如果使用fastdds，就执行init.cc中的配置；否则直接报错（节点隔离）
 
 
@@ -436,6 +451,10 @@ participant_listener改造
       1. 2.6.1版本，flow_controller不能通过xml进行设置
       2. cyber中，writer和reader的qos是通过RoleAttr中的QosProfile进行设置，如何兼容？
       3. writer用到flow_controller
+   6. qos
+      1. hmw_fastdds中，通过xml设置participant，reader，writer的qos，已经测试通过（done）
+      2. hmw_fastdds中，创建participant，reader，writer之前，ConvertQos之前，先通过xml加载配置的Qos（done）
+      3. cyber中，paricipantQos的transport，从cyber.pb.conf切换到实现层：unicastLocator中配置了的IP，就放到实现层中
 
 
 
