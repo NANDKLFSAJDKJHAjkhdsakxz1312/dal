@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.5)
 
 project(hmw_fastdds)
 
+find_package(tinyxml2 REQUIRED)
+
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
 add_library(hmw_fastdds SHARED
@@ -39,7 +41,7 @@ add_library(hmw_fastdds SHARED
     src/utils/StringUtils.cpp
     src/rtps/Guid.cpp)
 
-target_link_libraries(hmw_fastdds fastrtps)
+target_link_libraries(hmw_fastdds fastrtps tinyxml2)
 add_subdirectory(test)
 
 install(TARGETS hmw_fastdds

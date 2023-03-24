@@ -14,6 +14,7 @@ add_executable(hmw_fastdds_test_convert_status
 add_executable(hmw_fastdds_test_convert_qos
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_convert_qos.cc)
 
@@ -28,6 +29,7 @@ add_executable(hmw_fastdds_test_convert_instance_handle
 add_executable(hmw_fastdds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/domain_participant.cpp
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/topic.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusMaskConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
@@ -53,6 +55,7 @@ add_executable(hmw_fastdds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/domain_participant.cpp
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/publisher.cpp
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/topic.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusMaskConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
@@ -81,6 +84,7 @@ add_executable(hmw_fastdds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/domain_participant.cpp
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/subscriber.cpp
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/topic.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusMaskConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
@@ -114,6 +118,7 @@ add_executable(hmw_fastdds_test_convert_guid
     ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/domain_participant.cpp
     ${PROJECT_SOURCE_DIR}/../src/hmw_entity/topic.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusMaskConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
@@ -145,26 +150,29 @@ add_executable(hmw_fastdds_test_identifier
 
 add_executable(hmw_fastdds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
+    ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.h
     ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
     ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
     ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.h
+    ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_config_loader.cc)
 
 target_link_libraries(hmw_fastdds_test_convert_statusmask gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_fastdds_test_convert_status gtest gtest_main pthread hmw fastrtps)
-target_link_libraries(hmw_fastdds_test_convert_qos gtest gtest_main pthread hmw fastrtps)
+target_link_libraries(hmw_fastdds_test_convert_qos gtest gtest_main pthread hmw fastrtps tinyxml2)
 target_link_libraries(hmw_fastdds_test_convert_ret_type gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_fastdds_test_convert_instance_handle gtest gtest_main pthread hmw fastrtps)
 target_link_libraries(hmw_fastdds_test_convert_sample_info gtest gtest_main pthread fastrtps)
-target_link_libraries(hmw_fastdds_test_convert_guid gtest gtest_main pthread hmw fastrtps)
+target_link_libraries(hmw_fastdds_test_convert_guid gtest gtest_main pthread hmw fastrtps tinyxml2)
 target_link_libraries(hmw_fastdds_test_convert_write_params gtest gtest_main pthread hmw fastrtps)
-target_link_libraries(hmw_fastdds_test_domain_participant gtest gtest_main pthread hmw fastrtps fastcdr)
-target_link_libraries(hmw_fastdds_test_publisher gtest gtest_main pthread hmw fastrtps fastcdr)
-target_link_libraries(hmw_fastdds_test_subscriber gtest gtest_main pthread hmw fastrtps fastcdr)
+target_link_libraries(hmw_fastdds_test_domain_participant gtest gtest_main pthread hmw fastrtps fastcdr tinyxml2)
+target_link_libraries(hmw_fastdds_test_publisher gtest gtest_main pthread hmw fastrtps fastcdr tinyxml2)
+target_link_libraries(hmw_fastdds_test_subscriber gtest gtest_main pthread hmw fastrtps fastcdr tinyxml2)
 target_link_libraries(hmw_fastdds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_fastdds_test_identifier gtest gtest_main pthread hmw)
-target_link_libraries(hmw_fastdds_test_config_loader gtest gtest_main pthread hmw fastrtps fastcdr)
+target_link_libraries(hmw_fastdds_test_config_loader gtest gtest_main pthread hmw fastrtps fastcdr tinyxml2)
 
 install(TARGETS
         hmw_fastdds_test_convert_statusmask hmw_fastdds_test_convert_status
@@ -174,6 +182,6 @@ install(TARGETS
         hmw_fastdds_test_domain_participant hmw_fastdds_test_publisher
         hmw_fastdds_test_subscriber hmw_fastdds_test_log
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_fastdds/test)
-install(DIRECTORY ./
+install(DIRECTORY ./test_config_loader_resource/
         DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_fastdds/test
         FILES_MATCHING PATTERN "*.xml")

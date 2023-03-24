@@ -125,8 +125,11 @@ TEST(participant_qos_convert_with_locator, test_convert_qos)
     EXPECT_EQ(fqos.name(), "DefinedParticipant");
 
     EXPECT_EQ(fqos.transport().use_builtin_transports, false);
+#ifdef __QNXNTO__
     EXPECT_EQ(fqos.transport().user_transports.size(), 2);
-
+#else
+    EXPECT_EQ(fqos.transport().user_transports.size(), 3);
+#endif
     EXPECT_EQ(fqos.wire_protocol().builtin.metatrafficMulticastLocatorList.size(), 2);
     EXPECT_EQ(fqos.wire_protocol().default_unicast_locator_list.size(), 2);
     EXPECT_EQ(fqos.wire_protocol().builtin.metatrafficUnicastLocatorList.size(), 2);

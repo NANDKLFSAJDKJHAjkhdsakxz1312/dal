@@ -15,13 +15,18 @@
 
 using namespace eprosima::fastdds::dds;
 
+std::string fastdds_profile_path = "";
+
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
 {
     (void*)config;
-    if (ReturnCode_t::RETCODE_OK ==
+
+    if (ReturnCode_t::RETCODE_OK !=
         DomainParticipantFactory::get_instance()->load_XML_profiles_file(path)) {
-            return HMW_RETCODE_OK;
+            LOG_ERROR_WITH_LOCATION() << "load config file failed." << LOG_ENDL;
+            return HMW_RETCODE_ERROR;
         }
-    LOG_ERROR_WITH_LOCATION() << "load config file failed." << LOG_ENDL;
-    return HMW_RETCODE_ERROR;
+
+    fastdds_profile_path = std::string(path);
+    return HMW_RETCODE_OK;
 }

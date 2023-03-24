@@ -9,6 +9,8 @@
  maximum extent possible under the law.
 */
 
+#include <tinyxml2.h>
+
 #include "hmw_fastdds/converter/QosConverter.hpp"
 #include "hmw_fastdds/converter/LocatorKindConverter.hpp"
 #include "hmw_fastdds/utils/StringUtils.hpp"
@@ -18,6 +20,10 @@
 #ifndef __QNXNTO__
 #include <fastdds/rtps/transport/shared_mem/SharedMemTransportDescriptor.h>
 #endif
+
+using namespace tinyxml2;
+
+extern std::string fastdds_profile_path;
 
 QosConverter* QosConverter::singleton_ = nullptr;
 
@@ -130,6 +136,79 @@ void QosConverter::AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParti
 #endif
 }
 
+inline std::string GetFlowControlProfilePathFromFastddsProfilePath(const std::string& path)
+{
+    if (path.empty())
+        return "";
+
+    uint32_t r_idx = 0;
+    if ((r_idx = path.rfind('/', path.length())) == std::string::npos) {
+        return "fastdds_flowcontrol_profiles";
+    }
+
+    return path.substr(0, r_idx + 1).append("test_config_loader_fastdds_flowcontrol_profiles.xml");
+}
+
+void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainParticipantQos* fqos)
+{
+    auto flowcontrol_profiles_path = GetFlowControlProfilePathFromFastddsProfilePath(
+        fastdds_profile_path);
+
+    if (flowcontrol_profiles_path.empty())
+        return;
+
+    XMLDocument doc;
+    XMLError xml_ret;
+    try {
+        xml_ret = doc.LoadFile(flowcontrol_profiles_path.c_str());
+    } catch(...) {
+        LOG_ERROR_WITH_LOCATION() << "Error loading flowcontrol XML file" << LOG_ENDL;
+        return;
+    }
+
+    auto flow_control = std::make_shared<eprosima::fastdds::rtps::FlowControllerDescriptor>();
+
+    if (xml_ret != XML_SUCCESS) {
+        LOG_ERROR_WITH_LOCATION() << "Error loading flowcontrol XML file" << LOG_ENDL;
+    }
+
+    auto root = doc.RootElement();
+    if (!root)
+        return;
+
+    auto nameElem = root->FirstChildElement("name");
+    if (nameElem)
+        flow_control->name = nameElem->GetText();
+
+    auto schedulerElem = root->FirstChildElement("scheduler");
+    if (schedulerElem) {
+        auto scheduler = std::string(schedulerElem->GetText());
+        if (scheduler.compare("ROUND_ROBIN") == 0) {
+            flow_control->scheduler =
+                eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::ROUND_ROBIN;
+        } else if (scheduler.compare("HIGH_PRIORITY") == 0) {
+            flow_control->scheduler =
+                eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY;
+        } else if (scheduler.compare("PRIORITY_WITH_RESERVATION") == 0) {
+            flow_control->scheduler =
+                eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::PRIORITY_WITH_RESERVATION;
+        } else {
+            flow_control->scheduler =
+                eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::FIFO;
+        }
+    }
+
+    auto maxBytesElem = root->FirstChildElement("max_bytes_per_period");
+    if (maxBytesElem)
+        flow_control->max_bytes_per_period = maxBytesElem->IntText();
+
+    auto periodElem = root->FirstChildElement("period_ms");
+    if (periodElem)
+        flow_control->period_ms =  periodElem->IntText();
+
+    fqos->flow_controllers().push_back(flow_control);
+}
+
 hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(hmw_domain_participant_qos_t* hqos,
                                                               DomainParticipantQos* fqos)
 {
@@ -151,24 +230,11 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(hmw_domain_partici
 
     fqos->entity_factory(hqos->entity_factory.autoenable_created_entities);
 
-    // name
     if (hqos->participant_name) {
         fqos->name(std::string(hqos->participant_name));
     }
 
-    // localhost_only
-    if (hqos->localhost_only == TRUE) {
-        fqos->transport().user_transports.clear();
-        fqos->transport().use_builtin_transports = false;
-        auto udp_transport = std::make_shared<eprosima::fastdds::rtps::UDPv4TransportDescriptor>();
-        udp_transport->interfaceWhiteList.emplace_back("127.0.0.1");
-        fqos->transport().user_transports.push_back(udp_transport);
-#ifndef __QNXNTO__
-        auto shm_transport =
-            std::make_shared<eprosima::fastdds::rtps::SharedMemTransportDescriptor>();
-        fqos->transport().user_transports.push_back(shm_transport);
-#endif
-    }
+    fqos->transport().use_builtin_transports = false;
 
     if (HMW_RETCODE_OK !=
         SetMulticastLocatorsToFastddsParticipantQos(&hqos->multicast_locator_seq, fqos)) {
@@ -181,6 +247,8 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToFastdds(hmw_domain_partici
     }
 
     AddUnicastLocatorsToWhiteList(&hqos->unicast_locator_seq, fqos);
+
+    LoadFlowControlProfilesFromPathToParticipantQos(fqos);
 
     return HMW_RETCODE_OK;
 }

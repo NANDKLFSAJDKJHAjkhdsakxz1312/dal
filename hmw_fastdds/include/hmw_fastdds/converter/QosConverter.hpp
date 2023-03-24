@@ -23,6 +23,17 @@ using namespace eprosima::fastdds::dds;
 
 class QosConverter
 {
+private:
+    hmw_ret_t SetUnicastLocatorsToFastddsParticipantQos(SEQUENCE_BASE* seq,
+                                                        DomainParticipantQos* fqos);
+
+    hmw_ret_t SetMulticastLocatorsToFastddsParticipantQos(SEQUENCE_BASE* seq,
+                                                          DomainParticipantQos* fqos);
+
+    void AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParticipantQos* fqos);
+
+    void LoadFlowControlProfilesFromPathToParticipantQos(DomainParticipantQos* fqos);
+
 protected:
     QosConverter();
     static QosConverter* singleton_;
@@ -31,14 +42,6 @@ public:
     QosConverter(QosConverter& other) = delete;
     void operator=(const QosConverter&) = delete;
     static QosConverter* GetInstance();
-
-    hmw_ret_t SetUnicastLocatorsToFastddsParticipantQos(SEQUENCE_BASE* seq,
-                                                        DomainParticipantQos* fqos);
-
-    hmw_ret_t SetMulticastLocatorsToFastddsParticipantQos(SEQUENCE_BASE* seq,
-                                                          DomainParticipantQos* fqos);
-
-    void AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParticipantQos* fqos);
 
     hmw_ret_t ConvertParticipantQosFromHmwToFastdds(hmw_domain_participant_qos_t* hqos,
                                                     DomainParticipantQos* fqos);
