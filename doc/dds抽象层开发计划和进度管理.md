@@ -448,13 +448,13 @@ participant_listener改造
    3. 抽象层中对dds层的qos策略要优先于配置文件
    4. 某些qos修改为配置文件来配置之后，涉及到文档修改的，需要修改对应的文档说明
    5. （TODO）
-      1. 2.6.1版本，flow_controller不能通过xml进行设置
-      2. cyber中，writer和reader的qos是通过RoleAttr中的QosProfile进行设置，如何兼容？
+      1. 2.6.1版本，flow_controller不能通过xml进行设置（done，新增一个单独配置流控的xml）
+      2. cyber中，writer和reader的qos是通过RoleAttr中的QosProfile进行设置，如何兼容？（done，QosProfile中dds内的配置项会设置到hmw_writer/reader_qos，其他配置通过xml配置）
       3. writer用到flow_controller
    6. qos
       1. hmw_fastdds中，通过xml设置participant，reader，writer的qos，已经测试通过（done）
       2. hmw_fastdds中，创建participant，reader，writer之前，ConvertQos之前，先通过xml加载配置的Qos（done）
-      3. cyber中，paricipantQos的transport，从cyber.pb.conf切换到实现层：unicastLocator中配置了的IP，就放到实现层中
+      3. cyber中，paricipantQos的transport，从cyber.pb.conf切换到实现层：unicastLocator中配置了的IP，就放到实现层中（done）
 
 
 

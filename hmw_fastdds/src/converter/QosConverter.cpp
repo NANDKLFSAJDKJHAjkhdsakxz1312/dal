@@ -27,7 +27,11 @@ extern std::string fastdds_profile_path;
 
 QosConverter* QosConverter::singleton_ = nullptr;
 
-QosConverter::QosConverter() {}
+QosConverter::QosConverter()
+{
+    is_flow_controller_profiles_exist = false;
+    flow_controller_name = "";
+}
 
 QosConverter* QosConverter::GetInstance()
 {
@@ -172,13 +176,17 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
         LOG_ERROR_WITH_LOCATION() << "Error loading flowcontrol XML file" << LOG_ENDL;
     }
 
+    is_flow_controller_profiles_exist = true;
+
     auto root = doc.RootElement();
     if (!root)
         return;
 
     auto nameElem = root->FirstChildElement("name");
-    if (nameElem)
+    if (nameElem) {
         flow_control->name = nameElem->GetText();
+        flow_controller_name = nameElem->GetText();
+    }
 
     auto schedulerElem = root->FirstChildElement("scheduler");
     if (schedulerElem) {
@@ -579,6 +587,12 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToFastdds(hmw_datawriter_qos_
 
     fqos->writer_data_lifecycle().autodispose_unregistered_instances =
         hqos->writer_data_lifecycle.autodispose_unregistered_instances;
+
+
+    // flow controller
+    if (is_flow_controller_profiles_exist && !flow_controller_name.empty()) {
+        fqos->publish_mode().flow_controller_name = flow_controller_name.c_str();
+    }
 
     return HMW_RETCODE_OK;
 }

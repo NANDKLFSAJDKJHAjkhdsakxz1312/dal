@@ -103,6 +103,8 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
     EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.seconds, 1);
     EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.nanosec, 0);
 
+    EXPECT_STREQ(writer_qos.publish_mode().flow_controller_name, "my_flow_controller");
+
     EXPECT_EQ(reader_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
     EXPECT_EQ(reader_qos.history().depth, 2);
     EXPECT_EQ(reader_qos.resource_limits().max_samples, 10000);
