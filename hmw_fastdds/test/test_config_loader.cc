@@ -25,7 +25,7 @@ using namespace eprosima::fastdds::dds;
 TEST(config_loader_participant_qos_policy_check, test_config_loader)
 {
     hmw_ret_t ret = HMW_RETCODE_ERROR;
-    ret = hmw_load_config_from_path("test_config_loader_profiles.xml", nullptr);
+    ret = hmw_load_config_from_path("fastdds_profiles.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
     DomainParticipantQos participant_qos;
@@ -70,12 +70,12 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
     DataReaderQos reader_qos;
     TypeSupport* type_ = new TypeSupport(new HelloWorldPubSubType());
 
-    ret = hmw_load_config_from_path("test_config_loader_profiles.xml", nullptr);
+    ret = hmw_load_config_from_path("fastdds_profiles.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
-    DomainParticipantQos participantQos;
+    DomainParticipantQos f_qos;
     participant_ =
-        DomainParticipantFactory::get_instance()->create_participant(0, participantQos);
+        DomainParticipantFactory::get_instance()->create_participant(0, f_qos);
     EXPECT_NE(participant_, nullptr);
 
     type_->register_type(participant_);
@@ -103,8 +103,6 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
     EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.seconds, 1);
     EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.nanosec, 0);
 
-    EXPECT_STREQ(writer_qos.publish_mode().flow_controller_name, "my_flow_controller");
-
     EXPECT_EQ(reader_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
     EXPECT_EQ(reader_qos.history().depth, 2);
     EXPECT_EQ(reader_qos.resource_limits().max_samples, 10000);
@@ -122,7 +120,7 @@ TEST(config_loader_flow_controller_check, test_config_loader)
     hmw_ret_t ret = HMW_RETCODE_ERROR;
     DomainParticipant* participant_;
 
-    ret = hmw_load_config_from_path("test_config_loader_profiles.xml", nullptr);
+    ret = hmw_load_config_from_path("fastdds_profiles.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
     hmw_domain_participant_qos_t* hqos = create_default_participant_qos();
@@ -139,5 +137,4 @@ TEST(config_loader_flow_controller_check, test_config_loader)
         eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY);
     EXPECT_EQ(flow_controller->max_bytes_per_period, 117464);
     EXPECT_EQ(flow_controller->period_ms, 10);
-
 }

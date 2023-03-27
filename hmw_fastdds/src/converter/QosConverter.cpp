@@ -147,10 +147,10 @@ inline std::string GetFlowControlProfilePathFromFastddsProfilePath(const std::st
 
     uint32_t r_idx = 0;
     if ((r_idx = path.rfind('/', path.length())) == std::string::npos) {
-        return "fastdds_flowcontrol_profiles";
+        return "fastdds_flowcontroller_profiles.xml";
     }
 
-    return path.substr(0, r_idx + 1).append("test_config_loader_fastdds_flowcontrol_profiles.xml");
+    return path.substr(0, r_idx + 1).append("fastdds_flowcontroller_profiles.xml");
 }
 
 void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainParticipantQos* fqos)
@@ -184,8 +184,8 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
 
     auto nameElem = root->FirstChildElement("name");
     if (nameElem) {
-        flow_control->name = nameElem->GetText();
-        flow_controller_name = nameElem->GetText();
+        flow_controller_name = std::string(nameElem->GetText());
+        flow_control->name = flow_controller_name.c_str();
     }
 
     auto schedulerElem = root->FirstChildElement("scheduler");
@@ -207,12 +207,14 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
     }
 
     auto maxBytesElem = root->FirstChildElement("max_bytes_per_period");
-    if (maxBytesElem)
+    if (maxBytesElem) {
         flow_control->max_bytes_per_period = maxBytesElem->IntText();
+    }
 
     auto periodElem = root->FirstChildElement("period_ms");
-    if (periodElem)
+    if (periodElem) {
         flow_control->period_ms =  periodElem->IntText();
+    }
 
     fqos->flow_controllers().push_back(flow_control);
 }
