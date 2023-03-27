@@ -441,13 +441,19 @@ participant_listener改造
    2. multicast_group：string[]（cyber_infra/cyber/proto/node_isolate.proto）
 2. 在hmw中修改 hmw_xxx_qos_t，增加1中字段，在hmw_fastdds修改converter，写测试用例（done）
 3. 在cyber中应用2中定义的新的hmw_xxx_qos_t（done）
-4. 在cyber中判断dds类型，是fastdds才在init.cc中启用service/client功能**（TODO）**
+4. 在cyber中判断dds类型，是fastdds才在init.cc中启用service/client功能（done）
+   1. fastdds中仅提供了”环境变量“和API两种方式修改服务发现方式，不能混用。且未提供xml的方式
+   2. 结论：沿用当前int.cc中用环境变量配置的方式，不作任何修改
+
 5. 不同dds如何配置qos
    1. cyber/conf中增加dds文件夹，存放每个dds的qos配置文件（done）
    2. dds抽象层提供一个接口，功能为：获取本dds的qos配置文件的真实路径，设置到实现层中（done）
    3. 抽象层中对dds层的qos策略要优先于配置文件（done）
    4. 某些qos修改为配置文件来配置之后，涉及到文档修改的，需要修改对应的文档说明**（TODO）**
-   5. （TODO）
+      1. cyber.pb.conf的rtps_transport_conf配置，挪到xml中
+      2. participant的Unicast/Multicast，挪到xml中
+      3. participant的whitecast，挪到xml中
+   5. qos的细节（done）
       1. 2.6.1版本，flow_controller不能通过xml进行设置（done，新增一个单独配置流控的xml）
       2. cyber中，writer和reader的qos是通过RoleAttr中的QosProfile进行设置，如何兼容？（done，QosProfile中dds内的配置项会设置到hmw_writer/reader_qos，其他配置通过xml配置）
       3. writer用到flow_controller （done，加载flowcontrol.xml成功后，writer也会使能流控功能）
@@ -518,7 +524,7 @@ TODO
 
 5. 修改hmw的make install，可以安装lib/bin/include（done）
 
-6. cyberRT中TopicManager也切换成抽象层（TODO）
+6. cyberRT中TopicManager也切换成抽象层（done，且重构了TopicManager，简化）
 
 7. 调研切换抽象层对service/client的影响（后期）
 
