@@ -21,21 +21,22 @@ extern "C" {
 #endif
 
 typedef unsigned long hmw_status_mask_t;
+typedef unsigned long hmw_status_kind_t;
 #define HMW_ANY_STATUS (hmw_status_mask_t)(0x7fe7u)
 // StatusKind
-#define HMW_INCONSISTENT_TOPIC_STATUS (hmw_status_mask_t)(0x0001 << 0)
-#define HMW_OFFERED_DEADLINE_MISSED_STATUS (hmw_status_mask_t)(0x0001 << 1)
-#define HMW_REQUESTED_DEADLINE_MISSED_STATUS (hmw_status_mask_t)(0x0001 << 2)
-#define HMW_OFFERED_INCOMPATIBLE_QOS_STATUS (hmw_status_mask_t)(0x0001 << 5)
-#define HMW_REQUESTED_INCOMPATIBLE_QOS_STATUS (hmw_status_mask_t)(0x0001 << 6)
-#define HMW_SAMPLE_LOST_STATUS (hmw_status_mask_t)(0x0001 << 7)
-#define HMW_SAMPLE_REJECTED_STATUS (hmw_status_mask_t)(0x0001 << 8)
-#define HMW_DATA_ON_READERS_STATUS (hmw_status_mask_t)(0x0001 << 9)
-#define HMW_DATA_AVAILABLE_STATUS (hmw_status_mask_t)(0x0001 << 10)
-#define HMW_LIVELINESS_LOST_STATUS (hmw_status_mask_t)(0x0001 << 11)
-#define HMW_LIVELINESS_CHANGED_STATUS (hmw_status_mask_t)(0x0001 << 12)
-#define HMW_PUBLICATION_MATCHED_STATUS (hmw_status_mask_t)(0x0001 << 13)
-#define HMW_SUBSCRIPTION_MATCHED_STATUS (hmw_status_mask_t)(0x0001 << 14)
+#define HMW_INCONSISTENT_TOPIC_STATUS (hmw_status_kind_t)(0x0001 << 0)
+#define HMW_OFFERED_DEADLINE_MISSED_STATUS (hmw_status_kind_t)(0x0001 << 1)
+#define HMW_REQUESTED_DEADLINE_MISSED_STATUS (hmw_status_kind_t)(0x0001 << 2)
+#define HMW_OFFERED_INCOMPATIBLE_QOS_STATUS (hmw_status_kind_t)(0x0001 << 5)
+#define HMW_REQUESTED_INCOMPATIBLE_QOS_STATUS (hmw_status_kind_t)(0x0001 << 6)
+#define HMW_SAMPLE_LOST_STATUS (hmw_status_kind_t)(0x0001 << 7)
+#define HMW_SAMPLE_REJECTED_STATUS (hmw_status_kind_t)(0x0001 << 8)
+#define HMW_DATA_ON_READERS_STATUS (hmw_status_kind_t)(0x0001 << 9)
+#define HMW_DATA_AVAILABLE_STATUS (hmw_status_kind_t)(0x0001 << 10)
+#define HMW_LIVELINESS_LOST_STATUS (hmw_status_kind_t)(0x0001 << 11)
+#define HMW_LIVELINESS_CHANGED_STATUS (hmw_status_kind_t)(0x0001 << 12)
+#define HMW_PUBLICATION_MATCHED_STATUS (hmw_status_kind_t)(0x0001 << 13)
+#define HMW_SUBSCRIPTION_MATCHED_STATUS (hmw_status_kind_t)(0x0001 << 14)
 
 typedef unsigned long hmw_sample_state_mask_t;
 #define HMW_ANY_SAMPLE_STATE (hmw_sample_state_mask_t)(0xffff)
@@ -104,13 +105,13 @@ typedef struct hmw_requested_deadline_missed_status_t
     hmw_instance_handle_t last_instance_handle;
 } hmw_requested_deadline_missed_status_t;
 
-struct QosPolicyCount
+typedef struct hmw_qos_policy_count_t
 {
     enum hmw_qos_policy_e policy_id;
     long count;
-};
+} hmw_qos_policy_count_t;
 
-typedef SEQUENCE(QosPolicyCount) QosPolicyCountSeq;
+typedef SEQUENCE(hmw_qos_policy_count_t) QosPolicyCountSeq;
 
 typedef struct hmw_offered_incompatible_qos_status_t
 {

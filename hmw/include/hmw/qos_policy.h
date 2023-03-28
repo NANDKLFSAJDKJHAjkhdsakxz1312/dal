@@ -131,16 +131,16 @@ typedef struct hmw_ownership_strength_qos_policy_t
     long value;
 } hmw_ownership_strength_qos_policy_t;
 
-typedef enum hmw_liveliness_qos_policy_e
+typedef enum hmw_liveliness_qos_policy_kind_e
 {
     HMW_AUTOMATIC_LIVELINESS_QOS,
     HMW_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS,
     HMW_MANUAL_BY_TOPIC_LIVELINESS_QOS
-} hmw_liveliness_qos_policy_e;
+} hmw_liveliness_qos_policy_kind_e;
 
 typedef struct hmw_liveliness_qos_policy_t
 {
-    hmw_liveliness_qos_policy_e kind;
+    hmw_liveliness_qos_policy_kind_e kind;
     hmw_duration_t lease_duration;
 } hmw_liveliness_qos_policy_t;
 
