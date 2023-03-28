@@ -14,28 +14,28 @@
 #include "hmw/allocator.h"
 #include "hmw/utils.h"
 
-TEST(test_hmw_allocator, hmw_allocate_free)
+TEST(hmw_allocate_free, test_hmw_allocator)
 {
     void* ptr = hmw_allocate(100u);
     EXPECT_NE(ptr, nullptr);
     hmw_free(ptr);
 }
 
-TEST(test_hmw_allocator, hmw_domain_participant_allocate_free)
+TEST(hmw_domain_participant_allocate_free, test_hmw_allocator)
 {
     hmw_domain_participant_t* ptr = hmw_domain_participant_allocate();
     EXPECT_NE(ptr, nullptr);
     hmw_domain_participant_free(ptr);
 }
 
-TEST(test_hmw_allocator, hmw_topic_allocate_free)
+TEST(hmw_topic_allocate_free, test_hmw_allocator)
 {
     hmw_topic_t* ptr = hmw_topic_allocate();
     EXPECT_NE(ptr, nullptr);
     hmw_topic_free(ptr);
 }
 
-TEST(test_hmw_allocator, hmw_pubsub_allocate_free)
+TEST(hmw_pubsub_allocate_free, test_hmw_allocator)
 {
     hmw_publisher_t* pub_ptr = hmw_publisher_allocate();
     EXPECT_NE(pub_ptr, nullptr);
@@ -54,14 +54,14 @@ TEST(test_hmw_allocator, hmw_pubsub_allocate_free)
     hmw_datareader_free(reader_ptr);
 }
 
-TEST(test_hmw_allocator, hmw_listener_allocate_free)
+TEST(hmw_listener_allocate_free, test_hmw_allocator)
 {
     hmw_domain_participant_listener_t* ptr = hmw_domain_participant_listener_allocate();
     EXPECT_NE(ptr, nullptr);
     hmw_domain_participant_listener_free(ptr);
 }
 
-TEST(test_hmw_allocator, hmw_qos_allocate_free)
+TEST(hmw_qos_allocate_free, test_hmw_allocator)
 {
     hmw_domain_participant_qos_t* participant_qos_ptr = hmw_domain_participant_qos_allocate();
     EXPECT_NE(participant_qos_ptr, nullptr);

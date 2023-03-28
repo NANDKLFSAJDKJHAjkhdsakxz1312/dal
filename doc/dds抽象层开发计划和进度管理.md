@@ -534,4 +534,8 @@ TODO
 
 8. 调研切换抽象层对tools的影响（后期）
 
+   1. cyber_recorder
+
+   2. cyber_monitor
+
 9. cyber只依赖hmw，hmw动态加载hmw_fastdds（后期）
