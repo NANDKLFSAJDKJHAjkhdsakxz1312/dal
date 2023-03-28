@@ -19,7 +19,7 @@
 
 using namespace eprosima::fastdds::dds;
 
-TEST(pub_create_and_delete, test_domain_participant)
+TEST(pub_create_and_delete, test_publisher)
 {
     hmw_ret_t ret;
     hmw_domain_participant_listener_callbacks_t participant_callbacks;

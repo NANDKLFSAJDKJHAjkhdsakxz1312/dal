@@ -526,7 +526,11 @@ TODO
 
 6. cyberRT中TopicManager也切换成抽象层（done，且重构了TopicManager，简化）
 
-7. 调研切换抽象层对service/client的影响（后期）
+7. 调研切换抽象层对service/client的影响，以及其他TestCases的影响
+
+   1. test_service（通过）
+
+   2. test_service_server + test_service_client（通过）
 
 8. 调研切换抽象层对tools的影响（后期）
 
