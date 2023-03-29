@@ -36,8 +36,12 @@ hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t callbacks)
 {
     hmw_subscriber_listener_t* listener = hmw_subscriber_listener_allocate();
     listener->handle_ = new SubscriberListenerImpl(callbacks);
-    if (!listener->handle_)
+    if (!listener->handle_) {
         LOG_ERROR() << "SubscriberListenerImpl memory allocation failed." << LOG_ENDL;
+        hmw_subscriber_listener_free(listener);
+        return nullptr;
+    }
+
     return listener;
 }
 
@@ -64,6 +68,10 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_subscriber_t* subscriber = hmw_subscriber_allocate();
+    if (!subscriber) {
+        LOG_ERROR_WITH_LOCATION() << "hmw subscriber allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
 
     SubscriberQos f_qos;
     ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToFastdds(qos, &f_qos);
@@ -83,12 +91,13 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
     auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
                              ->fastddsDomainParticipant();
     auto f_sub = f_participant->create_subscriber(f_qos, f_listener, f_mask);
-    if (f_sub) {
-        subscriber->handle_ = new HmwSubscriberImpl(f_sub, f_listener);
-        if (!subscriber->handle_)
-            LOG_ERROR() << "HmwSubscriberImpl memory allocation failed." << LOG_ENDL;
+    if (!f_sub) {
+        LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
+        hmw_subscriber_free(subscriber);
+        return nullptr;
     }
 
+    subscriber->handle_ = new HmwSubscriberImpl(f_sub, f_listener);
     return subscriber;
 }
 
@@ -117,8 +126,12 @@ hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t callbacks)
 {
     hmw_datareader_listener_t* listener = hmw_datareader_listener_allocate();
     listener->handle_ = (new DataReaderListenerImpl(callbacks));
-    if (!listener->handle_)
+    if (!listener->handle_) {
         LOG_ERROR() << "DataReaderListenerImpl memory allocation failed." << LOG_ENDL;
+        hmw_datareader_listener_free(listener);
+        return nullptr;
+    }
+
     return listener;
 }
 
@@ -146,6 +159,11 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_datareader_t* datareader = hmw_datareader_allocate();
+    if (!datareader) {
+        LOG_ERROR_WITH_LOCATION() << "hmw datareader allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->fastddsSubscriber();
 
     DataReaderQos f_qos;
@@ -171,11 +189,13 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
 
     auto f_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->fastddsTopic();
     auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
-    if (f_reader) {
-        datareader->handle_ = new HmwDataReaderImpl(f_reader, f_listener);
-        if (!datareader->handle_)
-            LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
+    if (!f_reader) {
+        LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
+        hmw_datareader_free(datareader);
+        return nullptr;
     }
+
+    datareader->handle_ = new HmwDataReaderImpl(f_reader, f_listener);
     return datareader;
 }
 

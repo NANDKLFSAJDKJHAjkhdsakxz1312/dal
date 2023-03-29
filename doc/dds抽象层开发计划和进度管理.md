@@ -532,10 +532,20 @@ TODO
 
    2. test_service_server + test_service_client（通过）
 
-8. 调研切换抽象层对tools的影响（后期）
+8. 调研切换抽象层对tools的影响
 
-   1. cyber_recorder
+   1. cyber_recorder / cyber_monitor，测试通过（编译recorder/monitor时需要更新cyber和cyber_infra的h文件）
 
-   2. cyber_monitor
+   2. cyber/tools
+
+      1. cyber_service
+
+      ![image-20230329134921427](./images/cyber_service.png)
+
+      2. cyber_node
+
+      ![image-20230329135006631](./images/cyber_node.png)
+
+      3. 如上图，cyber/tools中可以查询到host-name，但其他dds没有participant name，**需注意**（TODO）
 
 9. cyber只依赖hmw，hmw动态加载hmw_fastdds（后期）

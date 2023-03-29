@@ -32,8 +32,12 @@ hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks
 {
     hmw_domain_participant_listener_t* listener = hmw_domain_participant_listener_allocate();
     listener->handle_ = (new DomainParticipantListenerImpl(callbacks));
-    if (!listener->handle_)
+    if (!listener->handle_) {
         LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed." << LOG_ENDL;
+        hmw_domain_participant_listener_free(listener);
+        return nullptr;
+    }
+
     return listener;
 }
 
@@ -60,6 +64,10 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_domain_participant_t* participant = hmw_domain_participant_allocate();
+    if (!participant) {
+        LOG_ERROR_WITH_LOCATION() << "hmw domain_participant allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
 
     DomainParticipantQos f_qos;
     try {
@@ -88,12 +96,13 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
 
     DomainParticipant* f_participant = DomainParticipantFactory::get_instance()->create_participant(
         domain_id, f_qos, f_listener, f_mask);
-    if (f_participant) {
-        participant->handle_ = new HmwDomainParticipantImpl(f_participant, f_listener);
-        if (!participant->handle_)
-            LOG_ERROR() << "HmwDomainParticipantImpl memory allocation failed." << LOG_ENDL;
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
+        hmw_domain_participant_free(participant);
+        return nullptr;
     }
 
+    participant->handle_ = new HmwDomainParticipantImpl(f_participant, f_listener);
     return participant;
 }
 

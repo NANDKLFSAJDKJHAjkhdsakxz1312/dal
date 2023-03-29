@@ -39,8 +39,12 @@ hmw_create_publisher_listener(hmw_publisher_listener_callbacks_t callbacks)
 {
     hmw_publisher_listener_t* listener = hmw_publisher_listener_allocate();
     listener->handle_ = new PublisherListenerImpl(callbacks);
-    if (!listener->handle_)
+    if (!listener->handle_) {
         LOG_ERROR() << "PublisherListenerImpl memory allocation failed." << LOG_ENDL;
+        hmw_publisher_listener_free(listener);
+        return nullptr;
+    }
+
     return listener;
 }
 
@@ -67,6 +71,10 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_publisher_t* publisher = hmw_publisher_allocate();
+    if (!publisher) {
+        LOG_ERROR_WITH_LOCATION() << "hmw publisher allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
 
     PublisherQos f_qos;
     ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(qos, &f_qos);
@@ -88,12 +96,13 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
     auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
                              ->fastddsDomainParticipant();
     auto f_pub = f_participant->create_publisher(f_qos, f_listener, f_mask);
-    if (f_pub) {
-        publisher->handle_ = new HmwPublisherImpl(f_pub, f_listener);
-        if (!publisher->handle_)
-            LOG_ERROR() << "HmwPublisherImpl memory allocation failed." << LOG_ENDL;
+    if (!f_pub) {
+        LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
+        hmw_publisher_free(publisher);
+        return nullptr;
     }
 
+    publisher->handle_ = new HmwPublisherImpl(f_pub, f_listener);
     return publisher;
 }
 
@@ -122,8 +131,12 @@ hmw_create_datawriter_listener(hmw_datawriter_listener_callbacks_t callbacks)
 {
     hmw_datawriter_listener_t* listener = hmw_datawriter_listener_allocate();
     listener->handle_ = new DataWriterListenerImpl(callbacks);
-    if (!listener->handle_)
+    if (!listener->handle_) {
         LOG_ERROR() << "DataWriterListenerImpl memory allocation failed." << LOG_ENDL;
+        hmw_datawriter_listener_free(listener);
+        return nullptr;
+    }
+
     return listener;
 }
 
@@ -151,6 +164,11 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
     hmw_datawriter_t* datawriter = hmw_datawriter_allocate();
+    if (!datawriter) {
+        LOG_ERROR_WITH_LOCATION() << "hmw datawriter allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     auto f_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->fastddsPublisher();
 
     DataWriterQos f_qos;
@@ -178,12 +196,13 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
 
     auto f_topic = reinterpret_cast<HmwTopicImpl*>(topic->handle_)->fastddsTopic();
     auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
-    if (f_writer) {
-        datawriter->handle_ = new HmwDataWriterImpl(f_writer, f_listener);
-        if (!datawriter->handle_)
-            LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+    if (!f_writer) {
+        LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
+        hmw_datawriter_free(datawriter);
+        return nullptr;
     }
 
+    datawriter->handle_ = new HmwDataWriterImpl(f_writer, f_listener);
     return datawriter;
 }
 

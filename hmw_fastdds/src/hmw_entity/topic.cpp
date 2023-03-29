@@ -28,8 +28,12 @@ hmw_type_support_t* hmw_create_type_support(void* type)
 {
     hmw_type_support_t* ts = hmw_type_support_allocate();
     ts->handle_ = new TypeSupport(reinterpret_cast<TopicDataType*>(type));
-    if (!ts->handle_)
+    if (!ts->handle_) {
         LOG_ERROR() << "TypeSupport memory allocation failed." << LOG_ENDL;
+        hmw_type_support_free(ts);
+        return nullptr;
+    }
+
     return ts;
 }
 
