@@ -225,6 +225,52 @@ COMM_FUNCTION_ARG_2(hmw_subscriber_delete_datareader,
                     hmw_datareader_t*,
                     hmw_ret_t)
 
+COMM_FUNCTION_ARG_3(hmw_domain_participant_listener_set_participant_monitor_callback,
+                    hmw_domain_participant_listener_t*,
+                    hmw_participant_monitor_callback,
+                    void*,
+                    void)
+
+COMM_FUNCTION_ARG_1(hmw_create_domain_participant_listener,
+                    hmw_domain_participant_listener_callbacks_t,
+                    hmw_domain_participant_listener_t*)
+
+COMM_FUNCTION_ARG_1(hmw_delete_domain_participant_listener,
+                    hmw_domain_participant_listener_t*,
+                    hmw_ret_t)
+
+COMM_FUNCTION_ARG_3(
+    hmw_datareader_take_next_sample, hmw_datareader_t*, Data, hmw_sample_info_t*, hmw_ret_t)
+
+COMM_FUNCTION_ARG_1(hmw_create_datareader_listener,
+                    hmw_datareader_listener_callbacks_t,
+                    hmw_datareader_listener_t*)
+
+COMM_FUNCTION_ARG_1(hmw_delete_datareader_listener, hmw_datareader_listener_t*, hmw_ret_t)
+
+COMM_FUNCTION_ARG_3(hmw_datawriter_write, hmw_datawriter_t*, Data, hmw_instance_handle_t, hmw_ret_t)
+
+COMM_FUNCTION_ARG_1(hmw_create_type_support, void*, hmw_type_support_t*)
+
+COMM_FUNCTION_ARG_0(hmw_get_identifier, const char*)
+
+COMM_FUNCTION_ARG_2(hmw_load_config_from_path, const char*, void*, hmw_ret_t)
+
+COMM_FUNCTION_ARG_3(hmw_type_support_register_type,
+                    hmw_type_support_t*,
+                    hmw_domain_participant_t*,
+                    const char*,
+                    hmw_ret_t)
+
+COMM_FUNCTION_ARG_1(hmw_create_datawriter_listener,
+                    hmw_datawriter_listener_callbacks_t,
+                    hmw_datawriter_listener_t*)
+
+COMM_FUNCTION_ARG_1(hmw_delete_datawriter_listener, hmw_datawriter_listener_t*, hmw_ret_t)
+
+COMM_FUNCTION_ARG_3(
+    hmw_datawriter_write_with_params, hmw_datawriter_t*, Data, hmw_write_params_t*, hmw_ret_t)
+
 #ifdef __cplusplus
 }
 #endif
