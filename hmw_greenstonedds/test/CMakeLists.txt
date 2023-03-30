@@ -158,3 +158,12 @@ target_link_libraries(hmw_greenstonedds_test_publisher gtest gtest_main pthread 
 target_link_libraries(hmw_greenstonedds_test_subscriber gtest gtest_main pthread hmw greenstone-DCPS)
 target_link_libraries(hmw_greenstonedds_test_config_loader gtest gtest_main pthread hmw greenstone-DCPS)
 target_link_libraries(hmw_greenstonedds_test_log gtest gtest_main pthread)
+
+install(TARGETS
+        hmw_greenstonedds_test_convert_statusmask hmw_greenstonedds_test_convert_status
+        hmw_greenstonedds_test_convert_qos hmw_greenstonedds_test_convert_ret_type
+        hmw_greenstonedds_test_convert_instance_handle hmw_greenstonedds_test_convert_sample_info
+        hmw_greenstonedds_test_convert_guid hmw_greenstonedds_test_domain_participant
+        hmw_greenstonedds_test_publisher hmw_greenstonedds_test_subscriber
+        hmw_greenstonedds_test_config_loader hmw_greenstonedds_test_log
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_greenstonedds/test)

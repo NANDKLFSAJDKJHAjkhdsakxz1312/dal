@@ -16,6 +16,6 @@ add_executable(hmw_greenstonedds_listener
 target_link_libraries(hmw_greenstonedds_talker hmw hmw_greenstonedds)
 target_link_libraries(hmw_greenstonedds_listener hmw hmw_greenstonedds)
 
-# install(TARGETS
-#         hmw_greenstonedds_talker hmw_greenstonedds_listener
-#         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_greenstonedds/TestCases/Helloworld)
+install(TARGETS
+        hmw_greenstonedds_talker hmw_greenstonedds_listener
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_greenstonedds/TestCases/Helloworld)
