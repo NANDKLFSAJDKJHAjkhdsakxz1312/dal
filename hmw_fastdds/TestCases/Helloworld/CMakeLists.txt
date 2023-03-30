@@ -4,13 +4,17 @@ project(HelloWorld)
 
 add_executable(hmw_fastdds_talker
     test_talker.cc
+    HelloWorld.cxx
+    HelloWorldPubSubTypes.cxx
 )
 add_executable(hmw_fastdds_listener
     test_listener.cc
+    HelloWorld.cxx
+    HelloWorldPubSubTypes.cxx
 )
 
-target_link_libraries(hmw_fastdds_talker hmw fastcdr fastrtps hmw_fastdds)
-target_link_libraries(hmw_fastdds_listener hmw fastcdr fastrtps hmw_fastdds)
+target_link_libraries(hmw_fastdds_talker hmw hmw_fastdds fastcdr fastrtps)
+target_link_libraries(hmw_fastdds_listener hmw hmw_fastdds fastcdr fastrtps)
 
 install(TARGETS
         hmw_fastdds_talker hmw_fastdds_listener

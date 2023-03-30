@@ -7,8 +7,6 @@ find_package(tinyxml2 REQUIRED)
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
 add_library(hmw_fastdds SHARED
-    src/HelloWorld.cxx
-    src/HelloWorldPubSubTypes.cxx
     src/hmw/hmw.cpp
     src/hmw/identifier.cpp
     src/hmw/config_loader.cpp

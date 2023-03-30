@@ -17,8 +17,7 @@
 #include "hmw/domain_participant.h"
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
-#include "hmw_fastdds/HelloWorld.h"
-#include "hmw_fastdds/HelloWorldPubSubTypes.h"
+#include "HelloWorldPubSubTypes.h"
 
 void on_data_available_callback(hmw_datareader_t* reader, void* data)
 {

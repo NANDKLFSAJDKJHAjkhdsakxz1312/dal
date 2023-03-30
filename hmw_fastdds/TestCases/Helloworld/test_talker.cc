@@ -17,8 +17,7 @@
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
-#include "hmw_fastdds/HelloWorld.h"
-#include "hmw_fastdds/HelloWorldPubSubTypes.h"
+#include "HelloWorldPubSubTypes.h"
 
 int main(int argc, char* argv[])
 {

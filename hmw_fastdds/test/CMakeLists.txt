@@ -47,8 +47,8 @@ add_executable(hmw_fastdds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/rtps/Guid.cpp
     ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
-    ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
-    ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
     test_domain_participant.cc)
 
 add_executable(hmw_fastdds_test_publisher
@@ -75,8 +75,8 @@ add_executable(hmw_fastdds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/PublisherListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DataWriterListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
-    ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
-    ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_publisher.cc)
 
@@ -103,8 +103,8 @@ add_executable(hmw_fastdds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/SubscriberListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DataReaderListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
-    ${PROJECT_SOURCE_DIR}/../src/HelloWorldPubSubTypes.cxx
-    ${PROJECT_SOURCE_DIR}/../src/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_subscriber.cc)
 
