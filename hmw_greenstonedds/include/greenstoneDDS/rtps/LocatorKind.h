@@ -1,0 +1,19 @@
+#ifndef __LOCATOR_KIND_H__
+#define __LOCATOR_KIND_H__
+
+/* Locator kind */
+#define LOCATOR_KIND_INVALID -1
+#define LOCATOR_KIND_RESERVED 0
+#define LOCATOR_KIND_UDPv4 1
+#define LOCATOR_KIND_UDPv6 2
+
+#define LOCATOR_PORT_INVALID 0
+//extend
+#define LOCATOR_KIND_TCPv4 4
+#define LOCATOR_KIND_TCPv6 8
+#define LOCATOR_KIND_SHM 16
+#define LOCATOR_KIND_RPMSG_A 32
+#define LOCATOR_KIND_RPMSG_R 64
+//24 bit
+
+#endif

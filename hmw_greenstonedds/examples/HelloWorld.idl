@@ -1,0 +1,7 @@
+struct HelloWorld
+{
+    @key unsigned short id;
+    unsigned long index;
+    unsigned long ts;
+    string message;
+};
