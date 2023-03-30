@@ -42,7 +42,9 @@ add_library(hmw_fastdds SHARED
     src/rtps/Guid.cpp)
 
 target_link_libraries(hmw_fastdds fastrtps tinyxml2)
+
 add_subdirectory(test)
+add_subdirectory(TestCases)
 
 install(TARGETS hmw_fastdds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
