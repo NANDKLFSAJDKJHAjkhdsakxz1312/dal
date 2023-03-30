@@ -1,4 +1,4 @@
-#include "ConfigParse.h"
+#include "hmw_greenstonedds/utils/ConfigParse.h"
 
 Locator_t ConfigParse::GetLocatorFromAddr(std::string& addr)
 {
@@ -43,7 +43,7 @@ bool ConfigParse::LoadCfgFile(const std::string& cfg_path)
 {
     std::ifstream jsonfile(cfg_path);
     try
-    {   
+    {
         jsonfile >> j;
     }
     catch (const std::exception& e)
@@ -57,7 +57,7 @@ bool ConfigParse::LoadCfgFile(const std::string& cfg_path)
 }
 
 ParticipantQosPtr ConfigParse::GetParticipantQosFromJson(const char* participant_cfg_name)
-{   
+{
     if (!initialized)
     {
         std::cout << "Please run LoadCfgFile() for initialization first!" << std::endl;
@@ -88,7 +88,7 @@ ParticipantQosPtr ConfigParse::GetParticipantQosFromJson(const char* participant
     participant_attr.useWLP = false;
 
     auto j_sub = j["domain_participant_qos"][participant_cfg_name];
-    
+
     if (j_sub.contains("domain_id"))
     {
         participant_attr.spdpAttributes.domainId = j_sub["domain_id"].get<uint32_t>();
@@ -99,7 +99,7 @@ ParticipantQosPtr ConfigParse::GetParticipantQosFromJson(const char* participant
         std::string localhost = j_sub["local_host"].get<std::string>();
         participant_attr.spdpAttributes.metatrafficUnicastLocatorList.push_back(GetLocatorFromAddr(localhost));
     }
-    
+
     if (j_sub.contains("remote_unicast_list"))
     {
         for (std::string remote_unicast_addr : j_sub["remote_unicast_list"])
@@ -115,7 +115,7 @@ ParticipantQosPtr ConfigParse::GetParticipantQosFromJson(const char* participant
             participant_attr.spdpAttributes.metatrafficUnicastLocatorList.push_back(GetLocatorFromAddr(unicast_addr));
         }
     }
-    
+
     if (j_sub.contains("multicast_list"))
     {
         for (std::string multicast_addr : j_sub["multicast_list"])
@@ -156,7 +156,7 @@ ParticipantQosPtr ConfigParse::GetParticipantQosFromJson(const char* participant
     if (j_sub.contains("user_data"))
     {
         std::string str = j_sub["user_data"].get<std::string>();
-        for(auto e : str) 
+        for(auto e : str)
         {
             participant_qos->user_data.value.push_back(e);
         }
@@ -249,7 +249,7 @@ dds::sub::Subscriber_ptr ConfigParse::GetSubFromJson(
     dds::domain::DomainParticipant_ptr dp,
     dds::sub::SubscriberListener* listener,
     DDS::StatusMask mask)
-{       
+{
     SubscriberQosPtr sub_qos = GetSubQosFromJson(subscriber_cfg_name);
     dds::sub::Subscriber_ptr sub_ptr = dp->create_subscriber(*sub_qos, listener, mask);
     return sub_ptr;
@@ -318,7 +318,7 @@ WriterQosPtr ConfigParse::GetWriterQosFromJson(const char* writer_cfg_name)
         if (j_sub["resource_limits"].contains("max_instances"))
             writer_qos->resource_limits.max_instances = j_sub["resource_limits"]["max_instances"].get<uint32_t>();
         if (j_sub["resource_limits"].contains("max_samples_per_instance"))
-            writer_qos->resource_limits.max_samples_per_instance = j_sub["resource_limits"]["max_samples_per_instance"].get<uint32_t>(); 
+            writer_qos->resource_limits.max_samples_per_instance = j_sub["resource_limits"]["max_samples_per_instance"].get<uint32_t>();
     }
 
     if (j_sub.contains("durability"))
@@ -482,7 +482,7 @@ WriterQosPtr ConfigParse::GetWriterQosFromJson(const char* writer_cfg_name)
         if (attributes.contains("sync"))
             datawriter_attr.isSync = attributes["sync"].get<bool>();
         if (attributes.contains("comm_kind"))
-            datawriter_attr.commKind = attributes["comm_kind"].get<uint32_t>();          
+            datawriter_attr.commKind = attributes["comm_kind"].get<uint32_t>();
         if (attributes.contains("auto_op"))
             datawriter_attr.isAutoOp = attributes["auto_op"].get<bool>();
         if (attributes.contains("heartbeat_period"))
@@ -574,7 +574,7 @@ ReaderQosPtr ConfigParse::GetReaderQosFromJson(const char* reader_cfg_name)
         if (j_sub["resource_limits"].contains("max_instances"))
             reader_qos->resource_limits.max_instances = j_sub["resource_limits"]["max_instances"].get<uint32_t>();
         if (j_sub["resource_limits"].contains("max_samples_per_instance"))
-            reader_qos->resource_limits.max_samples_per_instance = j_sub["resource_limits"]["max_samples_per_instance"].get<uint32_t>(); 
+            reader_qos->resource_limits.max_samples_per_instance = j_sub["resource_limits"]["max_samples_per_instance"].get<uint32_t>();
     }
 
     if (j_sub.contains("durability"))
@@ -714,7 +714,7 @@ ReaderQosPtr ConfigParse::GetReaderQosFromJson(const char* reader_cfg_name)
     {
         auto attributes = j_sub["attributes"];
         if (attributes.contains("comm_kind"))
-            datareader_attr.commKind = attributes["comm_kind"].get<uint32_t>();          
+            datareader_attr.commKind = attributes["comm_kind"].get<uint32_t>();
         if (attributes.contains("auto_op"))
         {
             datareader_attr.isAutoOp = attributes["auto_op"].get<bool>();
@@ -764,7 +764,7 @@ TopicQosPtr ConfigParse::GetTopicQosFromJson(const char* topic_cfg_name)
             }
         }
     }
-    
+
     return topic_qos;
 }
 

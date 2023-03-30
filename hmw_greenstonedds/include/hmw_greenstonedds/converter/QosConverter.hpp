@@ -13,6 +13,14 @@
 #ifndef _HMW_GSDDS_QOS_CONVERTER_HPP_
 #define _HMW_GSDDS_QOS_CONVERTER_HPP_
 
+#include "hmw/ret_type.h"
+#include "hmw/sequence_base.h"
+#include "hmw/locator.h"
+#include "hmw/domain_participant.h"
+#include "hmw_greenstonedds/utils/ConfigParse.h"
+#include "hmw_greenstonedds/converter/LocatorKindConverter.hpp"
+#include "hmw_greenstonedds/utils/StringUtils.hpp"
+#include "hmw_greenstonedds/utils/log.hpp"
 #include <greenstoneDDS/dcps/domain/DomainParticipantFactory.h>
 #include <greenstoneDDS/dcps/domain/DomainParticipant.h>
 #include <greenstoneDDS/dcps/pub/Publisher.h>
@@ -27,14 +35,7 @@
 #include <greenstoneDDS/dcps/qos/QosPolicy.h>
 #include <greenstoneDDS/rtps/ParticipantAttributes.h>
 #include <greenstoneDDS/rtps/Locator.h>
-#include "../../utils/ConfigParse.h"
-#include "hmw/ret_type.h"
-#include "hmw/sequence_base.h"
-#include "hmw/locator.h"
-#include "hmw/domain_participant.h"
-#include "hmw_greenstonedds/converter/LocatorKindConverter.hpp"
-#include "hmw_greenstonedds/utils/StringUtils.hpp"
-#include "hmw_greenstonedds/utils/log.hpp"
+
 
 // #ifdef __cplusplus
 // extern "C" {

@@ -14,7 +14,7 @@ add_executable(hmw_greenstonedds_test_convert_qos
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
-    ${PROJECT_SOURCE_DIR}/../utils/ConfigParse.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
     test_convert_qos.cc)
 
 add_executable(hmw_greenstonedds_test_convert_ret_type
@@ -47,7 +47,7 @@ add_executable(hmw_greenstonedds_test_convert_guid
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
-    ${PROJECT_SOURCE_DIR}/../utils/ConfigParse.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
     test_convert_guid.cc)
 
 AUX_SOURCE_DIRECTORY(${PROJECT_SOURCE_DIR}/../utils UTILS_SRCS)
@@ -71,7 +71,7 @@ add_executable(hmw_greenstonedds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
-    ${PROJECT_SOURCE_DIR}/../utils/ConfigParse.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
     ${PROJECT_SOURCE_DIR}/../examples/HelloWorldTopicDataType.cpp
     ${PROJECT_SOURCE_DIR}/../examples/HelloWorld.cpp
     ${UTILS_SRCS}
@@ -100,7 +100,7 @@ add_executable(hmw_greenstonedds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
-    ${PROJECT_SOURCE_DIR}/../utils/ConfigParse.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
     ${PROJECT_SOURCE_DIR}/../examples/HelloWorldTopicDataType.cpp
     ${PROJECT_SOURCE_DIR}/../examples/HelloWorld.cpp
     test_publisher.cc)
@@ -127,7 +127,7 @@ add_executable(hmw_greenstonedds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
-    ${PROJECT_SOURCE_DIR}/../utils/ConfigParse.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
     ${PROJECT_SOURCE_DIR}/../examples/HelloWorldTopicDataType.cpp
     ${PROJECT_SOURCE_DIR}/../examples/HelloWorld.cpp
     test_subscriber.cc)
@@ -137,7 +137,7 @@ add_executable(hmw_greenstonedds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
-    ${PROJECT_SOURCE_DIR}/../utils/ConfigParse.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
     ${PROJECT_SOURCE_DIR}/../examples/HelloWorldTopicDataType.cpp
     ${PROJECT_SOURCE_DIR}/../examples/HelloWorld.cpp
     test_config_loader.cc)
@@ -146,17 +146,15 @@ add_executable(hmw_greenstonedds_test_config_loader
 add_executable(hmw_greenstonedds_test_log
     test_log.cc)
 
-set(libgreenstone-DCPS ${PROJECT_SOURCE_DIR}/../lib/libgreenstone-DCPS.so)
-
-target_link_libraries(hmw_greenstonedds_test_convert_statusmask gtest gtest_main pthread hmw ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_convert_status gtest gtest_main pthread hmw ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_convert_qos gtest gtest_main pthread hmw ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_convert_ret_type gtest gtest_main pthread hmw ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_convert_instance_handle gtest gtest_main pthread hmw ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_convert_sample_info gtest gtest_main pthread ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_convert_guid gtest gtest_main pthread hmw ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_domain_participant gtest gtest_main pthread hmw ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_publisher gtest gtest_main pthread hmw ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_subscriber gtest gtest_main pthread hmw ${libgreenstone-DCPS})
-target_link_libraries(hmw_greenstonedds_test_config_loader gtest gtest_main pthread hmw ${libgreenstone-DCPS})
+target_link_libraries(hmw_greenstonedds_test_convert_statusmask gtest gtest_main pthread hmw greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_convert_status gtest gtest_main pthread hmw greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_convert_qos gtest gtest_main pthread hmw greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_convert_ret_type gtest gtest_main pthread hmw greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_convert_instance_handle gtest gtest_main pthread hmw greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_convert_sample_info gtest gtest_main pthread greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_convert_guid gtest gtest_main pthread hmw greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_domain_participant gtest gtest_main pthread hmw greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_publisher gtest gtest_main pthread hmw greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_subscriber gtest gtest_main pthread hmw greenstone-DCPS)
+target_link_libraries(hmw_greenstonedds_test_config_loader gtest gtest_main pthread hmw greenstone-DCPS)
 target_link_libraries(hmw_greenstonedds_test_log gtest gtest_main pthread)

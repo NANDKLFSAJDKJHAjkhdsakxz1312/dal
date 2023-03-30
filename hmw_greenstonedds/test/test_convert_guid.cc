@@ -11,8 +11,8 @@
 */
 
 #include <gtest/gtest.h>
-#include "../utils/ConfigParse.h"
 #include "hmw/domain_participant.h"
+#include "hmw_greenstonedds/utils/ConfigParse.h"
 #include "hmw_greenstonedds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_greenstonedds/converter/GuidConverter.hpp"
 
@@ -21,8 +21,8 @@ TEST(test_convert_guid_from_gsdds_to_hmw, guid_convert_default)
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         26, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
     EXPECT_NE(participant, nullptr);
-    
-    DDS::InstanceHandle_t gHandle = 
+
+    DDS::InstanceHandle_t gHandle =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)->GsddsDomainParticipant()->get_instance_handle();
     gstone::core::GUID g_guid = GuidConverter::GetInstance()->FetchGuidFromInstanceHandle(gHandle);
 
@@ -34,7 +34,7 @@ TEST(test_convert_guid_from_gsdds_to_hmw, guid_convert_default)
 
     ret = memcmp(&g_guid.entityId.entityKey[0], &guid.entity_id.value[0], 3);
      EXPECT_EQ(ret, HMW_RETCODE_OK);
-    
+
     EXPECT_EQ(g_guid.entityId.entityKind, guid.entity_id.value[3]);
     ret = hmw_delete_domain_participant(participant);
     EXPECT_EQ(ret, HMW_RETCODE_OK);

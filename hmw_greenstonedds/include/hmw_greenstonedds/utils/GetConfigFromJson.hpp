@@ -15,7 +15,7 @@
 #include <string>
 #include <memory>
 #include "dcps/dds.h"
-#include "ConfigParse.h"
+#include "hmw_greenstonedds/utils/ConfigParse.h"
 #include "hmw/ret_type.h"
 #include "hmw/config_loader.h"
 

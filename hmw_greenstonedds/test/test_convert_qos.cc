@@ -11,7 +11,7 @@
 */
 
 #include <gtest/gtest.h>
-#include "../utils/ConfigParse.h"
+#include "hmw_greenstonedds/utils/ConfigParse.h"
 #include "hmw_greenstonedds/converter/QosConverter.hpp"
 
 inline uint32_t nansec2fraction(uint64_t nansec)

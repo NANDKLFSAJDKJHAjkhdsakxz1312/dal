@@ -2,11 +2,14 @@ cmake_minimum_required(VERSION 3.5)
 
 project(hmw_greenstonedds)
 
-include_directories(${PROJECT_SOURCE_DIR}/include/hmw_greenstonedds
-                    ${PROJECT_SOURCE_DIR}/include/greenstoneDDS/dcps
-                    ${PROJECT_SOURCE_DIR}/include/greenstoneDDS/rtps
-                    ${PROJECT_SOURCE_DIR}/utils
+include_directories(
+    ${PROJECT_SOURCE_DIR}/include
+	$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/greenstoneDDS
+	$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/greenstoneDDS/dcps
+	$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/greenstoneDDS/rtps
 )
+
+message(warning "$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/greenstoneDDS")
 
 add_library(hmw_greenstonedds SHARED
     src/hmw_entity/domain_participant.cpp
@@ -36,12 +39,9 @@ add_library(hmw_greenstonedds SHARED
     src/entity_impl/HmwDataReaderImpl.cpp
     src/rtps/Guid.cpp
     src/utils/StringUtils.cpp
-    utils/ConfigParse.cpp)
+    src/utils/ConfigParse.cpp)
 
-# LINK_DIRECTORIES(${PROJECT_SOURCE_DIR}/lib/libgreenstone-DCPS.so)\
-set(libgreenstone-DCPS ${PROJECT_SOURCE_DIR}/lib/libgreenstone-DCPS.so)
-
-target_link_libraries(hmw_greenstonedds ${libgreenstone-DCPS} pthread)
+target_link_libraries(hmw_greenstonedds libgreenstone-DCPS.so pthread)
 
 add_subdirectory(test)
 add_subdirectory(TestCases)

@@ -20,10 +20,7 @@ if (CMAKE_BUILT_TYPE MATCHES "Debug")
 endif()
 
 # Add directories of header files
-INCLUDE_DIRECTORIES("${PROJECT_SOURCE_DIR}/../include" 
-                    "${PROJECT_SOURCE_DIR}/../include/greenstoneDDS/dcps" 
-                    "${PROJECT_SOURCE_DIR}/../include/greenstoneDDS/rtps"
-                    "${PROJECT_SOURCE_DIR}/../utils")
+INCLUDE_DIRECTORIES("${PROJECT_SOURCE_DIR}/../include")
 
 # Look up source files
 AUX_SOURCE_DIRECTORY(${PROJECT_SOURCE_DIR} DIR_SRCS)

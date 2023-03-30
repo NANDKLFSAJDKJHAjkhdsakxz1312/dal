@@ -12,16 +12,17 @@
 
 #include <thread>
 #include <gtest/gtest.h>
-#include "hmw_greenstonedds/rtps/GuidUtils.hpp"
 #include "hmw/domain_participant.h"
 #include "hmw/publisher.h"
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
 #include "hmw/participant_monitor.h"
+#include "hmw_greenstonedds/rtps/GuidUtils.hpp"
+#include "hmw_greenstonedds/utils/ConfigParse.h"
 #include "../examples/HelloWorldTopicDataType.h"
 #include "../examples/HelloWorld.h"
 #include "../examples/HelloWorldWriter.h"
-#include "../utils/ConfigParse.h"
+
 
 #ifdef __cpluscplus
 extern "C" {
@@ -67,7 +68,7 @@ TEST(topic_create_and_delete, test_domain_participant)
     hmw_topic_listener_callbacks_t topic_callbacks = {0};
     hmw_topic_listener_t* topic_listener = hmw_create_topic_listener(topic_callbacks);
     EXPECT_NE(topic_listener->handle_, nullptr);
-    
+
     hmw_topic_t* topic = hmw_domain_participant_create_topic(participant,
                                                              "HelloWorldTopic",
                                                              type_name.c_str(),

@@ -13,6 +13,6 @@ include_directories(${PROJECT_SOURCE_DIR}/hmw_fastdds/include)
 include_directories(${PROJECT_SOURCE_DIR}/hmw_greenstonedds/include)
 include_directories(${PROJECT_SOURCE_DIR}/hmw_greenstonedds/include/greenstoneDDS)
 
-add_subdirectory(hmw)
-add_subdirectory(hmw_fastdds)
+# add_subdirectory(hmw)
+# add_subdirectory(hmw_fastdds)
 add_subdirectory(hmw_greenstonedds)
