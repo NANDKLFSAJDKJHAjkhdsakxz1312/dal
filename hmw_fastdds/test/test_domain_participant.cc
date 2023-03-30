@@ -15,8 +15,8 @@
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
 #include "hmw/participant_monitor.h"
-#include "hmw_fastdds/HelloWorldPubSubTypes.h"
 #include "hmw_fastdds/rtps/GuidUtils.hpp"
+#include "test_config_loader_resource/HelloWorldPubSubTypes.h"
 #include <fastdds/dds/topic/TopicDataType.hpp>
 #include <fastdds/dds/domain/DomainParticipantListener.hpp>
 
