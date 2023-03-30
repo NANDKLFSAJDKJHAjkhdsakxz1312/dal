@@ -101,12 +101,11 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
     std::cout << " participant_name: " << participant_name << std::endl;
 }
 
-static hmw_guid_t participant_2_guid = {0};
-
 TEST(participant_monitor, test_domain_participant)
 {
     hmw_ret_t ret;
     hmw_guid_t participant_guid = {0};
+    hmw_guid_t participant_2_guid = {0};
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
