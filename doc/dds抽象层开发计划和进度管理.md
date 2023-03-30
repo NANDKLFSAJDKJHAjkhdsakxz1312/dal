@@ -548,4 +548,4 @@ TODO
 
       3. 如上图，cyber/tools中可以查询到host-name，但其他dds没有participant name，**需注意**（TODO）
 
-9. cyber只依赖hmw，hmw动态加载hmw_fastdds（后期）
+9. cyber只依赖hmw，hmw动态加载hmw_fastdds（done）
