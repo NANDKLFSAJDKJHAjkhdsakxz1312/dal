@@ -34,25 +34,27 @@ hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks
     if (listener == nullptr) {
         return nullptr;
     }
-    listener->handle_ = (new DomainParticipantListenerImpl(callbacks));
-    if (!listener->handle_)
+    listener->handle_ = new DomainParticipantListenerImpl(callbacks);
+    if (!listener->handle_) {
         LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed." << LOG_ENDL;
+        hmw_domain_participant_listener_free(listener);
+        return nullptr;
+    }
+
     return listener;
 }
 
 hmw_ret_t hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t* listener)
 {
     if (listener == nullptr || listener->handle_ == nullptr) {
-        LOG_ERROR() << "can't delete domain participant listener because "
-                       "it's nullptr."
-                    << LOG_ENDL;
+        LOG_ERROR() << "can't delete domain participant listener because it's nullptr." << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
+
     DomainParticipantListenerImpl* listener_impl =
         reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
-    if (listener_impl->ref_count.Get() > 0) {
-        LOG_ERROR() << "can't delete domain participant listener because "
-                       "it's entity still exist."
+    if (listener_impl->ref_count_.Get() > 0) {
+        LOG_ERROR() << "can't delete domain participant listener because it's entity still exist."
                     << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
@@ -67,46 +69,44 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
                                                         hmw_domain_participant_listener_t* listener,
                                                         hmw_status_mask_t mask)
 {
-    hmw_domain_participant_t* participant = hmw_domain_participant_allocate();
-    if (participant == nullptr) {
+    hmw_domain_participant_t* h_participant = hmw_domain_participant_allocate();
+    if (h_participant == nullptr) {
         return nullptr;
     }
-    hmw_ret_t ret = HMW_RETCODE_OK;
+    hmw_ret_t h_ret = HMW_RETCODE_OK;
 
-    GsParticipantQosPtr gqos = std::make_shared<DomainParticipantQos>();
-    ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToGsdds(qos, gqos);
-    if (HMW_RETCODE_OK != ret) {
+    GsParticipantQosPtr g_qos = std::make_shared<DomainParticipantQos>();
+    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToGsdds(qos, g_qos);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
-        hmw_domain_participant_free(participant);
+        hmw_domain_participant_free(h_participant);
         return nullptr;
     }
 
-    StatusMask gStatusMask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &gStatusMask);
-    if (HMW_RETCODE_OK != ret) {
+    StatusMask g_mask;
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &g_mask);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant statusmask failed." << LOG_ENDL;
-        hmw_domain_participant_free(participant);
+        hmw_domain_participant_free(h_participant);
         return nullptr;
     }
 
-    DomainParticipantListenerImpl* gListener =
+    DomainParticipantListenerImpl* g_listener =
         (listener && listener->handle_) ?
             reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) :
             nullptr;
 
     DomainParticipantFactory* factory = DomainParticipantFactory::get_instance();
-    DomainParticipant* g_participant = factory->create_participant(domain_id, *gqos, nullptr, mask);
-
-    if (g_participant != nullptr) {
-        participant->handle_ = new HmwDomainParticipantImpl(g_participant, gListener);
-        if (participant->handle_ == nullptr) {
-            LOG_ERROR() << "HmwDomainParticipantImpl memory allocation failed." << LOG_ENDL;
-            hmw_domain_participant_free(participant);
-            return nullptr;
-        }
+    DomainParticipant* g_participant =
+        factory->create_participant(domain_id, *g_qos, nullptr, mask);
+    if (!g_participant) {
+        LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
+        hmw_domain_participant_free(h_participant);
+        return nullptr;
     }
 
-    return participant;
+    h_participant->handle_ = new HmwDomainParticipantImpl(g_participant, g_listener);
+    return h_participant;
 }
 
 hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
@@ -124,13 +124,13 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     dds::domain::DomainParticipant* g_participant = participant_impl->GsddsDomainParticipant();
 
-    uint32_t gret =
+    uint32_t g_ret =
         dds::domain::DomainParticipantFactory::get_instance()->delete_participant(g_participant);
-    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToHmw(gret);
+    hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToHmw(g_ret);
 
-    if (HMW_RETCODE_OK != hret) {
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
-        return hret;
+        return h_ret;
     }
 
     delete participant_impl;

@@ -24,7 +24,7 @@ public:
     explicit HmwSubscriberImpl(Subscriber* fastdds_sub, SubscriberListenerImpl* listener);
     ~HmwSubscriberImpl();
 
-    Subscriber*& fastddsSubscriber();
+    Subscriber*& FastddsSubscriber();
 
 private:
     SubscriberListenerImpl* listener_ = nullptr;

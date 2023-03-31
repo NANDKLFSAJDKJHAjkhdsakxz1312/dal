@@ -25,55 +25,55 @@ StatusConverter* StatusConverter::GetInstance()
 }
 
 hmw_ret_t StatusConverter::ConvertInconsistentTopicStatusFromFastddsToHmw(
-    const InconsistentTopicStatus* fstatus, hmw_inconsistent_topic_status_t* hstatus)
+    const InconsistentTopicStatus* f_status, hmw_inconsistent_topic_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t
-StatusConverter::ConvertSampleLostStatusFromFastddsToHmw(const SampleLostStatus* fstatus,
-                                                         hmw_sample_lost_status_t* hstatus)
+StatusConverter::ConvertSampleLostStatusFromFastddsToHmw(const SampleLostStatus* f_status,
+                                                         hmw_sample_lost_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t
-StatusConverter::ConvertSampleRejectedStatusFromFastddsToHmw(const SampleRejectedStatus* fstatus,
-                                                             hmw_sample_rejected_status_t* hstatus)
+StatusConverter::ConvertSampleRejectedStatusFromFastddsToHmw(const SampleRejectedStatus* f_status,
+                                                             hmw_sample_rejected_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
-    switch (fstatus->last_reason) {
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
+    switch (f_status->last_reason) {
         default:
         case NOT_REJECTED:
-            hstatus->last_reason = HMW_NOT_REJECTED;
+            h_status->last_reason = HMW_NOT_REJECTED;
             break;
         case REJECTED_BY_INSTANCES_LIMIT:
-            hstatus->last_reason =
+            h_status->last_reason =
                 static_cast<hmw_sample_rejected_status_kind_t>(HMW_REJECTED_BY_INSTANCES_LIMIT);
             break;
         case REJECTED_BY_SAMPLES_LIMIT:
-            hstatus->last_reason =
+            h_status->last_reason =
                 static_cast<hmw_sample_rejected_status_kind_t>(HMW_REJECTED_BY_SAMPLES_LIMIT);
             break;
         case REJECTED_BY_SAMPLES_PER_INSTANCE_LIMIT:
-            hstatus->last_reason = static_cast<hmw_sample_rejected_status_kind_t>(
+            h_status->last_reason = static_cast<hmw_sample_rejected_status_kind_t>(
                 HMW_REJECTED_BY_SAMPLES_PER_INSTANCE_LIMIT);
             break;
     }
@@ -81,124 +81,124 @@ StatusConverter::ConvertSampleRejectedStatusFromFastddsToHmw(const SampleRejecte
 }
 
 hmw_ret_t
-StatusConverter::ConvertLivelinessLostStatusFromFastddsToHmw(const LivelinessLostStatus* fstatus,
-                                                             hmw_liveliness_lost_status_t* hstatus)
+StatusConverter::ConvertLivelinessLostStatusFromFastddsToHmw(const LivelinessLostStatus* f_status,
+                                                             hmw_liveliness_lost_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t StatusConverter::ConvertLivelinessChangedStatusFromFastddsToHmw(
-    const LivelinessChangedStatus* fstatus, hmw_liveliness_changed_status_t* hstatus)
+    const LivelinessChangedStatus* f_status, hmw_liveliness_changed_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->alive_count = fstatus->alive_count;
-    hstatus->not_alive_count = fstatus->not_alive_count;
-    hstatus->alive_count_change = fstatus->alive_count_change;
-    hstatus->not_alive_count_change = fstatus->not_alive_count_change;
+    h_status->alive_count = f_status->alive_count;
+    h_status->not_alive_count = f_status->not_alive_count;
+    h_status->alive_count_change = f_status->alive_count_change;
+    h_status->not_alive_count_change = f_status->not_alive_count_change;
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToHmw(
-        &fstatus->last_publication_handle, &hstatus->last_publication_handle);
+        &f_status->last_publication_handle, &h_status->last_publication_handle);
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t StatusConverter::ConvertOfferedDeadlineMissedStatusFromFastddsToHmw(
-    const OfferedDeadlineMissedStatus* fstatus, hmw_offered_deadline_missed_status_t* hstatus)
+    const OfferedDeadlineMissedStatus* f_status, hmw_offered_deadline_missed_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToHmw(
-        &fstatus->last_instance_handle, &hstatus->last_instance_handle);
+        &f_status->last_instance_handle, &h_status->last_instance_handle);
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t StatusConverter::ConvertRequestedDeadlineMissedStatusFromFastddsToHmw(
-    const RequestedDeadlineMissedStatus* fstatus, hmw_requested_deadline_missed_status_t* hstatus)
+    const RequestedDeadlineMissedStatus* f_status, hmw_requested_deadline_missed_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToHmw(
-        &fstatus->last_instance_handle, &hstatus->last_instance_handle);
+        &f_status->last_instance_handle, &h_status->last_instance_handle);
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t StatusConverter::ConvertOfferedIncompatibleQosStatusFromFastddsToHmw(
-    const OfferedIncompatibleQosStatus* fstatus, hmw_offered_incompatible_qos_status_t* hstatus)
+    const OfferedIncompatibleQosStatus* f_status, hmw_offered_incompatible_qos_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
-    hstatus->last_policy_id = static_cast<hmw_qos_policy_e>(fstatus->last_policy_id);
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
+    h_status->last_policy_id = static_cast<hmw_qos_policy_e>(f_status->last_policy_id);
     // TODO: QosPolicyCountSeq
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t StatusConverter::ConvertRequestedIncompatibleQosStatusFromFastddsToHmw(
-    const RequestedIncompatibleQosStatus* fstatus, hmw_requested_incompatible_qos_status_t* hstatus)
+    const RequestedIncompatibleQosStatus* f_status, hmw_requested_incompatible_qos_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
-    hstatus->last_policy_id = static_cast<hmw_qos_policy_e>(fstatus->last_policy_id);
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
+    h_status->last_policy_id = static_cast<hmw_qos_policy_e>(f_status->last_policy_id);
     // TODO: QosPolicyCountSeq
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t StatusConverter::ConvertPublicationMatchedStatusFromFastddsToHmw(
-    const PublicationMatchedStatus* fstatus, hmw_publication_matched_status_t* hstatus)
+    const PublicationMatchedStatus* f_status, hmw_publication_matched_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
-    hstatus->current_count = fstatus->current_count;
-    hstatus->current_count_change = fstatus->current_count_change;
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
+    h_status->current_count = f_status->current_count;
+    h_status->current_count_change = f_status->current_count_change;
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToHmw(
-        &fstatus->last_subscription_handle, &hstatus->last_subscription_handle);
+        &f_status->last_subscription_handle, &h_status->last_subscription_handle);
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t StatusConverter::ConvertSubscriptionMatchedStatusFromFastddsToHmw(
-    const SubscriptionMatchedStatus* fstatus, hmw_subscription_matched_status_t* hstatus)
+    const SubscriptionMatchedStatus* f_status, hmw_subscription_matched_status_t* h_status)
 {
-    if (fstatus == nullptr || hstatus == nullptr) {
+    if (f_status == nullptr || h_status == nullptr) {
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    hstatus->total_count = fstatus->total_count;
-    hstatus->total_count_change = fstatus->total_count_change;
-    hstatus->current_count = fstatus->current_count;
-    hstatus->current_count_change = fstatus->current_count_change;
+    h_status->total_count = f_status->total_count;
+    h_status->total_count_change = f_status->total_count_change;
+    h_status->current_count = f_status->current_count;
+    h_status->current_count_change = f_status->current_count_change;
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToHmw(
-        &fstatus->last_publication_handle, &hstatus->last_publication_handle);
-    // hstatus->last_publication_handle = 0;
+        &f_status->last_publication_handle, &h_status->last_publication_handle);
+    // h_status->last_publication_handle = 0;
     return HMW_RETCODE_OK;
 }

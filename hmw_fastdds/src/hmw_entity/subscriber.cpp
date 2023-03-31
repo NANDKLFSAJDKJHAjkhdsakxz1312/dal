@@ -35,6 +35,9 @@ hmw_subscriber_listener_t*
 hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t callbacks)
 {
     hmw_subscriber_listener_t* listener = hmw_subscriber_listener_allocate();
+    if (listener == nullptr) {
+        return nullptr;
+    }
     listener->handle_ = new SubscriberListenerImpl(callbacks);
     if (!listener->handle_) {
         LOG_ERROR() << "SubscriberListenerImpl memory allocation failed." << LOG_ENDL;
@@ -49,9 +52,8 @@ hmw_ret_t hmw_delete_subscriber_listener(hmw_subscriber_listener_t* listener)
 {
     SubscriberListenerImpl* listener_impl =
         reinterpret_cast<SubscriberListenerImpl*>(listener->handle_);
-    if (listener_impl->ref_count.Get() > 0) {
-        LOG_ERROR() << "can't delete subscriber listener because it's entity "
-                       "still exist."
+    if (listener_impl->ref_count_.Get() > 0) {
+        LOG_ERROR() << "can't delete subscriber listener because it's entity still exist."
                     << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
@@ -67,8 +69,8 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
                                                            hmw_status_mask_t mask)
 {
     hmw_ret_t ret = HMW_RETCODE_OK;
-    hmw_subscriber_t* subscriber = hmw_subscriber_allocate();
-    if (!subscriber) {
+    hmw_subscriber_t* h_sub = hmw_subscriber_allocate();
+    if (!h_sub) {
         LOG_ERROR_WITH_LOCATION() << "hmw subscriber allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -76,12 +78,16 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
     SubscriberQos f_qos;
     ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToFastdds(qos, &f_qos);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
+        hmw_subscriber_free(h_sub);
         return nullptr;
     }
 
     StatusMask f_mask;
     ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
     if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert subscriber statusmask failed." << LOG_ENDL;
+        hmw_subscriber_free(h_sub);
         return nullptr;
     }
 
@@ -89,30 +95,30 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
         listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
 
     auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
-                             ->fastddsDomainParticipant();
+                             ->FastddsDomainParticipant();
     auto f_sub = f_participant->create_subscriber(f_qos, f_listener, f_mask);
     if (!f_sub) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
-        hmw_subscriber_free(subscriber);
+        hmw_subscriber_free(h_sub);
         return nullptr;
     }
 
-    subscriber->handle_ = new HmwSubscriberImpl(f_sub, f_listener);
-    return subscriber;
+    h_sub->handle_ = new HmwSubscriberImpl(f_sub, f_listener);
+    return h_sub;
 }
 
 hmw_ret_t hmw_domain_participant_delete_subscriber(hmw_domain_participant_t* participant,
                                                    hmw_subscriber_t* sub)
 {
     auto f_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
-                             ->fastddsDomainParticipant();
+                             ->FastddsDomainParticipant();
     auto sub_impl = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_);
-    auto f_sub = sub_impl->fastddsSubscriber();
-    ReturnCode_t fret = f_participant->delete_subscriber(f_sub);
-    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret) {
+    auto f_sub = sub_impl->FastddsSubscriber();
+    ReturnCode_t f_ret = f_participant->delete_subscriber(f_sub);
+    hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
-        return hret;
+        return h_ret;
     }
 
     delete sub_impl;
@@ -125,6 +131,9 @@ hmw_datareader_listener_t*
 hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t callbacks)
 {
     hmw_datareader_listener_t* listener = hmw_datareader_listener_allocate();
+    if (listener == nullptr) {
+        return nullptr;
+    }
     listener->handle_ = (new DataReaderListenerImpl(callbacks));
     if (!listener->handle_) {
         LOG_ERROR() << "DataReaderListenerImpl memory allocation failed." << LOG_ENDL;
@@ -139,9 +148,8 @@ hmw_ret_t hmw_delete_datareader_listener(hmw_datareader_listener_t* listener)
 {
     DataReaderListenerImpl* listener_impl =
         reinterpret_cast<DataReaderListenerImpl*>(listener->handle_);
-    if (listener_impl->ref_count.Get() > 0) {
-        LOG_ERROR() << "can't delete datareader listener because it's entity "
-                       "still exist."
+    if (listener_impl->ref_count_.Get() > 0) {
+        LOG_ERROR() << "can't delete datareader listener because it's entity still exist."
                     << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
@@ -157,14 +165,14 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
                                                    hmw_datareader_listener_t* listener,
                                                    hmw_status_mask_t mask)
 {
-    hmw_ret_t ret = HMW_RETCODE_OK;
-    hmw_datareader_t* datareader = hmw_datareader_allocate();
-    if (!datareader) {
+    hmw_ret_t h_ret = HMW_RETCODE_OK;
+    hmw_datareader_t* h_reader = hmw_datareader_allocate();
+    if (!h_reader) {
         LOG_ERROR_WITH_LOCATION() << "hmw datareader allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
-    auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->fastddsSubscriber();
+    auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->FastddsSubscriber();
 
     DataReaderQos f_qos;
     try {
@@ -174,43 +182,47 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         LOG_ERROR_WITH_LOCATION() << "load xml failed, datareader qos in xml are not effective.";
     }
 
-    ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToFastdds(qos, &f_qos);
-    if (HMW_RETCODE_OK != ret) {
+    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToFastdds(qos, &f_qos);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
+        hmw_datareader_free(h_reader);
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
-    if (HMW_RETCODE_OK != ret) {
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader statusmask failed." << LOG_ENDL;
+        hmw_datareader_free(h_reader);
         return nullptr;
     }
 
     DataReaderListenerImpl* f_listener =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->fastddsTopic();
+    auto f_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->FastddsTopic();
     auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
     if (!f_reader) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
-        hmw_datareader_free(datareader);
+        hmw_datareader_free(h_reader);
         return nullptr;
     }
 
-    datareader->handle_ = new HmwDataReaderImpl(f_reader, f_listener);
-    return datareader;
+    h_reader->handle_ = new HmwDataReaderImpl(f_reader, f_listener);
+    return h_reader;
 }
 
 hmw_ret_t hmw_subscriber_delete_datareader(hmw_subscriber_t* sub, hmw_datareader_t* reader)
 {
     auto reader_impl = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_);
-    auto f_reader = reader_impl->fastddsDataReader();
-    auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->fastddsSubscriber();
+    auto f_reader = reader_impl->FastddsDataReader();
+    auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->FastddsSubscriber();
 
-    ReturnCode_t fret = f_sub->delete_datareader(f_reader);
-    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret) {
+    ReturnCode_t f_ret = f_sub->delete_datareader(f_reader);
+    hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << LOG_ENDL;
-        return hret;
+        return h_ret;
     }
 
     delete reader_impl;
@@ -218,38 +230,40 @@ hmw_ret_t hmw_subscriber_delete_datareader(hmw_subscriber_t* sub, hmw_datareader
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t
-hmw_datareader_read_next_sample(hmw_datareader_t* reader, Data data, hmw_sample_info_t* sample_info)
+hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
+                                          Data data,
+                                          hmw_sample_info_t* h_sample_info)
 {
-    SampleInfo _info;
-    auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->fastddsDataReader();
+    SampleInfo f_sample_info;
+    auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->FastddsDataReader();
     void* f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
-    ReturnCode_t fret = f_reader->read_next_sample(f_data, &_info);
-    if (ReturnCode_t::RETCODE_OK == fret) {
-        return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(sample_info,
-                                                                                     &_info);
+    ReturnCode_t f_ret = f_reader->read_next_sample(f_data, &f_sample_info);
+    if (ReturnCode_t::RETCODE_OK == f_ret) {
+        return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(
+            h_sample_info, &f_sample_info);
     }
-    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
 }
 
-hmw_ret_t
-hmw_datareader_take_next_sample(hmw_datareader_t* reader, Data data, hmw_sample_info_t* sample_info)
+hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
+                                          Data data,
+                                          hmw_sample_info_t* h_sample_info)
 {
-    SampleInfo _info;
-    auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->fastddsDataReader();
+    SampleInfo f_sample_info;
+    auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->FastddsDataReader();
     void* f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
-    ReturnCode_t fret = f_reader->take_next_sample(f_data, &_info);
-    if (ReturnCode_t::RETCODE_OK == fret) {
-        return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(sample_info,
-                                                                                     &_info);
+    ReturnCode_t f_ret = f_reader->take_next_sample(f_data, &f_sample_info);
+    if (ReturnCode_t::RETCODE_OK == f_ret) {
+        return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(
+            h_sample_info, &f_sample_info);
     }
-    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
 }
 
 hmw_guid_t hmw_datareader_get_guid(hmw_datareader_t* reader)
 {
     hmw_guid_t h_guid = {0};
-    auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->fastddsDataReader();
+    auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->FastddsDataReader();
     auto f_guid = f_reader->guid();
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(&f_guid, &h_guid);
     return h_guid;

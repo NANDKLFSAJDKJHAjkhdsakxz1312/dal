@@ -20,13 +20,13 @@
 TEST(sub_create_and_delete, test_subscriber)
 {
     hmw_ret_t ret;
-    hmw_domain_participant_listener_callbacks_t participant_callbacks;
+    hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
 
-    hmw_subscriber_listener_callbacks_t sub_callbacks;
+    hmw_subscriber_listener_callbacks_t sub_callbacks = {0};
     hmw_subscriber_listener_t* sub_listener = hmw_create_subscriber_listener(sub_callbacks);
     hmw_subscriber_t* sub = hmw_domain_participant_create_subscriber(
         participant, HMW_SUBSCRIBER_QOS_DEFAULT, sub_listener, HMW_ANY_STATUS);
@@ -46,21 +46,21 @@ TEST(sub_create_and_delete, test_subscriber)
 TEST(datareader_create_and_delete, test_subscriber)
 {
     hmw_ret_t ret;
-    hmw_domain_participant_listener_callbacks_t participant_callbacks;
+    hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
 
-    hmw_subscriber_listener_callbacks_t sub_callbacks;
+    hmw_subscriber_listener_callbacks_t sub_callbacks = {0};
     hmw_subscriber_listener_t* sub_listener = hmw_create_subscriber_listener(sub_callbacks);
     hmw_subscriber_t* sub = hmw_domain_participant_create_subscriber(
         participant, HMW_SUBSCRIBER_QOS_DEFAULT, sub_listener, HMW_ANY_STATUS);
 
-    hmw_type_support_t* ts = hmw_create_type_support((void*)new HelloWorldTopicDataType());
+    hmw_type_support_t* ts = hmw_create_type_support(new HelloWorldTopicDataType());
     ret = hmw_type_support_register_type(ts, participant, hmw_type_support_get_type_name(ts));
 
-    hmw_topic_listener_callbacks_t topic_callbacks;
+    hmw_topic_listener_callbacks_t topic_callbacks = {0};
     hmw_topic_listener_t* topic_listener = hmw_create_topic_listener(topic_callbacks);
     hmw_topic_t* topic = hmw_domain_participant_create_topic(participant,
                                                              "HelloWorldTopic",
@@ -69,7 +69,7 @@ TEST(datareader_create_and_delete, test_subscriber)
                                                              topic_listener,
                                                              HMW_ANY_STATUS);
 
-    hmw_datareader_listener_callbacks_t reader_callbacks;
+    hmw_datareader_listener_callbacks_t reader_callbacks = {0};
     hmw_datareader_listener_t* reader_listener = hmw_create_datareader_listener(reader_callbacks);
     hmw_datareader_t* reader = hmw_subscriber_create_datareader(
         sub, topic, HMW_DATAREADER_QOS_DEFAULT, reader_listener, HMW_ANY_STATUS);

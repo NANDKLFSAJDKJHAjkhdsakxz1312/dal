@@ -28,7 +28,7 @@ public:
     void on_inconsistent_topic(dds::topic::Topic* topic,
                                dds::core::status::InconsistentTopicStatus& status) override;
 
-    ReferenceCount ref_count;
+    ReferenceCount ref_count_;
 
 private:
     hmw_topic_listener_callbacks_t callbacks_;

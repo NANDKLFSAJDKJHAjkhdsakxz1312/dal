@@ -16,16 +16,16 @@ HmwSubscriberImpl::HmwSubscriberImpl(Subscriber* fastdds_sub, SubscriberListener
     fastdds_sub_ = fastdds_sub;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwSubscriberImpl::~HmwSubscriberImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
-Subscriber*& HmwSubscriberImpl::fastddsSubscriber()
+Subscriber*& HmwSubscriberImpl::FastddsSubscriber()
 {
     return fastdds_sub_;
 }

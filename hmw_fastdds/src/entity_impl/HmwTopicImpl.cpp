@@ -16,16 +16,16 @@ HmwTopicImpl::HmwTopicImpl(Topic* fastdds_topic, TopicListenerImpl* listener)
     fastdds_topic_ = fastdds_topic;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwTopicImpl::~HmwTopicImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
-Topic*& HmwTopicImpl::fastddsTopic()
+Topic*& HmwTopicImpl::FastddsTopic()
 {
     return fastdds_topic_;
 }

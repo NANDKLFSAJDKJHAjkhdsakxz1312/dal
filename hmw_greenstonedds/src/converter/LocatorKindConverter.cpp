@@ -25,27 +25,27 @@ LocatorKindConverter* LocatorKindConverter::GetInstance()
 
 int32_t LocatorKindConverter::ConvertLocatorkindFromHmwToFastdds(hmw_locator_kind_t h_locator_kind)
 {
-    int gLocatorKind = LOCATOR_KIND_INVALID;
+    int g_locator_kind = LOCATOR_KIND_INVALID;
 
     switch (h_locator_kind) {
         case HMW_LOCATOR_KIND_UDPv4:
-            gLocatorKind = LOCATOR_KIND_UDPv4;
+            g_locator_kind = LOCATOR_KIND_UDPv4;
             break;
         case HMW_LOCATOR_KIND_UDPv6:
-            gLocatorKind = LOCATOR_KIND_UDPv6;
+            g_locator_kind = LOCATOR_KIND_UDPv6;
             break;
         case HMW_LOCATOR_KIND_TCPv4:
-            gLocatorKind = LOCATOR_KIND_TCPv4;
+            g_locator_kind = LOCATOR_KIND_TCPv4;
             break;
         case HMW_LOCATOR_KIND_TCPv6:
-            gLocatorKind = LOCATOR_KIND_TCPv6;
+            g_locator_kind = LOCATOR_KIND_TCPv6;
             break;
         case HMW_LOCATOR_KIND_SHM:
-            gLocatorKind = LOCATOR_KIND_SHM;
+            g_locator_kind = LOCATOR_KIND_SHM;
             break;
         default:
-            gLocatorKind = LOCATOR_KIND_INVALID;
+            g_locator_kind = LOCATOR_KIND_INVALID;
             break;
     }
-    return gLocatorKind;
+    return g_locator_kind;
 }

@@ -43,7 +43,7 @@ public:
     void on_subscription_matched(DataReader* reader,
                                  const SubscriptionMatchedStatus& info) override;
 
-    ReferenceCount ref_count;
+    ReferenceCount ref_count_;
 
 private:
     hmw_datareader_listener_callbacks_t callbacks_;

@@ -25,14 +25,14 @@ class QosConverter
 {
 private:
     hmw_ret_t SetUnicastLocatorsToFastddsParticipantQos(SEQUENCE_BASE* seq,
-                                                        DomainParticipantQos* fqos);
+                                                        DomainParticipantQos* f_qos);
 
     hmw_ret_t SetMulticastLocatorsToFastddsParticipantQos(SEQUENCE_BASE* seq,
-                                                          DomainParticipantQos* fqos);
+                                                          DomainParticipantQos* f_qos);
 
-    void AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParticipantQos* fqos);
+    void AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParticipantQos* f_qos);
 
-    void LoadFlowControlProfilesFromPathToParticipantQos(DomainParticipantQos* fqos);
+    void LoadFlowControlProfilesFromPathToParticipantQos(DomainParticipantQos* f_qos);
 
     bool is_flow_controller_profiles_exist;
 
@@ -47,18 +47,18 @@ public:
     void operator=(const QosConverter&) = delete;
     static QosConverter* GetInstance();
 
-    hmw_ret_t ConvertParticipantQosFromHmwToFastdds(hmw_domain_participant_qos_t* hqos,
-                                                    DomainParticipantQos* fqos);
+    hmw_ret_t ConvertParticipantQosFromHmwToFastdds(hmw_domain_participant_qos_t* h_qos,
+                                                    DomainParticipantQos* f_qos);
 
-    hmw_ret_t ConvertPublisherQosFromHmwToFastdds(hmw_publisher_qos_t* hqos, PublisherQos* fqos);
+    hmw_ret_t ConvertPublisherQosFromHmwToFastdds(hmw_publisher_qos_t* h_qos, PublisherQos* f_qos);
 
-    hmw_ret_t ConvertSubscriberQosFromHmwToFastdds(hmw_subscriber_qos_t* hqos, SubscriberQos* fqos);
+    hmw_ret_t ConvertSubscriberQosFromHmwToFastdds(hmw_subscriber_qos_t* h_qos, SubscriberQos* f_qos);
 
-    hmw_ret_t ConvertTopicQosFromHmwToFastdds(hmw_topic_qos_t* hqos, TopicQos* fqos);
+    hmw_ret_t ConvertTopicQosFromHmwToFastdds(hmw_topic_qos_t* h_qos, TopicQos* f_qos);
 
-    hmw_ret_t ConvertDataWriterQosFromHmwToFastdds(hmw_datawriter_qos_t* hqos, DataWriterQos* fqos);
+    hmw_ret_t ConvertDataWriterQosFromHmwToFastdds(hmw_datawriter_qos_t* h_qos, DataWriterQos* f_qos);
 
-    hmw_ret_t ConvertDataReaderQosFromHmwToFastdds(hmw_datareader_qos_t* hqos, DataReaderQos* fqos);
+    hmw_ret_t ConvertDataReaderQosFromHmwToFastdds(hmw_datareader_qos_t* h_qos, DataReaderQos* f_qos);
 };
 
 #endif  // _HMW_FASTDDS_QOS_CONVERTER_HPP_

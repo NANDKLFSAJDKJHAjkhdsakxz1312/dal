@@ -30,7 +30,7 @@ int main(int argc, char* argv[])
         part, HMW_PUBLISHER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
 
     // register type
-    hmw_type_support_t* ts = hmw_create_type_support((void*)new HelloWorldPubSubType());
+    hmw_type_support_t* ts = hmw_create_type_support(new HelloWorldPubSubType());
     hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
 
     // create topic

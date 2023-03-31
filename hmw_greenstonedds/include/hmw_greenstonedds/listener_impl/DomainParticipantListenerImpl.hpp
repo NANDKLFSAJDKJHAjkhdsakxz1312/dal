@@ -82,7 +82,7 @@ public:
 
     void set_participant_monitor_callback_data(void* data);
 
-    ReferenceCount ref_count;
+    ReferenceCount ref_count_;
 
 private:
     hmw_domain_participant_listener_callbacks_t callbacks_;

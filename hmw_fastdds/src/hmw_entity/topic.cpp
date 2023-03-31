@@ -26,7 +26,7 @@ using namespace eprosima::fastdds::dds;
 
 hmw_type_support_t* hmw_create_type_support(void* type)
 {
-    hmw_type_support_t* ts = hmw_type_support_allocate();
+    auto ts = hmw_type_support_allocate();
     ts->handle_ = new TypeSupport(reinterpret_cast<TopicDataType*>(type));
     if (!ts->handle_) {
         LOG_ERROR() << "TypeSupport memory allocation failed." << LOG_ENDL;
@@ -60,15 +60,17 @@ hmw_ret_t hmw_type_support_register_type(hmw_type_support_t* ts,
 
     auto type_support = reinterpret_cast<TypeSupport*>(ts->handle_);
     auto f_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
-                             ->fastddsDomainParticipant();
-    ReturnCode_t fret = type_support->register_type(f_participant);
-
-    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
+                             ->FastddsDomainParticipant();
+    auto f_ret = type_support->register_type(f_participant);
+    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
 }
 
 hmw_topic_listener_t* hmw_create_topic_listener(hmw_topic_listener_callbacks_t callbacks)
 {
-    hmw_topic_listener_t* listener = hmw_topic_listener_allocate();
+    auto listener = hmw_topic_listener_allocate();
+    if (listener == nullptr) {
+        return nullptr;
+    }
     listener->handle_ = new TopicListenerImpl(callbacks);
     if (!listener->handle_)
         LOG_ERROR() << "TopicListenerImpl memory allocation failed." << LOG_ENDL;
@@ -77,11 +79,9 @@ hmw_topic_listener_t* hmw_create_topic_listener(hmw_topic_listener_callbacks_t c
 
 hmw_ret_t hmw_delete_topic_listener(hmw_topic_listener_t* listener)
 {
-    TopicListenerImpl* f_listener_impl = reinterpret_cast<TopicListenerImpl*>(listener->handle_);
-    if (f_listener_impl->ref_count.Get() > 0) {
-        LOG_ERROR() << "can't delete topic listener because it's entity "
-                       "still exist."
-                    << LOG_ENDL;
+    auto f_listener_impl = reinterpret_cast<TopicListenerImpl*>(listener->handle_);
+    if (f_listener_impl->ref_count_.Get() > 0) {
+        LOG_ERROR() << "can't delete topic listener because it's entity still exist." << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
 
@@ -97,50 +97,52 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
                                                  hmw_topic_listener_t* listener,
                                                  hmw_status_mask_t mask)
 {
-    hmw_ret_t ret = HMW_RETCODE_OK;
-    hmw_topic_t* topic = hmw_topic_allocate();
+    hmw_ret_t h_ret = HMW_RETCODE_OK;
+    auto h_topic = hmw_topic_allocate();
+    if (!h_topic) {
+        LOG_ERROR_WITH_LOCATION() << "hmw topic allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
 
     TopicQos f_qos;
-    ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(qos, &f_qos);
-    if (HMW_RETCODE_OK != ret) {
+    h_ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(qos, &f_qos);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
-    if (HMW_RETCODE_OK != ret) {
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert qos statusmask failed." << LOG_ENDL;
         return nullptr;
     }
 
-    TopicListenerImpl* f_listener =
-        listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
-
+    auto f_listener = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
     auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
-                             ->fastddsDomainParticipant();
+                             ->FastddsDomainParticipant();
     auto f_topic = f_participant->create_topic(topic_name, type_name, f_qos, f_listener, f_mask);
-    if (f_topic) {
-        topic->handle_ = new HmwTopicImpl(f_topic, f_listener);
-        if (!topic->handle_)
-            LOG_ERROR() << "HmwTopicImpl memory allocation failed." << LOG_ENDL;
+    if (!f_topic) {
+        LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
+        hmw_topic_free(h_topic);
     }
 
-    return topic;
+    h_topic->handle_ = new HmwTopicImpl(f_topic, f_listener);
+    return h_topic;
 }
 
 hmw_ret_t hmw_domain_participant_delete_topic(hmw_domain_participant_t* participant,
                                               hmw_topic_t* topic)
 {
     auto f_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
-                             ->fastddsDomainParticipant();
+                             ->FastddsDomainParticipant();
     auto topic_impl = reinterpret_cast<HmwTopicImpl*>(topic->handle_);
-    auto f_topic = topic_impl->fastddsTopic();
-    ReturnCode_t fret = f_participant->delete_topic(f_topic);
-    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret) {
+    auto f_topic = topic_impl->FastddsTopic();
+    auto f_ret = f_participant->delete_topic(f_topic);
+    auto h_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
-        return hret;
+        return h_ret;
     }
 
     delete topic_impl;

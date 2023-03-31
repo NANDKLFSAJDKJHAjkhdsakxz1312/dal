@@ -49,7 +49,7 @@ public:
     void on_subscription_matched(DataReader_out reader,
                                  dds::core::status::SubscriptionMatchedStatus& status) override;
 
-    ReferenceCount ref_count;
+    ReferenceCount ref_count_;
 
 private:
     hmw_datareader_listener_callbacks_t callbacks_;

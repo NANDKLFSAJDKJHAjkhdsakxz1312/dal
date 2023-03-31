@@ -17,13 +17,13 @@ HmwDomainParticipantImpl::HmwDomainParticipantImpl(DomainParticipant* gsdds_part
     gsdds_participant_ = gsdds_participant;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwDomainParticipantImpl::~HmwDomainParticipantImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
 DomainParticipant*& HmwDomainParticipantImpl::GsddsDomainParticipant()

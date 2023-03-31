@@ -52,7 +52,7 @@ hmw_type_support_t* hmw_create_type_support(void* type)
 
 void hmw_delete_type_support(hmw_type_support_t* ts)
 {
-    delete ts->handle_;
+    delete reinterpret_cast<TopicDataType*>(ts->handle_);
     hmw_type_support_free(ts);
 }
 
@@ -74,8 +74,8 @@ hmw_ret_t hmw_type_support_register_type(hmw_type_support_t* ts,
     auto type_support = reinterpret_cast<TopicDataType*>(ts->handle_);
     auto g_participant =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)->GsddsDomainParticipant();
-    std::string typeNameStr(type_name);
-    auto g_ret = type_support->register_type(g_participant, typeNameStr);
+    std::string type_name_str(type_name);
+    auto g_ret = type_support->register_type(g_participant, type_name_str);
 
     return RetTypeConverter::GetInstance()->ConvertRetFromGsddsToHmw(g_ret);
 }
@@ -84,7 +84,6 @@ hmw_topic_listener_t* hmw_create_topic_listener(hmw_topic_listener_callbacks_t c
 {
     hmw_topic_listener_t* listener = hmw_topic_listener_allocate();
     if (listener == nullptr) {
-        LOG_ERROR() << "Create topic listener failed." << LOG_ENDL;
         return nullptr;
     }
     listener->handle_ = new TopicListenerImpl(callbacks);
@@ -95,13 +94,13 @@ hmw_topic_listener_t* hmw_create_topic_listener(hmw_topic_listener_callbacks_t c
 
 hmw_ret_t hmw_delete_topic_listener(hmw_topic_listener_t* listener)
 {
-    TopicListenerImpl* gListener_impl = reinterpret_cast<TopicListenerImpl*>(listener->handle_);
-    if (gListener_impl->ref_count.Get() > 0) {
+    TopicListenerImpl* listener_impl = reinterpret_cast<TopicListenerImpl*>(listener->handle_);
+    if (listener_impl->ref_count_.Get() > 0) {
         LOG_ERROR() << "can't delete topic listener because it's entity still exist." << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
 
-    delete gListener_impl;
+    delete listener_impl;
     hmw_topic_listener_free(listener);
     return HMW_RETCODE_OK;
 }
@@ -119,7 +118,11 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
     }
 
     hmw_ret_t ret = HMW_RETCODE_OK;
-    hmw_topic_t* topic = hmw_topic_allocate();
+    hmw_topic_t* h_topic = hmw_topic_allocate();
+    if (!h_topic) {
+        LOG_ERROR_WITH_LOCATION() << "hmw topic allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
 
     GsTopicQosPtr gqos = std::make_shared<TopicQos>();
     ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToGsdds(qos, gqos);
@@ -128,14 +131,14 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         return nullptr;
     }
 
-    StatusMask gStatusMask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &gStatusMask);
+    StatusMask g_mask;
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &g_mask);
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert qos statusmask failed." << LOG_ENDL;
         return nullptr;
     }
 
-    TopicListenerImpl* gListener =
+    TopicListenerImpl* g_listener =
         listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
 
     auto g_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
@@ -143,13 +146,13 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
 
     auto g_topic = g_participant->create_topic(
         std::string(topic_name), std::string(type_name), *gqos, nullptr, AllStatusMask);
-    if (g_topic) {
-        topic->handle_ = new HmwTopicImpl(g_topic, gListener);
-        if (!topic->handle_)
-            LOG_ERROR() << "HmwTopicImpl memory allocation failed." << LOG_ENDL;
+    if (!g_topic) {
+        LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
+        hmw_topic_free(h_topic);
     }
 
-    return topic;
+    h_topic->handle_ = new HmwTopicImpl(g_topic, g_listener);
+    return h_topic;
 }
 
 hmw_ret_t hmw_domain_participant_delete_topic(hmw_domain_participant_t* participant,
@@ -160,10 +163,10 @@ hmw_ret_t hmw_domain_participant_delete_topic(hmw_domain_participant_t* particip
     auto topic_impl = reinterpret_cast<HmwTopicImpl*>(topic->handle_);
     auto g_topic = topic_impl->GsddsTopic();
     auto g_ret = g_participant->delete_topic(g_topic);
-    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToHmw(g_ret);
-    if (HMW_RETCODE_OK != hret) {
+    hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToHmw(g_ret);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
-        return hret;
+        return h_ret;
     }
 
     delete topic_impl;

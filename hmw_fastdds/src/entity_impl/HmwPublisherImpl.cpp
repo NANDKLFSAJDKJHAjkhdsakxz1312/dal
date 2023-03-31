@@ -16,16 +16,16 @@ HmwPublisherImpl::HmwPublisherImpl(Publisher* fastdds_pub, PublisherListenerImpl
     fastdds_pub_ = fastdds_pub;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwPublisherImpl::~HmwPublisherImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
-Publisher*& HmwPublisherImpl::fastddsPublisher()
+Publisher*& HmwPublisherImpl::FastddsPublisher()
 {
     return fastdds_pub_;
 }

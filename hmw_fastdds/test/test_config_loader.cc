@@ -125,11 +125,11 @@ TEST(config_loader_flow_controller_check, test_config_loader)
     ret = hmw_load_config_from_path("fastdds_profiles.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
-    hmw_domain_participant_qos_t* hqos = create_default_participant_qos();
+    hmw_domain_participant_qos_t* h_qos = create_default_participant_qos();
     DomainParticipantQos participantQos;
 
     auto converter = QosConverter::GetInstance();
-    ret = converter->ConvertParticipantQosFromHmwToFastdds(hqos, &participantQos);
+    ret = converter->ConvertParticipantQosFromHmwToFastdds(h_qos, &participantQos);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(participantQos.flow_controllers().size(), 1);
 

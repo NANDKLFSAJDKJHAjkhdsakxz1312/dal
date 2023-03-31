@@ -23,9 +23,9 @@ StatusMaskConverter* StatusMaskConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t StatusMaskConverter::ConvertStatusMaskFromHmwToFastdds(hmw_status_mask_t hmask,
-                                                                 StatusMask* fmask)
+hmw_ret_t StatusMaskConverter::ConvertStatusMaskFromHmwToFastdds(hmw_status_mask_t h_mask,
+                                                                 StatusMask* f_mask)
 {
-    (*fmask) = StatusMask(hmask);
+    (*f_mask) = StatusMask(h_mask);
     return HMW_RETCODE_OK;
 }

@@ -16,13 +16,13 @@ HmwTopicImpl::HmwTopicImpl(Topic* gsdds_topic, TopicListenerImpl* listener)
     gsdds_topic_ = gsdds_topic;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwTopicImpl::~HmwTopicImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
 Topic*& HmwTopicImpl::GsddsTopic()

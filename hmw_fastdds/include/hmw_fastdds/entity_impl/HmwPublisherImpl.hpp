@@ -24,7 +24,7 @@ public:
     explicit HmwPublisherImpl(Publisher* fastdds_pub, PublisherListenerImpl* listener);
     ~HmwPublisherImpl();
 
-    Publisher*& fastddsPublisher();
+    Publisher*& FastddsPublisher();
 
 private:
     PublisherListenerImpl* listener_ = nullptr;

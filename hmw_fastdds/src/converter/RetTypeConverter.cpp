@@ -23,33 +23,33 @@ RetTypeConverter* RetTypeConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t RetTypeConverter::ConvertRetFromFastddsToHmw(ReturnCode_t fret)
+hmw_ret_t RetTypeConverter::ConvertRetFromFastddsToHmw(ReturnCode_t f_ret)
 {
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_OK == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_OK == f_ret)
         return HMW_RETCODE_OK;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_ERROR == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_ERROR == f_ret)
         return HMW_RETCODE_ERROR;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_UNSUPPORTED == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_UNSUPPORTED == f_ret)
         return HMW_RETCODE_UNSUPPORTED;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_BAD_PARAMETER == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_BAD_PARAMETER == f_ret)
         return HMW_RETCODE_BAD_PARAMETER;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_PRECONDITION_NOT_MET == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_PRECONDITION_NOT_MET == f_ret)
         return HMW_RETCODE_PRECONDITION_NOT_MET;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_OUT_OF_RESOURCES == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_OUT_OF_RESOURCES == f_ret)
         return HMW_RETCODE_OUT_OF_RESOURCES;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_NOT_ENABLED == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_NOT_ENABLED == f_ret)
         return HMW_RETCODE_NOT_ENABLED;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_IMMUTABLE_POLICY == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_IMMUTABLE_POLICY == f_ret)
         return HMW_RETCODE_IMMUTABLE_POLICY;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_INCONSISTENT_POLICY == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_INCONSISTENT_POLICY == f_ret)
         return HMW_RETCODE_INCONSISTENT_POLICY;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_ALREADY_DELETED == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_ALREADY_DELETED == f_ret)
         return HMW_RETCODE_ALREADY_DELETED;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_TIMEOUT == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_TIMEOUT == f_ret)
         return HMW_RETCODE_TIMEOUT;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_NO_DATA == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_NO_DATA == f_ret)
         return HMW_RETCODE_NO_DATA;
-    if (ReturnCode_t::ReturnCodeValue::RETCODE_ILLEGAL_OPERATION == fret)
+    if (ReturnCode_t::ReturnCodeValue::RETCODE_ILLEGAL_OPERATION == f_ret)
         return HMW_RETCODE_ILLEGAL_OPERATION;
     return HMW_RETCODE_RESERVED;
 }

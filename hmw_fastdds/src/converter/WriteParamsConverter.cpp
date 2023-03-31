@@ -24,38 +24,40 @@ WriteParamsConverter* WriteParamsConverter::GetInstance()
     return singleton_;
 }
 
-void WriteParamsConverter::ConvertWriteParamsFromHmwToFastdds(hmw_write_params_t* hparams,
-                                                              WriteParams* fparams)
+void WriteParamsConverter::ConvertWriteParamsFromHmwToFastdds(hmw_write_params_t* h_params,
+                                                              WriteParams* f_params)
 {
     GuidConverter::GetInstance()->ConvertGuidFromHmwToFastdds(
-        &(hparams->sample_identity.writer_guid), &(fparams->sample_identity().writer_guid()));
-    fparams->sample_identity().sequence_number().high =
-        hparams->sample_identity.sequence_number.high;
-    fparams->sample_identity().sequence_number().low = hparams->sample_identity.sequence_number.low;
+        &(h_params->sample_identity.writer_guid), &(f_params->sample_identity().writer_guid()));
+    f_params->sample_identity().sequence_number().high =
+        h_params->sample_identity.sequence_number.high;
+    f_params->sample_identity().sequence_number().low =
+        h_params->sample_identity.sequence_number.low;
 
     GuidConverter::GetInstance()->ConvertGuidFromHmwToFastdds(
-        &(hparams->related_sample_identity.writer_guid),
-        &(fparams->related_sample_identity().writer_guid()));
-    fparams->related_sample_identity().sequence_number().high =
-        hparams->related_sample_identity.sequence_number.high;
-    fparams->related_sample_identity().sequence_number().low =
-        hparams->related_sample_identity.sequence_number.low;
+        &(h_params->related_sample_identity.writer_guid),
+        &(f_params->related_sample_identity().writer_guid()));
+    f_params->related_sample_identity().sequence_number().high =
+        h_params->related_sample_identity.sequence_number.high;
+    f_params->related_sample_identity().sequence_number().low =
+        h_params->related_sample_identity.sequence_number.low;
 }
 
-void WriteParamsConverter::ConvertWriteParamsFromFastddsToHmw(WriteParams* fparams,
-                                                              hmw_write_params_t* hparams)
+void WriteParamsConverter::ConvertWriteParamsFromFastddsToHmw(WriteParams* f_params,
+                                                              hmw_write_params_t* h_params)
 {
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(
-        &(fparams->sample_identity().writer_guid()), &(hparams->sample_identity.writer_guid));
-    hparams->sample_identity.sequence_number.high =
-        fparams->sample_identity().sequence_number().high;
-    hparams->sample_identity.sequence_number.low = fparams->sample_identity().sequence_number().low;
+        &(f_params->sample_identity().writer_guid()), &(h_params->sample_identity.writer_guid));
+    h_params->sample_identity.sequence_number.high =
+        f_params->sample_identity().sequence_number().high;
+    h_params->sample_identity.sequence_number.low =
+        f_params->sample_identity().sequence_number().low;
 
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(
-        &(fparams->related_sample_identity().writer_guid()),
-        &(hparams->related_sample_identity.writer_guid));
-    hparams->related_sample_identity.sequence_number.high =
-        fparams->related_sample_identity().sequence_number().high;
-    hparams->related_sample_identity.sequence_number.low =
-        fparams->related_sample_identity().sequence_number().low;
+        &(f_params->related_sample_identity().writer_guid()),
+        &(h_params->related_sample_identity.writer_guid));
+    h_params->related_sample_identity.sequence_number.high =
+        f_params->related_sample_identity().sequence_number().high;
+    h_params->related_sample_identity.sequence_number.low =
+        f_params->related_sample_identity().sequence_number().low;
 }

@@ -60,20 +60,20 @@ public:
     void operator=(const QosConverter&) = delete;
     static QosConverter* GetInstance();
 
-    hmw_ret_t ConvertParticipantQosFromHmwToGsdds(hmw_domain_participant_qos_t* hqos,
+    hmw_ret_t ConvertParticipantQosFromHmwToGsdds(hmw_domain_participant_qos_t* h_qos,
                                                   GsParticipantQosPtr& g_qos);
 
-    hmw_ret_t ConvertPublisherQosFromHmwToGsdds(hmw_publisher_qos_t* hqos,
+    hmw_ret_t ConvertPublisherQosFromHmwToGsdds(hmw_publisher_qos_t* h_qos,
                                                 GsPublisherQosPtr& g_qos);
 
-    hmw_ret_t ConvertSubscriberQosFromHmwToGsdds(hmw_subscriber_qos_t* hqos,
+    hmw_ret_t ConvertSubscriberQosFromHmwToGsdds(hmw_subscriber_qos_t* h_qos,
                                                  GsSubscriberQosPtr& g_qos);
 
-    hmw_ret_t ConvertTopicQosFromHmwToGsdds(hmw_topic_qos_t* hqos, GsTopicQosPtr& g_qos);
+    hmw_ret_t ConvertTopicQosFromHmwToGsdds(hmw_topic_qos_t* h_qos, GsTopicQosPtr& g_qos);
 
-    hmw_ret_t ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t* hqos, GsWriterQosPtr& g_qos);
+    hmw_ret_t ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t* h_qos, GsWriterQosPtr& g_qos);
 
-    hmw_ret_t ConvertDataReaderQosFromHmwToGsdds(hmw_datareader_qos_t* hqos, GsReaderQosPtr& g_qos);
+    hmw_ret_t ConvertDataReaderQosFromHmwToGsdds(hmw_datareader_qos_t* h_qos, GsReaderQosPtr& g_qos);
 };
 
 #endif  // _HMW_GSDDS_QOS_CONVERTER_HPP_

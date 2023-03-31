@@ -25,7 +25,7 @@ public:
                                       DomainParticipantListenerImpl* listener);
     ~HmwDomainParticipantImpl();
 
-    DomainParticipant*& fastddsDomainParticipant();
+    DomainParticipant*& FastddsDomainParticipant();
 
 private:
     DomainParticipantListenerImpl* listener_ = nullptr;

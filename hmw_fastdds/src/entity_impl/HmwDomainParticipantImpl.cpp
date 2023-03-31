@@ -17,16 +17,16 @@ HmwDomainParticipantImpl::HmwDomainParticipantImpl(DomainParticipant* fastdds_pa
     fastdds_participant_ = fastdds_participant;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwDomainParticipantImpl::~HmwDomainParticipantImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
-DomainParticipant*& HmwDomainParticipantImpl::fastddsDomainParticipant()
+DomainParticipant*& HmwDomainParticipantImpl::FastddsDomainParticipant()
 {
     return fastdds_participant_;
 }

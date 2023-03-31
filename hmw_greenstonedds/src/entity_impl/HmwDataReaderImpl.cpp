@@ -20,13 +20,13 @@ HmwDataReaderImpl::HmwDataReaderImpl(dds::sub::DataReader* gsdds_datareader,
     gsdds_datareader_ = gsdds_datareader;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwDataReaderImpl::~HmwDataReaderImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
 DataReader*& HmwDataReaderImpl::GsddsDataReader()

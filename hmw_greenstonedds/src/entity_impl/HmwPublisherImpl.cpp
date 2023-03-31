@@ -18,13 +18,13 @@ HmwPublisherImpl::HmwPublisherImpl(dds::pub::Publisher* gsdds_pub, PublisherList
     gsdds_pub_ = gsdds_pub;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwPublisherImpl::~HmwPublisherImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
 Publisher*& HmwPublisherImpl::GsddsPublisher()

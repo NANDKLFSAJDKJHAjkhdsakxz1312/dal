@@ -42,7 +42,7 @@ public:
     void on_publication_matched(DataWriter_out writer,
                                 const dds::core::status::PublicationMatchedStatus& status) override;
 
-    ReferenceCount ref_count;
+    ReferenceCount ref_count_;
 
 private:
     hmw_datawriter_listener_callbacks_t callbacks_;

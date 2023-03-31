@@ -20,13 +20,13 @@ HmwDataWriterImpl::HmwDataWriterImpl(dds::pub::DataWriter* gsdds_datawriter,
     gsdds_datawriter_ = gsdds_datawriter;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwDataWriterImpl::~HmwDataWriterImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
 dds::pub::DataWriter*& HmwDataWriterImpl::GsddsDataWriter()

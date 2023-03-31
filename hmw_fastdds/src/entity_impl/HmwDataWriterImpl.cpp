@@ -17,16 +17,16 @@ HmwDataWriterImpl::HmwDataWriterImpl(DataWriter* fastdds_datawriter,
     fastdds_datawriter_ = fastdds_datawriter;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwDataWriterImpl::~HmwDataWriterImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
-DataWriter*& HmwDataWriterImpl::fastddsDataWriter()
+DataWriter*& HmwDataWriterImpl::FastddsDataWriter()
 {
     return fastdds_datawriter_;
 }

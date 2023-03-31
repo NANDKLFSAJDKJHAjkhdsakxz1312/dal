@@ -25,7 +25,7 @@
 TEST(domain_participant_create_and_delete, test_domain_participant)
 {
     hmw_ret_t ret;
-    hmw_domain_participant_listener_callbacks_t callbacks;
+    hmw_domain_participant_listener_callbacks_t callbacks = {0};
     hmw_domain_participant_listener_t* listener = hmw_create_domain_participant_listener(callbacks);
 
     hmw_domain_participant_t* participant =
@@ -43,7 +43,7 @@ TEST(domain_participant_create_and_delete, test_domain_participant)
 TEST(topic_create_and_delete, test_domain_participant)
 {
     hmw_ret_t ret;
-    hmw_domain_participant_listener_callbacks_t participant_callbacks;
+    hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
     hmw_domain_participant_t* participant = hmw_create_domain_participant(

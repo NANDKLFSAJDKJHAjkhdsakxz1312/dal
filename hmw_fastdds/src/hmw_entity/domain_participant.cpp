@@ -31,6 +31,9 @@ hmw_domain_participant_listener_t*
 hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t callbacks)
 {
     hmw_domain_participant_listener_t* listener = hmw_domain_participant_listener_allocate();
+    if (listener == nullptr) {
+        return nullptr;
+    }
     listener->handle_ = (new DomainParticipantListenerImpl(callbacks));
     if (!listener->handle_) {
         LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed." << LOG_ENDL;
@@ -45,9 +48,8 @@ hmw_ret_t hmw_delete_domain_participant_listener(hmw_domain_participant_listener
 {
     DomainParticipantListenerImpl* listener_impl =
         reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
-    if (listener_impl->ref_count.Get() > 0) {
-        LOG_ERROR() << "can't delete domain participant listener because "
-                       "it's entity still exist."
+    if (listener_impl->ref_count_.Get() > 0) {
+        LOG_ERROR() << "can't delete domain participant listener because it's entity still exist."
                     << LOG_ENDL;
         return HMW_RETCODE_PRECONDITION_NOT_MET;
     }
@@ -62,7 +64,7 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
                                                         hmw_domain_participant_listener_t* listener,
                                                         hmw_status_mask_t mask)
 {
-    hmw_ret_t ret = HMW_RETCODE_OK;
+    hmw_ret_t h_ret = HMW_RETCODE_OK;
     hmw_domain_participant_t* participant = hmw_domain_participant_allocate();
     if (!participant) {
         LOG_ERROR_WITH_LOCATION() << "hmw domain_participant allocate failed." << LOG_ENDL;
@@ -78,16 +80,18 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         LOG_ERROR_WITH_LOCATION() << "load xml failed, participant qos in xml are not effective.";
     }
 
-    ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(qos, &f_qos);
-    if (HMW_RETCODE_OK != ret) {
+    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(qos, &f_qos);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
+        hmw_domain_participant_free(participant);
         return nullptr;
     }
 
     StatusMask f_mask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
-    if (HMW_RETCODE_OK != ret) {
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToFastdds(mask, &f_mask);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant statusmask failed." << LOG_ENDL;
+        hmw_domain_participant_free(participant);
         return nullptr;
     }
 
@@ -110,13 +114,13 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
 {
     HmwDomainParticipantImpl* participant_impl =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
-    DomainParticipant* f_participant = participant_impl->fastddsDomainParticipant();
-    ReturnCode_t fret = DomainParticipantFactory::get_instance()->delete_participant(f_participant);
+    DomainParticipant* f_participant = participant_impl->FastddsDomainParticipant();
+    ReturnCode_t f_ret = DomainParticipantFactory::get_instance()->delete_participant(f_participant);
 
-    hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(fret);
-    if (HMW_RETCODE_OK != hret) {
+    hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
+    if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
-        return hret;
+        return h_ret;
     }
 
     delete participant_impl;
@@ -128,7 +132,7 @@ hmw_guid_t hmw_domain_participant_get_guid(hmw_domain_participant_t* participant
 {
     hmw_guid_t h_guid = {0};
     auto f_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
-                             ->fastddsDomainParticipant();
+                             ->FastddsDomainParticipant();
     auto f_guid = f_participant->guid();
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(&f_guid, &h_guid);
     return h_guid;

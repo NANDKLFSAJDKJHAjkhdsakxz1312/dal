@@ -36,7 +36,7 @@ public:
 
     void on_publication_matched(DataWriter* writer, const PublicationMatchedStatus& info) override;
 
-    ReferenceCount ref_count;
+    ReferenceCount ref_count_;
 
 private:
     hmw_publisher_listener_callbacks_t callbacks_;

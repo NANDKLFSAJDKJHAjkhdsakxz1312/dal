@@ -20,7 +20,7 @@ TEST(test_domain_participant_guid, guid_convert_default)
     hmw_domain_participant_t* participant =
         hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
     auto f_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
-                             ->fastddsDomainParticipant();
+                             ->FastddsDomainParticipant();
     auto f_guid = f_participant->guid();
     hmw_guid_t guid = hmw_domain_participant_get_guid(participant);
 

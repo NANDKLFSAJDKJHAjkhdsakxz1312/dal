@@ -19,13 +19,13 @@ HmwSubscriberImpl::HmwSubscriberImpl(dds::sub::Subscriber* gsdds_sub,
     gsdds_sub_ = gsdds_sub;
     listener_ = listener;
     if (listener_)
-        listener_->ref_count.Increase();
+        listener_->ref_count_.Increase();
 }
 
 HmwSubscriberImpl::~HmwSubscriberImpl()
 {
     if (listener_)
-        listener_->ref_count.Decrease();
+        listener_->ref_count_.Decrease();
 }
 
 Subscriber*& HmwSubscriberImpl::GsddsSubscriber()

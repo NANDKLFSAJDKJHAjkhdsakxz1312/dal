@@ -24,7 +24,7 @@ public:
     explicit HmwDataWriterImpl(DataWriter* fastdds_datawriter, DataWriterListenerImpl* listener);
     ~HmwDataWriterImpl();
 
-    DataWriter*& fastddsDataWriter();
+    DataWriter*& FastddsDataWriter();
 
 private:
     DataWriterListenerImpl* listener_ = nullptr;

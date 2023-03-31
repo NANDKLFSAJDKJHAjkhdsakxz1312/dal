@@ -23,7 +23,7 @@ public:
     explicit HmwTopicImpl(Topic* fastdds_topic, TopicListenerImpl* listener);
     ~HmwTopicImpl();
 
-    Topic*& fastddsTopic();
+    Topic*& FastddsTopic();
 
 private:
     TopicListenerImpl* listener_ = nullptr;

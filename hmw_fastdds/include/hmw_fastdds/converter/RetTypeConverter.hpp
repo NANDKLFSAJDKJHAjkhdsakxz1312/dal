@@ -28,7 +28,7 @@ public:
     void operator=(const RetTypeConverter&) = delete;
     static RetTypeConverter* GetInstance();
 
-    hmw_ret_t ConvertRetFromFastddsToHmw(ReturnCode_t fret);
+    hmw_ret_t ConvertRetFromFastddsToHmw(ReturnCode_t f_ret);
 };
 
 #endif  // _HMW_FASTDDS_RET_TYPE_CONVERTER_HPP_
