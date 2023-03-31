@@ -18,8 +18,7 @@
 #include "hmw/participant_monitor.h"
 #include "hmw_greenstonedds/rtps/GuidUtils.hpp"
 #include "hmw_greenstonedds/utils/ConfigParse.h"
-#include "../examples/HelloWorldTopicDataType.h"
-#include "../examples/HelloWorld.h"
+#include "data_type/HelloWorldTopicDataType.h"
 #include "../examples/HelloWorldWriter.h"
 
 TEST(domain_participant_create_and_delete, test_domain_participant)

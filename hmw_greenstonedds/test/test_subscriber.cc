@@ -15,7 +15,7 @@
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
 #include "hmw_greenstonedds/converter/QosConverter.hpp"
-#include "../examples/HelloWorldTopicDataType.h"
+#include "data_type/HelloWorldTopicDataType.h"
 
 TEST(sub_create_and_delete, test_subscriber)
 {

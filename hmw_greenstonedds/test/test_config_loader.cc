@@ -15,12 +15,12 @@
 #include <dcps/sub/Subscriber.h>
 #include <dcps/pub/Publisher.h>
 #include <dcps/core/TypeSupport.h>
-#include "../examples/HelloWorldTopicDataType.h"
 #include "hmw/config_loader.h"
 #include "hmw/qos_policy.h"
 #include "hmw/topic.h"
 #include "hmw_greenstonedds/converter/QosConverter.hpp"
 #include "hmw_greenstonedds/utils/GetConfigFromJson.hpp"
+#include "data_type/HelloWorldTopicDataType.h"
 
 using namespace DDS;
 using namespace dds::core;

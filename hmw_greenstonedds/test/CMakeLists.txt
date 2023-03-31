@@ -72,8 +72,8 @@ add_executable(hmw_greenstonedds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
-    ${PROJECT_SOURCE_DIR}/../examples/HelloWorldTopicDataType.cpp
-    ${PROJECT_SOURCE_DIR}/../examples/HelloWorld.cpp
+    ${PROJECT_SOURCE_DIR}/data_type/HelloWorldTopicDataType.cpp
+    ${PROJECT_SOURCE_DIR}/data_type/HelloWorld.cpp
     ${UTILS_SRCS}
     test_domain_participant.cc)
 
@@ -101,8 +101,8 @@ add_executable(hmw_greenstonedds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
-    ${PROJECT_SOURCE_DIR}/../examples/HelloWorldTopicDataType.cpp
-    ${PROJECT_SOURCE_DIR}/../examples/HelloWorld.cpp
+    ${PROJECT_SOURCE_DIR}/data_type/HelloWorldTopicDataType.cpp
+    ${PROJECT_SOURCE_DIR}/data_type/HelloWorld.cpp
     test_publisher.cc)
 
 add_executable(hmw_greenstonedds_test_subscriber
@@ -128,8 +128,8 @@ add_executable(hmw_greenstonedds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
-    ${PROJECT_SOURCE_DIR}/../examples/HelloWorldTopicDataType.cpp
-    ${PROJECT_SOURCE_DIR}/../examples/HelloWorld.cpp
+    ${PROJECT_SOURCE_DIR}/data_type/HelloWorldTopicDataType.cpp
+    ${PROJECT_SOURCE_DIR}/data_type/HelloWorld.cpp
     test_subscriber.cc)
 
 add_executable(hmw_greenstonedds_test_config_loader
@@ -138,8 +138,8 @@ add_executable(hmw_greenstonedds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
-    ${PROJECT_SOURCE_DIR}/../examples/HelloWorldTopicDataType.cpp
-    ${PROJECT_SOURCE_DIR}/../examples/HelloWorld.cpp
+    ${PROJECT_SOURCE_DIR}/data_type/HelloWorldTopicDataType.cpp
+    ${PROJECT_SOURCE_DIR}/data_type/HelloWorld.cpp
     test_config_loader.cc)
 
 
