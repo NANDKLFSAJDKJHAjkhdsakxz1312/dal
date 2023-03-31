@@ -84,14 +84,17 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
         monitor_info->participant_name.str, 0, monitor_info->participant_name.length);
 
     switch (monitor_info->status) {
-        case HMW_PARTICIPANT_ONLINE: std::cout << "[HMW_PARTICIPANT_ONLINE] guid:"; break;
+        case HMW_PARTICIPANT_ONLINE:
+            std::cout << "[HMW_PARTICIPANT_ONLINE] guid:";
+            break;
         case HMW_PARTICIPANT_OFFLINE_NORMALLY:
             std::cout << "[HMW_PARTICIPANT_OFFLINE_NORMALLY] guid:";
             break;
         case HMW_PARTICIPANT_OFFLINE_ABNORMALLY:
             std::cout << "[HMW_PARTICIPANT_OFFLINE_ABNORMALLY] guid: ";
             break;
-        default: break;
+        default:
+            break;
     }
     for (i = 0; i < GUIDPREFIX_SIZE; i++) {
         std::cout << std::setfill('0') << std::setw(2)

@@ -23,7 +23,6 @@ class HmwDomainParticipantImpl
 public:
     explicit HmwDomainParticipantImpl(DomainParticipant* fastdds_participant,
                                       DomainParticipantListenerImpl* listener);
-
     ~HmwDomainParticipantImpl();
 
     DomainParticipant*& fastddsDomainParticipant();

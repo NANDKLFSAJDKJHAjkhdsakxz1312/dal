@@ -25,7 +25,6 @@ class SubscriberListenerImpl : public SubscriberListener
 {
 public:
     explicit SubscriberListenerImpl(hmw_subscriber_listener_callbacks_t callbacks);
-
     ~SubscriberListenerImpl() override;
 
     void on_data_on_readers(Subscriber* sub);

@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include <iostream>
@@ -28,23 +27,20 @@ using namespace dds::core;
 using namespace dds::domain;
 
 // PARTICIPANT
-hmw_domain_participant_listener_t* hmw_create_domain_participant_listener(
-    hmw_domain_participant_listener_callbacks_t callbacks)
+hmw_domain_participant_listener_t*
+hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t callbacks)
 {
-    hmw_domain_participant_listener_t* listener =
-        hmw_domain_participant_listener_allocate();
+    hmw_domain_participant_listener_t* listener = hmw_domain_participant_listener_allocate();
     if (listener == nullptr) {
         return nullptr;
     }
     listener->handle_ = (new DomainParticipantListenerImpl(callbacks));
     if (!listener->handle_)
-        LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
-hmw_ret_t hmw_delete_domain_participant_listener(
-    hmw_domain_participant_listener_t* listener)
+hmw_ret_t hmw_delete_domain_participant_listener(hmw_domain_participant_listener_t* listener)
 {
     if (listener == nullptr || listener->handle_ == nullptr) {
         LOG_ERROR() << "can't delete domain participant listener because "
@@ -66,11 +62,10 @@ hmw_ret_t hmw_delete_domain_participant_listener(
     return HMW_RETCODE_OK;
 }
 
-hmw_domain_participant_t*
-hmw_create_domain_participant(hmw_domain_id domain_id,
-                              hmw_domain_participant_qos_t* qos,
-                              hmw_domain_participant_listener_t* listener,
-                              hmw_status_mask_t mask)
+hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
+                                                        hmw_domain_participant_qos_t* qos,
+                                                        hmw_domain_participant_listener_t* listener,
+                                                        hmw_status_mask_t mask)
 {
     hmw_domain_participant_t* participant = hmw_domain_participant_allocate();
     if (participant == nullptr) {
@@ -87,18 +82,19 @@ hmw_create_domain_participant(hmw_domain_id domain_id,
     }
 
     StatusMask gStatusMask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(
-        mask, &gStatusMask);
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &gStatusMask);
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant statusmask failed." << LOG_ENDL;
         hmw_domain_participant_free(participant);
         return nullptr;
     }
 
-    DomainParticipantListenerImpl* gListener = (listener && listener->handle_) ? 
-        reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
+    DomainParticipantListenerImpl* gListener =
+        (listener && listener->handle_) ?
+            reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) :
+            nullptr;
 
-    DomainParticipantFactory *factory = DomainParticipantFactory::get_instance();
+    DomainParticipantFactory* factory = DomainParticipantFactory::get_instance();
     DomainParticipant* g_participant = factory->create_participant(domain_id, *gqos, nullptr, mask);
 
     if (g_participant != nullptr) {
@@ -124,15 +120,16 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
         return HMW_RETCODE_OK;
     }
 
-    HmwDomainParticipantImpl* participant_impl = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
+    HmwDomainParticipantImpl* participant_impl =
+        reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     dds::domain::DomainParticipant* g_participant = participant_impl->GsddsDomainParticipant();
-    
-    uint32_t gret = dds::domain::DomainParticipantFactory::get_instance()->delete_participant(g_participant);
+
+    uint32_t gret =
+        dds::domain::DomainParticipantFactory::get_instance()->delete_participant(g_participant);
     hmw_ret_t hret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToHmw(gret);
-    
+
     if (HMW_RETCODE_OK != hret) {
-        LOG_ERROR_WITH_LOCATION()
-            << "delete domain participant failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
         return hret;
     }
 
@@ -141,8 +138,7 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
     return HMW_RETCODE_OK;
 }
 
-hmw_guid_t
-hmw_domain_participant_get_guid(hmw_domain_participant_t* participant)
+hmw_guid_t hmw_domain_participant_get_guid(hmw_domain_participant_t* participant)
 {
     hmw_guid_t guid = {0};
     if (participant == nullptr || participant->handle_ == nullptr) {
@@ -150,8 +146,7 @@ hmw_domain_participant_get_guid(hmw_domain_participant_t* participant)
         return guid;
     }
     auto g_participant =
-        reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
-            ->GsddsDomainParticipant();
+        reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)->GsddsDomainParticipant();
     auto g_guid = GuidConverter::GetInstance()->FetchGuidFromInstanceHandle(
         g_participant->get_instance_handle());
     guid = GuidConverter::GetInstance()->ConvertGuidFromGsddsToHmw(g_guid);
@@ -163,8 +158,7 @@ void hmw_domain_participant_listener_set_participant_monitor_callback(
     hmw_participant_monitor_callback callback,
     void* callback_data)
 {
-    auto listener_impl =
-        reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
+    auto listener_impl = reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
     listener_impl->set_participant_monitor_callback(callback);
     listener_impl->set_participant_monitor_callback_data(callback_data);
 }

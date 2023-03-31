@@ -169,7 +169,8 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     DataReaderQos f_qos;
     try {
         f_sub->get_datareader_qos_from_profile("datareader_profile", f_qos);
-    } catch(...) {
+    }
+    catch (...) {
         LOG_ERROR_WITH_LOCATION() << "load xml failed, datareader qos in xml are not effective.";
     }
 

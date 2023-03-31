@@ -24,7 +24,6 @@ class DataWriterListenerImpl : public DataWriterListener
 {
 public:
     explicit DataWriterListenerImpl(hmw_datawriter_listener_callbacks_t callbacks);
-
     ~DataWriterListenerImpl() override;
 
     void on_liveliness_lost(DataWriter* writer, const LivelinessLostStatus& status) override;

@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include "hmw_greenstonedds/listener_impl/DataReaderListenerImpl.hpp"
@@ -17,16 +16,15 @@
 using namespace dds::sub;
 using namespace dds::core::status;
 
-DataReaderListenerImpl::DataReaderListenerImpl(
-    hmw_datareader_listener_callbacks_t callbacks)
+DataReaderListenerImpl::DataReaderListenerImpl(hmw_datareader_listener_callbacks_t callbacks)
     : callbacks_(callbacks)
 {
 }
 
 DataReaderListenerImpl::~DataReaderListenerImpl() {}
 
-void DataReaderListenerImpl::on_sample_lost(DataReader_out reader, 
-    dds::core::status::SampleLostStatus &status)
+void DataReaderListenerImpl::on_sample_lost(DataReader_out reader,
+                                            dds::core::status::SampleLostStatus& status)
 {
     if (callbacks_.on_sample_lost == nullptr)
         return;
@@ -35,13 +33,11 @@ void DataReaderListenerImpl::on_sample_lost(DataReader_out reader,
     hmw_sample_lost_status_t hmw_status;
     HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
     hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()->ConvertSampleLostStatusFromGsddsToHmw(
-        &status, &hmw_status);
+    StatusConverter::GetInstance()->ConvertSampleLostStatusFromGsddsToHmw(&status, &hmw_status);
 
     void* data = callbacks_.data_;
     (callbacks_.on_sample_lost)(&hmw_reader, &hmw_status, data);
@@ -56,8 +52,7 @@ void DataReaderListenerImpl::on_data_available(DataReader_out reader)
     hmw_datareader_t hmw_reader;
     HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
     hmw_reader.handle_ = reader_impl;
@@ -67,7 +62,8 @@ void DataReaderListenerImpl::on_data_available(DataReader_out reader)
     delete reader_impl;
 }
 
-void DataReaderListenerImpl::on_sample_rejected(DataReader_out reader, dds::core::status::SampleRejectedStatus &status)
+void DataReaderListenerImpl::on_sample_rejected(DataReader_out reader,
+                                                dds::core::status::SampleRejectedStatus& status)
 {
     if (callbacks_.on_sample_rejected == nullptr)
         return;
@@ -76,20 +72,19 @@ void DataReaderListenerImpl::on_sample_rejected(DataReader_out reader, dds::core
     hmw_sample_rejected_status_t hmw_status;
     HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
     hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()->ConvertSampleRejectedStatusFromGsddsToHmw(
-        &status, &hmw_status);
+    StatusConverter::GetInstance()->ConvertSampleRejectedStatusFromGsddsToHmw(&status, &hmw_status);
 
     void* data = callbacks_.data_;
     (callbacks_.on_sample_rejected)(&hmw_reader, &hmw_status, data);
     delete reader_impl;
 }
 
-void DataReaderListenerImpl::on_liveliness_changed(DataReader_out reader, dds::core::status::LivelinessChangedStatus &status)
+void DataReaderListenerImpl::on_liveliness_changed(
+    DataReader_out reader, dds::core::status::LivelinessChangedStatus& status)
 {
     if (callbacks_.on_liveliness_changed == nullptr)
         return;
@@ -98,20 +93,20 @@ void DataReaderListenerImpl::on_liveliness_changed(DataReader_out reader, dds::c
     hmw_liveliness_changed_status_t hmw_status;
     HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
     hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()
-        ->ConvertLivelinessChangedStatusFromGsddsToHmw(&status, &hmw_status);
+    StatusConverter::GetInstance()->ConvertLivelinessChangedStatusFromGsddsToHmw(&status,
+                                                                                 &hmw_status);
 
     void* data = callbacks_.data_;
     (callbacks_.on_liveliness_changed)(&hmw_reader, &hmw_status, data);
     delete reader_impl;
 }
 
-void DataReaderListenerImpl::on_requested_deadline_missed(DataReader_out reader, dds::core::status::RequestedDeadlineMissedStatus &status)
+void DataReaderListenerImpl::on_requested_deadline_missed(
+    DataReader_out reader, dds::core::status::RequestedDeadlineMissedStatus& status)
 {
     if (callbacks_.on_requested_deadline_missed == nullptr)
         return;
@@ -120,21 +115,20 @@ void DataReaderListenerImpl::on_requested_deadline_missed(DataReader_out reader,
     hmw_requested_deadline_missed_status_t hmw_status;
     HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
     hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()
-        ->ConvertRequestedDeadlineMissedStatusFromGsddsToHmw(&status,
-                                                               &hmw_status);
+    StatusConverter::GetInstance()->ConvertRequestedDeadlineMissedStatusFromGsddsToHmw(&status,
+                                                                                       &hmw_status);
 
     void* data = callbacks_.data_;
     (callbacks_.on_requested_deadline_missed)(&hmw_reader, &hmw_status, data);
     delete reader_impl;
 }
 
-void DataReaderListenerImpl::on_requested_incompatible_qos(DataReader_out reader, dds::core::status::RequestedIncompatibleQosStatus &status)
+void DataReaderListenerImpl::on_requested_incompatible_qos(
+    DataReader_out reader, dds::core::status::RequestedIncompatibleQosStatus& status)
 {
     if (callbacks_.on_requested_incompatible_qos == nullptr)
         return;
@@ -143,21 +137,20 @@ void DataReaderListenerImpl::on_requested_incompatible_qos(DataReader_out reader
     hmw_requested_incompatible_qos_status_t hmw_status;
     HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
     hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()
-        ->ConvertRequestedIncompatibleQosStatusFromGsddsToHmw(&status,
-                                                                &hmw_status);
+    StatusConverter::GetInstance()->ConvertRequestedIncompatibleQosStatusFromGsddsToHmw(
+        &status, &hmw_status);
 
     void* data = callbacks_.data_;
     (callbacks_.on_requested_incompatible_qos)(&hmw_reader, &hmw_status, data);
     delete reader_impl;
 }
 
-void DataReaderListenerImpl::on_subscription_matched(DataReader_out reader, dds::core::status::SubscriptionMatchedStatus &status)
+void DataReaderListenerImpl::on_subscription_matched(
+    DataReader_out reader, dds::core::status::SubscriptionMatchedStatus& status)
 {
     if (callbacks_.on_subscription_matched == nullptr)
         return;
@@ -166,13 +159,12 @@ void DataReaderListenerImpl::on_subscription_matched(DataReader_out reader, dds:
     hmw_subscription_matched_status_t hmw_status;
     HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed."
-                    << LOG_ENDL;
+        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
     hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()
-        ->ConvertSubscriptionMatchedStatusFromGsddsToHmw(&status, &hmw_status);
+    StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromGsddsToHmw(&status,
+                                                                                   &hmw_status);
 
     void* data = callbacks_.data_;
     (callbacks_.on_subscription_matched)(&hmw_reader, &hmw_status, data);

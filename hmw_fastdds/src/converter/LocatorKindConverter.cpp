@@ -28,12 +28,24 @@ int32_t LocatorKindConverter::ConvertLocatorkindFromHmwToFastdds(hmw_locator_kin
     int f_kind = LOCATOR_KIND_INVALID;
 
     switch (h_kind) {
-        case HMW_LOCATOR_KIND_UDPv4: f_kind = LOCATOR_KIND_UDPv4; break;
-        case HMW_LOCATOR_KIND_UDPv6: f_kind = LOCATOR_KIND_UDPv6; break;
-        case HMW_LOCATOR_KIND_TCPv4: f_kind = LOCATOR_KIND_TCPv4; break;
-        case HMW_LOCATOR_KIND_TCPv6: f_kind = LOCATOR_KIND_TCPv6; break;
-        case HMW_LOCATOR_KIND_SHM: f_kind = LOCATOR_KIND_SHM; break;
-        default: f_kind = LOCATOR_KIND_INVALID; break;
+        case HMW_LOCATOR_KIND_UDPv4:
+            f_kind = LOCATOR_KIND_UDPv4;
+            break;
+        case HMW_LOCATOR_KIND_UDPv6:
+            f_kind = LOCATOR_KIND_UDPv6;
+            break;
+        case HMW_LOCATOR_KIND_TCPv4:
+            f_kind = LOCATOR_KIND_TCPv4;
+            break;
+        case HMW_LOCATOR_KIND_TCPv6:
+            f_kind = LOCATOR_KIND_TCPv6;
+            break;
+        case HMW_LOCATOR_KIND_SHM:
+            f_kind = LOCATOR_KIND_SHM;
+            break;
+        default:
+            f_kind = LOCATOR_KIND_INVALID;
+            break;
     }
     return f_kind;
 }

@@ -174,7 +174,8 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
     DataWriterQos f_qos;
     try {
         f_pub->get_datawriter_qos_from_profile("datawriter_profile", f_qos);
-    } catch(...) {
+    }
+    catch (...) {
         LOG_ERROR_WITH_LOCATION() << "load xml failed, datawriter qos in xml are not effective.";
     }
 

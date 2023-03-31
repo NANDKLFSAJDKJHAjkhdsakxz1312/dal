@@ -18,7 +18,7 @@
 
 #include <fastdds/rtps/transport/UDPv4TransportDescriptor.h>
 #ifndef __QNXNTO__
-#include <fastdds/rtps/transport/shared_mem/SharedMemTransportDescriptor.h>
+#    include <fastdds/rtps/transport/shared_mem/SharedMemTransportDescriptor.h>
 #endif
 
 using namespace tinyxml2;
@@ -130,7 +130,7 @@ void QosConverter::AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParti
         auto ip_str = std::string((const char*)(h_locator->address),
                                   GetStringLengthInByteArray(h_locator->address));
         std::shared_ptr<eprosima::fastdds::rtps::UDPv4TransportDescriptor> udp_transport =
-              std::make_shared<eprosima::fastdds::rtps::UDPv4TransportDescriptor>();
+            std::make_shared<eprosima::fastdds::rtps::UDPv4TransportDescriptor>();
         udp_transport->interfaceWhiteList.push_back(ip_str);
         fqos->transport().user_transports.push_back(udp_transport);
     }
@@ -155,8 +155,8 @@ inline std::string GetFlowControlProfilePathFromFastddsProfilePath(const std::st
 
 void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainParticipantQos* fqos)
 {
-    auto flowcontrol_profiles_path = GetFlowControlProfilePathFromFastddsProfilePath(
-        fastdds_profile_path);
+    auto flowcontrol_profiles_path =
+        GetFlowControlProfilePathFromFastddsProfilePath(fastdds_profile_path);
 
     if (flowcontrol_profiles_path.empty())
         return;
@@ -165,7 +165,8 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
     XMLError xml_ret;
     try {
         xml_ret = doc.LoadFile(flowcontrol_profiles_path.c_str());
-    } catch(...) {
+    }
+    catch (...) {
         LOG_ERROR_WITH_LOCATION() << "Error loading flowcontrol XML file" << LOG_ENDL;
         return;
     }
@@ -194,15 +195,17 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
         if (scheduler.compare("ROUND_ROBIN") == 0) {
             flow_control->scheduler =
                 eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::ROUND_ROBIN;
-        } else if (scheduler.compare("HIGH_PRIORITY") == 0) {
+        }
+        else if (scheduler.compare("HIGH_PRIORITY") == 0) {
             flow_control->scheduler =
                 eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY;
-        } else if (scheduler.compare("PRIORITY_WITH_RESERVATION") == 0) {
+        }
+        else if (scheduler.compare("PRIORITY_WITH_RESERVATION") == 0) {
             flow_control->scheduler =
                 eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::PRIORITY_WITH_RESERVATION;
-        } else {
-            flow_control->scheduler =
-                eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::FIFO;
+        }
+        else {
+            flow_control->scheduler = eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::FIFO;
         }
     }
 
@@ -213,7 +216,7 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
 
     auto periodElem = root->FirstChildElement("period_ms");
     if (periodElem) {
-        flow_control->period_ms =  periodElem->IntText();
+        flow_control->period_ms = periodElem->IntText();
     }
 
     fqos->flow_controllers().push_back(flow_control);
@@ -367,7 +370,9 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToFastdds(hmw_topic_qos_t* hqos, T
 
     switch (hqos->durability.kind) {
         default:
-        case HMW_VOLATILE_DURABILITY_QOS: fqos->durability().kind = VOLATILE_DURABILITY_QOS; break;
+        case HMW_VOLATILE_DURABILITY_QOS:
+            fqos->durability().kind = VOLATILE_DURABILITY_QOS;
+            break;
         case HMW_TRANSIENT_LOCAL_DURABILITY_QOS:
             fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS;
             break;
@@ -443,8 +448,12 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToFastdds(hmw_topic_qos_t* hqos, T
 
     switch (hqos->history.kind) {
         default:
-        case HMW_KEEP_LAST_HISTORY_QOS: fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
-        case HMW_KEEP_ALL_HISTORY_QOS: fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+        case HMW_KEEP_LAST_HISTORY_QOS:
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
+        case HMW_KEEP_ALL_HISTORY_QOS:
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
     }
     fqos->history().depth = hqos->history.depth;
 
@@ -460,8 +469,12 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToFastdds(hmw_topic_qos_t* hqos, T
 
     switch (hqos->ownership.kind) {
         default:
-        case HMW_SHARED_OWNERSHIP_QOS: fqos->ownership().kind = SHARED_OWNERSHIP_QOS; break;
-        case HMW_EXCLUSIVE_OWNERSHIP_QOS: fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS; break;
+        case HMW_SHARED_OWNERSHIP_QOS:
+            fqos->ownership().kind = SHARED_OWNERSHIP_QOS;
+            break;
+        case HMW_EXCLUSIVE_OWNERSHIP_QOS:
+            fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS;
+            break;
     }
 
     return HMW_RETCODE_OK;
@@ -477,7 +490,9 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToFastdds(hmw_datawriter_qos_
 
     switch (hqos->durability.kind) {
         default:
-        case HMW_VOLATILE_DURABILITY_QOS: fqos->durability().kind = VOLATILE_DURABILITY_QOS; break;
+        case HMW_VOLATILE_DURABILITY_QOS:
+            fqos->durability().kind = VOLATILE_DURABILITY_QOS;
+            break;
         case HMW_TRANSIENT_LOCAL_DURABILITY_QOS:
             fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS;
             break;
@@ -553,8 +568,12 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToFastdds(hmw_datawriter_qos_
 
     switch (hqos->history.kind) {
         default:
-        case HMW_KEEP_LAST_HISTORY_QOS: fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
-        case HMW_KEEP_ALL_HISTORY_QOS: fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+        case HMW_KEEP_LAST_HISTORY_QOS:
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
+        case HMW_KEEP_ALL_HISTORY_QOS:
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
     }
     fqos->history().depth = hqos->history.depth;
 
@@ -581,15 +600,18 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToFastdds(hmw_datawriter_qos_
 
     switch (hqos->ownership.kind) {
         default:
-        case HMW_SHARED_OWNERSHIP_QOS: fqos->ownership().kind = SHARED_OWNERSHIP_QOS; break;
-        case HMW_EXCLUSIVE_OWNERSHIP_QOS: fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS; break;
+        case HMW_SHARED_OWNERSHIP_QOS:
+            fqos->ownership().kind = SHARED_OWNERSHIP_QOS;
+            break;
+        case HMW_EXCLUSIVE_OWNERSHIP_QOS:
+            fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS;
+            break;
     }
 
     fqos->ownership_strength().value = hqos->ownership_strength.value;
 
     fqos->writer_data_lifecycle().autodispose_unregistered_instances =
         hqos->writer_data_lifecycle.autodispose_unregistered_instances;
-
 
     // flow controller
     if (is_flow_controller_profiles_exist && !flow_controller_name.empty()) {
@@ -609,7 +631,9 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToFastdds(hmw_datareader_qos_
 
     switch (hqos->durability.kind) {
         default:
-        case HMW_VOLATILE_DURABILITY_QOS: fqos->durability().kind = VOLATILE_DURABILITY_QOS; break;
+        case HMW_VOLATILE_DURABILITY_QOS:
+            fqos->durability().kind = VOLATILE_DURABILITY_QOS;
+            break;
         case HMW_TRANSIENT_LOCAL_DURABILITY_QOS:
             fqos->durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS;
             break;
@@ -666,8 +690,12 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToFastdds(hmw_datareader_qos_
 
     switch (hqos->history.kind) {
         default:
-        case HMW_KEEP_LAST_HISTORY_QOS: fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
-        case HMW_KEEP_ALL_HISTORY_QOS: fqos->history().kind = KEEP_LAST_HISTORY_QOS; break;
+        case HMW_KEEP_LAST_HISTORY_QOS:
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
+        case HMW_KEEP_ALL_HISTORY_QOS:
+            fqos->history().kind = KEEP_LAST_HISTORY_QOS;
+            break;
     }
     fqos->history().depth = hqos->history.depth;
 
@@ -689,8 +717,12 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToFastdds(hmw_datareader_qos_
 
     switch (hqos->ownership.kind) {
         default:
-        case HMW_SHARED_OWNERSHIP_QOS: fqos->ownership().kind = SHARED_OWNERSHIP_QOS; break;
-        case HMW_EXCLUSIVE_OWNERSHIP_QOS: fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS; break;
+        case HMW_SHARED_OWNERSHIP_QOS:
+            fqos->ownership().kind = SHARED_OWNERSHIP_QOS;
+            break;
+        case HMW_EXCLUSIVE_OWNERSHIP_QOS:
+            fqos->ownership().kind = EXCLUSIVE_OWNERSHIP_QOS;
+            break;
     }
 
     fqos->time_based_filter().minimum_separation.seconds =

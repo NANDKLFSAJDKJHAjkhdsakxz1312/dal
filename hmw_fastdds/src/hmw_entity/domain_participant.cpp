@@ -72,9 +72,9 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     DomainParticipantQos f_qos;
     try {
         DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
-                "participant_profile",
-                f_qos);
-    } catch(...) {
+            "participant_profile", f_qos);
+    }
+    catch (...) {
         LOG_ERROR_WITH_LOCATION() << "load xml failed, participant qos in xml are not effective.";
     }
 

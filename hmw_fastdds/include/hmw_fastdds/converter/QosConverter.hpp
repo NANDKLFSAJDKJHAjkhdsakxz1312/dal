@@ -37,6 +37,7 @@ private:
     bool is_flow_controller_profiles_exist;
 
     std::string flow_controller_name;
+
 protected:
     QosConverter();
     static QosConverter* singleton_;

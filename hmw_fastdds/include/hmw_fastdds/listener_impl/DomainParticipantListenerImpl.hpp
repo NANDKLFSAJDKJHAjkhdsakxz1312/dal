@@ -29,7 +29,6 @@ class DomainParticipantListenerImpl : public DomainParticipantListener
 {
 public:
     explicit DomainParticipantListenerImpl(hmw_domain_participant_listener_callbacks_t callbacks);
-
     ~DomainParticipantListenerImpl() override;
 
     void on_inconsistent_topic(Topic* topic, InconsistentTopicStatus status) override;

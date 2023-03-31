@@ -24,7 +24,6 @@ class PublisherListenerImpl : public PublisherListener
 {
 public:
     explicit PublisherListenerImpl(hmw_publisher_listener_callbacks_t callbacks);
-
     ~PublisherListenerImpl() override;
 
     void on_offered_deadline_missed(DataWriter* writer,

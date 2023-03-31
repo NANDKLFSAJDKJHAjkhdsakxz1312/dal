@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include "hmw_greenstonedds/converter/SampleInfoConverter.hpp"
@@ -32,16 +31,14 @@ inline uint64_t fraction2nansec(int32_t fraction)
     return (uint64_t(fraction) * 1000000000L + 999999999) / (uint64_t(1L) << 32L);
 }
 
-hmw_ret_t
-SampleInfoConverter::ConvertSampleInfoFromGsddsToHmw(hmw_sample_info_t* dest,
-                                                     DDS::SSampleInfo* src)
+hmw_ret_t SampleInfoConverter::ConvertSampleInfoFromGsddsToHmw(hmw_sample_info_t* dest,
+                                                               DDS::SSampleInfo* src)
 {
     // sample_state
     switch (src->sample_state) {
         case DDS::READ_SAMPLE_STATE:
             dest->sample_state = HMW_READ_SAMPLE_STATE;
             break;
-
         case DDS::NOT_READ_SAMPLE_STATE:
             dest->sample_state = HMW_NOT_READ_SAMPLE_STATE;
             break;
@@ -52,7 +49,6 @@ SampleInfoConverter::ConvertSampleInfoFromGsddsToHmw(hmw_sample_info_t* dest,
         case DDS::NEW_VIEW_STATE:
             dest->view_state = HMW_NEW_VIEW_STATE;
             break;
-
         case DDS::NOT_NEW_VIEW_STATE:
             dest->view_state = HMW_NOT_NEW_VIEW_STATE;
             break;
@@ -63,11 +59,9 @@ SampleInfoConverter::ConvertSampleInfoFromGsddsToHmw(hmw_sample_info_t* dest,
         case DDS::ALIVE_INSTANCE_STATE:
             dest->instance_state = HMW_ALIVE_INSTANCE_STATE;
             break;
-
         case DDS::NOT_ALIVE_DISPOSED_INSTANCE_STATE:
             dest->instance_state = HMW_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
             break;
-
         case DDS::NOT_ALIVE_NO_WRITERS_INSTANCE_STATE:
             dest->instance_state = HMW_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
             break;

@@ -22,7 +22,6 @@ class HmwSubscriberImpl
 {
 public:
     explicit HmwSubscriberImpl(Subscriber* fastdds_sub, SubscriberListenerImpl* listener);
-
     ~HmwSubscriberImpl();
 
     Subscriber*& fastddsSubscriber();

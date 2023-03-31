@@ -29,14 +29,12 @@ using namespace dds::pub;
 using namespace dds::sub;
 using namespace dds::topic;
 
-static GsddsConfig gs_conf = {
-    .participant_qos_conf_name = "participant_pub_cfg",
-    .publisher_qos_conf_name = "publisher_cfg",
-    .subscriber_qos_conf_name = "subscriber_cfg",
-    .writer_qos_conf_name = "writer_cfg",
-    .reader_qos_conf_name = "reader_cfg",
-    .topic_qos_name = "topic_cfg"
-};
+static GsddsConfig gs_conf = {.participant_qos_conf_name = "participant_pub_cfg",
+                              .publisher_qos_conf_name = "publisher_cfg",
+                              .subscriber_qos_conf_name = "subscriber_cfg",
+                              .writer_qos_conf_name = "writer_cfg",
+                              .reader_qos_conf_name = "reader_cfg",
+                              .topic_qos_name = "topic_cfg"};
 
 TEST(config_loader_participant_qos_policy_check, test_config_loader)
 {
@@ -48,8 +46,12 @@ TEST(config_loader_participant_qos_policy_check, test_config_loader)
     EXPECT_NE(gs_conf.participant_qos, nullptr);
 
     Locator_t g_locator(LOCATOR_KIND_UDPv4, 0, (octet*)"192.168.125.118");
-    EXPECT_EQ(gs_conf.participant_qos->rtps_participant_attributes.spdpAttributes.metatrafficUnicastLocatorList.size(), 1);
-    EXPECT_EQ(gs_conf.participant_qos->rtps_participant_attributes.spdpAttributes.metatrafficUnicastLocatorList.front(), g_locator);
+    EXPECT_EQ(gs_conf.participant_qos->rtps_participant_attributes.spdpAttributes
+                  .metatrafficUnicastLocatorList.size(),
+              1);
+    EXPECT_EQ(gs_conf.participant_qos->rtps_participant_attributes.spdpAttributes
+                  .metatrafficUnicastLocatorList.front(),
+              g_locator);
     EXPECT_EQ(gs_conf.participant_qos->rtps_participant_attributes.spdpAttributes.domainId, 113);
     EXPECT_EQ(gs_conf.participant_qos->rtps_participant_attributes.participantID, 20);
     EXPECT_EQ(gs_conf.participant_qos->rtps_participant_attributes.heartbeatPeriod, 4);
@@ -70,14 +72,17 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
     std::string type_name = "HelloWorldTopicDataType";
     helloType->register_type(participant_, type_name);
     EXPECT_NE(gs_conf.topic_qos, nullptr);
-    Topic* topic_ = participant_->create_topic("HelloWorldTopic", "HelloWorldTopicDataType", *gs_conf.topic_qos);
+    Topic* topic_ = participant_->create_topic(
+        "HelloWorldTopic", "HelloWorldTopicDataType", *gs_conf.topic_qos);
     EXPECT_NE(topic_, nullptr);
 
     EXPECT_NE(gs_conf.participant_qos, nullptr);
-    Publisher* publisher_ = participant_->create_publisher(*(gs_conf.publisher_qos), nullptr, DDS::AllStatusMask);
+    Publisher* publisher_ =
+        participant_->create_publisher(*(gs_conf.publisher_qos), nullptr, DDS::AllStatusMask);
     EXPECT_NE(publisher_, nullptr);
     EXPECT_NE(gs_conf.subscriber_qos, nullptr);
-    Subscriber* subscriber_ = participant_->create_subscriber(*(gs_conf.subscriber_qos), nullptr, DDS::AllStatusMask);
+    Subscriber* subscriber_ =
+        participant_->create_subscriber(*(gs_conf.subscriber_qos), nullptr, DDS::AllStatusMask);
     EXPECT_NE(subscriber_, nullptr);
 
     EXPECT_NE(gs_conf.writer_qos, nullptr);
@@ -112,9 +117,12 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
     EXPECT_EQ(gs_conf.reader_qos->attributes.commKind, 1);
     EXPECT_EQ(gs_conf.reader_qos->attributes.isAutoOp, true);
     EXPECT_EQ(gs_conf.reader_qos->attributes.heartbeatResponseDelay.seconds, Duration_t(1).seconds);
-    EXPECT_EQ(gs_conf.reader_qos->attributes.heartbeatResponseDelay.fraction, Duration_t(1).fraction);
-    EXPECT_EQ(gs_conf.reader_qos->attributes.heartbeatSuppressionDuration.seconds, Duration_t(1).seconds);
-    EXPECT_EQ(gs_conf.reader_qos->attributes.heartbeatSuppressionDuration.fraction, Duration_t(1).fraction);
+    EXPECT_EQ(gs_conf.reader_qos->attributes.heartbeatResponseDelay.fraction,
+              Duration_t(1).fraction);
+    EXPECT_EQ(gs_conf.reader_qos->attributes.heartbeatSuppressionDuration.seconds,
+              Duration_t(1).seconds);
+    EXPECT_EQ(gs_conf.reader_qos->attributes.heartbeatSuppressionDuration.fraction,
+              Duration_t(1).fraction);
     EXPECT_EQ(gs_conf.reader_qos->attributes.ackWitchDataPerSeqNum, 10);
 
     participant_->delete_topic(topic_);

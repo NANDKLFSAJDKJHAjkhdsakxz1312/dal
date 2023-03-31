@@ -331,7 +331,8 @@ void DomainParticipantListenerImpl::on_participant_discovery(DomainParticipant* 
         case ParticipantDiscoveryInfo::DROPPED_PARTICIPANT:
             monitor_info.status = HMW_PARTICIPANT_OFFLINE_ABNORMALLY;
             break;
-        default: break;
+        default:
+            break;
     }
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToHmw(&(info.info.m_guid),
                                                               &(monitor_info.guid));

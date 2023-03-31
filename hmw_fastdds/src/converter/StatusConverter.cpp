@@ -61,7 +61,9 @@ StatusConverter::ConvertSampleRejectedStatusFromFastddsToHmw(const SampleRejecte
     hstatus->total_count_change = fstatus->total_count_change;
     switch (fstatus->last_reason) {
         default:
-        case NOT_REJECTED: hstatus->last_reason = HMW_NOT_REJECTED; break;
+        case NOT_REJECTED:
+            hstatus->last_reason = HMW_NOT_REJECTED;
+            break;
         case REJECTED_BY_INSTANCES_LIMIT:
             hstatus->last_reason =
                 static_cast<hmw_sample_rejected_status_kind_t>(HMW_REJECTED_BY_INSTANCES_LIMIT);

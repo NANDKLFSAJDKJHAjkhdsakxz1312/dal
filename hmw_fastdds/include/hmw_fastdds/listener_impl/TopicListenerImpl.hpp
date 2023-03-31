@@ -25,7 +25,6 @@ class TopicListenerImpl : public TopicListener
 {
 public:
     explicit TopicListenerImpl(hmw_topic_listener_callbacks_t callbacks);
-
     ~TopicListenerImpl() override;
 
     void on_inconsistent_topic(Topic* topic, InconsistentTopicStatus status) override;

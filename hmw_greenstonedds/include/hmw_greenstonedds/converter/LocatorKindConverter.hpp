@@ -9,8 +9,8 @@
  maximum extent possible under the law.
 */
 
-#ifndef _HMW_FASTDDS_DATA_CONVERTER_HPP_
-#define _HMW_FASTDDS_DATA_CONVERTER_HPP_
+#ifndef _HMW_GREENSTONEDDS_DATA_CONVERTER_HPP_
+#define _HMW_GREENSTONEDDS_DATA_CONVERTER_HPP_
 
 #include "hmw/locator.h"
 #include <greenstoneDDS/rtps/Locator.h>
@@ -29,4 +29,4 @@ public:
     int32_t ConvertLocatorkindFromHmwToFastdds(hmw_locator_kind_t h_kind);
 };
 
-#endif  // _HMW_FASTDDS_DATA_CONVERTER_HPP_
+#endif  // _HMW_GREENSTONEDDS_DATA_CONVERTER_HPP_

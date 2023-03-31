@@ -22,9 +22,11 @@ using namespace eprosima::fastrtps::rtps;
 
 TEST(test_convert_guid_from_fastdds_to_hmw, convert_write_params)
 {
+    // clang-format off
     uint8_t uchs[16] = {
         0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
         0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff};
+    // clang-format on
     GUID_t f_guid;
     memcpy(f_guid.guidPrefix.value, uchs, 12);
     memcpy(f_guid.entityId.value, uchs + 12, 4);
@@ -53,9 +55,11 @@ TEST(test_convert_guid_from_fastdds_to_hmw, convert_write_params)
 
 TEST(test_convert_guid_from_hmw_to_fastdds, convert_write_params)
 {
+    // clang-format off
     uint8_t uchs[16] = {
         0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
         0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff};
+    // clang-format on
     hmw_write_params_t h_params = {0};
     WriteParams f_params;
     memcpy(h_params.sample_identity.writer_guid.guidprefix.value, uchs, GUIDPREFIX_SIZE);

@@ -9,8 +9,8 @@
  maximum extent possible under the law.
 */
 
-#ifndef _HMW_FASTDDS_STRING_UTILS_HPP_
-#define _HMW_FASTDDS_STRING_UTILS_HPP_
+#ifndef _HMW_GREENSTONEDDS_STRING_UTILS_HPP_
+#define _HMW_GREENSTONEDDS_STRING_UTILS_HPP_
 
 #include <string>
 #include <vector>
@@ -20,4 +20,4 @@ uint32_t GetStringLengthInByteArray(octet* address);
 void trim(std::string& s);
 std::vector<std::string> Split(std::string s, const char ch);
 
-#endif  // _HMW_FASTDDS_STRING_UTILS_HPP_
+#endif  // _HMW_GREENSTONEDDS_STRING_UTILS_HPP_

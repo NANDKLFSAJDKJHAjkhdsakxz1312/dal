@@ -47,7 +47,7 @@ int string_seq_set(StringSeq_t* str_seq, hmw_string_t* str, int index);
 
 #define FOR_ALL_STRING(str_seq, str, operations)                                                   \
     for (uint64_t index = 0; index < (str_seq)->length; ++index) {                                 \
-        hmw_string_t str = (str_seq)->strs[index];                                                     \
+        hmw_string_t str = (str_seq)->strs[index];                                                 \
         operations;                                                                                \
     }
 

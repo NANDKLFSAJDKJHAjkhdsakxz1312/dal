@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include "hmw_greenstonedds/converter/StatusConverter.hpp"
@@ -63,21 +62,20 @@ hmw_ret_t StatusConverter::ConvertSampleRejectedStatusFromGsddsToHmw(
     hstatus->total_count_change = fstatus->total_count_change();
     switch (fstatus->last_reason()) {
         default:
-        case SampleRejectedStatusKind::NOT_REJECTED: hstatus->last_reason = HMW_NOT_REJECTED; break;
+        case SampleRejectedStatusKind::NOT_REJECTED:
+            hstatus->last_reason = HMW_NOT_REJECTED;
+            break;
         case SampleRejectedStatusKind::REJECTED_BY_INSTANCES_LIMIT:
             hstatus->last_reason =
-                static_cast<hmw_sample_rejected_status_kind_t>(
-                    HMW_REJECTED_BY_INSTANCES_LIMIT);
+                static_cast<hmw_sample_rejected_status_kind_t>(HMW_REJECTED_BY_INSTANCES_LIMIT);
             break;
         case SampleRejectedStatusKind::REJECTED_BY_SAMPLES_LIMIT:
             hstatus->last_reason =
-                static_cast<hmw_sample_rejected_status_kind_t>(
-                    HMW_REJECTED_BY_SAMPLES_LIMIT);
+                static_cast<hmw_sample_rejected_status_kind_t>(HMW_REJECTED_BY_SAMPLES_LIMIT);
             break;
         case SampleRejectedStatusKind::REJECTED_BY_SAMPLES_PRE_INSTANCE_LIMIT:
-            hstatus->last_reason =
-                static_cast<hmw_sample_rejected_status_kind_t>(
-                    HMW_REJECTED_BY_SAMPLES_PER_INSTANCE_LIMIT);
+            hstatus->last_reason = static_cast<hmw_sample_rejected_status_kind_t>(
+                HMW_REJECTED_BY_SAMPLES_PER_INSTANCE_LIMIT);
             break;
     }
     return HMW_RETCODE_OK;
@@ -152,14 +150,12 @@ hmw_ret_t StatusConverter::ConvertOfferedIncompatibleQosStatusFromGsddsToHmw(
 
     hstatus->total_count = fstatus->total_count();
     hstatus->total_count_change = fstatus->total_count_change();
-    hstatus->last_policy_id =
-        static_cast<hmw_qos_policy_e>(fstatus->last_policy_id());
+    hstatus->last_policy_id = static_cast<hmw_qos_policy_e>(fstatus->last_policy_id());
     // TODO: QosPolicyCountSeq
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t
-StatusConverter::ConvertRequestedIncompatibleQosStatusFromGsddsToHmw(
+hmw_ret_t StatusConverter::ConvertRequestedIncompatibleQosStatusFromGsddsToHmw(
     const dds::core::status::RequestedIncompatibleQosStatus* fstatus,
     hmw_requested_incompatible_qos_status_t* hstatus)
 {
@@ -169,8 +165,7 @@ StatusConverter::ConvertRequestedIncompatibleQosStatusFromGsddsToHmw(
 
     hstatus->total_count = fstatus->total_count();
     hstatus->total_count_change = fstatus->total_count_change();
-    hstatus->last_policy_id =
-        static_cast<hmw_qos_policy_e>(fstatus->last_policy_id());
+    hstatus->last_policy_id = static_cast<hmw_qos_policy_e>(fstatus->last_policy_id());
     // TODO: QosPolicyCountSeq
     return HMW_RETCODE_OK;
 }

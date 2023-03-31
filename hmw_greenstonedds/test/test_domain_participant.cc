@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include <thread>
@@ -23,20 +22,14 @@
 #include "../examples/HelloWorld.h"
 #include "../examples/HelloWorldWriter.h"
 
-
-#ifdef __cpluscplus
-extern "C" {
-#endif
-
 TEST(domain_participant_create_and_delete, test_domain_participant)
 {
     hmw_ret_t ret;
     hmw_domain_participant_listener_callbacks_t callbacks;
-    hmw_domain_participant_listener_t* listener =
-        hmw_create_domain_participant_listener(callbacks);
+    hmw_domain_participant_listener_t* listener = hmw_create_domain_participant_listener(callbacks);
 
-    hmw_domain_participant_t* participant = hmw_create_domain_participant(
-        20, HMW_PARTICIPANT_QOS_DEFAULT, listener, HMW_ANY_STATUS);
+    hmw_domain_participant_t* participant =
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, listener, HMW_ANY_STATUS);
     EXPECT_NE(participant->handle_, nullptr);
 
     ret = hmw_delete_domain_participant_listener(listener);
@@ -94,9 +87,8 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
 {
     (void*)data;
     int i;
-    std::string participant_name(monitor_info->participant_name.str,
-                                 0,
-                                 monitor_info->participant_name.length);
+    std::string participant_name(
+        monitor_info->participant_name.str, 0, monitor_info->participant_name.length);
 
     switch (monitor_info->status) {
         case HMW_PARTICIPANT_ONLINE:
@@ -108,7 +100,8 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
         case HMW_PARTICIPANT_OFFLINE_ABNORMALLY:
             std::cout << "[HMW_PARTICIPANT_OFFLINE_ABNORMALLY] guid: ";
             break;
-        default: break;
+        default:
+            break;
     }
     for (i = 0; i < GUIDPREFIX_SIZE; i++) {
         std::cout << std::setfill('0') << std::setw(2)
@@ -134,8 +127,8 @@ TEST(participant_monitor, test_domain_participant)
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
     participant_guid = hmw_domain_participant_get_guid(participant);
 
-    hmw_domain_participant_t* participant_2 = hmw_create_domain_participant(
-        20, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
+    hmw_domain_participant_t* participant_2 =
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
 
     participant_2_guid = hmw_domain_participant_get_guid(participant_2);
 
@@ -155,9 +148,4 @@ TEST(participant_monitor, test_domain_participant)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
     hmw_delete_domain_participant_listener(participant_listener);
-
 }
-
-#ifdef __cpluscplus
-}
-#endif

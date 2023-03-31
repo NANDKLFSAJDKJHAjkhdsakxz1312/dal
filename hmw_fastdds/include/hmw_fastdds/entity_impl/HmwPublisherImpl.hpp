@@ -22,7 +22,6 @@ class HmwPublisherImpl
 {
 public:
     explicit HmwPublisherImpl(Publisher* fastdds_pub, PublisherListenerImpl* listener);
-
     ~HmwPublisherImpl();
 
     Publisher*& fastddsPublisher();

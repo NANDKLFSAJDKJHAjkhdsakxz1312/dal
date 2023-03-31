@@ -30,33 +30,36 @@ TEST(config_loader_participant_qos_policy_check, test_config_loader)
 
     DomainParticipantQos participant_qos;
     DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
-        "participant_profile_01",
-        participant_qos);
+        "participant_profile_01", participant_qos);
 
     EXPECT_EQ(participant_qos.name(), "TestParticipant_01");
     EXPECT_EQ(participant_qos.transport().send_socket_buffer_size, 8192);
     EXPECT_EQ(participant_qos.transport().listen_socket_buffer_size, 1024);
     EXPECT_EQ(participant_qos.wire_protocol().builtin.discovery_config.discoveryProtocol,
-        eprosima::fastrtps::rtps::DiscoveryProtocol_t::SIMPLE);
-    EXPECT_EQ(
-        participant_qos.wire_protocol().builtin.discovery_config.use_SIMPLE_EndpointDiscoveryProtocol,
-        true);
-    EXPECT_EQ(
-        participant_qos.wire_protocol().builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter,
-        true);
-    EXPECT_EQ(
-        participant_qos.wire_protocol().builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter,
-        true);
+              eprosima::fastrtps::rtps::DiscoveryProtocol_t::SIMPLE);
+    EXPECT_EQ(participant_qos.wire_protocol()
+                  .builtin.discovery_config.use_SIMPLE_EndpointDiscoveryProtocol,
+              true);
+    EXPECT_EQ(participant_qos.wire_protocol()
+                  .builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter,
+              true);
+    EXPECT_EQ(participant_qos.wire_protocol()
+                  .builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter,
+              true);
     EXPECT_EQ(participant_qos.wire_protocol().builtin.discovery_config.leaseDuration.seconds, 12);
-    EXPECT_EQ(participant_qos.wire_protocol().builtin.discovery_config.leaseDuration_announcementperiod.seconds, 3);
+    EXPECT_EQ(participant_qos.wire_protocol()
+                  .builtin.discovery_config.leaseDuration_announcementperiod.seconds,
+              3);
     EXPECT_EQ(participant_qos.wire_protocol().port.domainIDGain, 100);
     EXPECT_EQ(participant_qos.wire_protocol().port.portBase, 20000);
 
     EXPECT_EQ(participant_qos.wire_protocol().default_unicast_locator_list.size(), 1);
     EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficMulticastLocatorList.size(), 2);
-    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficMulticastLocatorList.isValid(), true);
+    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficMulticastLocatorList.isValid(),
+              true);
     EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficUnicastLocatorList.size(), 2);
-    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficUnicastLocatorList.isValid(), true);
+    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficUnicastLocatorList.isValid(),
+              true);
 }
 
 TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
@@ -74,8 +77,7 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
     DomainParticipantQos f_qos;
-    participant_ =
-        DomainParticipantFactory::get_instance()->create_participant(0, f_qos);
+    participant_ = DomainParticipantFactory::get_instance()->create_participant(0, f_qos);
     EXPECT_NE(participant_, nullptr);
 
     type_->register_type(participant_);
@@ -98,7 +100,7 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
 
     EXPECT_EQ(writer_qos.publish_mode().kind, eprosima::fastrtps::ASYNCHRONOUS_PUBLISH_MODE);
     EXPECT_EQ(writer_qos.endpoint().history_memory_policy,
-        eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
+              eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
 
     EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.seconds, 1);
     EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.nanosec, 0);
@@ -107,7 +109,7 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
     EXPECT_EQ(reader_qos.history().depth, 2);
     EXPECT_EQ(reader_qos.resource_limits().max_samples, 10000);
     EXPECT_EQ(reader_qos.endpoint().history_memory_policy,
-        eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
+              eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
 
     participant_->delete_topic(topic_);
     participant_->delete_publisher(publisher_);
@@ -134,7 +136,7 @@ TEST(config_loader_flow_controller_check, test_config_loader)
     auto flow_controller = participantQos.flow_controllers()[0];
     EXPECT_STREQ(flow_controller->name, "my_flow_controller");
     EXPECT_EQ(flow_controller->scheduler,
-        eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY);
+              eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY);
     EXPECT_EQ(flow_controller->max_bytes_per_period, 117464);
     EXPECT_EQ(flow_controller->period_ms, 10);
 }

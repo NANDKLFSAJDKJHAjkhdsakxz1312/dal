@@ -22,7 +22,6 @@ class HmwDataReaderImpl
 {
 public:
     explicit HmwDataReaderImpl(DataReader* fastdds_datareader, DataReaderListenerImpl* listener);
-
     ~HmwDataReaderImpl();
 
     DataReader*& fastddsDataReader();

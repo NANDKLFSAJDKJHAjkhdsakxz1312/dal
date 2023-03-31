@@ -1,13 +1,12 @@
 /*
   © 2022 BLACK SESAME TECHNOLOGIES
  All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution
- Platform] This computer software is protected by copyright law and
- international treaties. Use, reproduction, or distribution of this software is
- subject to the license agreement between you and Black Sesame Technologies.
- Unauthorized reproduction or distribution of this program, or any portion of
- it, may result in severe civil and criminal penalties and will be prosecuted to
- the maximum extent possible under the law.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
 */
 
 #include "hmw_greenstonedds/converter/QosConverter.hpp"
@@ -17,49 +16,6 @@ using namespace dds::domain;
 using namespace dds::sub;
 using namespace dds::pub;
 using namespace dds::topic;
-
-// #ifdef __cplusplus
-// extern "C" {
-// #endif
-
-/*
-MockEntityQos* MockEntityQos::singleton_ = nullptr;
-
-MockEntityQos::MockEntityQos() {}
-
-MockEntityQos* MockEntityQos::GetInstance()
-{
-    if (singleton_ == nullptr) {
-        singleton_ = new MockEntityQos();
-    }
-    return singleton_;
-}
-
-DDS::ReturnCode_t MockEntityQos::get_default_publisher_qos(dds::pub::PublisherQos* qosPolicy)
-{
-    return DDS::RETCODE_OK;
-}
-
-DDS::ReturnCode_t MockEntityQos::get_default_subscriber_qos(dds::sub::SubscriberQos* qosPolicy)
-{
-    return DDS::RETCODE_OK;
-}
-
-DDS::ReturnCode_t MockEntityQos::get_default_datawriter_qos(dds::pub::DataWriterQos* qosPolicy)
-{
-    return DDS::RETCODE_OK;
-}
-
-DDS::ReturnCode_t MockEntityQos::get_default_datareader_qos(dds::sub::DataReaderQos* qosPolicy)
-{
-    return DDS::RETCODE_OK;
-}
-
-DDS::ReturnCode_t MockEntityQos::get_default_tpoic_qos(dds::topic::TopicQos* qosPolicy)
-{
-    return DDS::RETCODE_OK;
-}
-*/
 
 QosConverter* QosConverter::singleton_ = nullptr;
 
@@ -74,7 +30,7 @@ QosConverter* QosConverter::GetInstance()
 }
 
 hmw_ret_t QosConverter::SetMulticastLocatorsToGsddsParticipantQos(SEQUENCE_BASE* seq,
-                                                                  GsParticipantQosPtr &g_qos)
+                                                                  GsParticipantQosPtr& g_qos)
 {
     if (seq == nullptr || g_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
@@ -86,7 +42,8 @@ hmw_ret_t QosConverter::SetMulticastLocatorsToGsddsParticipantQos(SEQUENCE_BASE*
     if (multicast_locator_num == 0) {
         std::string ipStr = "233.233.3.0";
         gLocator.setAddress((octet*)ipStr.c_str());
-        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList.push_back(gLocator);
+        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList.push_back(
+            gLocator);
         return HMW_RETCODE_OK;
     }
 
@@ -102,14 +59,16 @@ hmw_ret_t QosConverter::SetMulticastLocatorsToGsddsParticipantQos(SEQUENCE_BASE*
             (*h_locator).kind);
 
         std::string ip_str = std::string((const char*)(h_locator->address),
-                                  GetStringLengthInByteArray(h_locator->address));
+                                         GetStringLengthInByteArray(h_locator->address));
         auto ips = Split(ip_str, '.');
         if (ips.size() != 4) {
-            LOG_ERROR_WITH_LOCATION() << "multicast_locator invalid address: " << ip_str << LOG_ENDL;
+            LOG_ERROR_WITH_LOCATION()
+                << "multicast_locator invalid address: " << ip_str << LOG_ENDL;
             return HMW_RETCODE_BAD_PARAMETER;
         }
         gLocator.setAddress((octet*)ip_str.c_str());
-        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList.push_back(gLocator);
+        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList.push_back(
+            gLocator);
     }
     free(h_locator);
 
@@ -117,7 +76,7 @@ hmw_ret_t QosConverter::SetMulticastLocatorsToGsddsParticipantQos(SEQUENCE_BASE*
 }
 
 hmw_ret_t QosConverter::SetUnicastLocatorsToGsddsParticipantQos(SEQUENCE_BASE* seq,
-                                                                GsParticipantQosPtr &g_qos)
+                                                                GsParticipantQosPtr& g_qos)
 {
     if (seq == nullptr || g_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
@@ -133,7 +92,8 @@ hmw_ret_t QosConverter::SetUnicastLocatorsToGsddsParticipantQos(SEQUENCE_BASE* s
     for (int i = 0; i < unicast_locator_num; i++) {
         memset(h_locator, 0, sizeof(hmw_locator_t));
         GET_ELEMENT_SEQUENCE(hmw_locator_t, seq, i, h_locator);
-        gLocator.kind = LocatorKindConverter::GetInstance()->ConvertLocatorkindFromHmwToFastdds(h_locator->kind);
+        gLocator.kind = LocatorKindConverter::GetInstance()->ConvertLocatorkindFromHmwToFastdds(
+            h_locator->kind);
 
         auto ip_str = std::string((const char*)(h_locator->address),
                                   GetStringLengthInByteArray(h_locator->address));
@@ -143,22 +103,21 @@ hmw_ret_t QosConverter::SetUnicastLocatorsToGsddsParticipantQos(SEQUENCE_BASE* s
             return HMW_RETCODE_BAD_PARAMETER;
         }
         gLocator.setAddress((octet*)ip_str.c_str());
-        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficUnicastLocatorList.push_back(gLocator);
+        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficUnicastLocatorList.push_back(
+            gLocator);
     }
     free(h_locator);
 
     return HMW_RETCODE_OK;
 }
 
-
-hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToGsdds(
-    hmw_domain_participant_qos_t* hqos, GsParticipantQosPtr &g_qos)
+hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToGsdds(hmw_domain_participant_qos_t* hqos,
+                                                            GsParticipantQosPtr& g_qos)
 {
     if (g_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-
 
     if (hqos == HMW_PARTICIPANT_QOS_DEFAULT) {
         ParticipantAttributes participant_arrt;
@@ -169,11 +128,13 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToGsdds(
         Locator_t gLocator;
         std::string def_multicast_locator = "233.233.3.0";
         gLocator.setAddress((octet*)def_multicast_locator.c_str());
-        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList.push_back(gLocator);
+        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList.push_back(
+            gLocator);
 
         std::string def_unicast_locator = "127.0.0.1";
         gLocator.setAddress((octet*)def_unicast_locator.c_str());
-        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficUnicastLocatorList.push_back(gLocator);
+        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficUnicastLocatorList.push_back(
+            gLocator);
 
         return HMW_RETCODE_OK;
     }
@@ -188,7 +149,8 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToGsdds(
             g_qos->user_data.value.push_back(val);
         }
     }
-    g_qos->entity_factory.autoenable_created_entities = hqos->entity_factory.autoenable_created_entities;
+    g_qos->entity_factory.autoenable_created_entities =
+        hqos->entity_factory.autoenable_created_entities;
     g_qos->rtps_participant_attributes.spdpAttributes.domainId = 10;
     g_qos->rtps_participant_attributes.participantID = 10;
     SetMulticastLocatorsToGsddsParticipantQos(&hqos->multicast_locator_seq, g_qos);
@@ -196,9 +158,8 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToGsdds(
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t
-QosConverter::ConvertPublisherQosFromHmwToGsdds(hmw_publisher_qos_t* hqos,
-                                                GsPublisherQosPtr &g_qos)
+hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToGsdds(hmw_publisher_qos_t* hqos,
+                                                          GsPublisherQosPtr& g_qos)
 {
     if (g_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
@@ -231,7 +192,7 @@ QosConverter::ConvertPublisherQosFromHmwToGsdds(hmw_publisher_qos_t* hqos,
         for (int i = 0; i < seq_size; i++) {
             octet val = 0;
             GET_ELEMENT_SEQUENCE(octet, &hqos->group_data.value, i, &val);
-             g_qos->group_data.value.push_back(val);
+            g_qos->group_data.value.push_back(val);
         }
     }
 
@@ -241,9 +202,8 @@ QosConverter::ConvertPublisherQosFromHmwToGsdds(hmw_publisher_qos_t* hqos,
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t
-QosConverter::ConvertSubscriberQosFromHmwToGsdds(hmw_subscriber_qos_t* hqos,
-                                                 GsSubscriberQosPtr &g_qos)
+hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToGsdds(hmw_subscriber_qos_t* hqos,
+                                                           GsSubscriberQosPtr& g_qos)
 {
     if (g_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
@@ -291,8 +251,7 @@ inline uint32_t nansec2fraction(uint64_t nansec)
     return nansec * (1L << 32L) / 1000000000L;
 }
 
-hmw_ret_t QosConverter::ConvertTopicQosFromHmwToGsdds(hmw_topic_qos_t* hqos,
-                                                      GsTopicQosPtr &g_qos)
+hmw_ret_t QosConverter::ConvertTopicQosFromHmwToGsdds(hmw_topic_qos_t* hqos, GsTopicQosPtr& g_qos)
 {
     if (g_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
@@ -344,12 +303,9 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToGsdds(hmw_topic_qos_t* hqos,
             g_qos->durability_service.history_kind = KEEP_ALL_HISTORY_QOS;
             break;
     }
-    g_qos->durability_service.history_depth =
-        hqos->durability_service.history_depth;
-    g_qos->durability_service.max_samples =
-        hqos->durability_service.max_samples;
-    g_qos->durability_service.max_instances =
-        hqos->durability_service.max_instances;
+    g_qos->durability_service.history_depth = hqos->durability_service.history_depth;
+    g_qos->durability_service.max_samples = hqos->durability_service.max_samples;
+    g_qos->durability_service.max_instances = hqos->durability_service.max_instances;
     g_qos->durability_service.max_samples_per_instance =
         hqos->durability_service.max_samples_per_instance;
 
@@ -372,8 +328,7 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToGsdds(hmw_topic_qos_t* hqos,
             g_qos->liveliness.kind = MANUAL_BY_TOPIC_LIVELINESS_QOS;
             break;
     }
-    g_qos->liveliness.lease_duration.seconds =
-        hqos->liveliness.lease_duration.sec;
+    g_qos->liveliness.lease_duration.seconds = hqos->liveliness.lease_duration.sec;
     g_qos->liveliness.lease_duration.fraction =
         nansec2fraction(hqos->liveliness.lease_duration.nanosec);
 
@@ -386,20 +341,17 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToGsdds(hmw_topic_qos_t* hqos,
             g_qos->reliability.kind = RELIABLE_RELIABILITY_QOS;
             break;
     }
-    g_qos->reliability.max_blocking_time.seconds =
-        hqos->reliability.max_blocking_time.sec;
+    g_qos->reliability.max_blocking_time.seconds = hqos->reliability.max_blocking_time.sec;
     g_qos->reliability.max_blocking_time.fraction =
         nansec2fraction(hqos->reliability.max_blocking_time.nanosec);
 
     switch (hqos->destination_order.kind) {
         default:
         case HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
-            g_qos->destination_order.kind =
-                BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
+            g_qos->destination_order.kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
             break;
         case HMW_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS:
-            g_qos->destination_order.kind =
-                BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
+            g_qos->destination_order.kind = BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
             break;
     }
 
@@ -437,9 +389,8 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToGsdds(hmw_topic_qos_t* hqos,
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t
-QosConverter::ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t* hqos,
-                                                 GsWriterQosPtr &g_qos)
+hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t* hqos,
+                                                           GsWriterQosPtr& g_qos)
 {
     if (g_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
@@ -506,12 +457,9 @@ QosConverter::ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t* hqos,
             g_qos->durability_service.history_kind = KEEP_ALL_HISTORY_QOS;
             break;
     }
-    g_qos->durability_service.history_depth =
-        hqos->durability_service.history_depth;
-    g_qos->durability_service.max_samples =
-        hqos->durability_service.max_samples;
-    g_qos->durability_service.max_instances =
-        hqos->durability_service.max_instances;
+    g_qos->durability_service.history_depth = hqos->durability_service.history_depth;
+    g_qos->durability_service.max_samples = hqos->durability_service.max_samples;
+    g_qos->durability_service.max_instances = hqos->durability_service.max_instances;
     g_qos->durability_service.max_samples_per_instance =
         hqos->durability_service.max_samples_per_instance;
 
@@ -519,7 +467,8 @@ QosConverter::ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t* hqos,
     g_qos->deadline.period.fraction = nansec2fraction(hqos->deadline.period.nanosec);
 
     g_qos->latency_budget.duration.seconds = hqos->latency_budget.duration.sec;
-    g_qos->latency_budget.duration.fraction = nansec2fraction(hqos->latency_budget.duration.nanosec);
+    g_qos->latency_budget.duration.fraction =
+        nansec2fraction(hqos->latency_budget.duration.nanosec);
 
     switch (hqos->liveliness.kind) {
         default:
@@ -534,7 +483,8 @@ QosConverter::ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t* hqos,
             break;
     }
     g_qos->liveliness.lease_duration.seconds = hqos->liveliness.lease_duration.sec;
-    g_qos->liveliness.lease_duration.fraction = nansec2fraction(hqos->liveliness.lease_duration.nanosec);
+    g_qos->liveliness.lease_duration.fraction =
+        nansec2fraction(hqos->liveliness.lease_duration.nanosec);
 
     switch (hqos->reliability.kind) {
         default:
@@ -546,17 +496,16 @@ QosConverter::ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t* hqos,
             break;
     }
     g_qos->reliability.max_blocking_time.seconds = hqos->reliability.max_blocking_time.sec;
-    g_qos->reliability.max_blocking_time.fraction = nansec2fraction(hqos->reliability.max_blocking_time.nanosec);
+    g_qos->reliability.max_blocking_time.fraction =
+        nansec2fraction(hqos->reliability.max_blocking_time.nanosec);
 
     switch (hqos->destination_order.kind) {
         default:
         case HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
-            g_qos->destination_order.kind =
-                BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
+            g_qos->destination_order.kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
             break;
         case HMW_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS:
-            g_qos->destination_order.kind =
-                BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
+            g_qos->destination_order.kind = BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
             break;
     }
 
@@ -610,9 +559,8 @@ QosConverter::ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t* hqos,
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t
-QosConverter::ConvertDataReaderQosFromHmwToGsdds(hmw_datareader_qos_t* hqos,
-                                                 GsReaderQosPtr &g_qos)
+hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToGsdds(hmw_datareader_qos_t* hqos,
+                                                           GsReaderQosPtr& g_qos)
 {
     if (g_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
@@ -658,7 +606,8 @@ QosConverter::ConvertDataReaderQosFromHmwToGsdds(hmw_datareader_qos_t* hqos,
     g_qos->deadline.period.fraction = nansec2fraction(hqos->deadline.period.nanosec);
 
     g_qos->latency_budget.duration.seconds = hqos->latency_budget.duration.sec;
-    g_qos->latency_budget.duration.fraction = nansec2fraction(hqos->latency_budget.duration.nanosec);
+    g_qos->latency_budget.duration.fraction =
+        nansec2fraction(hqos->latency_budget.duration.nanosec);
 
     switch (hqos->liveliness.kind) {
         default:
@@ -673,7 +622,8 @@ QosConverter::ConvertDataReaderQosFromHmwToGsdds(hmw_datareader_qos_t* hqos,
             break;
     }
     g_qos->liveliness.lease_duration.seconds = hqos->liveliness.lease_duration.sec;
-    g_qos->liveliness.lease_duration.fraction = nansec2fraction(hqos->liveliness.lease_duration.nanosec);
+    g_qos->liveliness.lease_duration.fraction =
+        nansec2fraction(hqos->liveliness.lease_duration.nanosec);
 
     switch (hqos->reliability.kind) {
         default:
@@ -685,17 +635,16 @@ QosConverter::ConvertDataReaderQosFromHmwToGsdds(hmw_datareader_qos_t* hqos,
             break;
     }
     g_qos->reliability.max_blocking_time.seconds = hqos->reliability.max_blocking_time.sec;
-    g_qos->reliability.max_blocking_time.fraction = nansec2fraction(hqos->reliability.max_blocking_time.nanosec);
+    g_qos->reliability.max_blocking_time.fraction =
+        nansec2fraction(hqos->reliability.max_blocking_time.nanosec);
 
     switch (hqos->destination_order.kind) {
         default:
         case HMW_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
-            g_qos->destination_order.kind =
-                BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
+            g_qos->destination_order.kind = BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
             break;
         case HMW_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS:
-            g_qos->destination_order.kind =
-                BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
+            g_qos->destination_order.kind = BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
             break;
     }
 
@@ -753,7 +702,3 @@ QosConverter::ConvertDataReaderQosFromHmwToGsdds(hmw_datareader_qos_t* hqos,
 
     return HMW_RETCODE_OK;
 }
-
-// #ifdef __cplusplus
-// }
-// #endif
