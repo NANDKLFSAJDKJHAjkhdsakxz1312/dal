@@ -10,12 +10,11 @@
 */
 
 #include <gtest/gtest.h>
-
 #include "hmw/domain_participant.h"
 #include "hmw/publisher.h"
 #include "hmw/topic.h"
 #include "hmw_greenstonedds/converter/QosConverter.hpp"
-#include "../examples/HelloWorldTopicDataType.h"
+#include "data_type/HelloWorldTopicDataType.h"
 
 TEST(pub_create_and_delete, test_publisher)
 {

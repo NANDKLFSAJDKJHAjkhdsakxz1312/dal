@@ -9,8 +9,6 @@ include_directories(
 	$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/greenstoneDDS/rtps
 )
 
-message(warning "$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/greenstoneDDS")
-
 add_library(hmw_greenstonedds SHARED
     src/hmw_entity/domain_participant.cpp
     src/hmw_entity/topic.cpp
