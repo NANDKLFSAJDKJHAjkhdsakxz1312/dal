@@ -74,9 +74,8 @@ public:
     void on_subscription_matched(DataReader_out reader,
                                  dds::core::status::SubscriptionMatchedStatus& status) override;
 
-    // SWIFT doesn't have "ParticipantDiscoveryInfo"
-    // void on_participant_discovery(dds::domain::DomainParticipant* participant,
-    //                               ParticipantDiscoveryInfo&& info) ;
+    void on_participant_matched(dds::domain::DomainParticipant_ptr participant,
+                                dds::domain::RemoteParticipantInfo& remoteInfo) override;
 
     void set_participant_monitor_callback(hmw_participant_monitor_callback callback);
 

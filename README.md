@@ -8,7 +8,6 @@ hmw
 ├── hmw_fastdds              # 抽象层fastdds实现。编译生成libhmw_fastdds.so
 |—— hmw_greenstonedds        # 抽象层greenstonedds实现。编译生成libhmw_greenstonedds.so
 ├── hmw_cyclonedds           # 抽象层cyclonedds实现。编译生成libhmw_cyclonedds.so
-├── TestCases                # 测试用例
 └── CMakeLists.txt
 ```
 

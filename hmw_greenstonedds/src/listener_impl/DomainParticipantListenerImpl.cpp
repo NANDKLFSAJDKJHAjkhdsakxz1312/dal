@@ -304,8 +304,37 @@ void DomainParticipantListenerImpl::on_subscription_matched(
     delete reader_impl;
 }
 
-void DomainParticipantListenerImpl::set_participant_monitor_callback(
-    hmw_participant_monitor_callback callback)
+void DomainParticipantListenerImpl::on_participant_matched(
+    dds::domain::DomainParticipant_ptr participant, dds::domain::RemoteParticipantInfo& remoteInfo)
+{
+    if (!participant_monitor_callback_)
+        return;
+
+    hmw_participant_monitor_info_t monitor_info;
+    memset(&monitor_info, 0, sizeof(hmw_participant_monitor_info_t));
+
+    auto status = remoteInfo.mStatus;
+    switch (status) {
+        case dds::domain::RemoteParticipantStatus::ONLINE:
+            monitor_info.status = HMW_PARTICIPANT_ONLINE;
+            break;
+        case dds::domain::RemoteParticipantStatus::OFFLINE:
+            monitor_info.status = HMW_PARTICIPANT_OFFLINE_ABNORMALLY;
+            break;
+        default:
+            break;
+    }
+
+    auto g_guid = GuidConverter::GetInstance()->FetchGuidFromInstanceHandle(
+        participant->get_instance_handle());
+    monitor_info.guid = GuidConverter::GetInstance()->ConvertGuidFromGsddsToHmw(g_guid);
+
+    monitor_info.participant_name = DEFAULT_STRING;
+    participant_monitor_callback_(&monitor_info, participant_monitor_callback_data_);
+}
+
+    void DomainParticipantListenerImpl::set_participant_monitor_callback(
+        hmw_participant_monitor_callback callback)
 {
     participant_monitor_callback_ = callback;
 }
