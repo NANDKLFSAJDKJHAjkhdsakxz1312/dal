@@ -9,15 +9,14 @@
  maximum extent possible under the law.
 */
 
-#ifndef _HMW_GET_CONFIG_FROMJSON_HPP_
-#define _HMW_GET_CONFIG_FROMJSON_HPP_
+#ifndef _HMW_VALUE_FROM_JSON_CONFIG_HPP_
+#define _HMW_VALUE_FROM_JSON_CONFIG_HPP_
 
 #include <string>
 #include <memory>
 #include "dcps/dds.h"
-#include "hmw_greenstonedds/utils/ConfigParse.h"
+#include "hmw_greenstonedds/hmw/ValueFromJsonConfig.hpp"
 #include "hmw/ret_type.h"
-#include "hmw/config_loader.h"
 
 struct GsddsConfig {
     const char*  participant_qos_conf_name;
@@ -34,4 +33,4 @@ struct GsddsConfig {
     TopicQosPtr topic_qos = nullptr;
 };
 
-#endif // _HMW_GET_CONFIG_FROMJSON_HPP_
+#endif // _HMW_VALUE_FROM_JSON_CONFIG_HPP_

@@ -9,7 +9,8 @@
  maximum extent possible under the law.
 */
 
-#include "hmw_greenstonedds/utils/GetConfigFromJson.hpp"
+#include "hmw_greenstonedds/utils/ReferenceCount.hpp"
+#include "hmw/config_loader.h"
 
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
 {
