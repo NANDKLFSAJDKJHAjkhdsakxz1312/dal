@@ -21,10 +21,13 @@
 #include "hmw_greenstonedds/listener_impl/DomainParticipantListenerImpl.hpp"
 #include "hmw_greenstonedds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_greenstonedds/utils/log.hpp"
+#include "hmw_greenstonedds/hmw/GsddsConfigLoaderInfo.hpp"
 
 using namespace DDS;
 using namespace dds::core;
 using namespace dds::domain;
+
+extern GsddsConfigLoaderInfo gs_conf;
 
 // PARTICIPANT
 hmw_domain_participant_listener_t*
@@ -76,6 +79,10 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     hmw_ret_t h_ret = HMW_RETCODE_OK;
 
     GsParticipantQosPtr g_qos = std::make_shared<DomainParticipantQos>();
+    if (gs_conf.participant_qos) {
+        g_qos = gs_conf.participant_qos;
+    }
+
     h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToGsdds(qos, g_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;

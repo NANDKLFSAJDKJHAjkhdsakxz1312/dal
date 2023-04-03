@@ -25,12 +25,15 @@
 #include "hmw_greenstonedds/listener_impl/PublisherListenerImpl.hpp"
 #include "hmw_greenstonedds/listener_impl/DataWriterListenerImpl.hpp"
 #include "hmw_greenstonedds/utils/log.hpp"
+#include "hmw_greenstonedds/hmw/GsddsConfigLoaderInfo.hpp"
 
 using namespace dds::domain;
 using namespace dds::pub;
 using namespace DDS;
 
 const hmw_instance_handle_t HMW_HANDLE_NIL = {0, 0, 0, 0};
+
+extern GsddsConfigLoaderInfo gs_conf;
 
 // PUBLISHER
 hmw_publisher_listener_t*
@@ -74,6 +77,10 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
     }
 
     GsPublisherQosPtr g_qos = std::make_shared<PublisherQos>();
+    if (gs_conf.publisher_qos) {
+        g_qos = gs_conf.publisher_qos;
+    }
+
     h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToGsdds(qos, g_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
@@ -167,6 +174,10 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
     }
 
     GsWriterQosPtr g_qos = std::make_shared<DataWriterQos>();
+    if (gs_conf.writer_qos) {
+        g_qos = gs_conf.writer_qos;
+    }
+
     h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToGsdds(qos, g_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;

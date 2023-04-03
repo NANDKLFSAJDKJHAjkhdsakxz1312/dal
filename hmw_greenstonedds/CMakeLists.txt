@@ -10,6 +10,8 @@ include_directories(
 )
 
 add_library(hmw_greenstonedds SHARED
+    src/hmw/identifier.cpp
+    src/hmw/config_loader.cpp
     src/hmw_entity/domain_participant.cpp
     src/hmw_entity/topic.cpp
     src/hmw_entity/publisher.cpp

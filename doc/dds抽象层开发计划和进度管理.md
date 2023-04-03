@@ -549,3 +549,20 @@ TODO
       3. 如上图，cyber/tools中可以查询到host-name，但其他dds没有participant name，**需注意**（TODO）
 
 9. cyber只依赖hmw，hmw动态加载hmw_fastdds（done）
+
+
+
+### 2023/4/3~2023/4/7
+
+计划
+
+1. cyberRT对接雨燕dds
+
+
+
+问题：
+
+1. 雨燕dds试用版不支持participant获取guid
+2. 雨燕dds试用版不支持participant上下线监测功能（on_participant_matched）
+3. 当前hmw版本在获取dds配置文件时，仅支持一种entity一份配置，暂不支持同一种entity通过config_name解析多份Qos配置
+   1. fastdds/gsdds中，均将解析到的profile固定写死

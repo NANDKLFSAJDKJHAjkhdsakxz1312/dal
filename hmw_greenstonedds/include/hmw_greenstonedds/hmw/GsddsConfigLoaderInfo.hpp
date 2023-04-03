@@ -9,22 +9,30 @@
  maximum extent possible under the law.
 */
 
-#ifndef _HMW_VALUE_FROM_JSON_CONFIG_HPP_
-#define _HMW_VALUE_FROM_JSON_CONFIG_HPP_
+#ifndef _HMW_GREENSTONEDDS_VALUE_FROM_JSON_CONFIG_HPP_
+#define _HMW_GREENSTONEDDS_VALUE_FROM_JSON_CONFIG_HPP_
 
-#include <string>
-#include <memory>
 #include "dcps/dds.h"
-#include "hmw_greenstonedds/hmw/ValueFromJsonConfig.hpp"
-#include "hmw/ret_type.h"
+#include "hmw_greenstonedds/utils/ConfigParse.h"
 
-struct GsddsConfig {
-    const char*  participant_qos_conf_name;
-    const char*  publisher_qos_conf_name;
-    const char*  subscriber_qos_conf_name;
-    const char*  writer_qos_conf_name;
-    const char*  reader_qos_conf_name;
-    const char* topic_qos_name;
+/* This struct is used to get qos configuration of specific entity
+from GreenstoneDDS Json file.
+
+Usage:
+  hmw_ret_t hmw_load_config_from_path(path, [config])
+
+In this struct, user can specify entity's config name in Json,
+and call hmw_load_config_from_path, then you will get specific
+qos struct. */
+
+struct GsddsConfigLoaderInfo
+{
+    const char* participant_qos_conf_name;
+    const char* publisher_qos_conf_name;
+    const char* subscriber_qos_conf_name;
+    const char* writer_qos_conf_name;
+    const char* reader_qos_conf_name;
+    const char* topic_qos_conf_name;
     ParticipantQosPtr participant_qos = nullptr;
     PublisherQosPtr publisher_qos = nullptr;
     SubscriberQosPtr subscriber_qos = nullptr;
@@ -33,4 +41,4 @@ struct GsddsConfig {
     TopicQosPtr topic_qos = nullptr;
 };
 
-#endif // _HMW_VALUE_FROM_JSON_CONFIG_HPP_
+#endif  // _HMW_GREENSTONEDDS_VALUE_FROM_JSON_CONFIG_HPP_

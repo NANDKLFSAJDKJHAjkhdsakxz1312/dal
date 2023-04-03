@@ -13,7 +13,7 @@
 #include <rtps/TopicDataType.h>
 #include "hmw/allocator.h"
 #include "hmw/topic.h"
-#include "hmw_greenstonedds//utils/ReferenceCount.hpp"
+#include "hmw_greenstonedds/utils/ReferenceCount.hpp"
 #include "hmw_greenstonedds/converter/StatusConverter.hpp"
 #include "hmw_greenstonedds/converter/StatusMaskConverter.hpp"
 #include "hmw_greenstonedds/converter/QosConverter.hpp"
@@ -22,12 +22,15 @@
 #include "hmw_greenstonedds/entity_impl/HmwTopicImpl.hpp"
 #include "hmw_greenstonedds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_greenstonedds/utils/log.hpp"
+#include "hmw_greenstonedds/hmw/GsddsConfigLoaderInfo.hpp"
 
 using namespace DDS;
 using namespace dds::core;
 using namespace dds::domain;
 using namespace dds::topic;
 using namespace dds::core::status;
+
+extern GsddsConfigLoaderInfo gs_conf;
 
 // TOPIC
 hmw_type_support_t* hmw_create_type_support(void* type)
@@ -124,8 +127,12 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         return nullptr;
     }
 
-    GsTopicQosPtr gqos = std::make_shared<TopicQos>();
-    ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToGsdds(qos, gqos);
+    GsTopicQosPtr g_qos = std::make_shared<TopicQos>();
+    if (gs_conf.topic_qos) {
+        g_qos = gs_conf.topic_qos;
+    }
+
+    ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToGsdds(qos, g_qos);
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
         return nullptr;
@@ -145,7 +152,7 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
                              ->GsddsDomainParticipant();
 
     auto g_topic = g_participant->create_topic(
-        std::string(topic_name), std::string(type_name), *gqos, nullptr, AllStatusMask);
+        std::string(topic_name), std::string(type_name), *g_qos, nullptr, AllStatusMask);
     if (!g_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         hmw_topic_free(h_topic);

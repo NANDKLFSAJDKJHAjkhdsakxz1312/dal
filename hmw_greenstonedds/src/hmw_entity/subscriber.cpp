@@ -26,10 +26,13 @@
 #include "hmw_greenstonedds/listener_impl/SubscriberListenerImpl.hpp"
 #include "hmw_greenstonedds/listener_impl/DataReaderListenerImpl.hpp"
 #include "hmw_greenstonedds/utils/log.hpp"
+#include "hmw_greenstonedds/hmw/GsddsConfigLoaderInfo.hpp"
 
 using namespace dds::domain;
 using namespace dds::sub;
 using namespace DDS;
+
+extern GsddsConfigLoaderInfo gs_conf;
 
 // SUBSCRIBER
 hmw_subscriber_listener_t*
@@ -73,6 +76,10 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
     }
 
     GsSubscriberQosPtr g_qos = std::make_shared<SubscriberQos>();
+    if (gs_conf.subscriber_qos) {
+        g_qos = gs_conf.subscriber_qos;
+    }
+
     h_ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToGsdds(qos, g_qos);
     if (HMW_RETCODE_OK != h_ret) {
         return nullptr;
@@ -161,6 +168,10 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     }
 
     GsReaderQosPtr g_qos = std::make_shared<DataReaderQos>();
+    if (gs_conf.reader_qos) {
+        g_qos = gs_conf.reader_qos;
+    }
+
     h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToGsdds(qos, g_qos);
     if (HMW_RETCODE_OK != h_ret) {
         return nullptr;

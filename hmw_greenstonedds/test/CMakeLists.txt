@@ -48,6 +48,7 @@ add_executable(hmw_greenstonedds_test_convert_guid
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     test_convert_guid.cc)
 
 AUX_SOURCE_DIRECTORY(${PROJECT_SOURCE_DIR}/../utils UTILS_SRCS)
@@ -74,6 +75,7 @@ add_executable(hmw_greenstonedds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
     ${PROJECT_SOURCE_DIR}/data_type/HelloWorldTopicDataType.cpp
     ${PROJECT_SOURCE_DIR}/data_type/HelloWorld.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     ${UTILS_SRCS}
     test_domain_participant.cc)
 
@@ -103,6 +105,7 @@ add_executable(hmw_greenstonedds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
     ${PROJECT_SOURCE_DIR}/data_type/HelloWorldTopicDataType.cpp
     ${PROJECT_SOURCE_DIR}/data_type/HelloWorld.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     test_publisher.cc)
 
 add_executable(hmw_greenstonedds_test_subscriber
@@ -130,10 +133,11 @@ add_executable(hmw_greenstonedds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/utils/ConfigParse.cpp
     ${PROJECT_SOURCE_DIR}/data_type/HelloWorldTopicDataType.cpp
     ${PROJECT_SOURCE_DIR}/data_type/HelloWorld.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     test_subscriber.cc)
 
 add_executable(hmw_greenstonedds_test_config_loader
-    ${PROJECT_SOURCE_DIR}/../src/utils/GetConfigFromJson.cpp
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
@@ -167,3 +171,5 @@ install(TARGETS
         hmw_greenstonedds_test_publisher hmw_greenstonedds_test_subscriber
         hmw_greenstonedds_test_config_loader hmw_greenstonedds_test_log
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_greenstonedds/test)
+install(FILES "config.json"
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_greenstonedds/test)
