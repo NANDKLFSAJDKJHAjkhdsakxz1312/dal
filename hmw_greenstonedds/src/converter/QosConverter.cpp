@@ -120,13 +120,8 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToGsdds(hmw_domain_participa
     }
 
     if (h_qos == HMW_PARTICIPANT_QOS_DEFAULT) {
-        ParticipantAttributes participant_arrt;
-        participant_arrt.spdpAttributes.domainId = 0;
-        participant_arrt.participantID = 0;
-        g_qos->rtps_participant_attributes = participant_arrt;
-
         Locator_t g_locator;
-        std::string def_multicast_locator = "233.233.3.0";
+        std::string def_multicast_locator = "239.255.0.5";
         g_locator.setAddress((octet*)def_multicast_locator.c_str());
         g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList.push_back(
             g_locator);
@@ -424,6 +419,7 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t*
         datawriter_attr.batchSize = 10;
         datawriter_attr.enableZeroCopy = false;
         datawriter_attr.zeroCopyMemorySize = 104857600;
+        g_qos->attributes = datawriter_attr;
         return HMW_RETCODE_OK;
     }
 

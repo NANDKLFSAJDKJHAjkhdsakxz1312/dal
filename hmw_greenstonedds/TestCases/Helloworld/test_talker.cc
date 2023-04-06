@@ -17,10 +17,12 @@
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
+#include "hmw/config_loader.h"
 #include "HelloWorldTopicDataType.h"
 
 int main(int argc, char* argv[])
 {
+    hmw_load_config_from_path("./config.json", nullptr);
     // create participant
     hmw_domain_participant_t* part =
         hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
@@ -43,6 +45,7 @@ int main(int argc, char* argv[])
 
     int seq = 0;
     HelloWorld msg;
+
     while (true) {
         msg.index(seq++);
         hmw_datawriter_write(writer, &msg, {0, 0, 0, 0});

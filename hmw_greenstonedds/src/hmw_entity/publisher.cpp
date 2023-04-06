@@ -230,7 +230,6 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
                                hmw_instance_handle_t handle = HMW_HANDLE_NIL)
 {
     DDS::InstanceHandle_t g_handle;
-    auto g_ret = HMW_RETCODE_OK;
     hmw_ret_t h_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromHmwToGsdds(
         &handle, &g_handle);
     if (HMW_RETCODE_OK != h_ret)
@@ -238,9 +237,8 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
 
     void* g_data = DataConverter::GetInstance()->ConvertDataFromHmwToGsdds(data);
     auto g_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->GsddsDataWriter();
-    if (!g_writer->write(g_data, g_handle)) {
-        g_ret = HMW_RETCODE_ERROR;
-    }
+    auto g_ret = g_writer->write(g_data, g_handle);
+
     return RetTypeConverter::GetInstance()->ConvertRetFromGsddsToHmw(g_ret);
 }
 

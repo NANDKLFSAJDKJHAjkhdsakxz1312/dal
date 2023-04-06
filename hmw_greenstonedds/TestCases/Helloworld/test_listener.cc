@@ -17,6 +17,7 @@
 #include "hmw/domain_participant.h"
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
+#include "hmw/config_loader.h"
 #include "HelloWorldTopicDataType.h"
 
 void on_data_available_callback(hmw_datareader_t* reader, void* data)
@@ -35,6 +36,7 @@ void on_data_available_callback(hmw_datareader_t* reader, void* data)
 
 int main(int argc, char* argv[])
 {
+    hmw_load_config_from_path("./config.json", nullptr);
     // create participant
     hmw_domain_participant_t* part =
         hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);

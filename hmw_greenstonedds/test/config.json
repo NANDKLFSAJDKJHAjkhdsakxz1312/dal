@@ -7,8 +7,8 @@
             "heartbeat_period": 4,
             "recv_sync": false,
             "remote_unicast_list": [],
-            "unicast_list": ["10.28.10.170"],
-            "multicast_list": ["240.0.0.0"],
+            "unicast_list": [],
+            "multicast_list": ["239.255.0.5"],
             "useWLP": false,
             "enable_security": false
         }

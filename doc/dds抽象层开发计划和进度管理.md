@@ -558,11 +558,58 @@ TODO
 
 1. cyberRT对接雨燕dds
 
+   1. 消息类型抽象——针对雨燕dds写一个简单的UnderlayMessage
+
+      1. 注册：participant
+      2. 发：manager，rtps_transmitter
+      3. 收：subscriber_listener，sub_listener
+
+   2. 雨燕dds的问题
+
+      1. take_next_sample传出的sample_info，有两个值没有设置
+
+      ![](./images/雨燕dds问题.png)
+
+      2. 自己给自己发消息，无法进入datareader的on_data_available
+      
+      3. 雨燕实现层的talker/listener可以互通（注意在json中配置组播和单播），但cyber不能互通
+      
+         1. cyber：170：talker；88：listener。先启动170。（170杀不掉）
+      
+            ![image-20230406111723496](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406111723496.png)
+      
+         2. cyber：170：listener；88：talker。先启动170。（170杀不掉）
+      
+            ![image-20230406111810731](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406111810731.png)
+      
+         3. 1，2同样的实验，88先启动，170可以kill，88kill报段错误
+      
+         4. hmw_gs：170：talker；88：listener。先启动170。（均可以杀掉）从第5条开始，每间隔1s发两条
+      
+            ![image-20230406112125227](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406112125227.png)
+      
+         5. hmw_gs：170：listener；88：talker。先启动170。（均可以杀掉）
+      
+            ![image-20230406112151979](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406112151979.png)
+      
+      
+      
+      
+
 
 
 问题：
 
 1. 雨燕dds试用版不支持participant获取guid
+
 2. 雨燕dds试用版不支持participant上下线监测功能（on_participant_matched）
+
 3. 当前hmw版本在获取dds配置文件时，仅支持一种entity一份配置，暂不支持同一种entity通过config_name解析多份Qos配置
-   1. fastdds/gsdds中，均将解析到的profile固定写死
+
+   1. fastdds/gsdds中，均将解析到的profile固定写死（done）
+
+4. gsdds的conf文件如何配置，需要增加描述（主要是单播和多播地址）
+
+5. 
+
+   
