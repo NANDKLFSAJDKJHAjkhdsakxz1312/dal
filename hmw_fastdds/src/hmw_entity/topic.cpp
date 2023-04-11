@@ -125,6 +125,7 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
     if (!f_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         hmw_topic_free(h_topic);
+        return nullptr;
     }
 
     h_topic->handle_ = new HmwTopicImpl(f_topic, f_listener);

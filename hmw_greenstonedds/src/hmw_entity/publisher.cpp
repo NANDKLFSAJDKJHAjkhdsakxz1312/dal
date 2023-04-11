@@ -81,12 +81,12 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
         g_qos = gs_conf.publisher_qos;
     }
 
-    h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToGsdds(qos, g_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
-        hmw_publisher_free(h_pub);
-        return nullptr;
-    }
+    // h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToGsdds(qos, g_qos);
+    // if (HMW_RETCODE_OK != h_ret) {
+    //     LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
+    //     hmw_publisher_free(h_pub);
+    //     return nullptr;
+    // }
 
     DDS::StatusMask g_mask;
     h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &g_mask);
@@ -178,11 +178,11 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         g_qos = gs_conf.writer_qos;
     }
 
-    h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToGsdds(qos, g_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
-        return nullptr;
-    }
+    // h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToGsdds(qos, g_qos);
+    // if (HMW_RETCODE_OK != h_ret) {
+    //     LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
+    //     return nullptr;
+    // }
 
     DDS::StatusMask g_mask;
     h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &g_mask);
@@ -238,7 +238,6 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
     void* g_data = DataConverter::GetInstance()->ConvertDataFromHmwToGsdds(data);
     auto g_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->GsddsDataWriter();
     auto g_ret = g_writer->write(g_data, g_handle);
-
     return RetTypeConverter::GetInstance()->ConvertRetFromGsddsToHmw(g_ret);
 }
 

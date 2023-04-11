@@ -83,12 +83,12 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         g_qos = gs_conf.participant_qos;
     }
 
-    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToGsdds(qos, g_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
-        hmw_domain_participant_free(h_participant);
-        return nullptr;
-    }
+    // h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToGsdds(qos, g_qos);
+    // if (HMW_RETCODE_OK != h_ret) {
+    //     LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
+    //     hmw_domain_participant_free(h_participant);
+    //     return nullptr;
+    // }
 
     StatusMask g_mask;
     h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &g_mask);

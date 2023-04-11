@@ -593,8 +593,76 @@ TODO
             ![image-20230406112151979](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406112151979.png)
       
       
-      
-      
+
+失败
+
+![image-20230406175153878](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406175153878.png)
+
+
+
+成功：
+
+![image-20230406175749536](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406175749536.png)
+
+
+
+
+
+当前遇到的问题总结：
+
+【主机间，雨燕dds】
+
+1. cyber接上雨燕dds后：服务发现ok，创建数据通信的writer/reader ok，数据通信概率性成功
+
+2. hmw_gs的case：talker和listener可以通信，
+
+   1. 如果listener异常退出，talker侧会向listener侧狂发UDP消息，listener侧在一段时间内（约10~25s）发送ICMP
+
+   - talker侧
+
+   ![image-20230406183253159](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406183253159.png)
+
+   - listener侧
+
+   ![image-20230406183236858](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406183236858.png)
+
+   1. 如果listener正常退出，talker和listener侧不会发任何消息
+
+【主机间 fastdds】
+
+1. kill掉listener：talker以原来的周期继续发送UDP，listener侧ICMP
+
+talker
+
+![image-20230406183540152](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406183540152.png)
+
+listener
+
+![image-20230406183524587](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406183524587.png)
+
+2. kill掉talker：talker以较慢周期（3s）发送ICMP，listener侧以较慢周期（3s）发送UDP
+
+talker
+
+![image-20230406183703069](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406183703069.png)
+
+listener
+
+![image-20230406183650832](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230406183650832.png)
+
+纯净hmw case，测试结果：无问题
+
+- talker: hmw_gs_talker
+- listener: hmw_gs_listenern 
+
+精简模型，测试结果：hmw_gs_talker/listener之间会出现概率性收不到消息
+
+- talker: hmw_gs_talker + topology_manager
+- listener: hmw_gs_listenern + topology_manager
+
+TODO：继续精简
+
+
 
 
 
