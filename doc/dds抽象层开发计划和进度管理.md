@@ -692,7 +692,8 @@ listener
 
      ![](./images/cyber_gs_failed.png)
 
-   
+
+
 
 问题：
 
@@ -706,6 +707,17 @@ listener
 
 4. gsdds的conf文件如何配置，需要增加描述（主要是单播和多播地址）
 
-5. 
+5. 雨燕dds试用版的writer/reader的ih=0：见上
 
-   
+6. 雨燕dds试用版的概率性通信失败问题：D:\02_MyDoc\05_抽象层\DDS抽象层\04_雨燕dds问题\雨燕dds通信概率性失败问题\
+
+
+
+
+新的任务：
+
+1. hmw_gs当前屏蔽了QosConverter，需解开后调试成功
+2. 编写hmw专项需求梳理（版本计划，时间节点，可测试项）
+
+
+

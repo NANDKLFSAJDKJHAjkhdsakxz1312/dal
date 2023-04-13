@@ -126,11 +126,6 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToGsdds(hmw_domain_participa
         g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList.push_back(
             g_locator);
 
-        std::string def_unicast_locator = "127.0.0.1";
-        g_locator.setAddress((octet*)def_unicast_locator.c_str());
-        g_qos->rtps_participant_attributes.spdpAttributes.metatrafficUnicastLocatorList.push_back(
-            g_locator);
-
         return HMW_RETCODE_OK;
     }
 
@@ -253,7 +248,6 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToGsdds(hmw_topic_qos_t* h_qos, Gs
         return HMW_RETCODE_ERROR;
     }
     if (h_qos == HMW_TOPIC_QOS_DEFAULT) {
-        g_qos->topic_data.value.push_back('0');
         return HMW_RETCODE_OK;
     }
 
@@ -392,34 +386,6 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToGsdds(hmw_datawriter_qos_t*
         return HMW_RETCODE_ERROR;
     }
     if (h_qos == HMW_DATAWRITER_QOS_DEFAULT) {
-        g_qos->resource_limits.max_samples = 50;
-        g_qos->resource_limits.max_instances = 1;
-        g_qos->resource_limits.max_samples_per_instance = 50;
-        g_qos->durability.kind = DurabilityQosPolicyKind::VOLATILE_DURABILITY_QOS;
-        g_qos->history.kind = HistoryQosPolicyKind::KEEP_ALL_HISTORY_QOS;
-        g_qos->history.depth = 1;
-        g_qos->reliability.kind = ReliabilityQosPolicyKind::RELIABLE_RELIABILITY_QOS;
-        g_qos->reliability.max_blocking_time = Duration_t(100);
-        g_qos->ownership.kind = OwnershipQosPolicyKind::SHARED_OWNERSHIP_QOS;
-        g_qos->ownership_strength.value = 20;
-        g_qos->liveliness.kind = LivelinessQosPolicyKind::AUTOMATIC_LIVELINESS_QOS;
-        DataWriterAttributes datawriter_attr;
-        datawriter_attr.isStateful = true;
-        datawriter_attr.pushMode = true;
-        datawriter_attr.isSync = false;
-        datawriter_attr.commKind = 1;
-        datawriter_attr.isAutoOp = true;
-        datawriter_attr.heartbeatPeriod = 4;
-        datawriter_attr.nackResponseDelay = 1;
-        datawriter_attr.nackSupperRessionDuration = 1;
-        datawriter_attr.historyCacheCapacity = 100;
-        datawriter_attr.maxFragSize = 65500;
-        datawriter_attr.dataChannelFlowCtlBandWidth = 0;
-        datawriter_attr.hbWithDataPerSeqNum = 10;
-        datawriter_attr.batchSize = 10;
-        datawriter_attr.enableZeroCopy = false;
-        datawriter_attr.zeroCopyMemorySize = 104857600;
-        g_qos->attributes = datawriter_attr;
         return HMW_RETCODE_OK;
     }
 
@@ -563,22 +529,6 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToGsdds(hmw_datareader_qos_t*
         return HMW_RETCODE_ERROR;
     }
     if (h_qos == HMW_DATAREADER_QOS_DEFAULT) {
-        g_qos->resource_limits.max_samples = 50;
-        g_qos->resource_limits.max_instances = 1;
-        g_qos->resource_limits.max_samples_per_instance = 50;
-        g_qos->durability.kind = DurabilityQosPolicyKind::VOLATILE_DURABILITY_QOS;
-        g_qos->history.kind = HistoryQosPolicyKind::KEEP_ALL_HISTORY_QOS;
-        g_qos->history.depth = 1;
-        g_qos->reliability.kind = ReliabilityQosPolicyKind::RELIABLE_RELIABILITY_QOS;
-        g_qos->ownership.kind = OwnershipQosPolicyKind::SHARED_OWNERSHIP_QOS;
-        g_qos->liveliness.kind = LivelinessQosPolicyKind::AUTOMATIC_LIVELINESS_QOS;
-        DataReaderAttributes datareader_attr;
-        datareader_attr.commKind = 1;
-        datareader_attr.isAutoOp = true;
-        datareader_attr.heartbeatResponseDelay = 1;
-        datareader_attr.heartbeatSuppressionDuration = 1;
-        datareader_attr.ackWitchDataPerSeqNum = 10;
-        g_qos->attributes = datareader_attr;
         return HMW_RETCODE_OK;
     }
 

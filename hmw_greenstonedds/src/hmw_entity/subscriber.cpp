@@ -80,14 +80,18 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
         g_qos = gs_conf.subscriber_qos;
     }
 
-    // h_ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToGsdds(qos, g_qos);
-    // if (HMW_RETCODE_OK != h_ret) {
-    //     return nullptr;
-    // }
+    h_ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToGsdds(qos, g_qos);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
+        hmw_subscriber_free(h_sub);
+        return nullptr;
+    }
 
     DDS::StatusMask g_mask;
     h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &g_mask);
     if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert subscriber statusmask failed." << LOG_ENDL;
+        hmw_subscriber_free(h_sub);
         return nullptr;
     }
 
@@ -173,14 +177,18 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         g_qos = gs_conf.reader_qos;
     }
 
-    // h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToGsdds(qos, g_qos);
-    // if (HMW_RETCODE_OK != h_ret) {
-    //     return nullptr;
-    // }
+    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToGsdds(qos, g_qos);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
+        hmw_datareader_free(h_reader);
+        return nullptr;
+    }
 
     DDS::StatusMask g_mask;
     h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &g_mask);
     if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader statusmask failed." << LOG_ENDL;
+        hmw_datareader_free(h_reader);
         return nullptr;
     }
 
