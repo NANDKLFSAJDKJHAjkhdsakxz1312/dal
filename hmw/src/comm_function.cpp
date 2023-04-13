@@ -271,6 +271,9 @@ COMM_FUNCTION_ARG_1(hmw_delete_datawriter_listener, hmw_datawriter_listener_t*, 
 COMM_FUNCTION_ARG_3(
     hmw_datawriter_write_with_params, hmw_datawriter_t*, Data, hmw_write_params_t*, hmw_ret_t)
 
+COMM_FUNCTION_ARG_1(hmw_type_support_get_type_name, hmw_type_support_t*, const char*)
+COMM_FUNCTION_ARG_1(hmw_delete_type_support, hmw_type_support_t*, void)
+
 #ifdef __cplusplus
 }
 #endif

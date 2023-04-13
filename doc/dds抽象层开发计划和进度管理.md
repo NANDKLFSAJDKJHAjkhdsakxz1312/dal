@@ -655,16 +655,44 @@ listener
 - talker: hmw_gs_talker
 - listener: hmw_gs_listenern 
 
-精简模型，测试结果：hmw_gs_talker/listener之间会出现概率性收不到消息
+精简模型，测试结果：hmw_gs_talker/listener之间会出现概率性收不到消息（最新测试，未出现概率性失败。。。）
 
 - talker: hmw_gs_talker + topology_manager
 - listener: hmw_gs_listenern + topology_manager
 
-TODO：继续精简
 
 
+当前现象
 
+1. hmw_gs talker和listener测试结论
 
+   - datawriter侧：writer自身和匹配的reader的ih均等于0
+
+   - datareader侧：reader自身的ih=0，匹配的writer的ih正常
+
+     ![image-20230412095334639](./images/hmwgs_case_01.png)
+
+2. cyberRT接入gsdds的测试结论
+
+   - 服务发现+数据通信
+
+     - reader和writer自己的ih=0
+     - writer匹配到的reader，ih=0
+     - reader匹配到的writer，ih!=0
+
+   - 数据通信
+
+     - 成功时
+       - reader能匹配到对端writer；反之匹配到
+
+     ![](./images/cyber_gs_succ.png)
+
+     - 不成功时
+       - reader能匹配到对端writer；反之匹配不到
+
+     ![](./images/cyber_gs_failed.png)
+
+   
 
 问题：
 
