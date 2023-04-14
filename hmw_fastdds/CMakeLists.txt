@@ -48,3 +48,10 @@ install(TARGETS hmw_fastdds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
         DESTINATION include)
+
+get_property( hmw_fastdds_version GLOBAL PROPERTY hmw_fastdds_version )
+set_property(
+    TARGET hmw_fastdds
+    PROPERTY VERSION ${hmw_fastdds_version}
+)
+target_compile_definitions(hmw_fastdds PRIVATE LIB_VERSION=\"Version:${hmw_fastdds_version}\")

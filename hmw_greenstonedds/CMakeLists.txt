@@ -51,3 +51,10 @@ install(TARGETS hmw_greenstonedds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
         DESTINATION include)
+
+get_property( hmw_greenstonedds_version GLOBAL PROPERTY hmw_greenstonedds_version )
+set_property(
+    TARGET hmw_greenstonedds
+    PROPERTY VERSION ${hmw_greenstonedds_version}
+)
+target_compile_definitions(hmw_greenstonedds PRIVATE LIB_VERSION=\"Version:${hmw_greenstonedds_version}\")

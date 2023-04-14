@@ -7,7 +7,7 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 add_library(hmw SHARED
-    src/init.c
+    src/version.c
     src/comm_function.cpp
     src/allocator.c
     src/utils.c
@@ -21,3 +21,10 @@ install(TARGETS hmw
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+
+get_property( hmw_version GLOBAL PROPERTY hmw_version )
+set_property(
+    TARGET hmw
+    PROPERTY VERSION ${hmw_version}
+)
+target_compile_definitions(hmw PRIVATE LIB_VERSION=\"Version:${hmw_version}\")
