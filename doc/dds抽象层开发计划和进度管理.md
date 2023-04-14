@@ -692,7 +692,8 @@ listener
 
      ![](./images/cyber_gs_failed.png)
 
-   
+
+
 
 问题：
 
@@ -706,6 +707,47 @@ listener
 
 4. gsdds的conf文件如何配置，需要增加描述（主要是单播和多播地址）
 
-5. 
+5. 雨燕dds试用版的writer/reader的ih=0：见上
 
-   
+6. 雨燕dds试用版的概率性通信失败问题：D:\02_MyDoc\05_抽象层\DDS抽象层\04_雨燕dds问题\雨燕dds通信概率性失败问题\
+
+   华玉回复：
+
+   ![image-20230414111528910](./images/huayu_01.png)
+
+
+
+新的任务：
+
+1. hmw_gs当前屏蔽了QosConverter，需解开后调试成功 (TODO)
+
+   1. 试试hmw_gs的talker和listener中participant和writer/reader的qos用create_default的，是否通(通)
+
+   2. 定位到：这里只要包含127.0.0.1，主机间就不能通，进程间待测试
+
+      ![image-20230414102424458](./images/unicast_locator.png)
+
+   3. json中，participant_qos的local_host需要配置，不配置的话，即使将CYBER_IP配置进了unicast_locator，也不行
+
+   4. 如果必须在json中设置ip，**就无法启用localhost_only功能**（因为localhost_only只能设置unicast_locator为127.0.0.1）
+
+   5. 已咨询华玉：
+
+      ![image-20230414111700636](./images/huayu_2.png)
+
+   6. 基于华玉的回复
+
+      1. json中，partQos的localhost和unicast_list均配置为空，具体的locator在代码中设置
+      2. cyber_IP设置进unicast_locator，可解决进程间，主机间通信问题
+      3. 当启用localhost时，清空unicast_locator，配置127.0.0.1进locator
+
+2. cyber接入gsdds后，进程间通信直接崩溃
+
+   1. 
+
+3. 编写hmw专项需求梳理（版本计划，时间节点，可测试项）(TODO)
+
+4. fastdds接入cyber后，主机间通信成功，在talker侧开启listener直接退出程序（正常主机内node_name不能相同）
+
+
+

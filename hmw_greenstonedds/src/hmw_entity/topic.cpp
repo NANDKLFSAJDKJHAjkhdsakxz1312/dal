@@ -132,16 +132,18 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         g_qos = gs_conf.topic_qos;
     }
 
-    // ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToGsdds(qos, g_qos);
-    // if (HMW_RETCODE_OK != ret) {
-    //     LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
-    //     return nullptr;
-    // }
+    ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToGsdds(qos, g_qos);
+    if (HMW_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
+        hmw_topic_free(h_topic);
+        return nullptr;
+    }
 
     StatusMask g_mask;
     ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToGsdds(mask, &g_mask);
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert qos statusmask failed." << LOG_ENDL;
+        hmw_topic_free(h_topic);
         return nullptr;
     }
 

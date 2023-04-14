@@ -45,10 +45,10 @@ typedef std::shared_ptr<dds::topic::TopicQos> GsTopicQosPtr;
 class QosConverter
 {
 private:
-    hmw_ret_t SetUnicastLocatorsToGsddsParticipantQos(SEQUENCE_BASE* seq,
+    hmw_ret_t SetUnicastLocatorsToGsddsParticipantQos(hmw_domain_participant_qos_t* h_qos,
                                                       GsParticipantQosPtr& g_qos);
 
-    hmw_ret_t SetMulticastLocatorsToGsddsParticipantQos(SEQUENCE_BASE* seq,
+    hmw_ret_t SetMulticastLocatorsToGsddsParticipantQos(hmw_domain_participant_qos_t* h_qos,
                                                         GsParticipantQosPtr& g_qos);
 
 protected:

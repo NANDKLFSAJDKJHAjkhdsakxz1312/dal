@@ -90,7 +90,7 @@ TEST(participant_qos_convert, test_convert_qos)
 
     hmw_locator_t hLocator = {.kind = hmw_locator_kind_t::HMW_LOCATOR_KIND_UDPv4, .port = 0};
     memset(hLocator.address, 0, HMW_LOCATOR_ADDR_LEN);
-    std::string ipStr = "233.233.3.0";
+    std::string ipStr = "239.255.0.5";
     memcpy(hLocator.address, ipStr.c_str(), ipStr.length());
     INIT_SEQUENCE(hmw_locator_t, &h_qos.multicast_locator_seq);
     PUSH_BACK_SEQUENCE(hmw_locator_t, &h_qos.multicast_locator_seq, hLocator);
