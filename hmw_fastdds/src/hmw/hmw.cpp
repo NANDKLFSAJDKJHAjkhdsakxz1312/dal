@@ -11,7 +11,6 @@
 
 #include <iostream>
 
-#include "hmw/init.h"
 #include "hmw/hmw.h"
 
 void hmw_1(void)

@@ -12,7 +12,6 @@
 #include <thread>
 #include <iostream>
 #include <unistd.h>
-#include "hmw/init.h"
 #include "hmw/hmw.h"
 #include "hmw/domain_participant.h"
 #include "hmw/subscriber.h"

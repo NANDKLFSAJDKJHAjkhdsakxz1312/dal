@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.5)
 include(GNUInstallDirs)
 
 project(hmw)
+include(version.cmake)
 
 MESSAGE(STATUS "SDK_ROOT: $ENV{SDKTARGETSYSROOT}")
 

@@ -7,7 +7,7 @@ find_package(tinyxml2 REQUIRED)
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
 add_library(hmw_fastdds SHARED
-    src/hmw/hmw.cpp
+    src/hmw/version.cpp
     src/hmw/identifier.cpp
     src/hmw/config_loader.cpp
     src/hmw_entity/domain_participant.cpp
@@ -48,3 +48,10 @@ install(TARGETS hmw_fastdds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
         DESTINATION include)
+
+get_property( hmw_fastdds_version GLOBAL PROPERTY hmw_fastdds_version )
+set_property(
+    TARGET hmw_fastdds
+    PROPERTY VERSION ${hmw_fastdds_version}
+)
+target_compile_definitions(hmw_fastdds PRIVATE LIB_VERSION=\"Version:${hmw_fastdds_version}\")
