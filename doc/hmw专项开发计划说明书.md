@@ -119,6 +119,38 @@
 1. 针对cyberRT使用的UnderlayMessage类型，在当前已经支持的dds中，将其打包为共享库，
 2. 手动编写数据类型抽象层代码，在cyber中按dds类型加载实际数据类型
 
+#### 15 实现消息类型代码生成工具，支持idl中定义简单数据类型
+
+阶段1：支持idl中定义简单数据类型，包含
+
+- char
+- octet
+- boolean
+- float
+- double
+- int8，uint8
+- short（int16），unsigned short（uint16）
+- long（int32），unsigned long（uint32）
+- long long（int64），unsigned long long（uint64）
+- string
+
+#### 16 实现消息类型代码生成工具，支持idl中定义复杂类型
+
+阶段2：支持idl中定义复杂类型
+
+- struct
+- struct inheritance
+- union
+- enum
+- array
+- unbounded sequence
+
+#### 17 实现消息类型代码生成工具，支持idl中的部分注解
+
+阶段3：支持IDL中的注解
+
+- @key
+
 ## 功能简介
 
 ### 第一阶段：hmw抽象层和实现层功能开发
