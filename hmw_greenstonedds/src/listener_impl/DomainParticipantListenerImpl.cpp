@@ -333,7 +333,7 @@ void DomainParticipantListenerImpl::on_participant_matched(
     participant_monitor_callback_(&monitor_info, participant_monitor_callback_data_);
 }
 
-    void DomainParticipantListenerImpl::set_participant_monitor_callback(
+void DomainParticipantListenerImpl::set_participant_monitor_callback(
         hmw_participant_monitor_callback callback)
 {
     participant_monitor_callback_ = callback;
