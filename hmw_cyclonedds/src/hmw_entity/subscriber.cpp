@@ -91,10 +91,19 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
 
     SubscriberListenerImpl* c_listener_impl =
         listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
+    dds_listener_t *c_listener = NULL;
+    if (c_listener_impl != nullptr) {
+        c_listener = c_listener_impl->CycloneDDSListener();
+    }
 
     dds_entity_t c_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
                              ->CycloneddsDomainParticipant();
-    dds_entity_t c_sub = dds_create_subscriber(c_participant, &c_qos, c_listener_impl->CycloneDDSListener());
+    if (c_participant < 0) {
+        LOG_ERROR() << "cyclone participant is invalid." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dds_entity_t c_sub = dds_create_subscriber(c_participant, &c_qos, c_listener);
     if (c_sub < 0) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
         hmw_subscriber_free(h_sub);
@@ -162,15 +171,13 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     }
 
     dds_entity_t c_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->CycloneddsSubscriber();
+    dds_entity_t c_participant = dds_get_participant(c_sub);
+    if (c_participant < 0) {
+        LOG_ERROR() << "cyclone participant is invalid." << LOG_ENDL;
+        return nullptr;
+    }
 
     dds_qos_t c_qos;
-    try {
-        // TODO get config from file.
-    }
-    catch (...) {
-        LOG_ERROR_WITH_LOCATION() << "load xml failed, datareader qos in xml are not effective.";
-    }
-
     h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToCyclonedds(qos, &c_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
@@ -188,16 +195,25 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
 
     DataReaderListenerImpl* c_listener_impl =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
+    dds_listener_t *c_listener = NULL;
+    if (c_listener_impl != nullptr) {
+        c_listener = c_listener_impl->CycloneDDSListener();
+    }
 
     dds_entity_t c_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->CycloneddsTopic();
-    dds_entity_t c_reader = dds_create_reader(c_sub, c_topic, &c_qos, c_listener_impl->CycloneDDSListener());
+    if (c_topic < 0) {
+        LOG_ERROR() << "cyclone topic is invalid." << LOG_ENDL;
+        return nullptr;
+    }
+    
+    dds_entity_t c_reader = dds_create_reader(c_participant, c_topic, &c_qos, c_listener);
     if (c_reader < 0) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
         hmw_datareader_free(h_reader);
         return nullptr;
     }
 
-    if (c_mask == 0) { c_mask = DDS_SUBSCRIPTION_MATCHED_STATUS | DDS_DATA_AVAILABLE_STATUS; };
+    if (c_mask == 0) { c_mask = DDS_SUBSCRIPTION_MATCHED_STATUS | DDS_DATA_AVAILABLE_STATUS; }
     if (dds_set_status_mask(c_reader, c_mask)) {
         LOG_ERROR_WITH_LOCATION() << "set datareader status mask failed." << LOG_ENDL;
         hmw_datareader_free(h_reader);
@@ -251,7 +267,7 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
     void* c_data[MAX_SAMPLES];
     c_data[0] = DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data);
     int c_ret = dds_read(c_reader, c_data, &c_sample_info, MAX_SAMPLES, MAX_SAMPLES);
-    if (DDS_RETCODE_OK == c_ret) {
+    if (c_ret == DDS_RETCODE_OK) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToHmw(
             h_sample_info, &c_sample_info);
     }

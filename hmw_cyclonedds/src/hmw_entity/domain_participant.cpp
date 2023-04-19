@@ -23,8 +23,8 @@
 #include "hmw_cyclonedds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_cyclonedds/utils/log.hpp"
 #include "hmw_cyclonedds/utils/ParticipantMonitor.hpp"
+#include "dds/ddsrt/environ.h"
 
-// PARTICIPANT
 hmw_domain_participant_listener_t*
 hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t callbacks)
 {
@@ -69,14 +69,19 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         return nullptr;
     }
 
-    dds_qos_t c_qos;
+    dds_entity_t domain_from_conf = -1;
     try {
-        // TODO load conf from file...
+        if (getenv("CYCLONEDDS_URI")) {
+            const char *config = NULL;
+            ddsrt_getenv("CYCLONEDDS_URI", &config);
+            domain_from_conf = dds_create_domain(domain_id, config);
+        }
     }
     catch (...) {
-        LOG_ERROR_WITH_LOCATION() << "load xml failed, participant qos in xml are not effective.";
+        LOG_ERROR_WITH_LOCATION() << "load domain configuration xml string failed.";
     }
 
+    dds_qos_t c_qos;
     h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToCyclonedds(qos, &c_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
@@ -91,14 +96,30 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     if (c_listener_impl != nullptr) {
         c_listener = c_listener_impl->CycloneDDSListener();
     }
-    dds_entity_t c_participant = dds_create_participant(domain_id, &c_qos, c_listener);
+
+    dds_entity_t c_participant = -1;
+    if (domain_from_conf > 0) {
+        c_participant = dds_create_participant(DDS_DOMAIN_DEFAULT, &c_qos, c_listener);
+    }
+    else {
+        c_participant = dds_create_participant(domain_id, &c_qos, c_listener);
+    }
+
     if (c_participant < 0) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
+        if (domain_from_conf > 0) {
+            dds_delete(domain_from_conf);
+            domain_from_conf = -1;
+        }
         hmw_domain_participant_free(participant);
         return nullptr;
     }
 
-    participant->handle_ = new HmwDomainParticipantImpl(c_participant, c_listener_impl);
+    HmwDomainParticipantImpl *participant_impl = new HmwDomainParticipantImpl(c_participant, c_listener_impl);
+    if (domain_from_conf > 0) {
+        participant_impl->SetDomainFromConf(domain_from_conf);
+    }
+    participant->handle_ = participant_impl;
     return participant;
 }
 
@@ -108,11 +129,16 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     
     dds_entity_t c_participant = participant_impl->CycloneddsDomainParticipant();
-    
     int c_ret = dds_delete(c_participant);
     hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
+        return h_ret;
+    }
+
+    h_ret = participant_impl->DestroyDomainFromConf();
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "delete domain from config failed." << LOG_ENDL;
         return h_ret;
     }
 
@@ -143,8 +169,6 @@ void hmw_domain_participant_listener_set_participant_monitor_callback(
     void* callback_data)
 {
     auto listener_impl = reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
-    // listener_impl->set_participant_monitor_callback(callback);
-    // listener_impl->set_participant_monitor_callback_data(callback_data);
     ParticipantMonitor *pm = ParticipantMonitor::GetInstance();
     pm->AddCallback(callback, callback_data);
     pm->RunMonitor();

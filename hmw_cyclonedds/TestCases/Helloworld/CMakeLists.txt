@@ -4,17 +4,17 @@ project(HelloWorld)
 
 add_executable(hmw_cyclonedds_talker
     test_talker.cc
-    HelloWorld.cxx
-    HelloWorldPubSubTypes.cxx
+    HelloWorldData.c
 )
 add_executable(hmw_cyclonedds_listener
     test_listener.cc
-    HelloWorld.cxx
-    HelloWorldPubSubTypes.cxx
+    HelloWorldData.c
 )
 
-target_link_libraries(hmw_cyclonedds_talker hmw hmw_cyclonedds fastcdr fastrtps)
-target_link_libraries(hmw_cyclonedds_listener hmw hmw_cyclonedds fastcdr fastrtps)
+set(libcyclonedds ~/zh/cyclonedds-0.10.3/cyclonedds-0.10.3/build/lib/libddsc.so.0.10.3)
+
+target_link_libraries(hmw_cyclonedds_talker hmw hmw_cyclonedds ${libcyclonedds})
+target_link_libraries(hmw_cyclonedds_listener hmw hmw_cyclonedds ${libcyclonedds})
 
 install(TARGETS
         hmw_cyclonedds_talker hmw_cyclonedds_listener

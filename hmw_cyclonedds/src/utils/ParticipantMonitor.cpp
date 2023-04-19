@@ -24,7 +24,7 @@ void ParticipantMonitor::OnParticipantMonitor()
     return;
 }
 
-ParticipantMonitor::ParticipantMonitor() { };
+ParticipantMonitor::ParticipantMonitor() { }
 
 ParticipantMonitor::~ParticipantMonitor()
 {
@@ -81,11 +81,13 @@ void ParticipantMonitor::ProcessCallback(const dds_sample_info_t &c_sample_info,
         break;
     }
 
-    // char *entity_name = nullptr;
-    // if (dds_qget_entity_name(builtin_msg.qos, &entity_name)) {
-    //     h_info.participant_name.str = entity_name;
-    //     h_info.participant_name.length = strlen(h_info.participant_name.str);
-    // }
+    char *entity_name = NULL;
+    h_info.participant_name.str = NULL;
+    h_info.participant_name.length = 0;
+    if (dds_qget_entity_name(builtin_msg.qos, &entity_name)) {
+        h_info.participant_name.str = entity_name;
+        h_info.participant_name.length = strlen(h_info.participant_name.str);
+    }
     
     memcpy((uint8_t*)&h_info.guid, builtin_msg.key.v, GUID_SIZE);
 

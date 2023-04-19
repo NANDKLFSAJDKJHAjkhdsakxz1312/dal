@@ -9,126 +9,40 @@
  maximum extent possible under the law.
 */
 
+#include <cstdlib>
 #include <gtest/gtest.h>
 #include "hmw/config_loader.h"
-#include "hmw/qos_policy.h"
-#include "hmw_cyclonedds/converter/QosConverter.hpp"
+#include "hmw/ret_type.h"
+#include "dds/dds.h"
+#include "dds/ddsrt/environ.h"
 
-TEST(config_loader_participant_qos_policy_check, test_config_loader)
+TEST(config_loader, test_create_domain_from_config)
 {
     hmw_ret_t ret = HMW_RETCODE_ERROR;
-    ret = hmw_load_config_from_path("fastdds_profiles.xml", nullptr);
+    ret = hmw_load_config_from_path("./test_config_loader_resource/cyclonedds_config.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
+    EXPECT_STRNE(getenv("CYCLONEDDS_URI"), NULL);
 
-    DomainParticipantQos participant_qos;
-    DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
-        "participant_profile_01", participant_qos);
+    const char *config = NULL;
+    ddsrt_getenv("CYCLONEDDS_URI", &config);
+    dds_entity_t domain_from_conf = dds_create_domain(0, config);
+    EXPECT_GT(domain_from_conf, 0);
 
-    EXPECT_EQ(participant_qos.name(), "TestParticipant_01");
-    EXPECT_EQ(participant_qos.transport().send_socket_buffer_size, 8192);
-    EXPECT_EQ(participant_qos.transport().listen_socket_buffer_size, 1024);
-    EXPECT_EQ(participant_qos.wire_protocol().builtin.discovery_config.discoveryProtocol,
-              eprosima::fastrtps::rtps::DiscoveryProtocol_t::SIMPLE);
-    EXPECT_EQ(participant_qos.wire_protocol()
-                  .builtin.discovery_config.use_SIMPLE_EndpointDiscoveryProtocol,
-              true);
-    EXPECT_EQ(participant_qos.wire_protocol()
-                  .builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter,
-              true);
-    EXPECT_EQ(participant_qos.wire_protocol()
-                  .builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter,
-              true);
-    EXPECT_EQ(participant_qos.wire_protocol().builtin.discovery_config.leaseDuration.seconds, 12);
-    EXPECT_EQ(participant_qos.wire_protocol()
-                  .builtin.discovery_config.leaseDuration_announcementperiod.seconds,
-              3);
-    EXPECT_EQ(participant_qos.wire_protocol().port.domainIDGain, 100);
-    EXPECT_EQ(participant_qos.wire_protocol().port.portBase, 20000);
+    dds_domainid_t id = -1;
+    dds_get_domainid(domain_from_conf, &id);
 
-    EXPECT_EQ(participant_qos.wire_protocol().default_unicast_locator_list.size(), 1);
-    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficMulticastLocatorList.size(), 2);
-    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficMulticastLocatorList.isValid(),
-              true);
-    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficUnicastLocatorList.size(), 2);
-    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficUnicastLocatorList.isValid(),
-              true);
+    EXPECT_EQ(id, 0);
+    
+    EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
 }
 
-TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
+TEST(config_loader, test_create_participant_with_config)
 {
     hmw_ret_t ret = HMW_RETCODE_ERROR;
-    DomainParticipant* participant_;
-    Publisher* publisher_;
-    Subscriber* subscriber_;
-    Topic* topic_;
-    DataWriterQos writer_qos;
-    DataReaderQos reader_qos;
-    TypeSupport* type_ = new TypeSupport(new HelloWorldPubSubType());
-
-    ret = hmw_load_config_from_path("fastdds_profiles.xml", nullptr);
+    ret = hmw_load_config_from_path("./test_config_loader_resource/cyclonedds_config.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
+    EXPECT_STRNE(getenv("CYCLONEDDS_URI"), NULL);
 
-    DomainParticipantQos f_qos;
-    participant_ = DomainParticipantFactory::get_instance()->create_participant(0, f_qos);
-    EXPECT_NE(participant_, nullptr);
-
-    type_->register_type(participant_);
-    topic_ = participant_->create_topic("HelloWorldTopic", "HelloWorld", TOPIC_QOS_DEFAULT);
-    EXPECT_NE(topic_, nullptr);
-
-    publisher_ = participant_->create_publisher(PUBLISHER_QOS_DEFAULT, nullptr);
-    EXPECT_NE(publisher_, nullptr);
-    subscriber_ = participant_->create_subscriber(SUBSCRIBER_QOS_DEFAULT, nullptr);
-    EXPECT_NE(subscriber_, nullptr);
-
-    publisher_->get_datawriter_qos_from_profile("datawriter_profile_01", writer_qos);
-    subscriber_->get_datareader_qos_from_profile("datareader_profile_01", reader_qos);
-
-    EXPECT_EQ(writer_qos.resource_limits().max_samples, 10000);
-    EXPECT_EQ(writer_qos.history().depth, 2);
-
-    EXPECT_EQ(writer_qos.history().kind, eprosima::fastrtps::KEEP_LAST_HISTORY_QOS);
-    EXPECT_EQ(writer_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
-
-    EXPECT_EQ(writer_qos.publish_mode().kind, eprosima::fastrtps::ASYNCHRONOUS_PUBLISH_MODE);
-    EXPECT_EQ(writer_qos.endpoint().history_memory_policy,
-              eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
-
-    EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.seconds, 1);
-    EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.nanosec, 0);
-
-    EXPECT_EQ(reader_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
-    EXPECT_EQ(reader_qos.history().depth, 2);
-    EXPECT_EQ(reader_qos.resource_limits().max_samples, 10000);
-    EXPECT_EQ(reader_qos.endpoint().history_memory_policy,
-              eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
-
-    participant_->delete_topic(topic_);
-    participant_->delete_publisher(publisher_);
-    participant_->delete_subscriber(subscriber_);
-    DomainParticipantFactory::get_instance()->delete_participant(participant_);
-}
-
-TEST(config_loader_flow_controller_check, test_config_loader)
-{
-    hmw_ret_t ret = HMW_RETCODE_ERROR;
-    DomainParticipant* participant_;
-
-    ret = hmw_load_config_from_path("fastdds_profiles.xml", nullptr);
-    EXPECT_EQ(ret, HMW_RETCODE_OK);
-
-    hmw_domain_participant_qos_t* h_qos = create_default_participant_qos();
-    DomainParticipantQos participantQos;
-
-    auto converter = QosConverter::GetInstance();
-    ret = converter->ConvertParticipantQosFromHmwToCyclonedds(h_qos, &participantQos);
-    EXPECT_EQ(ret, HMW_RETCODE_OK);
-    EXPECT_EQ(participantQos.flow_controllers().size(), 1);
-
-    auto flow_controller = participantQos.flow_controllers()[0];
-    EXPECT_STREQ(flow_controller->name, "my_flow_controller");
-    EXPECT_EQ(flow_controller->scheduler,
-              eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY);
-    EXPECT_EQ(flow_controller->max_bytes_per_period, 117464);
-    EXPECT_EQ(flow_controller->period_ms, 10);
+    dds_entity_t participant = dds_create_participant(0, NULL, NULL);
+    EXPECT_GT(participant, 0);
 }

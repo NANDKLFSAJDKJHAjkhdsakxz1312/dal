@@ -24,9 +24,12 @@ public:
     ~HmwDomainParticipantImpl();
 
     dds_entity_t CycloneddsDomainParticipant();
+    hmw_ret_t SetDomainFromConf(dds_entity_t domain_from_conf);
+    hmw_ret_t DestroyDomainFromConf();
 
 private:
     DomainParticipantListenerImpl* listener_ = nullptr;
+    dds_entity_t domain_from_conf_ = -1;
     dds_entity_t cyclone_participant_ = -1;
 };
 

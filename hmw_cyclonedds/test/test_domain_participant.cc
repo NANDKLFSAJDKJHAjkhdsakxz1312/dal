@@ -98,7 +98,7 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
     int i;
     std::string participant_name;
     if (monitor_info->participant_name.length) {
-        // participant_name = std::string(monitor_info->participant_name.str);
+        participant_name = std::string(monitor_info->participant_name.str, monitor_info->participant_name.length);
     }
 
     switch (monitor_info->status) {

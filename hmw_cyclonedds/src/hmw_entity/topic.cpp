@@ -129,9 +129,13 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
     }
     
     auto c_listener_impl = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
+    dds_listener_t *c_listener = NULL;
+    if (c_listener_impl != nullptr) {
+        c_listener = c_listener_impl->CycloneDDSListener();
+    }
     
     dds_entity_t c_topic = dds_create_topic(c_participant, topic_descriptor_map_[type_name_str], 
-        topic_name, &c_qos, c_listener_impl->CycloneDDSListener());
+        topic_name, &c_qos, c_listener);
     if (!c_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         hmw_topic_free(h_topic);

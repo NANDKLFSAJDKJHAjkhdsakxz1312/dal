@@ -50,8 +50,6 @@ add_executable(hmw_cyclonedds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
-    # ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
-    # ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
     test_domain_participant.cc)
 
 add_executable(hmw_cyclonedds_test_publisher
@@ -67,7 +65,6 @@ add_executable(hmw_cyclonedds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/converter/DataConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/InstanceHandleConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
-    ${PROJECT_SOURCE_DIR}/../src/converter/WriteParamsConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwDomainParticipantImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwPublisherImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/entity_impl/HmwSubscriberImpl.cpp
@@ -78,8 +75,6 @@ add_executable(hmw_cyclonedds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/PublisherListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DataWriterListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
-    # ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
-    # ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
     test_publisher.cc)
@@ -107,8 +102,6 @@ add_executable(hmw_cyclonedds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/SubscriberListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DataReaderListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
-    # ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
-    # ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
     test_subscriber.cc)
@@ -149,21 +142,9 @@ add_executable(hmw_cyclonedds_test_identifier
     ${PROJECT_SOURCE_DIR}/../src/hmw/identifier.cpp
     test_identifier.cc)
 
-# add_executable(hmw_cyclonedds_test_config_loader
-#     ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
-#     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
-#     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
-#     ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.h
-#     ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
-#     ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
-#     ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.h
-#     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
-#     test_config_loader.cc)
-
-# add_executable(hmw_cyclonedds_test_convert_write_params
-#     ${PROJECT_SOURCE_DIR}/../src/converter/GuidConverter.cpp
-#     ${PROJECT_SOURCE_DIR}/../src/converter/WriteParamsConverter.cpp
-#     test_convert_write_params.cc)
+add_executable(hmw_cyclonedds_test_config_loader
+    ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
+    test_config_loader.cc)
 
 set(libcyclonedds ~/zh/cyclonedds-0.10.3/cyclonedds-0.10.3/build/lib/libddsc.so.0.10.3)
 
@@ -179,17 +160,18 @@ target_link_libraries(hmw_cyclonedds_test_publisher gtest gtest_main pthread hmw
 target_link_libraries(hmw_cyclonedds_test_subscriber gtest gtest_main pthread hmw ${libcyclonedds} HelloWorldData_Msg)
 target_link_libraries(hmw_cyclonedds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_cyclonedds_test_identifier gtest gtest_main pthread hmw)
-# target_link_libraries(hmw_cyclonedds_test_convert_write_params gtest gtest_main pthread hmw ${libcyclonedds})
-# target_link_libraries(hmw_cyclonedds_test_config_loader gtest gtest_main pthread hmw ${libcyclonedds})
+target_link_libraries(hmw_cyclonedds_test_config_loader gtest gtest_main pthread hmw ${libcyclonedds})
 
-# install(TARGETS
-#         hmw_cyclonedds_test_convert_statusmask hmw_cyclonedds_test_convert_status
-#         hmw_cyclonedds_test_convert_qos hmw_cyclonedds_test_convert_ret_type
-#         hmw_cyclonedds_test_convert_instance_handle hmw_cyclonedds_test_convert_sample_info
-#         hmw_cyclonedds_test_convert_guid hmw_cyclonedds_test_convert_write_params
-#         hmw_cyclonedds_test_domain_participant hmw_cyclonedds_test_publisher
-#         hmw_cyclonedds_test_subscriber hmw_cyclonedds_test_log
-#         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/test)
+install(TARGETS
+        hmw_cyclonedds_test_convert_statusmask hmw_cyclonedds_test_convert_status
+        hmw_cyclonedds_test_convert_qos hmw_cyclonedds_test_convert_ret_type
+        hmw_cyclonedds_test_convert_instance_handle hmw_cyclonedds_test_convert_sample_info
+        hmw_cyclonedds_test_convert_guid hmw_cyclonedds_test_domain_participant
+        hmw_cyclonedds_test_publisher hmw_cyclonedds_test_subscriber
+        hmw_cyclonedds_test_log hmw_cyclonedds_test_config_loader
+        hmw_cyclonedds_test_identifier
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/test)
+
 install(DIRECTORY ./test_config_loader_resource/
         DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/test
         FILES_MATCHING PATTERN "*.xml")

@@ -30,3 +30,22 @@ dds_entity_t HmwDomainParticipantImpl::CycloneddsDomainParticipant()
 {
     return cyclone_participant_;
 }
+
+hmw_ret_t HmwDomainParticipantImpl::SetDomainFromConf(dds_entity_t domain_from_conf)
+{
+    if (domain_from_conf < 0) {
+        return HMW_RETCODE_ERROR;
+    }
+    domain_from_conf_ = domain_from_conf;
+    return HMW_RETCODE_OK;
+}
+
+hmw_ret_t HmwDomainParticipantImpl::DestroyDomainFromConf()
+{
+    if (domain_from_conf_ > 0) {
+        if (dds_delete(domain_from_conf_) != DDS_RETCODE_OK) {
+            return HMW_RETCODE_ERROR;
+        }
+    }
+    return HMW_RETCODE_OK;
+}

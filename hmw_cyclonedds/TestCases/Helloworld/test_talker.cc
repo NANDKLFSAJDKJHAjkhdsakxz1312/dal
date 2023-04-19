@@ -14,45 +14,51 @@
 #include <unistd.h>
 #include "hmw/init.h"
 #include "hmw/hmw.h"
+#include "hmw/qos_policy.h"
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
-#include "HelloWorldPubSubTypes.h"
+#include "HelloWorldData.h"
 
 int main(int argc, char* argv[])
 {
     // create participant
-    hmw_domain_participant_t* part =
+    hmw_domain_participant_t* participant =
         hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
 
     // create publisher
     hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
-        part, HMW_PUBLISHER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+        participant, HMW_PUBLISHER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
 
     // register type
-    hmw_type_support_t* ts = hmw_create_type_support(new HelloWorldPubSubType());
-    hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
+    hmw_type_support_t* ts = hmw_create_type_support(const_cast<dds_topic_descriptor_t*>(&HelloWorldData_Msg_desc));
+    hmw_type_support_register_type(ts, participant, hmw_type_support_get_type_name(ts));
 
     // create topic
+    const char *type_name = hmw_type_support_get_type_name(ts);
     hmw_topic_t* topic = hmw_domain_participant_create_topic(
-        part, "HelloWorldTopic", "HelloWorld", HMW_TOPIC_QOS_DEFAULT, nullptr, 0);
+        participant, "HelloWorldTopic", type_name, HMW_TOPIC_QOS_DEFAULT, nullptr, 0);
 
+    hmw_datawriter_qos_t *h_qos = create_default_datawriter_qos();
     // create data writer
     hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
         pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
 
     int seq = 0;
-    HelloWorld msg;
+    HelloWorldData_Msg msg = {0, NULL};
     while (true) {
-        msg.index(seq++);
+        msg.userID++;
         hmw_datawriter_write(writer, &msg, {0, 0, 0, 0});
-        std::cout << "[talker]: send msg, index: " << msg.index() << std::endl;
+        std::cout << "[talker]: send msg, index: " << msg.userID << std::endl;
         sleep(1);
     }
 
     hmw_publisher_delete_datawriter(pub, writer);
-    hmw_domain_participant_delete_topic(part, topic);
+    hmw_domain_participant_delete_topic(participant, topic);
     hmw_delete_type_support(ts);
-    hmw_domain_participant_delete_publisher(part, pub);
-    hmw_delete_domain_participant(part);
+    hmw_domain_participant_delete_publisher(participant, pub);
+    hmw_delete_domain_participant(participant);
+    if (h_qos) {
+        delete_datawriter_qos(h_qos);
+    }
 }

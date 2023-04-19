@@ -35,106 +35,13 @@ QosConverter* QosConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t QosConverter::SetMulticastLocatorsToCycloneddsParticipantQos(SEQUENCE_BASE* seq,
-                                                                    nn_locators_t* c_cast)
-{
-    ddsi_locator_t c_locator = {0};
-
-    uint32_t multicast_locator_num = SIZE_SEQUENCE(hmw_locator_t, seq);
-    if (multicast_locator_num == 0) {
-        int ip_num[4] = {239, 255, 0, 1};
-        memcpy(&c_locator.address, ip_num, 16);
-        c_locator.kind = NN_LOCATOR_KIND_UDPv4;
-        c_locator.port = NN_LOCATOR_PORT_INVALID;
-        // how to add it into multicast list?
-        c_cast->first->loc = c_locator;
-        return HMW_RETCODE_OK;
-    }
-
-    hmw_locator_t* h_locator = (hmw_locator_t*)calloc(sizeof(hmw_locator_t), 1);
-    for (int i = 0; i < multicast_locator_num; i++) {
-        memset(h_locator, 0, sizeof(hmw_locator_t));
-        GET_ELEMENT_SEQUENCE(hmw_locator_t, seq, i, h_locator);
-        c_locator.kind = LocatorKindConverter::GetInstance()->ConvertLocatorkindFromHmwToCyclonedds(
-            (*h_locator).kind);
-
-        auto ip_str = std::string((const char*)(h_locator->address),
-                                  GetStringLengthInByteArray(h_locator->address));
-        auto ips = Split(ip_str, '.');
-        if (ips.size() != 4) {
-            LOG_ERROR_WITH_LOCATION() << "multicast_locator invalid address: " << LOG_ENDL;
-            return HMW_RETCODE_BAD_PARAMETER;
-        }
-
-        int ip_num[4] = {0};
-        for (int i = 0; i < 4; i++) {
-            ip_num[i] = std::atoi(ips[i].c_str());
-        }
-        memcpy(&c_locator.address, ip_num, 16);
-        c_locator.kind = NN_LOCATOR_KIND_UDPv4;
-        c_locator.port = NN_LOCATOR_PORT_INVALID;
-        c_cast->first->loc = c_locator;
-    }
-    free(h_locator);
-
-    return HMW_RETCODE_OK;
-}
-
-hmw_ret_t QosConverter::SetUnicastLocatorsToCycloneddsParticipantQos(SEQUENCE_BASE* seq,
-                                                                    nn_locators_t* c_cast)
-{
-    ddsi_locator_t c_locator;
-    uint32_t unicast_locator_num = SIZE_SEQUENCE(hmw_locator_t, seq);
-
-    if (unicast_locator_num == 0)
-        return HMW_RETCODE_OK;
-
-    hmw_locator_t* h_locator = (hmw_locator_t*)calloc(sizeof(hmw_locator_t), 1);
-    for (int i = 0; i < unicast_locator_num; i++) {
-        memset(h_locator, 0, sizeof(hmw_locator_t));
-        GET_ELEMENT_SEQUENCE(hmw_locator_t, seq, i, h_locator);
-        c_locator.kind = LocatorKindConverter::GetInstance()->ConvertLocatorkindFromHmwToCyclonedds(
-            h_locator->kind);
-
-        auto ip_str = std::string((const char*)(h_locator->address),
-                                  GetStringLengthInByteArray(h_locator->address));
-        auto ips = Split(ip_str, '.');
-        if (ips.size() != 4) {
-            LOG_ERROR_WITH_LOCATION() << "unicast_locator invalid address: " << LOG_ENDL;
-            return HMW_RETCODE_BAD_PARAMETER;
-        }
-
-        int ip_num[4] = {0};
-        for (int i = 0; i < 4; i++) {
-            ip_num[i] = std::atoi(ips[i].c_str());
-        }
-        memcpy(&c_locator.address, ip_num, 16);
-        c_locator.kind = NN_LOCATOR_KIND_UDPv4;
-        c_locator.port = NN_LOCATOR_PORT_INVALID;
-        c_cast->first->loc = c_locator;
-    }
-    free(h_locator);
-
-    return HMW_RETCODE_OK;
-}
-
-void QosConverter::AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, dds_qos_t* c_qos)
-{
-
-}
-
-void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(dds_qos_t* c_qos)
-{
-
-}
-
 hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToCyclonedds(hmw_domain_participant_qos_t* h_qos,
                                                               dds_qos_t* c_qos)
 {
+    dds_qos_t *default_qos = dds_create_qos();
+    *c_qos = *default_qos;
+    dds_delete_qos(default_qos);
     if (h_qos == HMW_PARTICIPANT_QOS_DEFAULT) {
-        dds_qos_t *default_qos = dds_create_qos();
-        *c_qos = *default_qos;
-        dds_delete_qos(default_qos);
         return HMW_RETCODE_OK;
     }
 
@@ -154,20 +61,6 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToCyclonedds(hmw_domain_part
     if (h_qos->participant_name) {
         dds_qset_entity_name(c_qos, h_qos->participant_name);
     }
-
-    // if (HMW_RETCODE_OK !=
-    //     SetMulticastLocatorsToCycloneddsParticipantQos(&h_qos->multicast_locator_seq, c_qos)) {
-    //     return HMW_RETCODE_BAD_PARAMETER;
-    // }
-
-    // if (HMW_RETCODE_OK !=
-    //     SetUnicastLocatorsToCycloneddsParticipantQos(&h_qos->unicast_locator_seq, c_qos)) {
-    //     return HMW_RETCODE_BAD_PARAMETER;
-    // }
-
-    // AddUnicastLocatorsToWhiteList(&h_qos->unicast_locator_seq, c_qos);
-
-    // LoadFlowControlProfilesFromPathToParticipantQos(c_qos);
 
     return HMW_RETCODE_OK;
 }
@@ -387,8 +280,8 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qo
 hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_qos_t* h_qos,
                                                              dds_qos_t* c_qos)
 {
+    *c_qos = ddsi_default_qos_writer;
     if (h_qos == HMW_DATAWRITER_QOS_DEFAULT) {
-        *c_qos = ddsi_default_qos_writer;
         return HMW_RETCODE_OK;
     }
 
@@ -525,8 +418,8 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_q
 hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToCyclonedds(hmw_datareader_qos_t* h_qos,
                                                              dds_qos_t* c_qos)
 {
+    *c_qos = ddsi_default_qos_reader;
     if (h_qos == HMW_DATAREADER_QOS_DEFAULT) {
-        *c_qos = ddsi_default_qos_reader;
         return HMW_RETCODE_OK;
     }
 

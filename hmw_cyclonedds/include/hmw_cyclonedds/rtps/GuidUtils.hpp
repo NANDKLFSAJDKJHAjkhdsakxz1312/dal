@@ -9,6 +9,11 @@
  maximum extent possible under the law.
 */
 
+#ifndef _HMW_CYCLONEDDS_GUID_UTILS_HPP_
+#define _HMW_CYCLONEDDS_GUID_UTILS_HPP_
+
 #include "hmw/guid.h"
 
 std::string convertHmwGuidToString(hmw_guid_t* guid);
+
+#endif // _HMW_CYCLONEDDS_GUID_UTILS_HPP_

@@ -80,7 +80,7 @@ int main (int argc, char ** argv)
 
     // ! builtin reader take.
     int i;
-    dds_guid_t guid;
+    ddsi_guid_t guid;
     builtin_rc = dds_take (builtin_reader, builtin_samples, builtin_infos, MAX_SAMPLES, MAX_SAMPLES);
     if (builtin_rc < 0)
       DDS_FATAL("dds_take: %s\n", dds_strretcode(-builtin_rc));

@@ -9,17 +9,29 @@
  maximum extent possible under the law.
 */
 
+#include <cstdlib>
+#include <fstream>
+#include <string>
 #include "hmw/config_loader.h"
 #include "hmw_cyclonedds/utils/log.hpp"
 
-std::string cyclonedds_profile_path = "";
-
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
 {
-    (void*)config;
+  if (path == nullptr) {
+    return HMW_RETCODE_ERROR;
+  }
 
-    // TODO LOAD...
+  std::fstream fs;
+  fs.open(path, std::fstream::in);
+  if(!fs.is_open()) {
+    return HMW_RETCODE_ERROR;
+  }
+  fs.close();
 
-    cyclonedds_profile_path = std::string(path);
-    return HMW_RETCODE_OK;
+  // std::string env = "CYCLONEDDS_URI=" + std::string(path);
+  if (setenv("CYCLONEDDS_URI", path, 1)) {
+    return HMW_RETCODE_ERROR;
+  }
+
+  return HMW_RETCODE_OK;
 }

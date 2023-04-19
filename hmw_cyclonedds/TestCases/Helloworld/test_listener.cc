@@ -14,19 +14,20 @@
 #include <unistd.h>
 #include "hmw/init.h"
 #include "hmw/hmw.h"
+#include "hmw/qos_policy.h"
 #include "hmw/domain_participant.h"
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
-#include "HelloWorldPubSubTypes.h"
+#include "HelloWorldData.h"
 
 void on_data_available_callback(hmw_datareader_t* reader, void* data)
 {
     (void*)data;
-    HelloWorld msg;
+    HelloWorldData_Msg msg;
     hmw_sample_info_t info;
 
     if (hmw_datareader_take_next_sample(reader, &msg, &info) == HMW_RETCODE_OK) {
-        std::cout << "[lisener]: recv msg, index: " << msg.index() << std::endl;
+        std::cout << "[lisener]: recv msg, index: " << msg.userID << std::endl;
     }
     else {
         std::cout << "[lisener]: take msg failed" << std::endl;
@@ -44,17 +45,22 @@ int main(int argc, char* argv[])
         part, HMW_SUBSCRIBER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
 
     // register type
-    hmw_type_support_t* ts = hmw_create_type_support(new HelloWorldPubSubType());
+    hmw_type_support_t* ts = hmw_create_type_support(const_cast<dds_topic_descriptor_t*>(&HelloWorldData_Msg_desc));
     hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
 
+    const char *type_name = hmw_type_support_get_type_name(ts);
     // create topic
     hmw_topic_t* topic = hmw_domain_participant_create_topic(
-        part, "HelloWorldTopic", "HelloWorld", HMW_TOPIC_QOS_DEFAULT, nullptr, 0);
+        part, "HelloWorldTopic", type_name, HMW_TOPIC_QOS_DEFAULT, nullptr, 0);
 
     // create data reader
     hmw_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callback;
     hmw_datareader_listener_t* reader_listener = hmw_create_datareader_listener(reader_callbacks);
+    hmw_datareader_qos_t *h_qos = create_default_datareader_qos();
+    // h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
+    // h_qos->reliability.max_blocking_time.sec = 10;
+    // h_qos->reliability.max_blocking_time.nanosec = 0;
     hmw_datareader_t* reader = hmw_subscriber_create_datareader(
         sub, topic, HMW_DATAREADER_QOS_DEFAULT, reader_listener, HMW_ANY_STATUS);
 
@@ -68,4 +74,7 @@ int main(int argc, char* argv[])
     hmw_delete_type_support(ts);
     hmw_domain_participant_delete_subscriber(part, sub);
     hmw_delete_domain_participant(part);
+    if (h_qos) {
+        delete_datareader_qos(h_qos);
+    }
 }
