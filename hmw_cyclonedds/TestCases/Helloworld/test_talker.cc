@@ -39,10 +39,16 @@ int main(int argc, char* argv[])
     hmw_topic_t* topic = hmw_domain_participant_create_topic(
         participant, "HelloWorldTopic", type_name, HMW_TOPIC_QOS_DEFAULT, nullptr, 0);
 
-    hmw_datawriter_qos_t *h_qos = create_default_datawriter_qos();
     // create data writer
+    hmw_datawriter_qos_t *h_qos = create_default_datawriter_qos();
+    h_qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
+    h_qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
+    h_qos->history.depth = 1;
+    h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
+    h_qos->reliability.max_blocking_time = {10, 0};
+ 
     hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
-        pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+        pub, topic, h_qos, nullptr, HMW_ANY_STATUS);
 
     int seq = 0;
     HelloWorldData_Msg msg = {0, NULL};

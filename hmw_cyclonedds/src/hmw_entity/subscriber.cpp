@@ -213,13 +213,6 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         return nullptr;
     }
 
-    if (c_mask == 0) { c_mask = DDS_SUBSCRIPTION_MATCHED_STATUS | DDS_DATA_AVAILABLE_STATUS; }
-    if (dds_set_status_mask(c_reader, c_mask)) {
-        LOG_ERROR_WITH_LOCATION() << "set datareader status mask failed." << LOG_ENDL;
-        hmw_datareader_free(h_reader);
-        return nullptr;
-    }
-
     dds_entity_t rdcond;
     if ((rdcond = dds_create_readcondition(c_reader, DDS_ANY_STATE)) < 0) {
         LOG_ERROR_WITH_LOCATION() << "create read condition failed." << LOG_ENDL;
@@ -250,7 +243,7 @@ hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
     void* c_data[MAX_SAMPLES];
     c_data[0] = DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data);
     int c_ret = dds_read(c_reader, c_data, &c_sample_info, MAX_SAMPLES, MAX_SAMPLES);
-    if (DDS_RETCODE_OK == c_ret) {
+    if (c_ret > 0 && c_sample_info.valid_data) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToHmw(
             h_sample_info, &c_sample_info);
     }
@@ -266,8 +259,8 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
     dds_sample_info_t c_sample_info;
     void* c_data[MAX_SAMPLES];
     c_data[0] = DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data);
-    int c_ret = dds_read(c_reader, c_data, &c_sample_info, MAX_SAMPLES, MAX_SAMPLES);
-    if (c_ret == DDS_RETCODE_OK) {
+    int c_ret = dds_take(c_reader, c_data, &c_sample_info, MAX_SAMPLES, MAX_SAMPLES);
+    if (c_ret > 0 && c_sample_info.valid_data) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToHmw(
             h_sample_info, &c_sample_info);
     }
