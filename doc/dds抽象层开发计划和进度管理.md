@@ -743,11 +743,107 @@ listener
 
 2. cyber接入gsdds后，进程间通信直接崩溃
 
-   1. 
+   1. 未设置DOMAIN_IP和DOMAIN_ID时，不崩溃。但ctrl+c无法关闭进程
 
 3. 编写hmw专项需求梳理（版本计划，时间节点，可测试项）(TODO)
 
 4. fastdds接入cyber后，主机间通信成功，在talker侧开启listener直接退出程序（正常主机内node_name不能相同）
 
 
+
+### 2023/4/17~2023/4/22
+
+本周计划：
+
+1. 解决雨燕dds接入cyber之后，ctrl+c无法关闭进程的问题
+2. 雨燕dds接入cyner后，cyber_tools工具
+3. 解决雨燕dds进程内通信问题
+4. 在hmw需求评审文档中注明**雨燕dds试用版存在的风险**
+
+
+
+1. 雨燕dds接入cyber之后，无法关闭进程问题
+
+   已解决：transport的析构中，没有调用particiapnt_->Shutdown()，导致participant没关
+
+2. 修复1的问题之后，cyber接入fastdds后。test_listener关闭时，pariticiapnt关闭报错
+
+   ![image-20230417152338638](./images/cyber_fastdds_close_fail.png)
+
+   现象：
+
+   - 先关talker，再关listener，复现
+
+     - talker关闭时，由于服务发现，导致reader侧调用RtpsDispatcher::DeleteSubscriber，先把reader从subs中删了，再删了subs中的元素，但topic没删。导致析构的时候删不到这个topic，从而无法删除participant
+
+       ![image-20230417160154964](./images/cyber_bug_01.png)
+
+   - 先关listener，再关talker，不复现
+
+     - 直接执行RtpsDispatcher析构，subs_中所有reader和topic都不会了漏删
+
+   解决：
+
+   - topic_manager中，value改为struct，增加topic的引用计数
+   - create_writer/reader时，topic引用计数+1
+   - topicmanager增加removeTopic，仅当引用计数=0时，删除topic
+   - delete_writer/reader时，topic引用计数-1，并调用RemoveTopic
+
+3. 雨燕dds接入cyber后，启动talker/listener，再起listener，理应直接关闭，现在报段错误
+
+   1. 问题出在transport析构中的shm_dispatcher_->Shutdown(); thread_.joinable()之后，thread_.join();之前
+
+   2. 比较Init开始到transport析构中的shm_dispatcher_->Shutdown()之间的时间，gsdds按理说更充裕
+
+      1. fastdds：276987307
+      2. gsdds：  449349648
+
+   3. 比较shm_disptacher从启动线程ThreadFunc到thread_.join();之前的时间
+
+      1. fastdds：209044680
+      2. gsdds：  263811354
+
+   4. gdb不能复现，抓取coredump后堆栈损坏，定位非常困难。
+
+   5. state.h中，加入1s延时，段错误消失
+
+   6. 取消延时：
+
+      1. 注释init中的TopoManager：listener不关闭，且ctrl+c关不了
+      2. 解除1的注释
+         1. 注释sysmo：依旧段错误
+
+   7. 缩小模型，两个方向
+
+      1. topo在Init之后，卡时间kill，前提是CreateNode不影响段错误的产生
+
+         1. 测量topo_init开始到kill之前的时间：178672725 ns。init后模拟这个时间直接kill，不创建node：可以复现
+         2. 取消sigint信号捕捉，topo初始化后直接clear，不复现
+         3. 开启sigint信号捕捉，在信号捕捉中将topo进行clear；topo初始化后直接发sigint，复现
+         4. 开启sigint信号捕捉，信号捕捉函数啥也不做；topo初始化后直接发sigint，在atexit中topo进行clear，复现
+         5. 开启sigint信号捕捉，信号捕捉函数啥也不做；topo初始化后直接发sigint，在atexit中啥也不做：不段错误，无法结束进程
+
+      2. 基于1中的测试，尝试在hmw_withTopo中进行复现
+
+         1. 不能复现。对比二者的线程模型，发现test_listener中有scheduler中的线程
+
+            ![](./images/threads.png)
+
+         2. 去掉3个manager：只有1个线程，不段错误
+
+         3. 去掉serviceManager，依然有25个线程，段错误
+      
+         4. 去掉service/channel manager，只有1个线程，不段错误
+      
+         5. 去掉node/service，依然有25个线程，段错误————说明除了主线程外，其余24个线程都是channelmanager产生的
+      
+            1. pariticipant创建后，有22个线程
+      
+      3. 对端的topo狂发消息，增加段错误的概率
+      
+      4. 定位的第4天，使用雨燕API复现问题：
+      
+         ![image-20230421112823274](./images/comm_with_gs.png)
+
+4. 
 
