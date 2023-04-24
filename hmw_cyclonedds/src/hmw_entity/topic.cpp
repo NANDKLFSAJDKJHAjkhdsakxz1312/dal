@@ -111,10 +111,12 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         return nullptr;
     }
 
-    dds_qos_t c_qos;
-    h_ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToCyclonedds(qos, &c_qos);
+    dds_qos_t *c_qos = dds_create_qos();
+    h_ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToCyclonedds(qos, c_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
+        hmw_topic_free(h_topic);
+        dds_delete_qos(c_qos);
         return nullptr;
     }
 
@@ -125,6 +127,7 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
     if (!topic_descriptor_map_[type_name_str]) {
         LOG_ERROR_WITH_LOCATION() << "not registered type_name." << LOG_ENDL;
         hmw_topic_free(h_topic);
+        dds_delete_qos(c_qos);
         return nullptr;
     }
     
@@ -135,7 +138,8 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
     }
     
     dds_entity_t c_topic = dds_create_topic(c_participant, topic_descriptor_map_[type_name_str], 
-        topic_name, &c_qos, c_listener);
+                                            topic_name, c_qos, c_listener);
+    dds_delete_qos(c_qos);
     if (!c_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         hmw_topic_free(h_topic);

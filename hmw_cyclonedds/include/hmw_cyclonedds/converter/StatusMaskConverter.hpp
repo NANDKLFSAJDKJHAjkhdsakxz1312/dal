@@ -12,7 +12,7 @@
 #ifndef _HMW_CYCLONEDDS_STATUSMASK_CONVERTER_HPP_
 #define _HMW_CYCLONEDDS_STATUSMASK_CONVERTER_HPP_
 
-#include "dds/dds.h"
+#include "cyclonedds/dds/dds.h"
 #include "hmw/ret_type.h"
 #include "hmw/status.h"
 

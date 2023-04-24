@@ -12,8 +12,8 @@
 #ifndef _HMW_CYCLONEDDS_GUID_CONVERTER_HPP_
 #define _HMW_CYCLONEDDS_GUID_CONVERTER_HPP_
 
-#include "dds/dds.h"
-#include "dds/ddsi/ddsi_guid.h"
+#include "cyclonedds/dds/dds.h"
+#include "cyclonedds/dds/ddsi/ddsi_guid.h"
 #include "hmw/guid.h"
 
 class GuidConverter

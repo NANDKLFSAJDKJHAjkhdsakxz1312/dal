@@ -23,7 +23,7 @@
 #include "hmw_cyclonedds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_cyclonedds/utils/log.hpp"
 #include "hmw_cyclonedds/utils/ParticipantMonitor.hpp"
-#include "dds/ddsrt/environ.h"
+#include "cyclonedds/dds/ddsrt/environ.h"
 
 hmw_domain_participant_listener_t*
 hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t callbacks)
@@ -70,22 +70,32 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     }
 
     dds_entity_t domain_from_conf = -1;
+    std::string multicast_conf;
+    // QosConverter::GetInstance()->SetMulticastToCycloneddsParticipantQos(qos, multicast_conf);
+    std::string unicast_conf;
+    // QosConverter::GetInstance()->SetUnicastToCycloneddsParticipantQos(qos, unicast_conf);
     try {
         if (getenv("CYCLONEDDS_URI")) {
-            const char *config = NULL;
-            ddsrt_getenv("CYCLONEDDS_URI", &config);
-            domain_from_conf = dds_create_domain(domain_id, config);
+            const char *env_config = NULL;
+            if (!multicast_conf.empty()) {
+                env_config = (const char*)ddsrt_expand_envvars(multicast_conf.c_str(), domain_id);
+            }
+            else {
+                ddsrt_getenv("CYCLONEDDS_URI", &env_config);
+            }
+            domain_from_conf = dds_create_domain(domain_id, env_config);
         }
     }
     catch (...) {
         LOG_ERROR_WITH_LOCATION() << "load domain configuration xml string failed.";
     }
 
-    dds_qos_t c_qos;
-    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToCyclonedds(qos, &c_qos);
+    dds_qos_t *c_qos = dds_create_qos();
+    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToCyclonedds(qos, c_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
         hmw_domain_participant_free(participant);
+        dds_delete_qos(c_qos);
         return nullptr;
     }
 
@@ -99,11 +109,12 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
 
     dds_entity_t c_participant = -1;
     if (domain_from_conf > 0) {
-        c_participant = dds_create_participant(DDS_DOMAIN_DEFAULT, &c_qos, c_listener);
+        c_participant = dds_create_participant(DDS_DOMAIN_DEFAULT, c_qos, c_listener);
     }
     else {
-        c_participant = dds_create_participant(domain_id, &c_qos, c_listener);
+        c_participant = dds_create_participant(domain_id, c_qos, c_listener);
     }
+    dds_delete_qos(c_qos);
 
     if (c_participant < 0) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;

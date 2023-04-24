@@ -109,7 +109,7 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
             std::cout << "[HMW_PARTICIPANT_OFFLINE_NORMALLY] guid:";
             break;
         case HMW_PARTICIPANT_OFFLINE_ABNORMALLY:
-            std::cout << "[HMW_PARTICIPANT_OFFLINE_ABNORMALLY] guid: ";
+            std::cout << "[HMW_PARTICIPANT_OFFLINE_ABNORMALLY] guid:";
             break;
         default:
             break;
@@ -145,7 +145,7 @@ TEST(participant_monitor, test_domain_participant)
 
     participant_2_guid = hmw_domain_participant_get_guid(participant_2);
 
-    std::this_thread::sleep_for(std::chrono::seconds(3));
+    // std::this_thread::sleep_for(std::chrono::seconds(2));
 
     EXPECT_EQ(hmw_guid_is_on_same_host(&participant_guid, &participant_2_guid), 1);
     EXPECT_EQ(hmw_guid_is_on_same_process(&participant_guid, &participant_2_guid), 1);

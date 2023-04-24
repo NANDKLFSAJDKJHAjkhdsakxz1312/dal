@@ -73,11 +73,12 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
         return nullptr;
     }
 
-    dds_qos_t c_qos;
-    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToCyclonedds(qos, &c_qos);
+    dds_qos_t *c_qos = dds_create_qos();
+    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToCyclonedds(qos, c_qos);
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
         hmw_subscriber_free(h_sub);
+        dds_delete_qos(c_qos);
         return nullptr;
     }
 
@@ -86,6 +87,7 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert subscriber statusmask failed." << LOG_ENDL;
         hmw_subscriber_free(h_sub);
+        dds_delete_qos(c_qos);
         return nullptr;
     }
 
@@ -100,10 +102,13 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
                              ->CycloneddsDomainParticipant();
     if (c_participant < 0) {
         LOG_ERROR() << "cyclone participant is invalid." << LOG_ENDL;
+        hmw_subscriber_free(h_sub);
+        dds_delete_qos(c_qos);
         return nullptr;
     }
 
-    dds_entity_t c_sub = dds_create_subscriber(c_participant, &c_qos, c_listener);
+    dds_entity_t c_sub = dds_create_subscriber(c_participant, c_qos, c_listener);
+    dds_delete_qos(c_qos);
     if (c_sub < 0) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
         hmw_subscriber_free(h_sub);
@@ -177,11 +182,12 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         return nullptr;
     }
 
-    dds_qos_t c_qos;
-    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToCyclonedds(qos, &c_qos);
+    dds_qos_t *c_qos = dds_create_qos();
+    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToCyclonedds(qos, c_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
         hmw_datareader_free(h_reader);
+        dds_delete_qos(c_qos);
         return nullptr;
     }
 
@@ -190,6 +196,7 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader statusmask failed." << LOG_ENDL;
         hmw_datareader_free(h_reader);
+        dds_delete_qos(c_qos);
         return nullptr;
     }
 
@@ -203,24 +210,19 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     dds_entity_t c_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->CycloneddsTopic();
     if (c_topic < 0) {
         LOG_ERROR() << "cyclone topic is invalid." << LOG_ENDL;
+        hmw_datareader_free(h_reader);
         return nullptr;
     }
     
-    dds_entity_t c_reader = dds_create_reader(c_participant, c_topic, &c_qos, c_listener);
+    dds_entity_t c_reader = dds_create_reader(c_participant, c_topic, c_qos, c_listener);
+    dds_delete_qos(c_qos);
     if (c_reader < 0) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
         hmw_datareader_free(h_reader);
         return nullptr;
-    }
+    } 
 
-    dds_entity_t rdcond;
-    if ((rdcond = dds_create_readcondition(c_reader, DDS_ANY_STATE)) < 0) {
-        LOG_ERROR_WITH_LOCATION() << "create read condition failed." << LOG_ENDL;
-        hmw_datareader_free(h_reader);
-        return nullptr;
-    }
-
-    h_reader->handle_ = new HmwDataReaderImpl(c_reader, c_listener_impl, rdcond);
+    h_reader->handle_ = new HmwDataReaderImpl(c_reader, c_listener_impl);
     return h_reader;
 }
 

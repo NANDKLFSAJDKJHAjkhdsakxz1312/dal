@@ -17,7 +17,7 @@
 #include <thread>
 #include <mutex>
 #include <condition_variable>
-#include "dds/dds.h"
+#include "cyclonedds/dds/dds.h"
 #include "hmw/ret_type.h"
 #include "hmw/participant_monitor.h"
 #include "hmw_cyclonedds/converter/GuidConverter.hpp"

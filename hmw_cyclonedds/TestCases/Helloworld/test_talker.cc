@@ -41,11 +41,11 @@ int main(int argc, char* argv[])
 
     // create data writer
     hmw_datawriter_qos_t *h_qos = create_default_datawriter_qos();
-    h_qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
-    h_qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
-    h_qos->history.depth = 1;
-    h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
-    h_qos->reliability.max_blocking_time = {10, 0};
+    // h_qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
+    // h_qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
+    // h_qos->history.depth = 1;
+    // h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
+    // h_qos->reliability.max_blocking_time = {10, 0};
  
     hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
         pub, topic, h_qos, nullptr, HMW_ANY_STATUS);

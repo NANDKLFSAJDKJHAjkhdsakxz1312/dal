@@ -9,30 +9,12 @@
  maximum extent possible under the law.
 */
 
-#include "dds/ddsrt/time.h"
+#include "cyclonedds/dds/ddsrt/time.h"
 #include "arpa/inet.h"
 #include "hmw_cyclonedds/converter/QosConverter.hpp"
 #include "hmw_cyclonedds/converter/LocatorKindConverter.hpp"
 #include "hmw_cyclonedds/utils/StringUtils.hpp"
 #include "hmw_cyclonedds/utils/log.hpp"
-
-#define CYCLONE_READER_QOS_MASK                                          \
-    (QP_USER_DATA | QP_DURABILITY | QP_DEADLINE | QP_LATENCY_BUDGET |    \
-    QP_OWNERSHIP | QP_LIVELINESS | QP_TIME_BASED_FILTER |                \
-    QP_RELIABILITY | QP_DESTINATION_ORDER | QP_HISTORY |                 \
-    QP_RESOURCE_LIMITS | QP_ADLINK_READER_DATA_LIFECYCLE |               \
-    QP_CYCLONE_IGNORELOCAL | QP_PROPERTY_LIST |                          \
-    QP_TYPE_CONSISTENCY_ENFORCEMENT | QP_DATA_REPRESENTATION |           \
-    QP_ENTITY_NAME)
-
-#define CYCLONE_WRITER_QOS_MASK                                          \
-    (QP_USER_DATA | QP_DURABILITY | QP_DURABILITY_SERVICE | QP_DEADLINE |\
-    QP_LATENCY_BUDGET | QP_OWNERSHIP | QP_OWNERSHIP_STRENGTH |           \
-    QP_LIVELINESS | QP_RELIABILITY | QP_TRANSPORT_PRIORITY |             \
-    QP_LIFESPAN | QP_DESTINATION_ORDER | QP_HISTORY |                    \
-    QP_RESOURCE_LIMITS | QP_ADLINK_WRITER_DATA_LIFECYCLE |               \
-    QP_CYCLONE_IGNORELOCAL | QP_PROPERTY_LIST | QP_DATA_REPRESENTATION | \
-    QP_ENTITY_NAME)
 
 #define CYCLONE_MAX_SECS     0x225C17D04L // __INT64_MAX__ / 1000000000;
 #define CYCLONE_MAX_NANOSECS 0x32F2D7FFUL  // __INT64_MAX__ % 1000000000;
@@ -67,12 +49,94 @@ QosConverter* QosConverter::GetInstance()
     return singleton_;
 }
 
+hmw_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(hmw_domain_participant_qos_t *h_qos, std::string &config_str)
+{
+    if (h_qos == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
+    auto seq = &h_qos->multicast_locator_seq;
+
+    if (h_qos->localhost_only == TRUE) {
+        config_str = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}<General><NetworkInterfaceAddress>127.0.0.1</NetworkInterfaceAddress></General>";
+        return HMW_RETCODE_OK;
+    }
+
+    uint32_t unicast_locator_num = SIZE_SEQUENCE(hmw_locator_t, seq);
+
+    if (unicast_locator_num == 0)
+        return HMW_RETCODE_OK;
+
+    config_str = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}<Discovery><Peers>";
+    hmw_locator_t* h_locator = (hmw_locator_t*)calloc(sizeof(hmw_locator_t), 1);
+    for (int i = 0; i < unicast_locator_num; i++) {
+        memset(h_locator, 0, sizeof(hmw_locator_t));
+        GET_ELEMENT_SEQUENCE(hmw_locator_t, seq, i, h_locator);
+        auto ip_str = std::string((const char*)(h_locator->address),
+                                  GetStringLengthInByteArray(h_locator->address));
+        auto ips = Split(ip_str, '.');
+        if (ips.size() != 4) {
+            LOG_ERROR_WITH_LOCATION() << "unicast_locator invalid address: " << ip_str << LOG_ENDL;
+            config_str.clear();
+            return HMW_RETCODE_BAD_PARAMETER;
+        }
+
+        if (ip_str.compare("127.0.0.1") == 0) {
+            continue;
+        }
+        config_str += "<Peer address=" + ip_str + " />";    // cyclonedds's peer need port?
+    }
+    config_str += "</Peers></Discovery>";
+    free(h_locator);
+    return HMW_RETCODE_OK;
+}
+
+hmw_ret_t QosConverter::SetMulticastToCycloneddsParticipantQos(hmw_domain_participant_qos_t *h_qos, std::string &config_str)
+{
+    if (h_qos == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
+    auto seq = &h_qos->multicast_locator_seq;
+
+    uint32_t multicast_locator_num = SIZE_SEQUENCE(hmw_locator_t, seq);
+    if (multicast_locator_num == 0) {
+        config_str = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}<Discovery><SPDPMulticastAddress>239.255.0.5</SPDPMulticastAddress></Discovery>";
+        return HMW_RETCODE_OK;
+    }
+
+    hmw_locator_t* h_locator = (hmw_locator_t*)calloc(sizeof(hmw_locator_t), 1);
+    if (h_locator == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "calloc hmw_locator_t failed: " << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
+    config_str = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}";
+    for (int i = 0; i < multicast_locator_num; i++) {
+        memset(h_locator, 0, sizeof(hmw_locator_t));
+        GET_ELEMENT_SEQUENCE(hmw_locator_t, seq, i, h_locator);
+        std::string ip_str = std::string((const char*)(h_locator->address),
+                                         GetStringLengthInByteArray(h_locator->address));
+        auto ips = Split(ip_str, '.');
+        if (ips.size() != 4) {
+            LOG_ERROR_WITH_LOCATION()
+                << "multicast_locator invalid address: " << ip_str << LOG_ENDL;
+            config_str.clear();
+            return HMW_RETCODE_BAD_PARAMETER;
+        }
+        config_str += "<Discovery><SPDPMulticastAddress>" + ip_str + "</SPDPMulticastAddress></Discovery>";
+    }
+    free(h_locator);
+
+    return HMW_RETCODE_OK;
+}
+
 hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToCyclonedds(hmw_domain_participant_qos_t* h_qos,
                                                               dds_qos_t* c_qos)
 {
-    dds_qos_t *default_qos = dds_create_qos();
-    *c_qos = *default_qos;
-    dds_delete_qos(default_qos);
+    if (c_qos == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
     if (h_qos == HMW_PARTICIPANT_QOS_DEFAULT) {
         return HMW_RETCODE_OK;
     }
@@ -100,10 +164,14 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToCyclonedds(hmw_domain_part
 hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToCyclonedds(hmw_publisher_qos_t* h_qos,
                                                             dds_qos_t* c_qos)
 {
-    *c_qos = ddsi_default_qos_publisher_subscriber;
+    if (c_qos == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
     if (h_qos == HMW_PUBLISHER_QOS_DEFAULT) {
         return HMW_RETCODE_OK;
     }
+    // *c_qos = ddsi_default_qos_publisher_subscriber;
 
     switch (h_qos->presentation.access_scope) {
         default:
@@ -142,10 +210,14 @@ hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToCyclonedds(hmw_publisher_qos
 hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToCyclonedds(hmw_subscriber_qos_t* h_qos,
                                                             dds_qos_t* c_qos)
 {
-    *c_qos = ddsi_default_qos_publisher_subscriber;
+    if (c_qos == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
     if (h_qos == HMW_SUBSCRIBER_QOS_DEFAULT) {
         return HMW_RETCODE_OK;
     }
+    // *c_qos = ddsi_default_qos_publisher_subscriber;
 
     switch (h_qos->presentation.access_scope) {
         default:
@@ -183,11 +255,14 @@ hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToCyclonedds(hmw_subscriber_q
 
 hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qos, dds_qos_t* c_qos)
 {
-    *c_qos = ddsi_default_qos_topic;
+    if (c_qos == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
     if (h_qos == HMW_TOPIC_QOS_DEFAULT) {
         return HMW_RETCODE_OK;
     }
-
+    // *c_qos = ddsi_default_qos_topic;
     int seq_size = SIZE_SEQUENCE(octet, &h_qos->topic_data.value);
     if (0l != seq_size) {
         c_qos->topic_data.length = seq_size;
@@ -308,12 +383,16 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qo
 hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_qos_t* h_qos,
                                                              dds_qos_t* c_qos)
 {
-    *c_qos = ddsi_default_qos_writer;
-    c_qos->present |= QP_TIME_BASED_FILTER;
+    if (c_qos == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
     if (h_qos == HMW_DATAWRITER_QOS_DEFAULT) {
         return HMW_RETCODE_OK;
     }
+    // *c_qos = ddsi_default_qos_writer;
 
+    c_qos->present |= QP_TIME_BASED_FILTER;
     switch (h_qos->durability.kind) {
         default:
         case HMW_VOLATILE_DURABILITY_QOS:
@@ -443,11 +522,15 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_q
 hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToCyclonedds(hmw_datareader_qos_t* h_qos,
                                                              dds_qos_t* c_qos)
 {
-    *c_qos = ddsi_default_qos_reader;
-    c_qos->present |= QP_TIME_BASED_FILTER;
+    if (c_qos == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
     if (h_qos == HMW_DATAREADER_QOS_DEFAULT) {
         return HMW_RETCODE_OK;
     }
+    // *c_qos = ddsi_default_qos_reader;
+    // c_qos->present |= QP_TIME_BASED_FILTER;
 
     switch (h_qos->durability.kind) {
         default:
@@ -465,7 +548,6 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToCyclonedds(hmw_datareader_q
             break;
     }
 
-    
     c_qos->deadline.deadline = DDS_INFINITY; // ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->deadline.period);
 
     c_qos->latency_budget.duration = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->latency_budget.duration);
