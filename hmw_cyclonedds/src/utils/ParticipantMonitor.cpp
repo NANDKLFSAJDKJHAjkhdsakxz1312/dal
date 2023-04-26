@@ -53,7 +53,7 @@ bool ParticipantMonitor::Init()
             return false;
         }
     }
-    this->monitor_participant_exist_ = true;
+
     if (!this->rd_participant_exist_) {
         this->rd_participant_ = dds_create_reader(this->monitor_participant_, DDS_BUILTIN_TOPIC_DCPSPARTICIPANT, NULL, NULL);
         if (this->rd_participant_ < 0) {

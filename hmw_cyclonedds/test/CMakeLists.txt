@@ -146,8 +146,6 @@ add_executable(hmw_cyclonedds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     test_config_loader.cc)
 
-set(libcyclonedds ~/zh/cyclonedds-0.10.3/output_arm/lib/libddsc.so.0.10.3)
-
 target_link_libraries(hmw_cyclonedds_test_convert_statusmask gtest gtest_main pthread hmw ${libcyclonedds})
 target_link_libraries(hmw_cyclonedds_test_convert_status gtest gtest_main pthread hmw ${libcyclonedds})
 target_link_libraries(hmw_cyclonedds_test_convert_qos gtest gtest_main pthread hmw ${libcyclonedds})

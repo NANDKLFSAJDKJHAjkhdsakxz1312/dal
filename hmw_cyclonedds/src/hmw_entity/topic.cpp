@@ -111,6 +111,27 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         return nullptr;
     }
 
+    dds_entity_t c_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
+                             ->CycloneddsDomainParticipant();
+    if (c_participant < 0) {
+        LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
+        hmw_topic_free(h_topic);
+        return nullptr;
+    }
+    
+    std::string type_name_str = std::string(type_name);
+    if (!topic_descriptor_map_[type_name_str]) {
+        LOG_ERROR_WITH_LOCATION() << "not registered type_name." << LOG_ENDL;
+        hmw_topic_free(h_topic);
+        return nullptr;
+    }
+    
+    auto c_listener_impl = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
+    dds_listener_t *c_listener = NULL;
+    if (c_listener_impl != nullptr) {
+        c_listener = c_listener_impl->CycloneDDSListener();
+    }
+
     dds_qos_t *c_qos = dds_create_qos();
     h_ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToCyclonedds(qos, c_qos);
     if (HMW_RETCODE_OK != h_ret) {
@@ -120,33 +141,31 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         return nullptr;
     }
 
-    dds_entity_t c_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
-                             ->CycloneddsDomainParticipant();
-    
-    std::string type_name_str = std::string(type_name);
-    if (!topic_descriptor_map_[type_name_str]) {
-        LOG_ERROR_WITH_LOCATION() << "not registered type_name." << LOG_ENDL;
-        hmw_topic_free(h_topic);
-        dds_delete_qos(c_qos);
-        return nullptr;
-    }
-    
-    auto c_listener_impl = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
-    dds_listener_t *c_listener = NULL;
-    if (c_listener_impl != nullptr) {
-        c_listener = c_listener_impl->CycloneDDSListener();
-    }
-    
     dds_entity_t c_topic = dds_create_topic(c_participant, topic_descriptor_map_[type_name_str], 
                                             topic_name, c_qos, c_listener);
     dds_delete_qos(c_qos);
-    if (!c_topic) {
+    if (c_topic < 0) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         hmw_topic_free(h_topic);
         return nullptr;
     }
 
     h_topic->handle_ = new HmwTopicImpl(c_topic, c_listener_impl);
+
+    uint32_t c_mask;
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert topic statusmask failed." << LOG_ENDL;
+        return h_topic;
+    }
+    if (c_mask == 0u) {
+        c_mask = CYCLONE_TOPIC_STATUS_MASK;
+    }
+    if (dds_set_status_mask(c_topic, c_mask) != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "set topic status mask failed." << LOG_ENDL;
+        return h_topic;
+    }
+
     return h_topic;
 }
 

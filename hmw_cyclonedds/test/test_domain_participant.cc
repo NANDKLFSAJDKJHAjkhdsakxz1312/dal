@@ -145,7 +145,7 @@ TEST(participant_monitor, test_domain_participant)
 
     participant_2_guid = hmw_domain_participant_get_guid(participant_2);
 
-    // std::this_thread::sleep_for(std::chrono::seconds(2));
+    std::this_thread::sleep_for(std::chrono::seconds(2));
 
     EXPECT_EQ(hmw_guid_is_on_same_host(&participant_guid, &participant_2_guid), 1);
     EXPECT_EQ(hmw_guid_is_on_same_process(&participant_guid, &participant_2_guid), 1);

@@ -70,19 +70,18 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     }
 
     dds_entity_t domain_from_conf = -1;
-    std::string multicast_conf;
-    // QosConverter::GetInstance()->SetMulticastToCycloneddsParticipantQos(qos, multicast_conf);
-    std::string unicast_conf;
-    // QosConverter::GetInstance()->SetUnicastToCycloneddsParticipantQos(qos, unicast_conf);
+    std::string multicast_conf = "";
+    std::string unicast_conf = "";
+    if (qos) {
+        QosConverter::GetInstance()->SetMulticastToCycloneddsParticipantQos(qos, multicast_conf);
+        QosConverter::GetInstance()->SetUnicastToCycloneddsParticipantQos(qos, unicast_conf);   
+    }
     try {
         if (getenv("CYCLONEDDS_URI")) {
             const char *env_config = NULL;
-            if (!multicast_conf.empty()) {
-                env_config = (const char*)ddsrt_expand_envvars(multicast_conf.c_str(), domain_id);
-            }
-            else {
-                ddsrt_getenv("CYCLONEDDS_URI", &env_config);
-            }
+            env_config = (const char*)ddsrt_expand_envvars((multicast_conf + unicast_conf).c_str(), domain_id);
+            env_config = (const char*)ddsrt_expand_envvars(multicast_conf.c_str(), domain_id);
+            ddsrt_getenv("CYCLONEDDS_URI", &env_config);
             domain_from_conf = dds_create_domain(domain_id, env_config);
         }
     }

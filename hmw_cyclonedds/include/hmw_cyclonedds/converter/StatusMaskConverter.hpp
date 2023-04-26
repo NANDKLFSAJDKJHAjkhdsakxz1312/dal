@@ -16,6 +16,25 @@
 #include "hmw/ret_type.h"
 #include "hmw/status.h"
 
+#define CYCLONE_PUBLISHER_STATUS_MASK (0u)
+
+#define CYCLONE_WRITER_STATUS_MASK (DDS_LIVELINESS_LOST_STATUS          |\
+                                    DDS_OFFERED_DEADLINE_MISSED_STATUS  |\
+                                    DDS_OFFERED_INCOMPATIBLE_QOS_STATUS |\
+                                    DDS_PUBLICATION_MATCHED_STATUS)
+
+#define CYCLONE_SUBSCRIBER_STATUS_MASK (DDS_DATA_ON_READERS_STATUS)
+
+#define CYCLONE_READER_STATUS_MASK (DDS_SAMPLE_REJECTED_STATUS              |\
+                                    DDS_LIVELINESS_CHANGED_STATUS           |\
+                                    DDS_REQUESTED_DEADLINE_MISSED_STATUS    |\
+                                    DDS_REQUESTED_INCOMPATIBLE_QOS_STATUS   |\
+                                    DDS_DATA_AVAILABLE_STATUS               |\
+                                    DDS_SAMPLE_LOST_STATUS                  |\
+                                    DDS_SUBSCRIPTION_MATCHED_STATUS)       
+
+#define CYCLONE_TOPIC_STATUS_MASK (DDS_INCONSISTENT_TOPIC_STATUS)
+
 class StatusMaskConverter
 {
 protected:

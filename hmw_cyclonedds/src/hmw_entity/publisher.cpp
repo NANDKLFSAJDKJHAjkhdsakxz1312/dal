@@ -74,28 +74,11 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
         return nullptr;
     }
 
-    dds_qos_t *c_qos = dds_create_qos();
-    h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToCyclonedds(qos, c_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
-        hmw_publisher_free(h_pub);
-        dds_delete_qos(c_qos);
-        return nullptr;
-    }
-
-    uint32_t c_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
-        hmw_publisher_free(h_pub);
-        dds_delete_qos(c_qos);
-        return nullptr;
-    }
-
     dds_entity_t c_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
                                     ->CycloneddsDomainParticipant();
     if (c_participant < 0) {
         LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
+        hmw_publisher_free(h_pub);
         return nullptr;
     }
 
@@ -103,7 +86,16 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
         listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
     dds_listener_t *c_listener = NULL;
     if (c_listener_impl != nullptr) {
-        c_listener_impl->CycloneDDSListener();
+        c_listener = c_listener_impl->CycloneDDSListener();
+    }
+
+    dds_qos_t *c_qos = dds_create_qos();
+    h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToCyclonedds(qos, c_qos);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
+        hmw_publisher_free(h_pub);
+        dds_delete_qos(c_qos);
+        return nullptr;
     }
 
     dds_entity_t c_pub = dds_create_publisher(c_participant, c_qos, c_listener);
@@ -115,6 +107,21 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
     }
 
     h_pub->handle_ = new HmwPublisherImpl(c_pub, c_listener_impl);
+
+    uint32_t c_mask;
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
+        return h_pub;
+    }
+    if (c_mask == 0u) {
+        c_mask = CYCLONE_PUBLISHER_STATUS_MASK;
+    }
+    if (dds_set_status_mask(c_pub, c_mask) != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "set publisher status mask failed." << LOG_ENDL;
+        return h_pub;
+    }
+
     return h_pub;
 }
 
@@ -175,25 +182,8 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
     }
 
     dds_entity_t c_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->CycloneddsPublisher();
-    dds_entity_t c_participant = dds_get_participant(c_pub);
-    if (c_participant < 0) {
+    if (c_pub < 0) {
         LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
-        return nullptr;
-    }
-
-    dds_qos_t *c_qos = dds_create_qos();
-    h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToCyclonedds(qos, c_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
-        hmw_datawriter_free(h_writer);
-        dds_delete_qos(c_qos);
-        return nullptr;
-    }
-
-    uint32_t c_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert datawriter statusmask failed." << LOG_ENDL;
         hmw_datawriter_free(h_writer);
         return nullptr;
     }
@@ -208,27 +198,43 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
     dds_entity_t c_topic = reinterpret_cast<HmwTopicImpl*>(topic->handle_)->CycloneddsTopic();
     if (c_topic < 0) {
         LOG_ERROR_WITH_LOCATION() << "cyclone topic is invalid." << LOG_ENDL;
+        hmw_datawriter_free(h_writer);
         return nullptr;
     }
 
-    dds_entity_t c_writer = dds_create_writer(c_participant, c_topic, c_qos, c_listener);
+    dds_qos_t *c_qos = dds_create_qos();
+    h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToCyclonedds(qos, c_qos);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
+        hmw_datawriter_free(h_writer);
+        dds_delete_qos(c_qos);
+        return nullptr;
+    }
+
+    dds_entity_t c_writer = dds_create_writer(c_pub, c_topic, c_qos, c_listener);
+    dds_delete_qos(c_qos);
     if (c_writer < 0) {
         LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
-        hmw_datawriter_free(h_writer);
-        return nullptr;
-    }
-    dds_delete_qos(c_qos);
-
-    if (c_mask == 0) {
-        c_mask = DDS_PUBLICATION_MATCHED_STATUS;
-    }
-    if (dds_set_status_mask(c_writer, c_mask) != DDS_RETCODE_OK) {
-        LOG_ERROR_WITH_LOCATION() << "Set status mask failed." << LOG_ENDL;
-        hmw_datawriter_free(h_writer);
+        hmw_datawriter_free(h_writer); 
         return nullptr;
     }
 
     h_writer->handle_ = new HmwDataWriterImpl(c_writer, c_listener_impl);
+  
+    uint32_t c_mask;
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datawriter statusmask failed." << LOG_ENDL;
+        return h_writer;
+    }
+    if (c_mask == 0u) {
+        c_mask = CYCLONE_WRITER_STATUS_MASK;
+    }
+    if (dds_set_status_mask(c_writer, c_mask) != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "set datawriter status mask failed." << LOG_ENDL;
+        return h_writer;
+    }
+
     return h_writer;
 }
 
