@@ -10,14 +10,13 @@ void ParticipantMonitor::OnParticipantMonitor()
     dds_builtintopic_participant_t *builtin_msg = nullptr;
     while (true) {
         builtin_rc = dds_take(this->rd_participant_, &builtin_samples, &builtin_infos, 1, 1);
-        if (builtin_rc == 1) {
-            if (builtin_infos.instance_state == DDS_IST_NOT_ALIVE_DISPOSED 
-                                                || builtin_infos.valid_data) {
+        if (builtin_rc > 0) {
+            if (builtin_infos.instance_state == DDS_IST_NOT_ALIVE_DISPOSED || builtin_infos.valid_data) {
                 builtin_msg = (dds_builtintopic_participant_t*)builtin_samples;
                 this->ProcessCallback(builtin_infos, *builtin_msg);
             }
-            dds_return_loan (this->rd_participant_, &builtin_samples, 1);
         }
+        dds_return_loan (this->rd_participant_, &builtin_samples, 1);
         dds_sleepfor (DDS_MSECS (10));
     }
     this->is_running_ = false;
@@ -73,6 +72,7 @@ void ParticipantMonitor::ProcessCallback(const dds_sample_info_t &c_sample_info,
     hmw_participant_monitor_info_t h_info;
     
     switch (c_sample_info.instance_state) {
+    std::cout << "c_sample_info.instance_state: " << c_sample_info.instance_state << std::endl;
     case DDS_IST_ALIVE:
         h_info.status = HMW_PARTICIPANT_ONLINE;
         break;

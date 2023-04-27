@@ -16,6 +16,8 @@
 #include "hmw_cyclonedds/utils/log.hpp"
 #include "hmw_cyclonedds/converter/QosConverter.hpp"
 
+#define DEFAULT_CONFIG_PATH "/usr/bin/cyber/conf/cyclonedds_config.xml"
+
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
 {
   if (path == nullptr) {
@@ -25,8 +27,6 @@ hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
   std::fstream fs;
   fs.open(path, std::fstream::in);
   if(!fs.is_open()) {
-    fs.open(DEFAULT_CONFIG_PATH, std::fstream::out);
-    fs.write(DEFAULT_CONFIG_XML_CONTENT, std::ifstream::trunc);
     path = DEFAULT_CONFIG_PATH;
   }
   fs.close();

@@ -24,6 +24,8 @@
 #include "hmw_cyclonedds/utils/log.hpp"
 #include "hmw_cyclonedds/utils/ParticipantMonitor.hpp"
 #include "cyclonedds/dds/ddsrt/environ.h"
+#include "cyclonedds/dds/ddsrt/expand_vars.h"
+#include "cyclonedds/dds/ddsrt/heap.h"
 
 hmw_domain_participant_listener_t*
 hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t callbacks)
@@ -74,15 +76,19 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     std::string unicast_conf = "";
     if (qos) {
         QosConverter::GetInstance()->SetMulticastToCycloneddsParticipantQos(qos, multicast_conf);
-        QosConverter::GetInstance()->SetUnicastToCycloneddsParticipantQos(qos, unicast_conf);   
+        QosConverter::GetInstance()->SetUnicastToCycloneddsParticipantQos(qos, unicast_conf);
     }
     try {
-        if (getenv("CYCLONEDDS_URI")) {
-            const char *env_config = NULL;
-            env_config = (const char*)ddsrt_expand_envvars((multicast_conf + unicast_conf).c_str(), domain_id);
-            env_config = (const char*)ddsrt_expand_envvars(multicast_conf.c_str(), domain_id);
-            ddsrt_getenv("CYCLONEDDS_URI", &env_config);
-            domain_from_conf = dds_create_domain(domain_id, env_config);
+        if (!multicast_conf.empty() || !unicast_conf.empty()) {
+            char *domain_config = NULL;
+            domain_config = ddsrt_expand_envvars((multicast_conf + unicast_conf).c_str(), domain_id);
+            domain_from_conf = dds_create_domain(domain_id, domain_config);
+            ddsrt_free(domain_config);
+        }
+        else {
+            const char *domain_config = NULL;
+            ddsrt_getenv("CYCLONEDDS_URI", &domain_config);
+            domain_from_conf = dds_create_domain(domain_id, domain_config);
         }
     }
     catch (...) {

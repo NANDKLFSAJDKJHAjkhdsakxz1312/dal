@@ -21,20 +21,6 @@
 #include "hmw/locator.h"
 #include "hmw/domain_participant.h"
 
-#define DEFAULT_CONFIG_XML_CONTENT "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\
-<CycloneDDS xmlns=\"https://cdds.io/config\" \
-xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" \
-xsi:schemaLocation=\"https://cdds.io/config https://raw.githubusercontent.com/eclipse-cyclonedds/cyclonedds/master/etc/cyclonedds.xsd\">\
-    <Domain Id=\"20\">\
-        <General></General>\
-        <Discovery></Discovery>\
-        <Internal></Internal>\
-        <Tracing></Tracing>\
-    </Domain>\
-</CycloneDDS>"
-
-#define DEFAULT_CONFIG_PATH "/usr/bin/cyber/conf/cyclonedds_config.xml"
-
 class QosConverter
 {
 private:

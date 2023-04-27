@@ -55,14 +55,15 @@ hmw_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(hmw_domain_particip
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    auto seq = &h_qos->multicast_locator_seq;
+    auto seq = &h_qos->unicast_locator_seq;
 
+    std::string expand_env_prefix = "";
     if (!getenv("CYCLONEDDS_URI")) {
-        hmw_load_config_from_path(DEFAULT_CONFIG_PATH, nullptr);
+        expand_env_prefix = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}";
     }
 
     if (h_qos->localhost_only == TRUE) {
-        config_str = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}<General><Interfaces><NetworkInterface address=\"127.0.0.1\" /></Interfaces></General>";
+        config_str = expand_env_prefix + "<General><Interfaces><NetworkInterface address=\"127.0.0.1\" /></Interfaces></General>";
         return HMW_RETCODE_OK;
     }
 
@@ -70,7 +71,7 @@ hmw_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(hmw_domain_particip
     if (unicast_locator_num == 0)
         return HMW_RETCODE_OK;
 
-    config_str = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}<Discovery><Peers>";
+    config_str = expand_env_prefix + "<Discovery><Peers>";
     hmw_locator_t* h_locator = (hmw_locator_t*)calloc(sizeof(hmw_locator_t), 1);
     for (int i = 0; i < unicast_locator_num; i++) {
         memset(h_locator, 0, sizeof(hmw_locator_t));
@@ -87,9 +88,9 @@ hmw_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(hmw_domain_particip
         if (ip_str.compare("127.0.0.1") == 0) {
             continue;
         }
-        config_str += "<Peer address=" + ip_str + " />";
+        config_str.append("<Peer address=\"" + ip_str + "\" />");
     }
-    config_str += "</Peers></Discovery>";
+    config_str.append("</Peers></Discovery>");
     
     free(h_locator);
     return HMW_RETCODE_OK;
@@ -103,16 +104,16 @@ hmw_ret_t QosConverter::SetMulticastToCycloneddsParticipantQos(hmw_domain_partic
     }
     auto seq = &h_qos->multicast_locator_seq;
 
+    std::string expand_env_prefix = "";
     if (!getenv("CYCLONEDDS_URI")) {
-        hmw_load_config_from_path(DEFAULT_CONFIG_PATH, nullptr);
+        expand_env_prefix = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}";
     }
 
     // only allow multicast used in spdp.
-    config_str = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}<General><AllowMulticast>spdp</AllowMulticast></General>";
+    config_str = expand_env_prefix + "<General><AllowMulticast>spdp</AllowMulticast></General>";
     uint32_t multicast_locator_num = SIZE_SEQUENCE(hmw_locator_t, seq);
     if (multicast_locator_num == 0) {
-        // default multicast
-        config_str += "<Discovery><SPDPMulticastAddress>239.255.0.5</SPDPMulticastAddress></Discovery>";
+        // cyclone will set default multicast 239.255.0.1
         return HMW_RETCODE_OK;
     }
 
@@ -122,7 +123,7 @@ hmw_ret_t QosConverter::SetMulticastToCycloneddsParticipantQos(hmw_domain_partic
         config_str.clear();
         return HMW_RETCODE_ERROR;
     }
-    config_str += "<Discovery><Peers>";
+    config_str.append("<Discovery><Peers>");
     for (int i = 0; i < multicast_locator_num; i++) {
         memset(h_locator, 0, sizeof(hmw_locator_t));
         GET_ELEMENT_SEQUENCE(hmw_locator_t, seq, i, h_locator);
@@ -135,9 +136,9 @@ hmw_ret_t QosConverter::SetMulticastToCycloneddsParticipantQos(hmw_domain_partic
             config_str.clear();
             return HMW_RETCODE_BAD_PARAMETER;
         }
-        config_str += "<Peer address=" + ip_str + " />";
+        config_str.append("<Peer address=\"" + ip_str + "\" />");
     }
-    config_str += "</Peers></Discovery>";
+    config_str.append("</Peers></Discovery>");
     
     free(h_locator);
     return HMW_RETCODE_OK;
