@@ -127,21 +127,22 @@ TEST(participant_monitor, test_domain_participant)
     hmw_ret_t ret;
     hmw_guid_t participant_guid = {0};
     hmw_guid_t participant_2_guid = {0};
-    
+    uint32_t domainID = 20;
+
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
     
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
     
     hmw_domain_participant_listener_set_participant_monitor_callback(
-        participant_listener, monitor_callback, nullptr);
+        participant_listener, monitor_callback, &domainID);
 
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
-        20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
+        domainID, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
     participant_guid = hmw_domain_participant_get_guid(participant);
 
     hmw_domain_participant_t* participant_2 =
-        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
+        hmw_create_domain_participant(domainID, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
 
     participant_2_guid = hmw_domain_participant_get_guid(participant_2);
 

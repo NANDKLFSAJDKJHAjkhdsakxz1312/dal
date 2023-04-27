@@ -31,7 +31,7 @@ ParticipantMonitor::~ParticipantMonitor()
         dds_delete(this->monitor_participant_);
     }
     this->monitor_participant_exist_ = false;
-    this->rd_participant_ = false;
+    this->rd_participant_ = -1;
 }
 
 ParticipantMonitor* ParticipantMonitor::singleton_ = nullptr;
@@ -44,23 +44,20 @@ ParticipantMonitor* ParticipantMonitor::GetInstance()
     return singleton_;
 }
 
-bool ParticipantMonitor::Init()
+bool ParticipantMonitor::Init(uint32_t domainID)
 {
-    if (!this->monitor_participant_exist_) {
-        this->monitor_participant_ = dds_create_participant(DDS_DOMAIN_DEFAULT, NULL, NULL);
+    if (this->monitor_participant_ < 0) {
+        this->monitor_participant_ = dds_create_participant(domainID, NULL, NULL);
         if (this->monitor_participant_ < 0) {
             return false;
         }
-    }
-
-    if (!this->rd_participant_exist_) {
         this->rd_participant_ = dds_create_reader(this->monitor_participant_, DDS_BUILTIN_TOPIC_DCPSPARTICIPANT, NULL, NULL);
         if (this->rd_participant_ < 0) {
             dds_delete(this->monitor_participant_);
             return false;
         }
     }
-    this->rd_participant_exist_ = true;
+
     return true;
 }
 
@@ -72,7 +69,6 @@ void ParticipantMonitor::ProcessCallback(const dds_sample_info_t &c_sample_info,
     hmw_participant_monitor_info_t h_info;
     
     switch (c_sample_info.instance_state) {
-    std::cout << "c_sample_info.instance_state: " << c_sample_info.instance_state << std::endl;
     case DDS_IST_ALIVE:
         h_info.status = HMW_PARTICIPANT_ONLINE;
         break;
@@ -98,15 +94,18 @@ void ParticipantMonitor::ProcessCallback(const dds_sample_info_t &c_sample_info,
     callback_list_processing_ = false;
 }
 
-void ParticipantMonitor::RunMonitor()
+void ParticipantMonitor::RunMonitor(uint32_t domainID)
 {
-    if (!Init()) {
+    if (!Init(domainID)) {
         std::cout << "Initialize builtin participant and rd_participant failed." << std::endl;
         return;
     }
     if (!is_running_) {
         this->is_running_ = true;
-        std::thread(&ParticipantMonitor::OnParticipantMonitor, this).join();
+        std::thread th(&ParticipantMonitor::OnParticipantMonitor, this);
+        if (th.joinable()) {
+            th.join();
+        }
     }
 }
 

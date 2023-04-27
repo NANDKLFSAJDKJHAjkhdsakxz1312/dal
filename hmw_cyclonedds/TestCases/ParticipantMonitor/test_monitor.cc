@@ -37,11 +37,16 @@ static void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void*
 
 int main (int argc, char *argv[])
 {
+    std::cout << "===================================================================" << std::endl;
     std::cout << "[CMD] hmw_cyclonedds_monitor <domainID>  # default <domainID> is 0." << std::endl;
-    int domainid = 0;
+    std::cout << "===================================================================" << std::endl;
+
+    uint32_t domainid = 0;
     if (argc == 2) {
         domainid = std::atoi(argv[1]);
     }
+    std::cout << "Monitor is watching domain : " << domainid << std::endl;
+
     hmw_ret_t ret;
     hmw_guid_t participant_guid = {0};
     
@@ -51,7 +56,7 @@ int main (int argc, char *argv[])
         hmw_create_domain_participant_listener(participant_callbacks);
     
     hmw_domain_participant_listener_set_participant_monitor_callback(
-        participant_listener, monitor_callback, nullptr);
+        participant_listener, monitor_callback, &domainid);
 
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         domainid, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);

@@ -187,5 +187,9 @@ void hmw_domain_participant_listener_set_participant_monitor_callback(
     auto listener_impl = reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
     ParticipantMonitor *pm = ParticipantMonitor::GetInstance();
     pm->AddCallback(callback, callback_data);
-    pm->RunMonitor();
+    uint32_t domainID = 0;
+    if (callback_data != nullptr) {
+        domainID = *reinterpret_cast<uint32_t*>(callback_data);
+    } 
+    pm->RunMonitor(domainID);
 }

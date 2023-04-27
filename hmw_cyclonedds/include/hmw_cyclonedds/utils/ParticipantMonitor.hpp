@@ -30,17 +30,16 @@ class ParticipantMonitor
     };
 private: 
     bool is_running_ = false;
+    std::mutex callback_list_mutex_;
     bool callback_list_processing_ = false;
     std::vector<callback_info_s> callback_list_;
-    std::mutex callback_list_mutex_;
     dds_entity_t monitor_participant_ = -1;
     dds_entity_t rd_participant_ = -1;
     bool monitor_participant_exist_ = false;
-    bool rd_participant_exist_ = false;
 
     void ProcessCallback(const dds_sample_info_t &c_sample_info, const dds_builtintopic_participant_t &builtin_msg);
     void OnParticipantMonitor();
-    bool Init();
+    bool Init(uint32_t domainID);
 protected:
     ParticipantMonitor();
     static ParticipantMonitor *singleton_;
@@ -50,7 +49,7 @@ public:
     ~ParticipantMonitor();
     static ParticipantMonitor* GetInstance();
 
-    void RunMonitor();
+    void RunMonitor(uint32_t domainID);
     void AddCallback(hmw_participant_monitor_callback callback, void *data);
 };
 
