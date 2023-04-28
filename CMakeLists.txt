@@ -17,3 +17,29 @@ include_directories(${PROJECT_SOURCE_DIR}/hmw_greenstonedds/include/greenstoneDD
 add_subdirectory(hmw)
 add_subdirectory(hmw_fastdds)
 add_subdirectory(hmw_greenstonedds)
+
+# 包管理
+list(APPEND CMAKE_MODULE_PATH "$ENV{SDKTARGETSYSROOT}/usr/share/cmake/Modules")
+find_package(fidl REQUIRED MODULE)
+
+# 本模块提供的接口
+idlGeneratorAndInstall("YES"
+        "lib"
+        ""
+        "${CMAKE_CURRENT_SOURCE_DIR}/hmw_idl/hmw.fidl" 
+        "${CMAKE_INSTALL_INCLUDEDIR}/hmw/hmw_idl"
+        "")
+
+# 本模块依赖的其他接口
+# idlGeneratorAndInstall("NO"
+#         "lib"
+#         ""
+#         "$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/autoplt/adsp-com_idl/adsp-com.fidl"
+#         "${CMAKE_INSTALL_INCLUDEDIR}/bridge/hmw/hmw_idl"
+#         "")
+# idlGeneratorAndInstall("NO"
+#         "lib"
+#         ""
+#         "$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/autoplt/adsp-log_idl/dasp-log.fidl"
+#         "${CMAKE_INSTALL_INCLUDEDIR}/bridge/hmw/hmw_idl"
+#         "")
