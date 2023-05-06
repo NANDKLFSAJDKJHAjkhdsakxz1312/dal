@@ -12,14 +12,14 @@
 #ifndef _HMW_CYCLONEDDS_HMW_DATAREADER_IMPL_HPP_
 #define _HMW_CYCLONEDDS_HMW_DATAREADER_IMPL_HPP_
 
-#include "dds/dds.h"
+#include "cyclonedds/dds/dds.h"
 #include "hmw_cyclonedds/utils/ReferenceCount.hpp"
 #include "hmw_cyclonedds/listener_impl/DataReaderListenerImpl.hpp"
 
 class HmwDataReaderImpl
 {
 public:
-    explicit HmwDataReaderImpl(dds_entity_t cyclone_datareader, DataReaderListenerImpl* listener, dds_entity_t readcondition);
+    explicit HmwDataReaderImpl(dds_entity_t cyclone_datareader, DataReaderListenerImpl* listener);
     ~HmwDataReaderImpl();
 
     dds_entity_t CycloneddsDataReader();
@@ -27,7 +27,6 @@ public:
 private:
     DataReaderListenerImpl* listener_ = nullptr;
     dds_entity_t cyclone_datareader_ = -1;
-    dds_entity_t readcondition_ = -1;
 };
 
 #endif  // _HMW_CYCLONEDDS_HMW_DATAREADER_IMPL_HPP_

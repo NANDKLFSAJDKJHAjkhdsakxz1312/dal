@@ -13,10 +13,12 @@ include_directories(${PROJECT_SOURCE_DIR}/hmw/include)
 include_directories(${PROJECT_SOURCE_DIR}/hmw_fastdds/include)
 include_directories(${PROJECT_SOURCE_DIR}/hmw_greenstonedds/include)
 include_directories(${PROJECT_SOURCE_DIR}/hmw_greenstonedds/include/greenstoneDDS)
+include_directories(${PROJECT_SOURCE_DIR}/hmw_cyclonedds/include)
 
 add_subdirectory(hmw)
 add_subdirectory(hmw_fastdds)
 add_subdirectory(hmw_greenstonedds)
+add_subdirectory(hmw_cyclonedds)
 
 # 包管理
 list(APPEND CMAKE_MODULE_PATH "$ENV{SDKTARGETSYSROOT}/usr/share/cmake/Modules")

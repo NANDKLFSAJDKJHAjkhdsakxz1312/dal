@@ -140,7 +140,7 @@ static void on_sample_lost_participant(dds_entity_t reader,
 
     hmw_datareader_t hmw_reader;
     hmw_sample_lost_status_t hmw_status;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr, dds_create_readcondition(reader, DDS_ANY_STATE));
+    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
         LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
@@ -161,7 +161,7 @@ static void on_data_available_participant(dds_entity_t reader, void* arg)
         return;
 
     hmw_datareader_t hmw_reader;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr, dds_create_readcondition(reader, DDS_ANY_STATE));
+    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
         LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
@@ -183,7 +183,7 @@ static void on_sample_rejected_participant(dds_entity_t reader,
 
     hmw_datareader_t hmw_reader;
     hmw_sample_rejected_status_t hmw_status;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr, dds_create_readcondition(reader, DDS_ANY_STATE));
+    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
         LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
@@ -207,7 +207,7 @@ static void on_liveliness_changed_participant(dds_entity_t reader,
 
     hmw_datareader_t hmw_reader;
     hmw_liveliness_changed_status_t hmw_status;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr, dds_create_readcondition(reader, DDS_ANY_STATE));
+    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
         LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
@@ -231,7 +231,7 @@ static void on_requested_deadline_missed_participant(dds_entity_t reader,
 
     hmw_datareader_t hmw_reader;
     hmw_requested_deadline_missed_status_t hmw_status;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr, dds_create_readcondition(reader, DDS_ANY_STATE));
+    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
         LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
@@ -255,7 +255,7 @@ static void on_requested_incompatible_qos_participant(dds_entity_t reader,
 
     hmw_datareader_t hmw_reader;
     hmw_requested_incompatible_qos_status_t hmw_status;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr, dds_create_readcondition(reader, DDS_ANY_STATE));
+    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
         LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
@@ -303,7 +303,7 @@ static void on_subscription_matched_participant(dds_entity_t reader,
 
     hmw_datareader_t hmw_reader;
     hmw_subscription_matched_status_t hmw_status;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr, dds_create_readcondition(reader, DDS_ANY_STATE));
+    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(reader, nullptr);
     if (!reader_impl) {
         LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;

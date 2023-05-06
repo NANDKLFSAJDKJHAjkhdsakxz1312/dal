@@ -29,7 +29,7 @@ hmw_ret_t StatusMaskConverter::ConvertStatusMaskFromHmwToCyclonedds(hmw_status_m
     switch (h_mask)
     {
         case HMW_ANY_STATUS:
-            *c_mask = 0;  // SAM_STATUS_MASK
+            *c_mask = 0u;  // SAM_STATUS_MASK
             break;
         case HMW_INCONSISTENT_TOPIC_STATUS:
             *c_mask = DDS_INCONSISTENT_TOPIC_STATUS;

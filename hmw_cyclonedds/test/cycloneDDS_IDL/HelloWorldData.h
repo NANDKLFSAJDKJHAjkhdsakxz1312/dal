@@ -9,7 +9,7 @@
 #ifndef DDSC__HOME_JACK_ZH_HMW_CYCLONEDDS_HMW_CYCLONEDDS_TEST_CYCLONEDDS_IDL_HELLOWORLDDATA_H
 #define DDSC__HOME_JACK_ZH_HMW_CYCLONEDDS_HMW_CYCLONEDDS_TEST_CYCLONEDDS_IDL_HELLOWORLDDATA_H
 
-#include "dds/ddsc/dds_public_impl.h"
+#include "cyclonedds/dds/ddsc/dds_public_impl.h"
 
 #ifdef __cplusplus
 extern "C" {

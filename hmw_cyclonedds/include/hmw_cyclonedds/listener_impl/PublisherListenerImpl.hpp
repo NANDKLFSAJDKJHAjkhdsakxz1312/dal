@@ -12,7 +12,7 @@
 #ifndef _HMW_CYCLONEDDS_PUBLISHER_LISTENER_IMPL_HPP_
 #define _HMW_CYCLONEDDS_PUBLISHER_LISTENER_IMPL_HPP_
 
-#include "dds/dds.h"
+#include "cyclonedds/dds/dds.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
 #include "hmw_cyclonedds/utils/ReferenceCount.hpp"
