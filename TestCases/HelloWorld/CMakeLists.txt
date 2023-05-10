@@ -4,9 +4,11 @@ project(HelloWorld)
 
 add_executable(hmw_testcase_talker
     test_talker.cc
+    HmwUnderlayMessage.cpp
 )
 add_executable(hmw_testcase_listener
     test_listener.cc
+    HmwUnderlayMessage.cpp
 )
 
 target_link_libraries(hmw_testcase_talker hmw)

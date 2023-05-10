@@ -3,7 +3,7 @@
 
 #include <string>
 #include <vector>
-#include "HmwVirtualMessage.hpp"
+#include "hmw_message/HmwVirtualMessage.hpp"
 
 class HmwVirtualUnderlayMessage : public HmwVirtualMessage
 {

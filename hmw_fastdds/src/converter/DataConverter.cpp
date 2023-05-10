@@ -10,8 +10,8 @@
 */
 
 #include "hmw_fastdds/converter/DataConverter.hpp"
-#include "HmwMessage.hpp"
-#include "HmwVirtualMessage.hpp"
+#include "hmw_message/HmwMessage.hpp"
+#include "hmw_message/HmwVirtualMessage.hpp"
 
 DataConverter* DataConverter::singleton_ = nullptr;
 
