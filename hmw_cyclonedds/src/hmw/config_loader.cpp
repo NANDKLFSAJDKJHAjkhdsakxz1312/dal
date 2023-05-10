@@ -14,6 +14,9 @@
 #include <string>
 #include "hmw/config_loader.h"
 #include "hmw_cyclonedds/utils/log.hpp"
+#include "hmw_cyclonedds/converter/QosConverter.hpp"
+
+#define DEFAULT_CONFIG_PATH "/usr/bin/cyber/conf/cyclonedds_config.xml"
 
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
 {
@@ -24,11 +27,10 @@ hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
   std::fstream fs;
   fs.open(path, std::fstream::in);
   if(!fs.is_open()) {
-    return HMW_RETCODE_ERROR;
+    path = DEFAULT_CONFIG_PATH;
   }
   fs.close();
 
-  // std::string env = "CYCLONEDDS_URI=" + std::string(path);
   if (setenv("CYCLONEDDS_URI", path, 1)) {
     return HMW_RETCODE_ERROR;
   }

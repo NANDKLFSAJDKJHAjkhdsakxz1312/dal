@@ -22,9 +22,31 @@
 
 int main(int argc, char* argv[])
 {
+    hmw_domain_participant_qos_t *h_participant_qos = HMW_PARTICIPANT_QOS_DEFAULT;
+    if (argc == 2 && std::string(argv[1]) == "localhost") {
+        std::cout << "localhost only" << std::endl;
+        h_participant_qos = create_default_participant_qos();
+        h_participant_qos->localhost_only = TRUE;
+    }
+
+    if (argc == 3 && std::string(argv[1]) == "multicast") {
+        std::cout << "<n> follow multicast : " << "239.255.0.(2 ~ n-1)" << std::endl;
+        h_participant_qos = create_default_participant_qos();
+        hmw_locator_t m_locator;
+        m_locator.kind = HMW_LOCATOR_KIND_UDPv4;
+        std::string multicast_ip = "";
+        INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &h_participant_qos->multicast_locator_seq, std::atoi(argv[2]));
+        for (int i = 0; i < std::atoi(argv[2]); i++) {
+            multicast_ip = "239.255.0." + std::to_string(2 + i);
+            memset(m_locator.address, 0, 16);
+            memcpy(m_locator.address, multicast_ip.c_str(), multicast_ip.length());
+            PUSH_BACK_SEQUENCE(hmw_locator_t, &h_participant_qos->multicast_locator_seq, m_locator);
+        }
+    }
+
     // create participant
     hmw_domain_participant_t* participant =
-        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+        hmw_create_domain_participant(20, h_participant_qos, NULL, HMW_ANY_STATUS);
 
     // create publisher
     hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
@@ -66,5 +88,8 @@ int main(int argc, char* argv[])
     hmw_delete_domain_participant(participant);
     if (h_qos) {
         delete_datawriter_qos(h_qos);
+    }
+    if (h_participant_qos) {
+        delete_participant_qos(h_participant_qos);
     }
 }

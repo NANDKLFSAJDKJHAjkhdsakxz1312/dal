@@ -12,7 +12,7 @@
 #ifndef _HMW_CYCLONEDDS_DATA_CONVERTER_HPP_
 #define _HMW_CYCLONEDDS_DATA_CONVERTER_HPP_
 
-#include "dds/dds.h"
+#include "cyclonedds/dds/dds.h"
 #include "hmw/base_type.h"
 
 class DataConverter

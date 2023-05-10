@@ -12,12 +12,10 @@
 #include "hmw_cyclonedds/entity_impl/HmwDataReaderImpl.hpp"
 
 HmwDataReaderImpl::HmwDataReaderImpl(dds_entity_t cyclone_datareader,
-                                     DataReaderListenerImpl* listener, 
-                                     dds_entity_t readcondition)
+                                     DataReaderListenerImpl* listener)
 {
     cyclone_datareader_ = cyclone_datareader;
     listener_ = listener;
-    readcondition_ = readcondition;
     if (listener_)
         listener_->ref_count_.Increase();
 }
@@ -31,9 +29,4 @@ HmwDataReaderImpl::~HmwDataReaderImpl()
 dds_entity_t HmwDataReaderImpl::CycloneddsDataReader()
 {
     return cyclone_datareader_;
-}
-
-dds_entity_t HmwDataReaderImpl::CycloneddsDataReaderCondition()
-{
-    return readcondition_;
 }

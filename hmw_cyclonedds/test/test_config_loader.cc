@@ -13,8 +13,8 @@
 #include <gtest/gtest.h>
 #include "hmw/config_loader.h"
 #include "hmw/ret_type.h"
-#include "dds/dds.h"
-#include "dds/ddsrt/environ.h"
+#include "cyclonedds/dds/dds.h"
+#include "cyclonedds/dds/ddsrt/environ.h"
 
 TEST(config_loader, test_create_domain_from_config)
 {
