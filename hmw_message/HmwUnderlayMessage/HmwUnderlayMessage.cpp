@@ -108,7 +108,6 @@ HmwUnderlayMessage::~HmwUnderlayMessage()
 void HmwUnderlayMessage::Enable()
 {
     if (loaded_flag_.load()) {
-        std::cerr << "HmwUnderlayMessage lib has been loaded, don't load again" << std::endl;
         return;
     }
 
