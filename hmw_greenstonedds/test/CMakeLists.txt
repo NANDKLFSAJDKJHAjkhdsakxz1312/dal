@@ -170,6 +170,6 @@ install(TARGETS
         hmw_greenstonedds_test_convert_guid hmw_greenstonedds_test_domain_participant
         hmw_greenstonedds_test_publisher hmw_greenstonedds_test_subscriber
         hmw_greenstonedds_test_config_loader hmw_greenstonedds_test_log
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_greenstonedds/test)
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_greenstonedds/test)
 install(FILES "config.json"
-        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_greenstonedds/test)
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_greenstonedds/test)

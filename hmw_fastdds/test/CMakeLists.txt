@@ -181,7 +181,7 @@ install(TARGETS
         hmw_fastdds_test_convert_guid hmw_fastdds_test_convert_write_params
         hmw_fastdds_test_domain_participant hmw_fastdds_test_publisher
         hmw_fastdds_test_subscriber hmw_fastdds_test_log
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_fastdds/test)
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_fastdds/test)
 install(DIRECTORY ./test_config_loader_resource/
-        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_fastdds/test
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_fastdds/test
         FILES_MATCHING PATTERN "*.xml")

@@ -43,7 +43,7 @@ TARGET_LINK_LIBRARIES(${EXE_NAME} greenstone-DCPS pthread)
 # SET_TARGET_PROPERTIES(${EXE_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}")
 
 install(TARGETS ${EXE_NAME}
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_greenstonedds/examples)
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_greenstonedds/examples)
 install(DIRECTORY ./
-        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_greenstonedds/examples
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_greenstonedds/examples
         FILES_MATCHING PATTERN "*.json")

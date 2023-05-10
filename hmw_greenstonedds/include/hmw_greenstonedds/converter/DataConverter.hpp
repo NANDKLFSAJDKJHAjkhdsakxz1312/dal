@@ -25,8 +25,8 @@ public:
     void operator=(const DataConverter&) = delete;
     static DataConverter* GetInstance();
 
-    void* ConvertDataFromHmwToGsdds(Data data);
-    Data ConvertDataFromGsddsToHmw(void* data);
+    void ConvertDataFromHmwToGsdds(Data data, void** msg);
+    void ConvertDataFromGsddsToHmw(void** msg, Data data);
 };
 
 #endif  // _DATA_CONVERT_HPP_

@@ -12,21 +12,29 @@
 #include <thread>
 #include <iostream>
 #include <unistd.h>
+#include <unordered_map>
 #include "hmw/hmw.h"
+#include "hmw/identifier.h"
 #include "hmw/domain_participant.h"
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
 #include "hmw/config_loader.h"
-#include "HelloWorldTopicDataType.h"
+#include "HmwUnderlayMessage.hpp"
+#include "HmwVirtualUnderlayMessage.hpp"
+
+std::unordered_map<std::string, const char*> conf_file_path_map = {
+    { HMW_FASTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/fastdds_profiles.xml"},
+    { HMW_GREENSTONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/greenstonedds_config.json"}
+};
 
 void on_data_available_callback(hmw_datareader_t* reader, void* data)
 {
     (void*)data;
-    HelloWorld msg;
+    HmwUnderlayMessage msg;
     hmw_sample_info_t info;
 
     if (hmw_datareader_take_next_sample(reader, &msg, &info) == HMW_RETCODE_OK) {
-        std::cout << "[lisener]: recv msg, index: " << msg.index() << std::endl;
+        std::cout << "[lisener]: recv msg, index: " << msg.seq() << std::endl;
     }
     else {
         std::cout << "[lisener]: take msg failed" << std::endl;
@@ -35,7 +43,7 @@ void on_data_available_callback(hmw_datareader_t* reader, void* data)
 
 int main(int argc, char* argv[])
 {
-    hmw_load_config_from_path("./config.json", nullptr);
+    hmw_load_config_from_path(conf_file_path_map.at(hmw_get_identifier()), nullptr);
     // create participant
     hmw_domain_participant_t* part =
         hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
@@ -45,12 +53,17 @@ int main(int argc, char* argv[])
         part, HMW_SUBSCRIBER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
 
     // register type
-    hmw_type_support_t* ts = hmw_create_type_support(new HelloWorldTopicDataType());
+    HmwUnderlayMessage::Enable();
+    hmw_type_support_t* ts = hmw_create_type_support(HmwUnderlayMessage::GetTypeSupport());
     hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
 
     // create topic
-    hmw_topic_t* topic = hmw_domain_participant_create_topic(
-        part, "HelloWorldTopic", "HelloWorldTopicDataType", HMW_TOPIC_QOS_DEFAULT, nullptr, 0);
+    hmw_topic_t* topic = hmw_domain_participant_create_topic(part,
+                                                             "HelloWorldTopic",
+                                                             hmw_type_support_get_type_name(ts),
+                                                             HMW_TOPIC_QOS_DEFAULT,
+                                                             nullptr,
+                                                             0);
 
     // create data reader
     hmw_datareader_listener_callbacks_t reader_callbacks = {0};
@@ -67,6 +80,7 @@ int main(int argc, char* argv[])
     hmw_delete_datareader_listener(reader_listener);
     hmw_domain_participant_delete_topic(part, topic);
     hmw_delete_type_support(ts);
+    HmwUnderlayMessage::Disable();
     hmw_domain_participant_delete_subscriber(part, sub);
     hmw_delete_domain_participant(part);
 }

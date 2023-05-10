@@ -235,7 +235,8 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
     if (HMW_RETCODE_OK != h_ret)
         return h_ret;
 
-    void* g_data = DataConverter::GetInstance()->ConvertDataFromHmwToGsdds(data);
+    void* g_data;
+    DataConverter::GetInstance()->ConvertDataFromHmwToGsdds(data, &g_data);
     auto g_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->GsddsDataWriter();
     auto g_ret = g_writer->write(g_data, g_handle);
     return RetTypeConverter::GetInstance()->ConvertRetFromGsddsToHmw(g_ret);

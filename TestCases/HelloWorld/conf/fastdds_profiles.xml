@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dds>
+    <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+        <participant profile_name="participant_profile">
+            <rtps>
+                <builtin>
+                    <discovery_config>
+                        <discoveryProtocol>SIMPLE</discoveryProtocol>
+
+                        <EDP>SIMPLE</EDP>
+
+                        <leaseDuration>
+                            <sec>12</sec>
+                        </leaseDuration>
+
+                        <leaseAnnouncement>
+                            <sec>3</sec>
+                        </leaseAnnouncement>
+
+                        <simpleEDP>
+                            <PUBWRITER_SUBREADER>true</PUBWRITER_SUBREADER>
+                            <PUBREADER_SUBWRITER>true</PUBREADER_SUBWRITER>
+                        </simpleEDP>
+                    </discovery_config>
+		    <metatrafficMulticastLocatorList>
+                        <locator>
+                            <udpv4>
+                                <address>239.255.0.5</address>
+                            </udpv4>
+                        </locator>
+                    </metatrafficMulticastLocatorList>
+                </builtin>
+
+                <port>
+                    <portBase>20000</portBase>
+                    <domainIDGain>100</domainIDGain>
+                </port>
+
+                <!-- 与cyber.pb.conf rtps_transport_conf相关 -->
+                <!-- <userTransports>
+                </userTransports> -->
+
+                <useBuiltinTransports>false</useBuiltinTransports>
+
+                <sendSocketBufferSize>8192</sendSocketBufferSize>
+
+                <listenSocketBufferSize>1024</listenSocketBufferSize>
+                <!-- fastdds v2.6.1版本中，flow controller相关配置无法在xml中设置 -->
+            </rtps>
+        </participant>
+
+        <data_writer profile_name="datawriter_profile">
+            <topic>
+                <historyQos>
+                    <kind>KEEP_LAST</kind>
+                    <depth>2</depth>
+                </historyQos>
+
+                <resourceLimitsQos>
+                    <max_samples>10000</max_samples>
+                </resourceLimitsQos>
+            </topic>
+
+            <qos>
+                <durability>
+                    <kind>VOLATILE</kind>
+                </durability>
+
+                <reliability>
+                    <kind>BEST_EFFORT</kind>
+                    <max_blocking_time>
+                        <sec>1</sec>
+                        <nanosec>856000</nanosec>
+                    </max_blocking_time>
+                </reliability>
+
+                <publishMode>
+                    <kind>ASYNCHRONOUS</kind>
+                </publishMode>
+            </qos>
+
+            <times>
+                <heartbeatPeriod>
+                    <sec>1</sec>
+                    <nanosec>0</nanosec>
+                </heartbeatPeriod>
+            </times>
+
+            <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
+
+            <!-- fastdds v2.6.1版本中，flow controller相关配置无法在xml中设置 -->
+        </data_writer>
+
+        <data_reader profile_name="datareader_profile">
+            <qos>
+                <durability>
+                    <kind>VOLATILE</kind>
+                </durability>
+            </qos>
+
+            <topic>
+                <historyQos>
+                    <kind>KEEP_LAST</kind>
+                    <depth>2</depth>
+                </historyQos>
+
+                <resourceLimitsQos>
+                    <max_samples>10000</max_samples>
+                </resourceLimitsQos>
+            </topic>
+
+            <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
+        </data_reader>
+    </profiles>
+</dds>

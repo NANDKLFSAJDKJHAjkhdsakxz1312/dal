@@ -31,7 +31,7 @@
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
 
-const hmw_instance_handle_t HMW_HANDLE_NIL = {0, 0, 0, 0};
+extern const hmw_instance_handle_t HMW_HANDLE_NIL;
 
 // PUBLISHER
 hmw_publisher_listener_t*
@@ -244,11 +244,10 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
     if (HMW_RETCODE_OK != h_ret)
         return h_ret;
 
-    void* f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
+    void* f_data;
+    DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data, &f_data);
     auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->FastddsDataWriter();
-    if (!f_writer->write(f_data)) {
-        f_ret = HMW_RETCODE_ERROR;
-    }
+    f_ret = f_writer->write(f_data, f_handle);
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
 }
 
@@ -258,8 +257,8 @@ hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
 {
     ReturnCode_t f_ret = HMW_RETCODE_OK;
     WriteParams f_params;
-
-    void* f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
+    void* f_data;
+    DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data, &f_data);
     WriteParamsConverter::GetInstance()->ConvertWriteParamsFromHmwToFastdds(write_params,
                                                                             &f_params);
     auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->FastddsDataWriter();

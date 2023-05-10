@@ -18,4 +18,4 @@ target_link_libraries(hmw_cyclonedds_listener hmw hmw_cyclonedds ${libcyclonedds
 
 install(TARGETS
         hmw_cyclonedds_talker hmw_cyclonedds_listener
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/TestCases/Helloworld)
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_cyclonedds/TestCases/Helloworld)

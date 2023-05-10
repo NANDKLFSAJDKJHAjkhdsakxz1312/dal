@@ -8,7 +8,7 @@
  portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
  maximum extent possible under the law.
 */
-
+#include <unistd.h>
 #include "hmw/config_loader.h"
 #include "hmw_fastdds/utils/log.hpp"
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
@@ -20,6 +20,11 @@ std::string fastdds_profile_path = "";
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
 {
     (void*)config;
+
+    if (access(path, F_OK) != 0) {
+        LOG_ERROR_WITH_LOCATION() << "config file " << path << " not exist." << LOG_ENDL;
+        return HMW_RETCODE_OK;
+    }
 
     if (ReturnCode_t::RETCODE_OK !=
         DomainParticipantFactory::get_instance()->load_XML_profiles_file(path)) {

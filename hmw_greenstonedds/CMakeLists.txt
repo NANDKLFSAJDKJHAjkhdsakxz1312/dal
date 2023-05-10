@@ -45,7 +45,6 @@ add_library(hmw_greenstonedds SHARED
 target_link_libraries(hmw_greenstonedds libgreenstone-DCPS.so pthread)
 
 add_subdirectory(test)
-add_subdirectory(TestCases)
 add_subdirectory(examples)
 
 install(TARGETS hmw_greenstonedds

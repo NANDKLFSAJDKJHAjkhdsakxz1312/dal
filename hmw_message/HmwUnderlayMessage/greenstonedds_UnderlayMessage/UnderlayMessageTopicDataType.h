@@ -1,18 +1,18 @@
-#ifndef __HELLOWORLDTOPICDATATYPE_H__
-#define __HELLOWORLDTOPICDATATYPE_H__
+#ifndef __UNDERLAYMESSAGETOPICDATATYPE_H__
+#define __UNDERLAYMESSAGETOPICDATATYPE_H__
 
 #include "TopicDataType.h"
 #include "UtilHelper.h"
 
-#include "HelloWorld.h"
+#include "UnderlayMessage.h"
 
-class HelloWorldTopicDataType : public TopicDataType
+class UnderlayMessageTopicDataType : public TopicDataType
 {
 public:
 	using InstanceHandle_t = DDS::InstanceHandle_t;
 
-	HelloWorldTopicDataType();
-	virtual ~HelloWorldTopicDataType();
+	UnderlayMessageTopicDataType();
+	virtual ~UnderlayMessageTopicDataType();
 
 	bool serialize(DdsCdr& cdr, void *data, std::shared_ptr<SerializedPayload_t> data_value);
 	bool deserialize(DdsCdr& cdr, std::shared_ptr<SerializedPayload_t> data_value, void* data);

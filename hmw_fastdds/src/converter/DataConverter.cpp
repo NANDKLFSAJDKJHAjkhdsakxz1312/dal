@@ -10,6 +10,8 @@
 */
 
 #include "hmw_fastdds/converter/DataConverter.hpp"
+#include "HmwMessage.hpp"
+#include "HmwVirtualMessage.hpp"
 
 DataConverter* DataConverter::singleton_ = nullptr;
 
@@ -23,12 +25,16 @@ DataConverter* DataConverter::GetInstance()
     return singleton_;
 }
 
-void* DataConverter::ConvertDataFromHmwToFastdds(Data data)
+void DataConverter::ConvertDataFromHmwToFastdds(Data data, void** msg)
 {
-    return data;
+    auto hmw_msg = reinterpret_cast<HmwMessage*>(data);
+    auto hmw_virtual_msg = reinterpret_cast<HmwVirtualMessage*>(hmw_msg->data_impl_);
+    *msg = hmw_virtual_msg->data_ptr_;
 }
 
-Data DataConverter::ConvertDataFromFastddsToHmw(void* data)
+void DataConverter::ConvertDataFromFastddsToHmw(void** msg, Data data)
 {
-    return data;
+    auto hmw_msg = reinterpret_cast<HmwMessage*>(data);
+    auto hmw_virtual_msg = reinterpret_cast<HmwVirtualMessage*>(hmw_msg->data_impl_);
+    *msg = hmw_virtual_msg->data_ptr_;
 }

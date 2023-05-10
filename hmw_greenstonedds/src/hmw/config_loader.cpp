@@ -8,7 +8,7 @@
  portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
  maximum extent possible under the law.
 */
-
+#include <unistd.h>
 #include "hmw/config_loader.h"
 #include "hmw_greenstonedds/utils/log.hpp"
 #include "hmw_greenstonedds/hmw/GsddsConfigLoaderInfo.hpp"
@@ -23,6 +23,11 @@ GsddsConfigLoaderInfo gs_conf = {.participant_qos_conf_name = "participant_cfg",
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
 {
     (void*)config;
+
+    if (access(path, F_OK) != 0) {
+        LOG_ERROR_WITH_LOCATION() << "config file " << path << " not exist." << LOG_ENDL;
+        return HMW_RETCODE_OK;
+    }
 
     ConfigParse* configParser = ConfigParse::GetInstance();
     configParser->LoadCfgFile(path);
