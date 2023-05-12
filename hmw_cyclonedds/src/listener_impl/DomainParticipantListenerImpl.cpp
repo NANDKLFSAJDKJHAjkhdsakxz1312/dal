@@ -359,12 +359,30 @@ DomainParticipantListenerImpl::~DomainParticipantListenerImpl()
 void DomainParticipantListenerImpl::set_participant_monitor_callback(
     hmw_participant_monitor_callback callback)
 {
+<<<<<<< HEAD
     participant_monitor_callback_ = callback;
+=======
+    this->participant_monitor_callback_ = callback;
+>>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
 }
 
 void DomainParticipantListenerImpl::set_participant_monitor_callback_data(void* data)
 {
+<<<<<<< HEAD
     participant_monitor_callback_data_ = data;
+=======
+    this->participant_monitor_callback_data_ = data;
+}
+
+hmw_participant_monitor_callback DomainParticipantListenerImpl::get_participant_monitor_callback()
+{
+    return this->participant_monitor_callback_;
+}
+
+void* DomainParticipantListenerImpl::get_participant_monitor_callback_data()
+{
+    return this->participant_monitor_callback_data_;
+>>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
 }
 
 dds_listener_t* DomainParticipantListenerImpl::CycloneDDSListener()

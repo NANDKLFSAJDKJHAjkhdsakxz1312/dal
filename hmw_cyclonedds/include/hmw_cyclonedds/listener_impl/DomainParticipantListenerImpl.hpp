@@ -18,9 +18,16 @@
 #include "hmw/publisher.h"
 #include "hmw/subscriber.h"
 #include "hmw/participant_monitor.h"
+<<<<<<< HEAD
 #include "hmw_cyclonedds/utils/ReferenceCount.hpp"
 #include "hmw_cyclonedds/converter/StatusConverter.hpp"
 #include "hmw_cyclonedds/converter/GuidConverter.hpp"
+=======
+#include "hmw_cyclonedds/converter/StatusConverter.hpp"
+#include "hmw_cyclonedds/converter/GuidConverter.hpp"
+#include "hmw_cyclonedds/utils/ReferenceCount.hpp"
+#include "hmw_cyclonedds/utils/ParticipantMonitor.hpp"
+>>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
 
 class DomainParticipantListenerImpl
 {
@@ -29,8 +36,14 @@ public:
     ~DomainParticipantListenerImpl();
 
     void set_participant_monitor_callback(hmw_participant_monitor_callback callback);
+<<<<<<< HEAD
 
     void set_participant_monitor_callback_data(void* data);
+=======
+    void set_participant_monitor_callback_data(void* data);
+    hmw_participant_monitor_callback get_participant_monitor_callback();
+    void* get_participant_monitor_callback_data();
+>>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
 
     ReferenceCount ref_count_;
     dds_listener_t* CycloneDDSListener();
@@ -38,7 +51,10 @@ public:
 private:
     hmw_domain_participant_listener_callbacks_t callbacks_;
     dds_listener_t* c_listener_ = nullptr;
+<<<<<<< HEAD
     dds_entity_t sd_participant_ = -1;
+=======
+>>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
 
     hmw_participant_monitor_callback participant_monitor_callback_;
     // offer callback the ability to access external resources, like binding
