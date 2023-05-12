@@ -19,7 +19,7 @@ include_directories(${PROJECT_SOURCE_DIR}/hmw_message/include)
 add_subdirectory(hmw)
 add_subdirectory(hmw_fastdds)
 add_subdirectory(hmw_greenstonedds)
-# add_subdirectory(hmw_cyclonedds)
+add_subdirectory(hmw_cyclonedds)
 add_subdirectory(hmw_message)
 add_subdirectory(TestCases)
 
