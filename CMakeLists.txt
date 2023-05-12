@@ -7,7 +7,6 @@ include(version.cmake)
 MESSAGE(STATUS "SDK_ROOT: $ENV{SDKTARGETSYSROOT}")
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -std=c++17 -g")
-set(CMAKE_INSTALL_PREFIX $ENV{SDKTARGETSYSROOT}/usr)
 
 include_directories(${PROJECT_SOURCE_DIR}/hmw/include)
 include_directories(${PROJECT_SOURCE_DIR}/hmw_fastdds/include)

@@ -226,7 +226,7 @@ hmw_ret_t hmw_publisher_delete_datawriter(hmw_publisher_t* pub, hmw_datawriter_t
 }
 
 hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
-                               Data data,
+                               hmw_data data,
                                hmw_instance_handle_t handle = HMW_HANDLE_NIL)
 {
     DDS::InstanceHandle_t g_handle;

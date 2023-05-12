@@ -146,19 +146,19 @@ add_executable(hmw_cyclonedds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     test_config_loader.cc)
 
-target_link_libraries(hmw_cyclonedds_test_convert_statusmask gtest gtest_main pthread hmw ${libcyclonedds})
-target_link_libraries(hmw_cyclonedds_test_convert_status gtest gtest_main pthread hmw ${libcyclonedds})
-target_link_libraries(hmw_cyclonedds_test_convert_qos gtest gtest_main pthread hmw ${libcyclonedds})
-target_link_libraries(hmw_cyclonedds_test_convert_ret_type gtest gtest_main pthread hmw ${libcyclonedds})
-target_link_libraries(hmw_cyclonedds_test_convert_instance_handle gtest gtest_main pthread hmw ${libcyclonedds})
-target_link_libraries(hmw_cyclonedds_test_convert_sample_info gtest gtest_main pthread hmw ${libcyclonedds})
-target_link_libraries(hmw_cyclonedds_test_convert_guid gtest gtest_main pthread hmw ${libcyclonedds})
-target_link_libraries(hmw_cyclonedds_test_domain_participant gtest gtest_main pthread hmw ${libcyclonedds} HelloWorldData_Msg)
-target_link_libraries(hmw_cyclonedds_test_publisher gtest gtest_main pthread hmw ${libcyclonedds} HelloWorldData_Msg)
-target_link_libraries(hmw_cyclonedds_test_subscriber gtest gtest_main pthread hmw ${libcyclonedds} HelloWorldData_Msg)
+target_link_libraries(hmw_cyclonedds_test_convert_statusmask gtest gtest_main pthread hmw ddsc)
+target_link_libraries(hmw_cyclonedds_test_convert_status gtest gtest_main pthread hmw ddsc)
+target_link_libraries(hmw_cyclonedds_test_convert_qos gtest gtest_main pthread hmw ddsc)
+target_link_libraries(hmw_cyclonedds_test_convert_ret_type gtest gtest_main pthread hmw ddsc)
+target_link_libraries(hmw_cyclonedds_test_convert_instance_handle gtest gtest_main pthread hmw ddsc)
+target_link_libraries(hmw_cyclonedds_test_convert_sample_info gtest gtest_main pthread hmw ddsc)
+target_link_libraries(hmw_cyclonedds_test_convert_guid gtest gtest_main pthread hmw ddsc)
+target_link_libraries(hmw_cyclonedds_test_domain_participant gtest gtest_main pthread hmw ddsc HelloWorldData_Msg)
+target_link_libraries(hmw_cyclonedds_test_publisher gtest gtest_main pthread hmw ddsc HelloWorldData_Msg)
+target_link_libraries(hmw_cyclonedds_test_subscriber gtest gtest_main pthread hmw ddsc HelloWorldData_Msg)
 target_link_libraries(hmw_cyclonedds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_cyclonedds_test_identifier gtest gtest_main pthread hmw)
-target_link_libraries(hmw_cyclonedds_test_config_loader gtest gtest_main pthread hmw ${libcyclonedds})
+target_link_libraries(hmw_cyclonedds_test_config_loader gtest gtest_main pthread hmw ddsc)
 
 install(TARGETS
         hmw_cyclonedds_test_convert_statusmask hmw_cyclonedds_test_convert_status

@@ -6,7 +6,7 @@ add_executable(hmw_cyclonedds_monitor
     test_monitor.cc
 )
 
-target_link_libraries(hmw_cyclonedds_monitor hmw hmw_cyclonedds ${libcyclonedds})
+target_link_libraries(hmw_cyclonedds_monitor hmw hmw_cyclonedds ddsc)
 
 install(TARGETS
         hmw_cyclonedds_talker hmw_cyclonedds_listener

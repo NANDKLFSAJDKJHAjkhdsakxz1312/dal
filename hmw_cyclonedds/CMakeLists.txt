@@ -2,18 +2,8 @@ cmake_minimum_required(VERSION 3.10)
 
 project(hmw_cyclonedds)
 
-include_directories(/opt/bstos/2.3.0.4/sysroots/aarch64-bst-linux/usr/include/cyclonedds)
-include_directories(${PROJECT_SOURCE_DIR}/include) 
-
-# include_directories(~/zh/cyclonedds-0.10.3/output/include/dds)
-# include_directories(~/zh/cyclonedds-0.10.3/output/include/ddsc)
-
-# include_directories(~/zh/cyclonedds-0.10.3/cyclonedds-0.10.3/src/core/ddsc/include)
-# include_directories(~/zh/cyclonedds-0.10.3/cyclonedds-0.10.3/src/core/ddsi/include)
-# include_directories(~/zh/cyclonedds-0.10.3/cyclonedds-0.10.3/src/core/ddsrt/include)
-# include_directories(~/zh/cyclonedds-0.10.3/cyclonedds-0.10.3/src/ddsrt/include)
-# include_directories(~/zh/cyclonedds-0.10.3/cyclonedds-0.10.3/build/src/core/include)
-# include_directories(~/zh/cyclonedds-0.10.3/cyclonedds-0.10.3/build/src/ddsrt/include)
+include_directories($ENV{SDKTARGETSYSROOT}/usr/include/cyclonedds)
+include_directories(${PROJECT_SOURCE_DIR}/include)
 
 add_library(hmw_cyclonedds SHARED
     src/hmw/hmw.cpp
@@ -48,9 +38,7 @@ add_library(hmw_cyclonedds SHARED
     src/utils/ParticipantMonitor.cpp
     src/rtps/Guid.cpp)
 
-set(libcyclonedds ~/zh/cyclonedds-0.10.3/output_arm/lib/libddsc.so.0.10.3)
-
-target_link_libraries(hmw_cyclonedds ${libcyclonedds})
+target_link_libraries(hmw_cyclonedds ddsc)
 
 add_subdirectory(test)
 add_subdirectory(TestCases)
