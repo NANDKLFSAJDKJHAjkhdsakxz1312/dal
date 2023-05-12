@@ -254,8 +254,8 @@ hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
     dds_entity_t c_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
     const int MAX_SAMPLES = 1;
     dds_sample_info_t c_sample_info;
-    void* c_data[MAX_SAMPLES];
-    c_data[0] = DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data);
+    void* c_data[MAX_SAMPLES] = {0};
+    DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data, c_data);
     int c_ret = dds_read(c_reader, c_data, &c_sample_info, MAX_SAMPLES, MAX_SAMPLES);
     if (c_ret > 0 && c_sample_info.valid_data) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToHmw(
@@ -272,7 +272,7 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
     const int MAX_SAMPLES = 1;
     dds_sample_info_t c_sample_info;
     void* c_data[MAX_SAMPLES];
-    c_data[0] = DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data);
+    DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data, c_data);
     int c_ret = dds_take(c_reader, c_data, &c_sample_info, MAX_SAMPLES, MAX_SAMPLES);
     if (c_ret > 0 && c_sample_info.valid_data) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToHmw(

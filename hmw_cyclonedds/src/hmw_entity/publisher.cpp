@@ -257,7 +257,8 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
     if (HMW_RETCODE_OK != h_ret)
         return h_ret;
 
-    void* c_data = DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data);
+    void* c_data = nullptr;
+    DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data, &c_data);
     dds_entity_t c_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->CycloneddsDataWriter();
     if (DDS_RETCODE_OK != dds_write(c_writer, c_data)) {
         return HMW_RETCODE_ERROR;
