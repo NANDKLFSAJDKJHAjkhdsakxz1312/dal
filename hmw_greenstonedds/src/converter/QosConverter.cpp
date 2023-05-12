@@ -29,8 +29,9 @@ QosConverter* QosConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t QosConverter::SetMulticastLocatorsToGsddsParticipantQos(hmw_domain_participant_qos_t* h_qos,
-                                                                  GsParticipantQosPtr& g_qos)
+hmw_ret_t
+QosConverter::SetMulticastLocatorsToGsddsParticipantQos(hmw_domain_participant_qos_t* h_qos,
+                                                        GsParticipantQosPtr& g_qos)
 {
     auto seq = &h_qos->multicast_locator_seq;
     if (seq == nullptr || g_qos == nullptr) {
@@ -103,6 +104,8 @@ hmw_ret_t QosConverter::SetUnicastLocatorsToGsddsParticipantQos(hmw_domain_parti
     if (unicast_locator_num == 0)
         return HMW_RETCODE_OK;
 
+    g_qos->rtps_participant_attributes.spdpAttributes.metatrafficUnicastLocatorList.clear();
+
     hmw_locator_t* h_locator = (hmw_locator_t*)calloc(sizeof(hmw_locator_t), 1);
     for (int i = 0; i < unicast_locator_num; i++) {
         memset(h_locator, 0, sizeof(hmw_locator_t));
@@ -141,12 +144,28 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToGsdds(hmw_domain_participa
     }
 
     if (h_qos == HMW_PARTICIPANT_QOS_DEFAULT) {
-        Locator_t g_locator;
+        // if 239.255.0.5 not in multicast_locator_list, add it.
         std::string def_multicast_locator = "239.255.0.5";
+        auto multicast_locator_list =
+            g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList;
+        if (multicast_locator_list.size() == 0) {
+            Locator_t g_locator;
+            g_locator.setAddress((octet*)def_multicast_locator.c_str());
+            g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList
+                .push_back(g_locator);
+            return HMW_RETCODE_OK;
+        }
+
+        for (auto locator : multicast_locator_list) {
+            const char* addr = (const char*)locator.getAddress();
+            if (strcmp(addr, def_multicast_locator.c_str()) == 0)
+                return HMW_RETCODE_OK;
+        }
+
+        Locator_t g_locator;
         g_locator.setAddress((octet*)def_multicast_locator.c_str());
         g_qos->rtps_participant_attributes.spdpAttributes.metatrafficMulticastLocatorList.push_back(
             g_locator);
-
         return HMW_RETCODE_OK;
     }
 

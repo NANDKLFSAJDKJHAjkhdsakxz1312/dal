@@ -1,0 +1,10 @@
+struct UnderlayMessage
+{
+    int32 timestamp;
+    int32 seq;
+    string data;
+    string datatype;
+    uint64 seq_num;
+    string sender_id;
+    string spare_id;
+};

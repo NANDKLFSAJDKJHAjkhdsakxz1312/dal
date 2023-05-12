@@ -11,6 +11,8 @@
 
 #include "hmw_fastdds/converter/InstanceHandleConverter.hpp"
 
+const hmw_instance_handle_t HMW_HANDLE_NIL = {0, 0, 0, 0};
+
 const uint32_t bit_24 = 24;
 const uint32_t bit_16 = 16;
 const uint32_t bit_8 = 8;
@@ -33,6 +35,10 @@ InstanceHandleConverter::ConvertInstanceHandleFromHmwToFastdds(hmw_instance_hand
 {
     if (f_handle == nullptr || h_handle == nullptr)
         return HMW_RETCODE_BAD_PARAMETER;
+    if (memcmp(h_handle, &HMW_HANDLE_NIL, sizeof(hmw_instance_handle_t)) == 0) {
+        (*f_handle) = HANDLE_NIL;
+        return HMW_RETCODE_OK;
+    }
     (f_handle->value)[0] = static_cast<uint8_t>(h_handle->segment_0_);
     (f_handle->value)[1] = static_cast<uint8_t>(h_handle->segment_0_ >> bit_8);
     (f_handle->value)[2] = static_cast<uint8_t>(h_handle->segment_0_ >> bit_16);
@@ -59,6 +65,10 @@ InstanceHandleConverter::ConvertInstanceHandleFromFastddsToHmw(const InstanceHan
 {
     if (f_handle == nullptr || h_handle == nullptr)
         return HMW_RETCODE_BAD_PARAMETER;
+    if ((*f_handle) == HANDLE_NIL) {
+        (*h_handle) = HMW_HANDLE_NIL;
+        return HMW_RETCODE_OK;
+    }
     h_handle->segment_0_ = static_cast<uint32_t>((f_handle->value)[0]) |
                            static_cast<uint32_t>((f_handle->value)[1]) << bit_8 |
                            static_cast<uint32_t>((f_handle->value)[2]) << bit_16 |

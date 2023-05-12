@@ -48,19 +48,19 @@ int main (int argc, char *argv[])
     std::cout << "Monitor is watching domain : " << domainid << std::endl;
 
     hmw_ret_t ret;
-    hmw_guid_t participant_guid = {0};
     
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
     
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
     
+    // 这一步中应当使用ParticipantListenerImpl提供的接口将monitor_callback传递给ParticipantMonitor单例的callback list。
     hmw_domain_participant_listener_set_participant_monitor_callback(
-        participant_listener, monitor_callback, &domainid);
+        participant_listener, monitor_callback, nullptr);
 
+    // 这一步最后应当把domainID传递给ParticipantMonitor单例并判断是否有对应的thread，没有则创建thread并更新引用计数器。
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         domainid, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
-    participant_guid = hmw_domain_participant_get_guid(participant);
 
     hmw_delete_domain_participant(participant);
 

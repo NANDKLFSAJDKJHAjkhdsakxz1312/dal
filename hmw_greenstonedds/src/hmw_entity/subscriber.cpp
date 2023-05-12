@@ -231,7 +231,8 @@ hmw_datareader_read_next_sample(hmw_datareader_t* reader, Data data, hmw_sample_
 {
     DDS::SampleInfo _info;
     auto g_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->GsddsDataReader();
-    void* g_data = DataConverter::GetInstance()->ConvertDataFromHmwToGsdds(data);
+    void* g_data;
+    DataConverter::GetInstance()->ConvertDataFromGsddsToHmw(&g_data, data);
     auto g_ret = g_reader->read_next_sample(g_data, _info);
     if (DDS::RETCODE_OK == g_ret) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromGsddsToHmw(sample_info,
@@ -245,7 +246,8 @@ hmw_datareader_take_next_sample(hmw_datareader_t* reader, Data data, hmw_sample_
 {
     DDS::SampleInfo _info;
     auto g_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->GsddsDataReader();
-    void* g_data = DataConverter::GetInstance()->ConvertDataFromHmwToGsdds(data);
+    void* g_data;
+    DataConverter::GetInstance()->ConvertDataFromGsddsToHmw(&g_data, data);
     auto g_ret = g_reader->take_next_sample(g_data, _info);
     if (DDS::RETCODE_OK == g_ret) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromGsddsToHmw(sample_info,

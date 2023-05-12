@@ -235,8 +235,9 @@ hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
                                           hmw_sample_info_t* h_sample_info)
 {
     SampleInfo f_sample_info;
+    void* f_data;
+    DataConverter::GetInstance()->ConvertDataFromFastddsToHmw(&f_data, data);
     auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->FastddsDataReader();
-    void* f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
     ReturnCode_t f_ret = f_reader->read_next_sample(f_data, &f_sample_info);
     if (ReturnCode_t::RETCODE_OK == f_ret) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(
@@ -250,8 +251,9 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
                                           hmw_sample_info_t* h_sample_info)
 {
     SampleInfo f_sample_info;
+    void* f_data;
+    DataConverter::GetInstance()->ConvertDataFromFastddsToHmw(&f_data, data);
     auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->FastddsDataReader();
-    void* f_data = DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data);
     ReturnCode_t f_ret = f_reader->take_next_sample(f_data, &f_sample_info);
     if (ReturnCode_t::RETCODE_OK == f_ret) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(
