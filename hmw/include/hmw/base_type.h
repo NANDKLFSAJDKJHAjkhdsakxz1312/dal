@@ -56,8 +56,8 @@ typedef UNDEFINED_TYPE_NATIVE MultiTopic;
 
 typedef SEQUENCE(QosPolicyCount) QosPolicyCountSeq;
 
-typedef void* Data;
-typedef SEQUENCE(Data) DataSeq;
+typedef void* hmw_data;
+typedef SEQUENCE(hmw_data) DataSeq;
 typedef SEQUENCE(DataReader) DataReaderSeq;
 typedef UNDEFINED_TYPE_NATIVE StatusCondition;
 

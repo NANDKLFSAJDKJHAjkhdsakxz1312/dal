@@ -240,7 +240,7 @@ COMM_FUNCTION_ARG_1(hmw_delete_domain_participant_listener,
                     hmw_ret_t)
 
 COMM_FUNCTION_ARG_3(
-    hmw_datareader_take_next_sample, hmw_datareader_t*, Data, hmw_sample_info_t*, hmw_ret_t)
+    hmw_datareader_take_next_sample, hmw_datareader_t*, hmw_data, hmw_sample_info_t*, hmw_ret_t)
 
 COMM_FUNCTION_ARG_1(hmw_create_datareader_listener,
                     hmw_datareader_listener_callbacks_t,
@@ -248,7 +248,7 @@ COMM_FUNCTION_ARG_1(hmw_create_datareader_listener,
 
 COMM_FUNCTION_ARG_1(hmw_delete_datareader_listener, hmw_datareader_listener_t*, hmw_ret_t)
 
-COMM_FUNCTION_ARG_3(hmw_datawriter_write, hmw_datawriter_t*, Data, hmw_instance_handle_t, hmw_ret_t)
+COMM_FUNCTION_ARG_3(hmw_datawriter_write, hmw_datawriter_t*, hmw_data, hmw_instance_handle_t, hmw_ret_t)
 
 COMM_FUNCTION_ARG_1(hmw_create_type_support, void*, hmw_type_support_t*)
 
@@ -269,7 +269,7 @@ COMM_FUNCTION_ARG_1(hmw_create_datawriter_listener,
 COMM_FUNCTION_ARG_1(hmw_delete_datawriter_listener, hmw_datawriter_listener_t*, hmw_ret_t)
 
 COMM_FUNCTION_ARG_3(
-    hmw_datawriter_write_with_params, hmw_datawriter_t*, Data, hmw_write_params_t*, hmw_ret_t)
+    hmw_datawriter_write_with_params, hmw_datawriter_t*, hmw_data, hmw_write_params_t*, hmw_ret_t)
 
 COMM_FUNCTION_ARG_1(hmw_type_support_get_type_name, hmw_type_support_t*, const char*)
 COMM_FUNCTION_ARG_1(hmw_delete_type_support, hmw_type_support_t*, void)

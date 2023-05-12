@@ -160,10 +160,10 @@ hmw_ret_t hmw_datareader_take_w_condition(hmw_datareader_t* reader,
                                           long max_samples,
                                           ReadCondition* a_condition);
 hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
-                                          Data data_value,
+                                          hmw_data data_value,
                                           hmw_sample_info_t* sample_info);
 hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
-                                          Data data_value,
+                                          hmw_data data_value,
                                           hmw_sample_info_t* sample_info);
 hmw_ret_t hmw_datareader_read_instance(hmw_datareader_t* reader,
                                        DataSeq datas,
@@ -213,9 +213,9 @@ hmw_ret_t hmw_datareader_return_loan(hmw_datareader_t* reader,
                                      DataSeq datas,
                                      hmw_sample_info_seq_t* sample_infos);
 hmw_ret_t hmw_datareader_get_key_value(hmw_datareader_t* reader,
-                                       Data key_holder,
+                                       hmw_data key_holder,
                                        hmw_instance_handle_t handle);
-hmw_instance_handle_t hmw_datareader_lookup_instance(hmw_datareader_t* reader, Data instance_data);
+hmw_instance_handle_t hmw_datareader_lookup_instance(hmw_datareader_t* reader, hmw_data instance_data);
 ReadCondition* hmw_datareader_create_readcondition(hmw_datareader_t* reader,
                                                    hmw_sample_state_mask_t sample_states,
                                                    hmw_view_state_mask_t view_states,

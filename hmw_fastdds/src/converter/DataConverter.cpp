@@ -25,14 +25,14 @@ DataConverter* DataConverter::GetInstance()
     return singleton_;
 }
 
-void DataConverter::ConvertDataFromHmwToFastdds(Data data, void** msg)
+void DataConverter::ConvertDataFromHmwToFastdds(hmw_data data, void** msg)
 {
     auto hmw_msg = reinterpret_cast<HmwMessage*>(data);
     auto hmw_virtual_msg = reinterpret_cast<HmwVirtualMessage*>(hmw_msg->data_impl_);
     *msg = hmw_virtual_msg->data_ptr_;
 }
 
-void DataConverter::ConvertDataFromFastddsToHmw(void** msg, Data data)
+void DataConverter::ConvertDataFromFastddsToHmw(void** msg, hmw_data data)
 {
     auto hmw_msg = reinterpret_cast<HmwMessage*>(data);
     auto hmw_virtual_msg = reinterpret_cast<HmwVirtualMessage*>(hmw_msg->data_impl_);

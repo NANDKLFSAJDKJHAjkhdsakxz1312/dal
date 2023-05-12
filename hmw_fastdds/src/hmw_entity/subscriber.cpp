@@ -231,7 +231,7 @@ hmw_ret_t hmw_subscriber_delete_datareader(hmw_subscriber_t* sub, hmw_datareader
 }
 
 hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
-                                          Data data,
+                                          hmw_data data,
                                           hmw_sample_info_t* h_sample_info)
 {
     SampleInfo f_sample_info;
@@ -247,7 +247,7 @@ hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
 }
 
 hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
-                                          Data data,
+                                          hmw_data data,
                                           hmw_sample_info_t* h_sample_info)
 {
     SampleInfo f_sample_info;
