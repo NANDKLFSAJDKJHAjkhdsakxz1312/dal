@@ -1,44 +1,8 @@
 #include "hmw_cyclonedds/utils/ParticipantMonitor.hpp"
 
-<<<<<<< HEAD
-void ParticipantMonitor::OnParticipantMonitor()
-{
-    std::cout << "monitor is running..." << std::endl;
-    void *builtin_samples = NULL;
-    dds_sample_info_t builtin_infos;
-
-    int builtin_rc;
-    dds_builtintopic_participant_t *builtin_msg = nullptr;
-    while (true) {
-        builtin_rc = dds_take(this->rd_participant_, &builtin_samples, &builtin_infos, 1, 1);
-        if (builtin_rc > 0) {
-            if (builtin_infos.instance_state == DDS_IST_NOT_ALIVE_DISPOSED || builtin_infos.valid_data) {
-                builtin_msg = (dds_builtintopic_participant_t*)builtin_samples;
-                this->ProcessCallback(builtin_infos, *builtin_msg);
-            }
-        }
-        dds_return_loan (this->rd_participant_, &builtin_samples, 1);
-        dds_sleepfor (DDS_MSECS (10));
-    }
-    this->is_running_ = false;
-    return;
-}
-
-ParticipantMonitor::ParticipantMonitor() { }
-
-ParticipantMonitor::~ParticipantMonitor()
-{
-    if (this->monitor_participant_exist_) {
-        dds_delete(this->monitor_participant_);
-    }
-    this->monitor_participant_exist_ = false;
-    this->rd_participant_ = -1;
-}
-=======
 ParticipantMonitor::ParticipantMonitor() { }
 
 ParticipantMonitor::~ParticipantMonitor() { }
->>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
 
 ParticipantMonitor* ParticipantMonitor::singleton_ = nullptr;
 
@@ -50,32 +14,6 @@ ParticipantMonitor* ParticipantMonitor::GetInstance()
     return singleton_;
 }
 
-<<<<<<< HEAD
-bool ParticipantMonitor::Init(uint32_t domainID)
-{
-    if (this->monitor_participant_ < 0) {
-        this->monitor_participant_ = dds_create_participant(domainID, NULL, NULL);
-        if (this->monitor_participant_ < 0) {
-            return false;
-        }
-        this->rd_participant_ = dds_create_reader(this->monitor_participant_, DDS_BUILTIN_TOPIC_DCPSPARTICIPANT, NULL, NULL);
-        if (this->rd_participant_ < 0) {
-            dds_delete(this->monitor_participant_);
-            return false;
-        }
-    }
-
-    return true;
-}
-
-void ParticipantMonitor::ProcessCallback(const dds_sample_info_t &c_sample_info, const dds_builtintopic_participant_t &builtin_msg)
-{
-    callback_list_processing_ = true;
-    std::lock_guard<std::mutex> ulk(callback_list_mutex_);
-    
-    hmw_participant_monitor_info_t h_info;
-    
-=======
 void ParticipantMonitor::SetMonitor(const uint32_t &domainID, const hmw_guid_t &h_guid, 
                                     hmw_participant_monitor_callback callback, void *data)
 {
@@ -136,7 +74,6 @@ void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sam
 
     hmw_participant_monitor_info_t h_info;
 
->>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
     switch (c_sample_info.instance_state) {
     case DDS_IST_ALIVE:
         h_info.status = HMW_PARTICIPANT_ONLINE;
@@ -153,40 +90,6 @@ void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sam
         h_info.participant_name.str = entity_name;
         h_info.participant_name.length = strlen(h_info.participant_name.str);
     }
-<<<<<<< HEAD
-    
-    memcpy((uint8_t*)&h_info.guid, builtin_msg.key.v, GUID_SIZE);
-
-    for (int i = 0; i < callback_list_.size(); i++) {
-        (callback_list_[i].callback)(&h_info, callback_list_[i].data);
-    }
-
-    callback_list_processing_ = false;
-}
-
-void ParticipantMonitor::RunMonitor(uint32_t domainID)
-{
-    if (!Init(domainID)) {
-        std::cout << "Initialize builtin participant and rd_participant failed." << std::endl;
-        return;
-    }
-    if (!is_running_) {
-        this->is_running_ = true;
-        std::thread th(&ParticipantMonitor::OnParticipantMonitor, this);
-        if (th.joinable()) {
-            th.join();
-        }
-    }
-}
-
-void ParticipantMonitor::AddCallback(hmw_participant_monitor_callback callback, void *data)
-{
-    while (callback_list_processing_) std::this_thread::yield();
-    callback_list_processing_ = false;
-    std::lock_guard<std::mutex> ulk(callback_list_mutex_);
-    callback_info_s cb = {callback, data};
-    callback_list_.push_back(cb);
-=======
 
     memcpy((uint8_t*)&h_info.guid, builtin_msg.key.v, GUID_SIZE);
 
@@ -250,5 +153,4 @@ void ParticipantMonitor::TerminateMonitor(const uint32_t &domainID)
 {
     this->monitor_thread_list_[domainID].running_flag = false;
     dds_delete(this->monitor_thread_list_[domainID].builtin_monitor_participant);
->>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
 }

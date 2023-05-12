@@ -136,8 +136,6 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         participant_impl->SetDomainFromConf(domain_from_conf);
     }
     participant->handle_ = participant_impl;
-<<<<<<< HEAD
-=======
 
     hmw_participant_monitor_callback monitor_callback = nullptr;
     if (c_listener_impl != nullptr) {
@@ -150,7 +148,6 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         void* mc_data = c_listener_impl->get_participant_monitor_callback_data();
         pm->SetMonitor(domain_id, h_guid, monitor_callback, mc_data); 
     }
->>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
     return participant;
 }
 
@@ -200,16 +197,6 @@ void hmw_domain_participant_listener_set_participant_monitor_callback(
     void* callback_data)
 {
     auto listener_impl = reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
-<<<<<<< HEAD
-    ParticipantMonitor *pm = ParticipantMonitor::GetInstance();
-    pm->AddCallback(callback, callback_data);
-    uint32_t domainID = 0;
-    if (callback_data != nullptr) {
-        domainID = *reinterpret_cast<uint32_t*>(callback_data);
-    } 
-    pm->RunMonitor(domainID);
-=======
     listener_impl->set_participant_monitor_callback(callback);
     listener_impl->set_participant_monitor_callback_data(callback_data);
->>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
 }

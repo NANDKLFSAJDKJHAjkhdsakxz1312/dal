@@ -168,15 +168,8 @@ install(TARGETS
         hmw_cyclonedds_test_publisher hmw_cyclonedds_test_subscriber
         hmw_cyclonedds_test_log hmw_cyclonedds_test_config_loader
         hmw_cyclonedds_test_identifier
-<<<<<<< HEAD
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_cyclonedds/test)
-
-install(DIRECTORY ./test_config_loader_resource/
-        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_cyclonedds/test
-=======
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/test)
 
 install(DIRECTORY ./test_config_loader_resource/
         DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/test
->>>>>>> 832d2261d41fa9b7212648c80c078f5b621bdfe1
         FILES_MATCHING PATTERN "*.xml")
