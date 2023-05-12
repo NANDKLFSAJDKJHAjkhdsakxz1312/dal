@@ -25,8 +25,8 @@ public:
     void operator=(const DataConverter&) = delete;
     static DataConverter* GetInstance();
 
-    void ConvertDataFromHmwToFastdds(Data data, void** msg);
-    void ConvertDataFromFastddsToHmw(void** msg, Data data);
+    void ConvertDataFromHmwToFastdds(hmw_data data, void** msg);
+    void ConvertDataFromFastddsToHmw(void** msg, hmw_data data);
 };
 
 #endif  // _HMW_FASTDDS_DATA_CONVERTER_HPP_

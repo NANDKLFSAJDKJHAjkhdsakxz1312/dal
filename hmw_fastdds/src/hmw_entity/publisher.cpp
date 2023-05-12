@@ -234,7 +234,7 @@ hmw_ret_t hmw_publisher_delete_datawriter(hmw_publisher_t* pub, hmw_datawriter_t
 }
 
 hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
-                               Data data,
+                               hmw_data data,
                                hmw_instance_handle_t handle = HMW_HANDLE_NIL)
 {
     InstanceHandle_t f_handle;
@@ -252,7 +252,7 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
 }
 
 hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
-                                           Data data,
+                                           hmw_data data,
                                            hmw_write_params_t* write_params)
 {
     ReturnCode_t f_ret = HMW_RETCODE_OK;

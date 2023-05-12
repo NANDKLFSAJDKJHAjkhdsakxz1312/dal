@@ -123,38 +123,38 @@ StatusCondition hmw_datawriter_get_statuscondition(hmw_datawriter_t* writer);
 hmw_status_mask_t hmw_datawriter_get_status_changes(hmw_datawriter_t* writer);
 hmw_instance_handle_t hmw_datawriter_get_instance_handle(hmw_datawriter_t* writer);
 hmw_instance_handle_t hmw_datawriter_register_instance(hmw_datawriter_t* writer,
-                                                       Data instance_data);
+                                                       hmw_data instance_data);
 hmw_instance_handle_t hmw_datawriter_register_instance_w_timestamp(hmw_datawriter_t* writer,
-                                                                   Data instance_data,
+                                                                   hmw_data instance_data,
                                                                    hmw_time_t* source_timestamp);
 hmw_ret_t hmw_datawriter_hmw_datawriter_unregister_instance(hmw_datawriter_t* writer,
-                                                            Data instance_data,
+                                                            hmw_data instance_data,
                                                             hmw_instance_handle_t handle);
 hmw_ret_t hmw_datawriter_unregister_instance_w_timestamp(hmw_datawriter_t* writer,
-                                                         Data instance_data,
+                                                         hmw_data instance_data,
                                                          hmw_instance_handle_t handle,
                                                          hmw_time_t* source_timestamp);
 hmw_ret_t
-hmw_datawriter_write(hmw_datawriter_t* writer, Data instance_data, hmw_instance_handle_t handle);
+hmw_datawriter_write(hmw_datawriter_t* writer, hmw_data instance_data, hmw_instance_handle_t handle);
 // only used in fastdds
 hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
-                                           Data data,
+                                           hmw_data data,
                                            hmw_write_params_t* write_params);
 hmw_ret_t hmw_datawriter_write_w_timestamp(hmw_datawriter_t* writer,
-                                           Data instance_data,
+                                           hmw_data instance_data,
                                            hmw_instance_handle_t handle,
                                            hmw_time_t* source_timestamp);
 hmw_ret_t hmw_datawriter_dispose(hmw_datawriter_t* writer,
-                                 Data instance_data,
+                                 hmw_data instance_data,
                                  hmw_instance_handle_t instance_handle);
 hmw_ret_t hmw_datawriter_dispose_w_timestamp(hmw_datawriter_t* writer,
-                                             Data instance_data,
+                                             hmw_data instance_data,
                                              hmw_instance_handle_t instance_handle,
                                              hmw_time_t* source_timestamp);
 hmw_ret_t hmw_datawriter_get_key_value(hmw_datawriter_t* writer,
-                                       Data key_holder,
+                                       hmw_data key_holder,
                                        hmw_instance_handle_t handle);
-hmw_instance_handle_t hmw_datawriter_lookup_instance(hmw_datawriter_t* writer, Data instance_data);
+hmw_instance_handle_t hmw_datawriter_lookup_instance(hmw_datawriter_t* writer, hmw_data instance_data);
 hmw_ret_t hmw_datawriter_set_qos(hmw_datawriter_t* writer, hmw_datawriter_qos_t qos);
 hmw_ret_t hmw_datawriter_get_qos(hmw_datawriter_t* writer, hmw_datawriter_qos_t* qos);
 hmw_ret_t hmw_datawriter_set_listener(hmw_datawriter_t* writer,

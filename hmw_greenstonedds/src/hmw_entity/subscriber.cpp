@@ -227,7 +227,7 @@ hmw_ret_t hmw_subscriber_delete_datareader(hmw_subscriber_t* sub, hmw_datareader
 }
 
 hmw_ret_t
-hmw_datareader_read_next_sample(hmw_datareader_t* reader, Data data, hmw_sample_info_t* sample_info)
+hmw_datareader_read_next_sample(hmw_datareader_t* reader, hmw_data data, hmw_sample_info_t* sample_info)
 {
     DDS::SampleInfo _info;
     auto g_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->GsddsDataReader();
@@ -242,7 +242,7 @@ hmw_datareader_read_next_sample(hmw_datareader_t* reader, Data data, hmw_sample_
 }
 
 hmw_ret_t
-hmw_datareader_take_next_sample(hmw_datareader_t* reader, Data data, hmw_sample_info_t* sample_info)
+hmw_datareader_take_next_sample(hmw_datareader_t* reader, hmw_data data, hmw_sample_info_t* sample_info)
 {
     DDS::SampleInfo _info;
     auto g_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->GsddsDataReader();
