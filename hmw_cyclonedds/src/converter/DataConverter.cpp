@@ -10,6 +10,8 @@
 */
 
 #include "hmw_cyclonedds/converter/DataConverter.hpp"
+#include "hmw_message/HmwMessage.hpp"
+#include "hmw_message/HmwVirtualMessage.hpp"
 
 DataConverter* DataConverter::singleton_ = nullptr;
 
@@ -23,12 +25,17 @@ DataConverter* DataConverter::GetInstance()
     return singleton_;
 }
 
-void* DataConverter::ConvertDataFromHmwToCyclonedds(hmw_data data)
+void DataConverter::ConvertDataFromHmwToCyclonedds(hmw_data data, void** msg)
 {
-    return data;
+    auto hmw_msg = reinterpret_cast<HmwMessage*>(data);
+    auto hmw_virtual_msg = reinterpret_cast<HmwVirtualMessage*>(hmw_msg->data_impl_);
+    *msg = hmw_virtual_msg->data_ptr_;
 }
 
-hmw_data DataConverter::ConvertDataFromCycloneddsToHmw(void* data)
+void DataConverter::ConvertDataFromCycloneddsToHmw(void** msg, hmw_data data)
 {
-    return data;
+    auto hmw_msg = reinterpret_cast<HmwMessage*>(data);
+    auto hmw_virtual_msg = reinterpret_cast<HmwVirtualMessage*>(hmw_msg->data_impl_);
+    *msg = hmw_virtual_msg->data_ptr_;
+    *msg = hmw_virtual_msg->data_ptr_;
 }

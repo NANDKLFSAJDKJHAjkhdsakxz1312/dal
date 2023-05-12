@@ -26,8 +26,8 @@ public:
     void operator=(const DataConverter&) = delete;
     static DataConverter* GetInstance();
 
-    void* ConvertDataFromHmwToCyclonedds(hmw_data data);
-    hmw_data ConvertDataFromCycloneddsToHmw(void* data);
+    void ConvertDataFromHmwToCyclonedds(hmw_data data, void** msg);
+    void ConvertDataFromCycloneddsToHmw(void** msg, hmw_data data);
 };
 
 #endif  // _HMW_CYCLONEDDS_DATA_CONVERTER_HPP_
