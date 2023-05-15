@@ -861,3 +861,24 @@ listener
 
 1. hmw第一个迭代版本的系统设计，需求文档
 2. 手写对fastdds的消息类型抽象，cpp和h文件——UnderlayMessage
+
+### 2023/4/26~2023/5/12
+
+见《消息类型开发》
+
+### 2023/5/15~2023/5/19
+
+本周任务：
+
+1. hmw专项过点
+2. 提交专利
+
+
+
+任务
+
+1. 将adsp-com项目的cyber_com_dev_mj分支合入cyber_com_dev分支的变化
+2. 验证cyber_tools
+3. 验证localhost，修改使用文档
+4. 验证节点隔离功能，修改使用文档
+5. 将env_check_tools的fastdds接口替换为hmw接口
