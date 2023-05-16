@@ -875,10 +875,12 @@ listener
 
 
 
-任务
+任务（周一到周三）
 
-1. 将adsp-com项目的cyber_com_dev_mj分支合入cyber_com_dev分支的变化
+1. 将adsp-com项目的cyber_com_dev分支合入cyber_com_dev_mj分支（done 安全库顺序搞反，浪费大量时间）
 2. 验证cyber_tools
-3. 验证localhost，修改使用文档
+3. 验证localhost，修改使用文档（done，文档无需修改，使用方式不变，依然是如下两种）
+   1. 修改环境变量的方式：export ADS_LOCALHOST_ONLY=1：成功
+   2. 配置文件方式：成功
 4. 验证节点隔离功能，修改使用文档
 5. 将env_check_tools的fastdds接口替换为hmw接口
