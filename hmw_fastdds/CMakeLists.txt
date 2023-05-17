@@ -10,6 +10,8 @@ add_library(hmw_fastdds SHARED
     src/hmw/version.cpp
     src/hmw/identifier.cpp
     src/hmw/config_loader.cpp
+    src/hmw/utils.c
+    src/hmw/allocator.c
     src/hmw_entity/domain_participant.cpp
     src/hmw_entity/topic.cpp
     src/hmw_entity/publisher.cpp

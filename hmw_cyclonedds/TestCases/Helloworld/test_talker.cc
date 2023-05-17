@@ -12,7 +12,6 @@
 #include <thread>
 #include <iostream>
 #include <unistd.h>
-#include "hmw/init.h"
 #include "hmw/hmw.h"
 #include "hmw/qos_policy.h"
 #include "hmw/domain_participant.h"
@@ -68,7 +67,7 @@ int main(int argc, char* argv[])
     h_qos->history.depth = 1;
     h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
     h_qos->reliability.max_blocking_time = {10, 0};
- 
+
     hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
         pub, topic, h_qos, nullptr, HMW_ANY_STATUS);
 

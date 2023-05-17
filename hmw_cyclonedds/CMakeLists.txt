@@ -8,9 +8,10 @@ include_directories($ENV{SDKTARGETSYSROOT}/usr/include/cyclonedds)
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
 add_library(hmw_cyclonedds SHARED
-    src/hmw/hmw.cpp
     src/hmw/identifier.cpp
     src/hmw/config_loader.cpp
+    src/hmw/utils.c
+    src/hmw/allocator.c
     src/hmw_entity/domain_participant.cpp
     src/hmw_entity/topic.cpp
     src/hmw_entity/publisher.cpp

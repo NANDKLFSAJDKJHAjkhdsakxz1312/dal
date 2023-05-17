@@ -1,0 +1,62 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
+*/
+
+#include <string.h>
+#include "hmw/allocator.h"
+#include "hmw/utils.h"
+
+void* hmw_allocate(size_t size)
+{
+    hmw_utils_allocator_t allocator = hmw_utils_get_allocator();
+    void* ptr = allocator.allocate(size);
+    if (ptr) {
+        memset(ptr, 0, size);
+    }
+    return ptr;
+}
+
+void hmw_free(void* ptr)
+{
+    hmw_utils_allocator_t allocator = hmw_utils_get_allocator();
+    allocator.deallocate(ptr);
+}
+
+#define TEMPLATE_ALLOC_AND_FREE(Type)                                                              \
+    hmw_##Type##_t* hmw_##Type##_allocate()                                                        \
+    {                                                                                              \
+        hmw_utils_allocator_t allocator = hmw_utils_get_allocator();                               \
+        return (hmw_##Type##_t*)hmw_allocate(sizeof(hmw_##Type##_t));                              \
+    }                                                                                              \
+                                                                                                   \
+    void hmw_##Type##_free(hmw_##Type##_t* ptr)                                                    \
+    {                                                                                              \
+        hmw_free(ptr);                                                                             \
+    }
+
+TEMPLATE_ALLOC_AND_FREE(domain_participant)
+TEMPLATE_ALLOC_AND_FREE(topic)
+TEMPLATE_ALLOC_AND_FREE(publisher)
+TEMPLATE_ALLOC_AND_FREE(subscriber)
+TEMPLATE_ALLOC_AND_FREE(datawriter)
+TEMPLATE_ALLOC_AND_FREE(datareader)
+TEMPLATE_ALLOC_AND_FREE(domain_participant_listener)
+TEMPLATE_ALLOC_AND_FREE(topic_listener)
+TEMPLATE_ALLOC_AND_FREE(publisher_listener)
+TEMPLATE_ALLOC_AND_FREE(subscriber_listener)
+TEMPLATE_ALLOC_AND_FREE(datawriter_listener)
+TEMPLATE_ALLOC_AND_FREE(datareader_listener)
+TEMPLATE_ALLOC_AND_FREE(domain_participant_qos)
+TEMPLATE_ALLOC_AND_FREE(topic_qos)
+TEMPLATE_ALLOC_AND_FREE(publisher_qos)
+TEMPLATE_ALLOC_AND_FREE(subscriber_qos)
+TEMPLATE_ALLOC_AND_FREE(datawriter_qos)
+TEMPLATE_ALLOC_AND_FREE(datareader_qos)
+TEMPLATE_ALLOC_AND_FREE(type_support)

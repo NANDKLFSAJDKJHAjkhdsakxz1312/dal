@@ -861,3 +861,29 @@ listener
 
 1. hmw第一个迭代版本的系统设计，需求文档
 2. 手写对fastdds的消息类型抽象，cpp和h文件——UnderlayMessage
+
+### 2023/4/26~2023/5/12
+
+见《消息类型开发》
+
+### 2023/5/15~2023/5/19
+
+本周任务：
+
+1. hmw专项过点
+2. 提交专利
+
+
+
+任务（周一到周三）
+
+1. 将adsp-com项目的cyber_com_dev分支合入cyber_com_dev_mj分支（done 安全库顺序搞反，浪费大量时间）
+2. 验证cyber_tools(done，可以做到兼容老版本，无论是case为新版本tool为老版本，还是case为老版本tool为新版本)
+3. 验证localhost，修改使用文档（done，文档无需修改，使用方式不变，依然是如下两种）
+   1. 修改环境变量的方式：export ADS_LOCALHOST_ONLY=1：成功
+   2. 配置文件方式：成功
+4. 验证节点隔离功能，修改使用文档（done）
+   1. localhost_only见上
+   2. multicast_locator：直接添加到多部地址list中，不影响功能
+   3. discovery_config：仅在init.cc中修改环境变量，不影响
+5. 将env_check_tools的fastdds接口替换为hmw接口

@@ -12,7 +12,6 @@
 #include <thread>
 #include <iostream>
 #include <unistd.h>
-#include "hmw/init.h"
 #include "hmw/hmw.h"
 #include "hmw/qos_policy.h"
 #include "hmw/domain_participant.h"
@@ -57,7 +56,7 @@ int main(int argc, char* argv[])
     hmw_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callback;
     hmw_datareader_listener_t* reader_listener = hmw_create_datareader_listener(reader_callbacks);
-   
+
     hmw_datareader_qos_t *h_qos = create_default_datareader_qos();
     h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
     h_qos->reliability.max_blocking_time = {10, 0};
