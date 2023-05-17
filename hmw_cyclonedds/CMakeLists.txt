@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.10)
 
 project(hmw_cyclonedds)
 
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -std=c++17")
+
 include_directories($ENV{SDKTARGETSYSROOT}/usr/include/cyclonedds)
 include_directories(${PROJECT_SOURCE_DIR}/include)
 

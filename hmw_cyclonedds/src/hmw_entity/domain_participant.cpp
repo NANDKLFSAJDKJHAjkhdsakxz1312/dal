@@ -10,6 +10,8 @@
 */
 
 #include <iostream>
+#include <dlfcn.h>
+#include <gnu/lib-names.h>
 #include "hmw/allocator.h"
 #include "hmw/error_handling.h"
 #include "hmw/domain_participant.h"
@@ -144,9 +146,10 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     if (monitor_callback != nullptr) {
         hmw_guid_t h_guid = {0};
         h_guid = hmw_domain_participant_get_guid(participant);
-        ParticipantMonitor *pm = ParticipantMonitor::GetInstance();
+
+        ParticipantMonitor& pm = ParticipantMonitor::GetInstance();
         void* mc_data = c_listener_impl->get_participant_monitor_callback_data();
-        pm->SetMonitor(domain_id, h_guid, monitor_callback, mc_data); 
+        pm.SetMonitor(domain_id, h_guid, monitor_callback, mc_data); 
     }
     return participant;
 }

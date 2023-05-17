@@ -21,7 +21,6 @@
 #include "hmw_cyclonedds/converter/StatusConverter.hpp"
 #include "hmw_cyclonedds/converter/GuidConverter.hpp"
 #include "hmw_cyclonedds/utils/ReferenceCount.hpp"
-#include "hmw_cyclonedds/utils/ParticipantMonitor.hpp"
 
 class DomainParticipantListenerImpl
 {
