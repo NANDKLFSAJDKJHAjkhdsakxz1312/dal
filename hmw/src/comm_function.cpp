@@ -33,6 +33,11 @@ inline std::string get_plugin_path()
         return path;
     }
 
+    path = "/usr/lib/libhmw_fastdds.so";
+    if (access(path.c_str(), F_OK) != -1) {
+        return path;
+    }
+
     std::cerr << "ERROR: hmw impl plugin path is invalid." << std::endl;
     exit(1);
 }
