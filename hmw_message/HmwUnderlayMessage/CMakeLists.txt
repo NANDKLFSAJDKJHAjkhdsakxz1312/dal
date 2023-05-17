@@ -12,11 +12,15 @@ add_subdirectory(greenstonedds_UnderlayMessage)
 add_subdirectory(cyclonedds_UnderlayMessage)
 
 
-add_executable(HmwUnderlayMessage
+add_executable(hmw_message_test_underlaymessage
     test.cpp
     HmwUnderlayMessage.cpp
 )
 
-target_link_libraries(HmwUnderlayMessage dl)
+target_link_libraries(hmw_message_test_underlaymessage dl)
+
+install(TARGETS hmw_message_test_underlaymessage
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_message)
+
 
 

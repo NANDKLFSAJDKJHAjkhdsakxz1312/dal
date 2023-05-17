@@ -13,7 +13,6 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <iostream>
-#include "hmw/hmw.h"
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"

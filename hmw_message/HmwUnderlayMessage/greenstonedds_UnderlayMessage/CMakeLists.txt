@@ -14,8 +14,11 @@ file(GLOB SRCS
     "${PROJECT_SOURCE_DIR}/*.cpp"
     )
 
-add_library(hmw-underlaymessage-greenstonedds SHARED
+add_library(hmw_message_underlaymessage_greenstonedds SHARED
     ${SRCS}
 )
 
-target_link_libraries(hmw-underlaymessage-greenstonedds greenstone-DCPS)
+target_link_libraries(hmw_message_underlaymessage_greenstonedds greenstone-DCPS)
+
+install(TARGETS hmw_message_underlaymessage_greenstonedds
+        RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR})

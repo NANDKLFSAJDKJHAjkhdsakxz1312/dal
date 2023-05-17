@@ -886,4 +886,7 @@ listener
    1. localhost_only见上
    2. multicast_locator：直接添加到多部地址list中，不影响功能
    3. discovery_config：仅在init.cc中修改环境变量，不影响
-5. 将env_check_tools的fastdds接口替换为hmw接口
+5. 将env_check_tools的fastdds接口替换为hmw接口（不用替换。且env_check_tool可以运行成功）
+6. 增加hmw_imp和hmw_msg_imp默认实现路径
+7. cyber的init封装为可调用对象，在Node第一次被创建时，执行(done)
+   1. 因为有一些依赖了cyber的应用程序在init后执行fork，而现在init中增加了fastdds的启动，会创建线程，多线程在fork后无法正常工作

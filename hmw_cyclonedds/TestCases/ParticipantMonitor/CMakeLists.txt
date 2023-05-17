@@ -9,5 +9,5 @@ add_executable(hmw_cyclonedds_monitor
 target_link_libraries(hmw_cyclonedds_monitor hmw hmw_cyclonedds ddsc)
 
 install(TARGETS
-        hmw_cyclonedds_talker hmw_cyclonedds_listener
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/TestCases/Helloworld)
+        hmw_cyclonedds_monitor
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_cyclonedds/TestCases/ParticipantMonitor)
