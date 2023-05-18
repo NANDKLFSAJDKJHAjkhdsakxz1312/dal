@@ -110,7 +110,7 @@ void HmwUnderlayMessage::Enable()
         return;
     }
 
-    const char* root_dir = getenv("IMPL_PATH");
+    const char* root_dir = getenv("UNDERLAYMESSAGE_IMPL_PATH");
     std::string path;
     if (root_dir == nullptr || std::string(root_dir).empty()) {
         path = "./libhmw_message_underlaymessage_fastdds.so";
@@ -123,7 +123,7 @@ void HmwUnderlayMessage::Enable()
     }
 
     if (access(path.c_str(), F_OK) == -1) {
-        std::cerr << "IMPL_PATH is invalid. cannot find msg's lib." << std::endl;
+        std::cerr << "UNDERLAYMESSAGE_IMPL_PATH is invalid. cannot find msg's lib." << std::endl;
         exit(1);
     }
 
