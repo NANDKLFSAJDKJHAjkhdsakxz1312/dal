@@ -32,37 +32,32 @@ void ParticipantMonitor::SetMonitor(const uint32_t &domainID, const hmw_guid_t &
         dds_get_guid(monitor_participant, &monitor_guid);
         this->WriteBlacklist(domainID, (uint8_t*)&monitor_guid);
 
-        monitor_thread_info_s *monitor_thread_info = new monitor_thread_info_s;
-        monitor_thread_info->builtin_monitor_participant = monitor_participant;
-        monitor_thread_info->builtin_monitor_reader = builtin_reader;
-        monitor_thread_info->ex_monitor_participant_guids.insert(h_guid_num);
-        monitor_thread_info->running_flag = false;
-        monitor_thread_info->counter++;
-        this->monitor_thread_list_[domainID] = *monitor_thread_info;
-        delete monitor_thread_info;
+        monitor_thread_info_s monitor_thread_info;
+        monitor_thread_info.monitor_builtin_participant = monitor_participant;
+        monitor_thread_info.monitor_builtin_reader = builtin_reader;
+        monitor_thread_info.counter = 1;
+        this->monitor_thread_list_[domainID] = monitor_thread_info;
 
-        this->AddCallback(domainID, {h_guid_num, callback, data});
+        this->AddCallback(domainID, h_guid_num, {callback, data});
 
         std::thread th(&ParticipantMonitor::OnParticipantMonitor, this, domainID);
         if (th.joinable()) {
             th.join();
         }
     }
-    
+   
     else {  // A monitor for this domain is existed.
         this->monitor_thread_list_[domainID].counter++;
-        this->AddCallback(domainID, {h_guid_num, callback, data});
+        this->AddCallback(domainID, h_guid_num, {callback, data});
     }
-
     return;
 }
 
-void ParticipantMonitor::AddCallback(const uint32_t &domainID, monitor_callback_info_s monitor_callbakc_info)
+void ParticipantMonitor::AddCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num, 
+                                     monitor_callback_info_s monitor_callbakc_info)
 {
-    while (this->monitor_thread_list_[domainID].running_flag) std::this_thread::yield();
     std::lock_guard<std::mutex> lkg(this->monitor_mutex);
-
-    this->monitor_thread_list_[domainID].monitor_callbacks.emplace_back(monitor_callbakc_info);
+    this->monitor_callback_list_[domainID][guid_num] = monitor_callbakc_info;
 }
 
 void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sample_info_t &c_sample_info, 
@@ -71,10 +66,10 @@ void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sam
     std::lock_guard<std::mutex> lkg(this->monitor_mutex);
 
     hmw_participant_monitor_info_t h_info;
-
-    char *entity_name = NULL;
     h_info.participant_name.str = NULL;
     h_info.participant_name.length = 0;
+
+    char *entity_name = NULL;
     if (dds_qget_entity_name(builtin_msg.qos, &entity_name)) {
         h_info.participant_name.str = entity_name;
         h_info.participant_name.length = strlen(h_info.participant_name.str);
@@ -98,10 +93,10 @@ void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sam
         break;
     default:
         h_info.status = HMW_PARTICIPANT_OFFLINE_ABNORMALLY;
-        if (this->monitor_thread_list_[domainID].ex_monitor_participant_guids.count(guid_num) != 0) {
+        if (this->monitor_callback_list_[domainID].count(guid_num) != 0) {
             this->monitor_thread_list_[domainID].counter--;
-            this->RemoveCallback(domainID, h_info.guid);
-            if (this->monitor_thread_list_[domainID].counter == 1 && this->monitor_thread_list_[domainID].running_flag) {
+            this->RemoveCallback(domainID, guid_num);
+            if (this->monitor_thread_list_[domainID].counter == 0) {
                 this->TerminateMonitor(domainID);
             }
             this->DropBlacklist(domainID, (uint8_t*)&h_info.guid);
@@ -111,42 +106,23 @@ void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sam
         break;
     }
 
-    // check whether a monitor down or a normal.
-    // if (h_info.status == HMW_PARTICIPANT_OFFLINE_ABNORMALLY 
-    //     && this->monitor_thread_list_[domainID].ex_monitor_participant_guids.count(guid_num) != 0) {
-    //     this->monitor_thread_list_[domainID].counter--;
-    //     this->RemoveCallback(domainID, h_info.guid);
-    //     if (this->monitor_thread_list_[domainID].counter == 1 && this->monitor_thread_list_[domainID].running_flag) {
-    //         this->TerminateMonitor(domainID);
-    //     }
-    //     // check the monitor is in other process or not.
-    //     if (this->CheckBlacklist(domainID, (uint8_t*)&guid_num)) {
-    //         this->DropBlacklist(domainID, (uint8_t*)&h_info.guid);
-    //         return;
-    //     }
-    // }
-
-    // check new discoveried is a monitor or not (if not do nothing with callback).
-    // if (this->CheckBlacklist(domainID, (uint8_t*)&guid_num)) {
-    //     return;
-    // }
-
-    std::vector<monitor_callback_info_s> *callback_list = &(this->monitor_thread_list_[domainID].monitor_callbacks);
-    for (int i = 0; i < callback_list->size(); i++) {
-        ((*callback_list)[i].callback)(&h_info, (*callback_list)[i].data);
+    std::map<hmw_guid_num_s, monitor_callback_info_s> *callback_list = &(this->monitor_callback_list_[domainID]);
+    std::map<hmw_guid_num_s, monitor_callback_info_s>::iterator it;
+    for (it = callback_list->begin(); it != callback_list->end(); it++) {
+        ((it->second).callback)(&h_info, (it->second).data);
     }
+    return;
 }
 
 void ParticipantMonitor::OnParticipantMonitor(const uint32_t &domainID)
 {
     void *builtin_samples = NULL;
     dds_sample_info_t builtin_infos;
-    int builtin_rc;
     dds_builtintopic_participant_t *builtin_msg = nullptr;
-    dds_entity_t builtin_reader = this->monitor_thread_list_[domainID].builtin_monitor_reader;
+    dds_entity_t builtin_reader = this->monitor_thread_list_[domainID].monitor_builtin_reader;
+    int builtin_rc;
 
-    this->monitor_thread_list_[domainID].running_flag = true;
-    while (this->monitor_thread_list_[domainID].running_flag) {
+    while (this->monitor_thread_list_[domainID].counter) {
         builtin_rc = dds_take(builtin_reader, &builtin_samples, &builtin_infos, 1, 1);
         if (builtin_rc > 0) {
             if (builtin_infos.instance_state == DDS_IST_NOT_ALIVE_DISPOSED || builtin_infos.valid_data) {
@@ -160,25 +136,15 @@ void ParticipantMonitor::OnParticipantMonitor(const uint32_t &domainID)
     return;
 }
 
-void ParticipantMonitor::RemoveCallback(const uint32_t &domainID, const hmw_guid_t &h_guid)
+void ParticipantMonitor::RemoveCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num)
 {
-    std::vector<monitor_callback_info_s> *callback_list = &(this->monitor_thread_list_[domainID].monitor_callbacks);
-    std::vector<monitor_callback_info_s>::iterator it;
-    hmw_guid_num_s h_guid_num;
-    memcpy((uint8_t*)&h_guid_num, (const uint8_t*)&h_guid, GUID_SIZE);
-    for (it = callback_list->begin(); it != callback_list->end(); it++) {
-        if (it->ex_monitor_participant_guid == h_guid_num) {
-            callback_list->erase(it);
-            break;
-        }
-    }
+    this->monitor_callback_list_[domainID].erase(guid_num);
     return;
 }
 
 void ParticipantMonitor::TerminateMonitor(const uint32_t &domainID)
 {
-    this->monitor_thread_list_[domainID].running_flag = false;
-    dds_delete(this->monitor_thread_list_[domainID].builtin_monitor_participant);
+    dds_delete(this->monitor_thread_list_[domainID].monitor_builtin_participant);
 }
 
 void ParticipantMonitor::WriteBlacklist(const uint32_t &domainID, uint8_t*guid_arr)

@@ -19,6 +19,7 @@
 #include <mutex>
 #include <condition_variable>
 #include <unordered_map>
+#include <map>
 #include <set>
 #include <cstdio>
 #include <cstdlib>
@@ -53,22 +54,21 @@ public:
     };
 
     struct monitor_callback_info_s {
-        hmw_guid_num_s ex_monitor_participant_guid = {0};
         hmw_participant_monitor_callback callback = nullptr;
         void *data = nullptr;
     };
 
     struct monitor_thread_info_s {
-        dds_entity_t builtin_monitor_participant = -1;
-        dds_entity_t builtin_monitor_reader = -1;
-        uint32_t counter = 0;
-        bool running_flag = false;
-        std::set<hmw_guid_num_s> ex_monitor_participant_guids;
-        std::vector<monitor_callback_info_s> monitor_callbacks;
+        dds_entity_t monitor_builtin_participant = -1;
+        dds_entity_t monitor_builtin_reader = -1;
+        dds_entity_t monitor_notify_reader = -1;
+        dds_entity_t monitor_notify_writer = -1;
+        uint8_t counter = 0;
     };
 private: 
-    std::unordered_map<uint32_t, monitor_thread_info_s> monitor_thread_list_; // <domainID, thread_info>
     std::mutex monitor_mutex;
+    std::unordered_map<uint32_t, monitor_thread_info_s> monitor_thread_list_; // <domainID, thread_info>
+    std::unordered_map<uint32_t, std::map<hmw_guid_num_s, monitor_callback_info_s>> monitor_callback_list_;
 
 public:
     ParticipantMonitor() = default;
@@ -81,8 +81,9 @@ private:
     void OnParticipantMonitor(const uint32_t &domainID);    // thread loop
     void ProcessCallback(const uint32_t &domainID, const dds_sample_info_t &c_sample_info, 
                          const dds_builtintopic_participant_t &builtin_msg);
-    void AddCallback(const uint32_t &domainID, monitor_callback_info_s monitor_callbakc_info);
-    void RemoveCallback(const uint32_t &domainID, const hmw_guid_t &h_guid);    // execute in ProcessCallback, when callback's master monitor is down.
+    void AddCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num, 
+                     monitor_callback_info_s monitor_callbakc_info);
+    void RemoveCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num);    // execute in ProcessCallback, when callback's master monitor is down.
     void TerminateMonitor(const uint32_t &domainID);    // execute in ProcessCallback, set false to status flag, when the last monitor thread is going to down.
     
     void WriteBlacklist(const uint32_t &domainID, uint8_t *guid_arr);   // write self to list by monitor created.

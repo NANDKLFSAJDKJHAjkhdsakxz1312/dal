@@ -1,0 +1,9 @@
+module DiscoveryMessage
+{
+  struct Msg
+  {
+    @key
+    Byte discovery_flag;
+    Byte[16] guid;
+  };
+};

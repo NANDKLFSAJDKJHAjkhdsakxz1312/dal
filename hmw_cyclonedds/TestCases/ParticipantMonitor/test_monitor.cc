@@ -28,10 +28,8 @@ static void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void*
             break;
     }
     for (i = 0; i < GUIDPREFIX_SIZE; i++) {
-        std::cout << std::setfill('0') << std::setw(2)
-                  << (int)(monitor_info->guid.guidprefix.value[i]);
+        printf("%X", monitor_info->guid.guidprefix.value[i]);
     }
-
     std::cout << " participant_name: " << participant_name << std::endl;
 }
 
