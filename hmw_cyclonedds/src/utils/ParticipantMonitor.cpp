@@ -16,7 +16,6 @@ void ParticipantMonitor::SetMonitor(const uint32_t &domainID, dds_entity_t monit
 {
     hmw_guid_num_s h_guid_num;
     memcpy((uint8_t*)&h_guid_num, (const uint8_t*)&h_guid, GUID_SIZE);
-    DiscoveryMessage_Msg notify_msg;
 
     if (this->monitor_thread_list_.count(domainID) == 0) {  // None monitor for this domain, create newone.
         dds_qos_t *qos = dds_create_qos();
@@ -73,13 +72,13 @@ void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sam
         return;
     }
 
-    uint8_t *part_data = nullptr;
-    size_t part_data_len = 1;
-    if (dds_qget_userdata(builtin_msg->qos, (void**)&part_data, &part_data_len) && part_data) {
-        if (*part_data == 1) {
-            dds_free(part_data); 
-            part_data = nullptr;
+    participant_born_info_s *part_info = nullptr;
+    size_t part_info_len = sizeof(participant_born_info_s);
+    if (dds_qget_userdata(builtin_msg->qos, (void**)&part_info, &part_info_len) && part_info) {
+        if (part_info->monitor_flag == 1) {
             this->homogeneous_list_.emplace(guid_num);
+            dds_free(part_info); 
+            part_info = nullptr;
             return;
         };
     }
@@ -124,6 +123,8 @@ void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sam
             }
             ((it->second).callback)(&h_info, (it->second).data);      
         }
+        dds_free(part_info);
+        part_info = nullptr;
         return;
     }
 

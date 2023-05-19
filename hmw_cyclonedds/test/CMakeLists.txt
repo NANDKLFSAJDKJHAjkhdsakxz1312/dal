@@ -50,7 +50,6 @@ add_executable(hmw_cyclonedds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
-    ${PROJECT_SOURCE_DIR}/../src/utils/DiscoveryMessage.c
     test_domain_participant.cc)
 
 add_executable(hmw_cyclonedds_test_publisher
@@ -78,7 +77,6 @@ add_executable(hmw_cyclonedds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
-    ${PROJECT_SOURCE_DIR}/../src/utils/DiscoveryMessage.c
     test_publisher.cc)
 
 add_executable(hmw_cyclonedds_test_subscriber
@@ -106,7 +104,6 @@ add_executable(hmw_cyclonedds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
-    ${PROJECT_SOURCE_DIR}/../src/utils/DiscoveryMessage.c
     test_subscriber.cc)
 
 add_executable(hmw_cyclonedds_test_convert_sample_info

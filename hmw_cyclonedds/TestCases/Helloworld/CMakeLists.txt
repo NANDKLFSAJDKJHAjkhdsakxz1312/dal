@@ -11,8 +11,8 @@ add_executable(hmw_cyclonedds_listener
     HelloWorldData.c
 )
 
-target_link_libraries(hmw_cyclonedds_talker hmw ddsc hmw_cyclonedds)
-target_link_libraries(hmw_cyclonedds_listener hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_talker hmw hmw_cyclonedds ddsc)
+target_link_libraries(hmw_cyclonedds_listener hmw hmw_cyclonedds ddsc)
 
 install(TARGETS
         hmw_cyclonedds_talker hmw_cyclonedds_listener

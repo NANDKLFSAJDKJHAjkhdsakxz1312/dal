@@ -39,8 +39,7 @@ add_library(hmw_cyclonedds SHARED
     src/entity_impl/HmwDataReaderImpl.cpp
     src/rtps/Guid.cpp
     src/utils/StringUtils.cpp
-    src/utils/ParticipantMonitor.cpp
-    src/utils/DiscoveryMessage.c)
+    src/utils/ParticipantMonitor.cpp)
 
 target_link_libraries(hmw_cyclonedds ddsc)
 

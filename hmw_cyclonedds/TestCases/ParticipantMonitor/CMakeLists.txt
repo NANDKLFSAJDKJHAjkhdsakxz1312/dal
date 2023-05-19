@@ -9,11 +9,10 @@ include_directories(../../include/utils)
 add_executable(hmw_cyclonedds_monitor
     test_monitor.cc
     ../../src/utils/ParticipantMonitor.cpp
-    ../../src/utils/DiscoveryMessage.c
 )
 
-target_link_libraries(hmw_cyclonedds_monitor hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_monitor hmw ddsc)
 
 install(TARGETS
-        hmw_cyclonedds_talker hmw_cyclonedds_listener
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/TestCases/Helloworld)
+        hmw_cyclonedds_monitor
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/TestCases/ParticipantMonitor)

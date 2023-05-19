@@ -32,9 +32,6 @@
 #include "hmw/domain_participant.h"
 #include "hmw/participant_monitor.h"
 #include "hmw_cyclonedds/converter/GuidConverter.hpp"
-#include "hmw_cyclonedds/utils/DiscoveryMessage.h"
-
-
 
 class ParticipantMonitor
 {
@@ -97,6 +94,12 @@ private:
                      monitor_callback_info_s monitor_callbakc_info);
     void RemoveCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num);
     void TerminateMonitor(const uint32_t &domainID);
+};
+
+
+struct participant_born_info_s {
+    uint8_t monitor_flag = 0;
+    dds_time_t born_time = 0;
 };
 
 #endif  // _HMW_CYCLONE_PARTICIPANT_MONITOR_HPP_

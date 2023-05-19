@@ -118,10 +118,13 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     if (c_listener_impl != nullptr) {
         monitor_callback = c_listener_impl->get_participant_monitor_callback();
     }
+
+    participant_born_info_s participant_born_info;
+    participant_born_info.born_time = dds_time() + 10;
     if (monitor_callback != nullptr) {
-        uint8_t monitor_flag = 1;
-        dds_qset_userdata(c_qos, &monitor_flag, 1);   
+        participant_born_info.monitor_flag = 1;
     }
+    dds_qset_userdata(c_qos, &participant_born_info, sizeof(participant_born_info_s));
 
     dds_entity_t c_participant = -1;
     if (domain_from_conf > 0) {
