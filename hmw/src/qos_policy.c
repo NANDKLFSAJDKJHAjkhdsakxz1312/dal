@@ -20,8 +20,8 @@ hmw_domain_participant_qos_t* create_default_participant_qos()
 {
     hmw_domain_participant_qos_t* qos = hmw_domain_participant_qos_allocate();
     INIT_SEQUENCE(octet, &qos->user_data.value);
-    qos->entity_factory.autoenable_created_entities = TRUE;
-    qos->localhost_only = FALSE;
+    qos->entity_factory.autoenable_created_entities = HMW_TRUE;
+    qos->localhost_only = HMW_FALSE;
     INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &qos->multicast_locator_seq, 5);
     INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &qos->unicast_locator_seq, 5);
 
@@ -87,13 +87,13 @@ hmw_publisher_qos_t* create_default_publisher_qos()
 {
     hmw_publisher_qos_t* qos = hmw_publisher_qos_allocate();
     qos->presentation.access_scope = HMW_INSTANCE_PRESENTATION_QOS;
-    qos->presentation.coherent_access = FALSE;
-    qos->presentation.ordered_access = FALSE;
+    qos->presentation.coherent_access = HMW_FALSE;
+    qos->presentation.ordered_access = HMW_FALSE;
 
     string_seq_init(&(qos->partition.name), DEFAULT_STR_SEQ_CAPACITY);
     INIT_SEQUENCE(octet, &(qos->group_data.value));
 
-    qos->entity_factory.autoenable_created_entities = TRUE;
+    qos->entity_factory.autoenable_created_entities = HMW_TRUE;
 
     return qos;
 }
@@ -110,13 +110,13 @@ hmw_subscriber_qos_t* create_default_subscriber_qos()
 {
     hmw_subscriber_qos_t* qos = hmw_subscriber_qos_allocate();
     qos->presentation.access_scope = HMW_INSTANCE_PRESENTATION_QOS;
-    qos->presentation.coherent_access = FALSE;
-    qos->presentation.ordered_access = FALSE;
+    qos->presentation.coherent_access = HMW_FALSE;
+    qos->presentation.ordered_access = HMW_FALSE;
 
     string_seq_init(&(qos->partition.name), DEFAULT_STR_SEQ_CAPACITY);
     INIT_SEQUENCE(octet, &(qos->group_data.value));
 
-    qos->entity_factory.autoenable_created_entities = TRUE;
+    qos->entity_factory.autoenable_created_entities = HMW_TRUE;
 
     return qos;
 }
@@ -169,7 +169,7 @@ hmw_datawriter_qos_t* create_default_datawriter_qos()
 
     qos->ownership_strength.value = 0;
 
-    qos->writer_data_lifecycle.autodispose_unregistered_instances = TRUE;
+    qos->writer_data_lifecycle.autodispose_unregistered_instances = HMW_TRUE;
 
     return qos;
 }

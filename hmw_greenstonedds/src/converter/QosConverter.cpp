@@ -87,7 +87,7 @@ hmw_ret_t QosConverter::SetUnicastLocatorsToGsddsParticipantQos(hmw_domain_parti
         return HMW_RETCODE_ERROR;
     }
 
-    if (h_qos->localhost_only == TRUE) {
+    if (h_qos->localhost_only == HMW_TRUE) {
         Locator_t g_locator;
         g_locator.kind = LOCATOR_KIND_UDPv4;
         std::string local_host_ip = "127.0.0.1";
