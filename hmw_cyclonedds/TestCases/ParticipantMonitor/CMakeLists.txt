@@ -9,9 +9,10 @@ include_directories(../../include/utils)
 add_executable(hmw_cyclonedds_monitor
     test_monitor.cc
     ../../src/utils/ParticipantMonitor.cpp
+    ../../src/utils/DiscoveryMessage.c
 )
 
-target_link_libraries(hmw_cyclonedds_monitor hmw_cyclonedds hmw ddsc)
+target_link_libraries(hmw_cyclonedds_monitor hmw ddsc hmw_cyclonedds)
 
 install(TARGETS
         hmw_cyclonedds_talker hmw_cyclonedds_listener

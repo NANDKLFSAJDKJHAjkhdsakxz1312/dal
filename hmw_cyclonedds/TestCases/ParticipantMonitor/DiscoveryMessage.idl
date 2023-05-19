@@ -3,7 +3,8 @@ module DiscoveryMessage
   struct Msg
   {
     @key
-    Byte discovery_flag;
-    Byte[16] guid;
+    uint8 discovery_flag;
+    uint8 guid[16];
   };
 };
+

@@ -50,6 +50,7 @@ add_executable(hmw_cyclonedds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/DiscoveryMessage.c
     test_domain_participant.cc)
 
 add_executable(hmw_cyclonedds_test_publisher
@@ -77,6 +78,7 @@ add_executable(hmw_cyclonedds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/DiscoveryMessage.c
     test_publisher.cc)
 
 add_executable(hmw_cyclonedds_test_subscriber
@@ -104,6 +106,7 @@ add_executable(hmw_cyclonedds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/DiscoveryMessage.c
     test_subscriber.cc)
 
 add_executable(hmw_cyclonedds_test_convert_sample_info
@@ -146,16 +149,16 @@ add_executable(hmw_cyclonedds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     test_config_loader.cc)
 
-target_link_libraries(hmw_cyclonedds_test_convert_statusmask gtest gtest_main pthread hmw ddsc)
-target_link_libraries(hmw_cyclonedds_test_convert_status gtest gtest_main pthread hmw ddsc)
-target_link_libraries(hmw_cyclonedds_test_convert_qos gtest gtest_main pthread hmw ddsc)
-target_link_libraries(hmw_cyclonedds_test_convert_ret_type gtest gtest_main pthread hmw ddsc)
-target_link_libraries(hmw_cyclonedds_test_convert_instance_handle gtest gtest_main pthread hmw ddsc)
-target_link_libraries(hmw_cyclonedds_test_convert_sample_info gtest gtest_main pthread hmw ddsc)
-target_link_libraries(hmw_cyclonedds_test_convert_guid gtest gtest_main pthread hmw ddsc)
-target_link_libraries(hmw_cyclonedds_test_domain_participant gtest gtest_main pthread hmw ddsc HelloWorldData_Msg)
-target_link_libraries(hmw_cyclonedds_test_publisher gtest gtest_main pthread hmw ddsc HelloWorldData_Msg)
-target_link_libraries(hmw_cyclonedds_test_subscriber gtest gtest_main pthread hmw ddsc HelloWorldData_Msg)
+target_link_libraries(hmw_cyclonedds_test_convert_statusmask gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_convert_status gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_convert_qos gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_convert_ret_type gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_convert_instance_handle gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_convert_sample_info gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_convert_guid gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_domain_participant gtest gtest_main pthread hmw ddsc HelloWorldData_Msg hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_publisher gtest gtest_main pthread hmw ddsc HelloWorldData_Msg hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_subscriber gtest gtest_main pthread hmw ddsc HelloWorldData_Msg hmw_cyclonedds)
 target_link_libraries(hmw_cyclonedds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_cyclonedds_test_identifier gtest gtest_main pthread hmw)
 target_link_libraries(hmw_cyclonedds_test_config_loader gtest gtest_main pthread hmw ddsc)

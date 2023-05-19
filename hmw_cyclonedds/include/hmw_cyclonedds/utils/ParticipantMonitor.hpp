@@ -17,7 +17,6 @@
 #include <thread>
 #include <atomic>
 #include <mutex>
-#include <condition_variable>
 #include <unordered_map>
 #include <map>
 #include <set>
@@ -33,6 +32,7 @@
 #include "hmw/domain_participant.h"
 #include "hmw/participant_monitor.h"
 #include "hmw_cyclonedds/converter/GuidConverter.hpp"
+#include "hmw_cyclonedds/utils/DiscoveryMessage.h"
 
 
 
@@ -56,6 +56,7 @@ public:
     struct monitor_callback_info_s {
         hmw_participant_monitor_callback callback = nullptr;
         void *data = nullptr;
+        dds_time_t monitor_launch_time = 0;
     };
 
     struct monitor_thread_info_s {
@@ -65,10 +66,17 @@ public:
         dds_entity_t monitor_notify_writer = -1;
         uint8_t counter = 0;
     };
+
+    struct participant_record_s {
+        uint8_t guid[16] = {0};
+        uint8_t launch_time[8] = {0}; 
+    };
+
 private: 
     std::mutex monitor_mutex;
     std::unordered_map<uint32_t, monitor_thread_info_s> monitor_thread_list_; // <domainID, thread_info>
     std::unordered_map<uint32_t, std::map<hmw_guid_num_s, monitor_callback_info_s>> monitor_callback_list_;
+    std::set<hmw_guid_num_s> homogeneous_list_;
 
 public:
     ParticipantMonitor() = default;
@@ -76,11 +84,17 @@ public:
     ParticipantMonitor(ParticipantMonitor &&) = delete;
     ParticipantMonitor& operator=(const ParticipantMonitor &) = delete;
     ParticipantMonitor& operator=(ParticipantMonitor &&) = delete;
+    ~ParticipantMonitor();
+
+public:
+    static ParticipantMonitor& GetInstance();
+    void SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &ex_particiaptnt, 
+                    hmw_participant_monitor_callback callback, void *data);
 
 private:
     void OnParticipantMonitor(const uint32_t &domainID);    // thread loop
     void ProcessCallback(const uint32_t &domainID, const dds_sample_info_t &c_sample_info, 
-                         const dds_builtintopic_participant_t &builtin_msg);
+                         const dds_builtintopic_participant_t *builtin_msg);
     void AddCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num, 
                      monitor_callback_info_s monitor_callbakc_info);
     void RemoveCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num);    // execute in ProcessCallback, when callback's master monitor is down.
@@ -92,14 +106,9 @@ private:
     void DeleteBlacklist(const uint32_t &domainID);     // delete file when the last monitor is going to down.
     
     void UpdateDiscoveryHistory(const uint32_t &domainID, uint8_t *guid_arr);   // record the previous found by pre-monitor.
-    bool CheckDiscoveryHistory(const uint32_t &domainID, uint8_t *guid_arr);    // shield the previous when a new monitor is up.
+    int CheckDiscoveryHistory(const uint32_t &domainID, uint8_t *guid_arr, const dds_time_t &monitor_launch_time);    // shield the previous when a new monitor is up.
     void DropDiscoveryHistory(const uint32_t &domainID, uint8_t *guid_arr);     // drop from record when a normal one is down.
     void DeleteDiscoveryHistory(const uint32_t &domainID);   // delete file when the last monitor is going to down.
-
-public:
-    static ParticipantMonitor& GetInstance();
-    void SetMonitor(const uint32_t &domainID, const hmw_guid_t &ex_particiaptnt, 
-                    hmw_participant_monitor_callback callback, void *data);
 };
 
 #endif  // _HMW_CYCLONE_PARTICIPANT_MONITOR_HPP_

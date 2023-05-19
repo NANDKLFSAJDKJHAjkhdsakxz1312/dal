@@ -114,6 +114,15 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         c_listener = c_listener_impl->CycloneDDSListener();
     }
 
+    hmw_participant_monitor_callback monitor_callback = nullptr;
+    if (c_listener_impl != nullptr) {
+        monitor_callback = c_listener_impl->get_participant_monitor_callback();
+    }
+    if (monitor_callback != nullptr) {
+        uint8_t monitor_flag = 1;
+        dds_qset_userdata(c_qos, &monitor_flag, 1);   
+    }
+
     dds_entity_t c_participant = -1;
     if (domain_from_conf > 0) {
         c_participant = dds_create_participant(DDS_DOMAIN_DEFAULT, c_qos, c_listener);
@@ -139,17 +148,13 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     }
     participant->handle_ = participant_impl;
 
-    hmw_participant_monitor_callback monitor_callback = nullptr;
-    if (c_listener_impl != nullptr) {
-        monitor_callback = c_listener_impl->get_participant_monitor_callback();
-    }
     if (monitor_callback != nullptr) {
         hmw_guid_t h_guid = {0};
         h_guid = hmw_domain_participant_get_guid(participant);
 
         ParticipantMonitor& pm = ParticipantMonitor::GetInstance();
         void* mc_data = c_listener_impl->get_participant_monitor_callback_data();
-        pm.SetMonitor(domain_id, h_guid, monitor_callback, mc_data); 
+        pm.SetMonitor(domain_id, c_participant, h_guid, monitor_callback, mc_data); 
     }
     return participant;
 }
