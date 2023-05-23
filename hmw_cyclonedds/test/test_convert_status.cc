@@ -13,7 +13,7 @@
 #include "hmw/qos_policy.h"
 #include "hmw_cyclonedds/converter/StatusConverter.hpp"
 
-TEST(StatusConverter, ConvertInconsistentTopicStatusFromCycloneddsToHmw)
+TEST(ConvertInconsistentTopicStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_inconsistent_topic_status_t c_status;
     hmw_inconsistent_topic_status_t h_status;
@@ -25,7 +25,7 @@ TEST(StatusConverter, ConvertInconsistentTopicStatusFromCycloneddsToHmw)
     EXPECT_EQ(h_status.total_count_change, c_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertSampleLostStatusFromCycloneddsToHmw)
+TEST(ConvertSampleLostStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_sample_lost_status_t c_status;
     hmw_sample_lost_status_t h_status;
@@ -36,7 +36,7 @@ TEST(StatusConverter, ConvertSampleLostStatusFromCycloneddsToHmw)
     EXPECT_EQ(h_status.total_count_change, c_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertSampleRejectedStatusFromCycloneddsToHmw)
+TEST(ConvertSampleRejectedStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_sample_rejected_status_t c_status;
     hmw_sample_rejected_status_t h_status;
@@ -46,7 +46,7 @@ TEST(StatusConverter, ConvertSampleRejectedStatusFromCycloneddsToHmw)
     EXPECT_EQ(h_status.last_reason, HMW_REJECTED_BY_INSTANCES_LIMIT);
 }
 
-TEST(StatusConverter, ConvertLivelinessLostStatusFromCycloneddsToHmw)
+TEST(ConvertLivelinessLostStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_liveliness_lost_status_t c_status;
     hmw_liveliness_lost_status_t h_status;
@@ -57,7 +57,7 @@ TEST(StatusConverter, ConvertLivelinessLostStatusFromCycloneddsToHmw)
     EXPECT_EQ(h_status.total_count_change, c_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertLivelinessChangedStatusFromCycloneddsToHmw)
+TEST(ConvertLivelinessChangedStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_liveliness_changed_status_t c_status;
     hmw_liveliness_changed_status_t h_status;
@@ -73,7 +73,7 @@ TEST(StatusConverter, ConvertLivelinessChangedStatusFromCycloneddsToHmw)
     EXPECT_EQ(h_status.not_alive_count_change, c_status.not_alive_count_change);
 }
 
-TEST(StatusConverter, ConvertOfferedDeadlineMissedStatusFromCycloneddsToHmw)
+TEST(ConvertOfferedDeadlineMissedStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_offered_deadline_missed_status_t c_status;
     hmw_offered_deadline_missed_status_t h_status;
@@ -84,7 +84,7 @@ TEST(StatusConverter, ConvertOfferedDeadlineMissedStatusFromCycloneddsToHmw)
     EXPECT_EQ(h_status.total_count_change, c_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertRequestedDeadlineMissedStatusFromCycloneddsToHmw)
+TEST(ConvertRequestedDeadlineMissedStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_requested_deadline_missed_status_t c_status;
     hmw_requested_deadline_missed_status_t h_status;
@@ -95,7 +95,7 @@ TEST(StatusConverter, ConvertRequestedDeadlineMissedStatusFromCycloneddsToHmw)
     EXPECT_EQ(h_status.total_count_change, c_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertOfferedIncompatibleQosStatusFromCycloneddsToHmw)
+TEST(ConvertOfferedIncompatibleQosStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_offered_incompatible_qos_status_t c_status;
     hmw_offered_incompatible_qos_status_t h_status;
@@ -110,7 +110,7 @@ TEST(StatusConverter, ConvertOfferedIncompatibleQosStatusFromCycloneddsToHmw)
     EXPECT_EQ(h_status.last_policy_id, HMW_ENTITYFACTORY_QOS_POLICY_ID);
 }
 
-TEST(StatusConverter, ConvertRequestedIncompatibleQosStatusFromCycloneddsToHmw)
+TEST(ConvertRequestedIncompatibleQosStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_requested_incompatible_qos_status_t c_status;
     hmw_requested_incompatible_qos_status_t h_status;
@@ -125,7 +125,7 @@ TEST(StatusConverter, ConvertRequestedIncompatibleQosStatusFromCycloneddsToHmw)
     EXPECT_EQ(h_status.last_policy_id, HMW_ENTITYFACTORY_QOS_POLICY_ID);
 }
 
-TEST(StatusConverter, ConvertPublicationMatchedStatusFromCycloneddsToHmw)
+TEST(ConvertPublicationMatchedStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_publication_matched_status_t c_status;
     hmw_publication_matched_status_t h_status;
@@ -134,14 +134,14 @@ TEST(StatusConverter, ConvertPublicationMatchedStatusFromCycloneddsToHmw)
     c_status.current_count = 10l;
     c_status.current_count_change = 20l;
     StatusConverter::GetInstance()->ConvertPublicationMatchedStatusFromCycloneddsToHmw(&c_status,
-                                                                                        &h_status); 
+                                                                                        &h_status);
     EXPECT_EQ(h_status.total_count, c_status.total_count);
     EXPECT_EQ(h_status.total_count_change, c_status.total_count_change);
     EXPECT_EQ(h_status.current_count, c_status.current_count);
     EXPECT_EQ(h_status.current_count_change, c_status.current_count_change);
 }
 
-TEST(StatusConverter, ConvertSubscriptionMatchedStatusFromCycloneddsToHmw)
+TEST(ConvertSubscriptionMatchedStatusFromCycloneddsToHmw, StatusConverter)
 {
     dds_subscription_matched_status_t c_status;
     hmw_subscription_matched_status_t h_status;
@@ -150,7 +150,7 @@ TEST(StatusConverter, ConvertSubscriptionMatchedStatusFromCycloneddsToHmw)
     c_status.current_count = 10l;
     c_status.current_count_change = 20l;
     StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromCycloneddsToHmw(&c_status,
-                                                                                        &h_status); 
+                                                                                        &h_status);
     EXPECT_EQ(h_status.total_count, c_status.total_count);
     EXPECT_EQ(h_status.total_count_change, c_status.total_count_change);
     EXPECT_EQ(h_status.current_count, c_status.current_count);

@@ -12,7 +12,7 @@
 #include <gtest/gtest.h>
 #include "hmw_cyclonedds/converter/QosConverter.hpp"
 
-TEST(QosConverter, ConvertParticipantQosFromHmwToCyclonedds_default)
+TEST(ConvertParticipantQosFromHmwToCyclonedds_default, QosConverter)
 {
     hmw_ret_t ret;
     dds_qos_t *c_qos = dds_create_qos();
@@ -27,7 +27,7 @@ TEST(QosConverter, ConvertParticipantQosFromHmwToCyclonedds_default)
     dds_delete_qos(default_qos);
 }
 
-TEST(QosConverter, ConvertPublisherQosFromHmwToCyclonedds_default)
+TEST(ConvertPublisherQosFromHmwToCyclonedds_default, QosConverter)
 {
     hmw_ret_t ret;
     dds_qos_t *c_qos = dds_create_qos();
@@ -38,7 +38,7 @@ TEST(QosConverter, ConvertPublisherQosFromHmwToCyclonedds_default)
     dds_delete_qos(c_qos);
 }
 
-TEST(QosConverter, ConvertSubscriberQosFromHmwToCyclonedds_default)
+TEST(ConvertSubscriberQosFromHmwToCyclonedds_default, QosConverter)
 {
     hmw_ret_t ret;
     dds_qos_t *c_qos = dds_create_qos();
@@ -48,7 +48,7 @@ TEST(QosConverter, ConvertSubscriberQosFromHmwToCyclonedds_default)
     dds_delete_qos(c_qos);
 }
 
-TEST(QosConverter, ConvertTopicQosFromHmwToCyclonedds_default)
+TEST(ConvertTopicQosFromHmwToCyclonedds_default, QosConverter)
 {
     hmw_ret_t ret;
     dds_qos_t *c_qos = dds_create_qos();
@@ -59,7 +59,7 @@ TEST(QosConverter, ConvertTopicQosFromHmwToCyclonedds_default)
     dds_delete_qos(c_qos);
 }
 
-TEST(QosConverter, ConvertDataWriterQosFromHmwToCyclonedds_default)
+TEST(ConvertDataWriterQosFromHmwToCyclonedds_default, QosConverter)
 {
     hmw_ret_t ret;
     dds_qos_t *c_qos = dds_create_qos();
@@ -71,7 +71,7 @@ TEST(QosConverter, ConvertDataWriterQosFromHmwToCyclonedds_default)
     dds_delete_qos(c_qos);
 }
 
-TEST(QosConverter, ConvertDataReaderQosFromHmwToCyclonedds_default)
+TEST(ConvertDataReaderQosFromHmwToCyclonedds_default, QosConverter)
 {
     hmw_ret_t ret;
     dds_qos_t *c_qos = dds_create_qos();
@@ -83,7 +83,7 @@ TEST(QosConverter, ConvertDataReaderQosFromHmwToCyclonedds_default)
     dds_delete_qos(c_qos);
 }
 
-TEST(QosConverter, ConvertParticipantQosFromHmwToCyclonedds)
+TEST(ConvertParticipantQosFromHmwToCyclonedds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_domain_participant_qos_t h_qos = {0};
@@ -110,7 +110,7 @@ TEST(QosConverter, ConvertParticipantQosFromHmwToCyclonedds)
     dds_delete_qos(c_qos);
 }
 
-TEST(QosConverter, ConvertPublisherQosFromHmwToCyclonedds)
+TEST(ConvertPublisherQosFromHmwToCyclonedds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_publisher_qos_t *h_qos = create_default_publisher_qos();
@@ -141,7 +141,7 @@ TEST(QosConverter, ConvertPublisherQosFromHmwToCyclonedds)
     delete_publisher_qos(h_qos);
 }
 
-TEST(QosConverter, ConvertSubscriberQosFromHmwToCyclonedds)
+TEST(ConvertSubscriberQosFromHmwToCyclonedds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_subscriber_qos_t h_qos;
@@ -172,7 +172,7 @@ TEST(QosConverter, ConvertSubscriberQosFromHmwToCyclonedds)
     dds_delete_qos(c_qos);
 }
 
-TEST(QosConverter, ConvertTopicQosFromHmwToCyclonedds)
+TEST(ConvertTopicQosFromHmwToCyclonedds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_topic_qos_t h_qos;
@@ -260,7 +260,7 @@ TEST(QosConverter, ConvertTopicQosFromHmwToCyclonedds)
     dds_delete_qos(c_qos);
 }
 
-TEST(QosConverter, ConvertDataWriterQosFromHmwToCyclonedds)
+TEST(ConvertDataWriterQosFromHmwToCyclonedds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_datawriter_qos_t h_qos;
@@ -347,7 +347,7 @@ TEST(QosConverter, ConvertDataWriterQosFromHmwToCyclonedds)
     dds_delete_qos(c_qos);
 }
 
-TEST(QosConverter, ConvertDataReaderQosFromHmwToCyclonedds)
+TEST(ConvertDataReaderQosFromHmwToCyclonedds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_datareader_qos_t h_qos;
