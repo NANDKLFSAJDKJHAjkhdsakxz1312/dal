@@ -37,5 +37,4 @@ void DataConverter::ConvertDataFromCycloneddsToHmw(void** msg, hmw_data data)
     auto hmw_msg = reinterpret_cast<HmwMessage*>(data);
     auto hmw_virtual_msg = reinterpret_cast<HmwVirtualMessage*>(hmw_msg->data_impl_);
     *msg = hmw_virtual_msg->data_ptr_;
-    *msg = hmw_virtual_msg->data_ptr_;
 }
