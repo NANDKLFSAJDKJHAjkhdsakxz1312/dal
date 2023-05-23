@@ -96,7 +96,6 @@ private:
     void TerminateMonitor(const uint32_t &domainID);
 };
 
-
 struct participant_born_info_s {
     uint8_t monitor_flag = 0;
     dds_time_t born_time = 0;
