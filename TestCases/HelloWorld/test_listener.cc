@@ -13,7 +13,6 @@
 #include <iostream>
 #include <unistd.h>
 #include <unordered_map>
-#include "hmw/hmw.h"
 #include "hmw/identifier.h"
 #include "hmw/domain_participant.h"
 #include "hmw/subscriber.h"

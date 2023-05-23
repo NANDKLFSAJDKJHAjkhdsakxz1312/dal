@@ -86,7 +86,7 @@ TEST(participant_qos_convert, test_convert_qos)
     INIT_SEQUENCE(octet, &h_qos.user_data.value);
     PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 22);
-    h_qos.entity_factory.autoenable_created_entities = TRUE;
+    h_qos.entity_factory.autoenable_created_entities = HMW_TRUE;
 
     hmw_locator_t hLocator = {.kind = hmw_locator_kind_t::HMW_LOCATOR_KIND_UDPv4, .port = 0};
     memset(hLocator.address, 0, HMW_LOCATOR_ADDR_LEN);
@@ -115,13 +115,13 @@ TEST(publisher_qos_convert, test_convert_qos)
 
     h_qos.presentation.access_scope =
         hmw_presentation_qos_policy_access_scope_kind_e::HMW_TOPIC_PRESENTATION_QOS;
-    h_qos.presentation.coherent_access = TRUE;
-    h_qos.presentation.ordered_access = TRUE;
+    h_qos.presentation.coherent_access = HMW_TRUE;
+    h_qos.presentation.ordered_access = HMW_TRUE;
     // TODO: hmw_partition_qos_policy_t
     INIT_SEQUENCE(octet, &h_qos.group_data.value);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 22);
-    h_qos.entity_factory.autoenable_created_entities = TRUE;
+    h_qos.entity_factory.autoenable_created_entities = HMW_TRUE;
 
     ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToGsdds(&h_qos, g_qos);
 
@@ -142,13 +142,13 @@ TEST(subscriber_qos_convert, test_convert_qos)
     GsSubscriberQosPtr g_qos = std::make_shared<dds::sub::SubscriberQos>();
 
     h_qos.presentation.access_scope = HMW_GROUP_PRESENTATION_QOS;
-    h_qos.presentation.coherent_access = TRUE;
-    h_qos.presentation.ordered_access = TRUE;
+    h_qos.presentation.coherent_access = HMW_TRUE;
+    h_qos.presentation.ordered_access = HMW_TRUE;
     // TODO: hmw_partition_qos_policy_t
     INIT_SEQUENCE(octet, &h_qos.group_data.value);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 22);
-    h_qos.entity_factory.autoenable_created_entities = TRUE;
+    h_qos.entity_factory.autoenable_created_entities = HMW_TRUE;
 
     ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToGsdds(&h_qos, g_qos);
 

@@ -12,8 +12,11 @@ file(GLOB SRCS
     "${PROJECT_SOURCE_DIR}/*.cpp"
     "${PROJECT_SOURCE_DIR}/*.c")
 
-add_library(hmw-underlaymessage-compatible-fastdds SHARED
+add_library(hmw_message_underlaymessage_compatible_fastdds SHARED
     ${SRCS}
 )
 
-target_link_libraries(hmw-underlaymessage-compatible-fastdds fastcdr fastrtps)
+target_link_libraries(hmw_message_underlaymessage_compatible_fastdds fastcdr fastrtps)
+
+install(TARGETS hmw_message_underlaymessage_compatible_fastdds
+        RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR})

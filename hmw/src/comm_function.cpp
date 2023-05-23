@@ -13,7 +13,6 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <iostream>
-#include "hmw/hmw.h"
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
@@ -30,6 +29,11 @@ inline std::string get_plugin_path()
         path = root_dir;
     }
 
+    if (access(path.c_str(), F_OK) != -1) {
+        return path;
+    }
+
+    path = "/usr/lib/libhmw_fastdds.so";
     if (access(path.c_str(), F_OK) != -1) {
         return path;
     }

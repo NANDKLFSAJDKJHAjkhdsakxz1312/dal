@@ -36,8 +36,8 @@ typedef struct hmw_time_s
 typedef uint8_t octet;
 typedef uint8_t BOOLEAN;
 
-#define TRUE (uint8_t)(1)
-#define FALSE (uint8_t)(0)
+#define HMW_TRUE (uint8_t)(1)
+#define HMW_FALSE (uint8_t)(0)
 
 #define DOMAINID_TYPE_NATIVE long
 typedef DOMAINID_TYPE_NATIVE hmw_domain_id;

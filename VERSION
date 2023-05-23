@@ -1,3 +1,4 @@
 hmw_linux = 0.0.1
 hmw_fastdds_linux = 0.0.1
+hmw_cyclonedds_linux = 0.0.1
 hmw_greenstonedds_linux = 0.0.1

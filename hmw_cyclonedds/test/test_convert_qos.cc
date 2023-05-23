@@ -19,7 +19,7 @@ TEST(QosConverter, ConvertParticipantQosFromHmwToCyclonedds_default)
     ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToCyclonedds(
         HMW_PARTICIPANT_QOS_DEFAULT, c_qos);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
-    
+
     dds_qos_t *default_qos = dds_create_qos();
     int result = memcmp(c_qos, default_qos, sizeof(dds_qos_t));
     EXPECT_EQ(result, 0);
@@ -93,9 +93,9 @@ TEST(QosConverter, ConvertParticipantQosFromHmwToCyclonedds)
     PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 22);
 
-    h_qos.entity_factory.autoenable_created_entities = TRUE;
+    h_qos.entity_factory.autoenable_created_entities = HMW_TRUE;
     h_qos.participant_name = "DefinedParticipant";
-    h_qos.localhost_only = TRUE;
+    h_qos.localhost_only = HMW_TRUE;
 
     ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToCyclonedds(&h_qos, c_qos);
 
@@ -103,7 +103,7 @@ TEST(QosConverter, ConvertParticipantQosFromHmwToCyclonedds)
     uint8_t h_value[2] = {11, 22};
     int result = memcmp(c_qos->user_data.value, (uint8_t *)h_value, c_qos->user_data.length);
     EXPECT_EQ(result, 0);
-    EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, TRUE);
+    EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, HMW_TRUE);
 
     EXPECT_STREQ(c_qos->entity_name, "DefinedParticipant");
 
@@ -117,26 +117,26 @@ TEST(QosConverter, ConvertPublisherQosFromHmwToCyclonedds)
     dds_qos_t *c_qos = dds_create_qos();
 
     h_qos->presentation.access_scope = HMW_TOPIC_PRESENTATION_QOS;
-    h_qos->presentation.coherent_access = TRUE;
-    h_qos->presentation.ordered_access = TRUE;
+    h_qos->presentation.coherent_access = HMW_TRUE;
+    h_qos->presentation.ordered_access = HMW_TRUE;
     // TODO: hmw_partition_qos_policy_t
     INIT_SEQUENCE(octet, &h_qos->group_data.value);
     PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 22);
-    h_qos->entity_factory.autoenable_created_entities = TRUE;
+    h_qos->entity_factory.autoenable_created_entities = HMW_TRUE;
 
     ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToCyclonedds(h_qos, c_qos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(c_qos->presentation.access_scope, DDS_PRESENTATION_TOPIC);
-    EXPECT_EQ(c_qos->presentation.coherent_access, TRUE);
-    EXPECT_EQ(c_qos->presentation.ordered_access, TRUE);
-    
+    EXPECT_EQ(c_qos->presentation.coherent_access, HMW_TRUE);
+    EXPECT_EQ(c_qos->presentation.ordered_access, HMW_TRUE);
+
     uint8_t h_value[2] = {11, 22};
     int result = memcmp(c_qos->group_data.value, (uint8_t *)h_value, c_qos->group_data.length);
     EXPECT_EQ(result, 0);
-    
-    EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, TRUE);
+
+    EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, HMW_TRUE);
     dds_delete_qos(c_qos);
     delete_publisher_qos(h_qos);
 }
@@ -149,26 +149,26 @@ TEST(QosConverter, ConvertSubscriberQosFromHmwToCyclonedds)
     dds_qos_t *c_qos = dds_create_qos();
 
     h_qos.presentation.access_scope = HMW_GROUP_PRESENTATION_QOS;
-    h_qos.presentation.coherent_access = TRUE;
-    h_qos.presentation.ordered_access = TRUE;
+    h_qos.presentation.coherent_access = HMW_TRUE;
+    h_qos.presentation.ordered_access = HMW_TRUE;
     // TODO: hmw_partition_qos_policy_t
     INIT_SEQUENCE(octet, &h_qos.group_data.value);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 22);
-    h_qos.entity_factory.autoenable_created_entities = TRUE;
+    h_qos.entity_factory.autoenable_created_entities = HMW_TRUE;
 
     ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToCyclonedds(&h_qos, c_qos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(c_qos->presentation.access_scope, DDS_PRESENTATION_GROUP);
-    EXPECT_EQ(c_qos->presentation.coherent_access, TRUE);
-    EXPECT_EQ(c_qos->presentation.ordered_access, TRUE);
-    
+    EXPECT_EQ(c_qos->presentation.coherent_access, HMW_TRUE);
+    EXPECT_EQ(c_qos->presentation.ordered_access, HMW_TRUE);
+
     uint8_t h_value[2] = {11, 22};
     int result = memcmp(c_qos->group_data.value, (uint8_t *)h_value, c_qos->group_data.length);
     EXPECT_EQ(result, 0);
-    
-    EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, TRUE);
+
+    EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, HMW_TRUE);
     dds_delete_qos(c_qos);
 }
 
@@ -219,7 +219,7 @@ TEST(QosConverter, ConvertTopicQosFromHmwToCyclonedds)
     EXPECT_EQ(result, 0);
 
     EXPECT_EQ(c_qos->durability.kind, DDS_DURABILITY_TRANSIENT_LOCAL);
-    
+
     EXPECT_EQ(c_qos->durability_service.service_cleanup_delay / 1000000000, 111);
     EXPECT_EQ(c_qos->durability_service.service_cleanup_delay % 1000000000, 222);
     EXPECT_EQ(c_qos->durability_service.history.kind, DDS_HISTORY_KEEP_ALL);
@@ -237,11 +237,11 @@ TEST(QosConverter, ConvertTopicQosFromHmwToCyclonedds)
     EXPECT_EQ(c_qos->liveliness.kind, DDS_LIVELINESS_MANUAL_BY_PARTICIPANT);
     EXPECT_EQ(c_qos->liveliness.lease_duration / 1000000000, 111);
     EXPECT_EQ(c_qos->liveliness.lease_duration % 1000000000, 222);
-    
+
     EXPECT_EQ(c_qos->reliability.kind, DDS_RELIABILITY_RELIABLE);
     EXPECT_EQ(c_qos->reliability.max_blocking_time / 1000000000, 333);
     EXPECT_EQ(c_qos->reliability.max_blocking_time % 1000000000, 444);
-    
+
     EXPECT_EQ(c_qos->destination_order.kind, DDS_DESTINATIONORDER_BY_SOURCE_TIMESTAMP);
 
     EXPECT_EQ(c_qos->history.kind, DDS_HISTORY_KEEP_ALL);
@@ -319,7 +319,7 @@ TEST(QosConverter, ConvertDataWriterQosFromHmwToCyclonedds)
 
     EXPECT_EQ(c_qos->liveliness.kind, DDS_LIVELINESS_MANUAL_BY_PARTICIPANT);
     EXPECT_EQ(c_qos->liveliness.lease_duration, uint64_t(111) * 1000000000 + 222);
-    
+
     EXPECT_EQ(c_qos->reliability.kind, DDS_RELIABILITY_RELIABLE);
     EXPECT_EQ(c_qos->reliability.max_blocking_time, uint64_t(333) * 1000000000 + 444);
 
@@ -335,7 +335,7 @@ TEST(QosConverter, ConvertDataWriterQosFromHmwToCyclonedds)
     EXPECT_EQ(c_qos->transport_priority.value, 3);
 
     EXPECT_EQ(c_qos->lifespan.duration, uint64_t(111) * 1000000000 + 222);
-    
+
     uint8_t h_value[2] = {11, 22};
     int result = memcmp(c_qos->user_data.value, (uint8_t *)h_value, c_qos->user_data.length);
     EXPECT_EQ(result, 0);

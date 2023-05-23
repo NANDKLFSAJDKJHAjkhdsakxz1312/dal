@@ -103,9 +103,9 @@ TEST(participant_qos_convert_with_locator, test_convert_qos)
     PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 22);
 
-    h_qos.entity_factory.autoenable_created_entities = TRUE;
+    h_qos.entity_factory.autoenable_created_entities = HMW_TRUE;
     h_qos.participant_name = "DefinedParticipant";
-    h_qos.localhost_only = TRUE;
+    h_qos.localhost_only = HMW_TRUE;
 
     INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &h_qos.multicast_locator_seq, 5);
     INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &h_qos.unicast_locator_seq, 5);
@@ -145,7 +145,7 @@ TEST(participant_qos_convert_no_locator, test_convert_qos)
     PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 22);
 
-    h_qos.localhost_only = FALSE;
+    h_qos.localhost_only = HMW_FALSE;
     INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &h_qos.multicast_locator_seq, 5);
     INIT_SEQUENCE_WITH_CAPACITY(hmw_locator_t, &h_qos.unicast_locator_seq, 5);
     CLEAR_SEQUENCE(hmw_locator_t, &h_qos.multicast_locator_seq);
@@ -170,13 +170,13 @@ TEST(publisher_qos_convert, test_convert_qos)
     PublisherQos f_qos;
 
     h_qos.presentation.access_scope = HMW_TOPIC_PRESENTATION_QOS;
-    h_qos.presentation.coherent_access = TRUE;
-    h_qos.presentation.ordered_access = TRUE;
+    h_qos.presentation.coherent_access = HMW_TRUE;
+    h_qos.presentation.ordered_access = HMW_TRUE;
     // TODO: hmw_partition_qos_policy_t
     INIT_SEQUENCE(octet, &h_qos.group_data.value);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 22);
-    h_qos.entity_factory.autoenable_created_entities = TRUE;
+    h_qos.entity_factory.autoenable_created_entities = HMW_TRUE;
 
     ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(&h_qos, &f_qos);
 
@@ -196,13 +196,13 @@ TEST(subscriber_qos_convert, test_convert_qos)
     SubscriberQos f_qos;
 
     h_qos.presentation.access_scope = HMW_GROUP_PRESENTATION_QOS;
-    h_qos.presentation.coherent_access = TRUE;
-    h_qos.presentation.ordered_access = TRUE;
+    h_qos.presentation.coherent_access = HMW_TRUE;
+    h_qos.presentation.ordered_access = HMW_TRUE;
     // TODO: hmw_partition_qos_policy_t
     INIT_SEQUENCE(octet, &h_qos.group_data.value);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 22);
-    h_qos.entity_factory.autoenable_created_entities = TRUE;
+    h_qos.entity_factory.autoenable_created_entities = HMW_TRUE;
 
     ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToFastdds(&h_qos, &f_qos);
 

@@ -15,4 +15,4 @@ target_link_libraries(hmw_cyclonedds_monitor hmw ddsc)
 
 install(TARGETS
         hmw_cyclonedds_monitor
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/TestCases/ParticipantMonitor)
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_cyclonedds/TestCases/ParticipantMonitor)
