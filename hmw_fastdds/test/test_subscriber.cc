@@ -14,7 +14,7 @@
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
 #include "hmw_fastdds/converter/QosConverter.hpp"
-#include "test_config_loader_resource/HelloWorldPubSubTypes.h"
+#include "test_resource/HelloWorldPubSubTypes.h"
 #include <fastdds/dds/topic/TopicDataType.hpp>
 
 using namespace eprosima::fastdds::dds;

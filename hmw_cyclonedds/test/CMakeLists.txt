@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.10)
 
 project(hmw-cyclonedds-test)
 
-add_subdirectory(cycloneDDS_IDL)
-
 add_executable(hmw_cyclonedds_test_convert_statusmask
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusMaskConverter.cpp
     test_convert_statusmask.cc)
@@ -50,6 +48,7 @@ add_executable(hmw_cyclonedds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
+    test_resource/HelloWorldData.c
     test_domain_participant.cc)
 
 add_executable(hmw_cyclonedds_test_publisher
@@ -77,6 +76,7 @@ add_executable(hmw_cyclonedds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
+    test_resource/HelloWorldData.c
     test_publisher.cc)
 
 add_executable(hmw_cyclonedds_test_subscriber
@@ -104,6 +104,7 @@ add_executable(hmw_cyclonedds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
+    test_resource/HelloWorldData.c
     test_subscriber.cc)
 
 add_executable(hmw_cyclonedds_test_convert_sample_info
@@ -153,9 +154,9 @@ target_link_libraries(hmw_cyclonedds_test_convert_ret_type gtest gtest_main pthr
 target_link_libraries(hmw_cyclonedds_test_convert_instance_handle gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
 target_link_libraries(hmw_cyclonedds_test_convert_sample_info gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
 target_link_libraries(hmw_cyclonedds_test_convert_guid gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
-target_link_libraries(hmw_cyclonedds_test_domain_participant gtest gtest_main pthread hmw ddsc HelloWorldData_Msg hmw_cyclonedds)
-target_link_libraries(hmw_cyclonedds_test_publisher gtest gtest_main pthread hmw ddsc HelloWorldData_Msg hmw_cyclonedds)
-target_link_libraries(hmw_cyclonedds_test_subscriber gtest gtest_main pthread hmw ddsc HelloWorldData_Msg hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_domain_participant gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_publisher gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
+target_link_libraries(hmw_cyclonedds_test_subscriber gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
 target_link_libraries(hmw_cyclonedds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_cyclonedds_test_identifier gtest gtest_main pthread hmw)
 target_link_libraries(hmw_cyclonedds_test_config_loader gtest gtest_main pthread hmw ddsc)
@@ -168,8 +169,8 @@ install(TARGETS
         hmw_cyclonedds_test_publisher hmw_cyclonedds_test_subscriber
         hmw_cyclonedds_test_log hmw_cyclonedds_test_config_loader
         hmw_cyclonedds_test_identifier
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/test)
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_cyclonedds/test)
 
-install(DIRECTORY ./test_config_loader_resource/
-        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_cyclonedds/test
+install(DIRECTORY ./test_resource/
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_cyclonedds/test
         FILES_MATCHING PATTERN "*.xml")

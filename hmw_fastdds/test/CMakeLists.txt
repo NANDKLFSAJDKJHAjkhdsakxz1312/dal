@@ -47,8 +47,8 @@ add_executable(hmw_fastdds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/rtps/Guid.cpp
     ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorld.cxx
     test_domain_participant.cc)
 
 add_executable(hmw_fastdds_test_publisher
@@ -75,8 +75,8 @@ add_executable(hmw_fastdds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/PublisherListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DataWriterListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorld.cxx
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_publisher.cc)
 
@@ -103,8 +103,8 @@ add_executable(hmw_fastdds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/SubscriberListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DataReaderListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorld.cxx
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_subscriber.cc)
 
@@ -152,10 +152,10 @@ add_executable(hmw_fastdds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/QosConverter.cpp
     ${PROJECT_SOURCE_DIR}/../src/converter/LocatorKindConverter.cpp
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.h
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorld.cxx
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.cxx
-    ${PROJECT_SOURCE_DIR}/test_config_loader_resource/HelloWorldPubSubTypes.h
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorld.h
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorld.cxx
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorldPubSubTypes.cxx
+    ${PROJECT_SOURCE_DIR}/test_resource/HelloWorldPubSubTypes.h
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
     test_config_loader.cc)
 
@@ -181,7 +181,8 @@ install(TARGETS
         hmw_fastdds_test_convert_guid hmw_fastdds_test_convert_write_params
         hmw_fastdds_test_domain_participant hmw_fastdds_test_publisher
         hmw_fastdds_test_subscriber hmw_fastdds_test_log
+        hmw_fastdds_test_identifier hmw_fastdds_test_config_loader
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_fastdds/test)
-install(DIRECTORY ./test_config_loader_resource/
+install(DIRECTORY ./test_resource/
         DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_fastdds/test
         FILES_MATCHING PATTERN "*.xml")

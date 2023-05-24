@@ -2,7 +2,6 @@
 
 ParticipantMonitor::~ParticipantMonitor()
 {
-    std::cout << "~ParticipantMonitor()" << std::endl;
 }
 
 ParticipantMonitor& ParticipantMonitor::GetInstance()
@@ -11,13 +10,13 @@ ParticipantMonitor& ParticipantMonitor::GetInstance()
     return singleton_;
 }
 
-void ParticipantMonitor::SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &h_guid, 
+void ParticipantMonitor::SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &h_guid,
                                     hmw_participant_monitor_callback callback, void *data)
 {
     hmw_guid_num_s h_guid_num;
     memcpy((uint8_t*)&h_guid_num, (const uint8_t*)&h_guid, GUID_SIZE);
 
-    if (this->monitor_thread_list_.count(domainID) == 0) {  // None monitor for this domain, create newone.
+    if (this->monitor_thread_list_.count(domainID) == 0) {  // None monitor for this domain, create new one.
         dds_qos_t *qos = dds_create_qos();
         dds_qset_reliability(qos, DDS_RELIABILITY_BEST_EFFORT, 0);
         dds_qset_durability(qos, DDS_DURABILITY_VOLATILE);
@@ -38,11 +37,12 @@ void ParticipantMonitor::SetMonitor(const uint32_t &domainID, dds_entity_t monit
         this->AddCallback(domainID, h_guid_num, {callback, data, curr});
 
         std::thread th(&ParticipantMonitor::OnParticipantMonitor, this, domainID);
-        if (th.joinable()) {
-            th.join();
-        }
+        // if (th.joinable()) {
+        //     th.join();
+        // }
+        th.detach();
     }
-   
+
     else {  // A monitor for this domain is existed.
         this->monitor_thread_list_[domainID].counter++;
         dds_time_t curr = dds_time();
@@ -51,7 +51,7 @@ void ParticipantMonitor::SetMonitor(const uint32_t &domainID, dds_entity_t monit
     return;
 }
 
-void ParticipantMonitor::AddCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num, 
+void ParticipantMonitor::AddCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num,
                                      monitor_callback_info_s monitor_callbakc_info)
 {
     std::lock_guard<std::mutex> lkg(this->monitor_mutex);
@@ -60,7 +60,7 @@ void ParticipantMonitor::AddCallback(const uint32_t &domainID, const hmw_guid_nu
     this->monitor_callback_list_.emplace(domainID, monitor_callback_item);
 }
 
-void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sample_info_t &c_sample_info, 
+void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sample_info_t &c_sample_info,
                                          const dds_builtintopic_participant_t *builtin_msg)
 {
     std::lock_guard<std::mutex> lkg(this->monitor_mutex);
@@ -77,7 +77,7 @@ void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sam
     if (dds_qget_userdata(builtin_msg->qos, (void**)&part_info, &part_info_len) && part_info) {
         if (part_info->monitor_flag == 1) {
             this->homogeneous_list_.emplace(guid_num);
-            dds_free(part_info); 
+            dds_free(part_info);
             part_info = nullptr;
             return;
         };
@@ -121,7 +121,7 @@ void ParticipantMonitor::ProcessCallback(const uint32_t &domainID, const dds_sam
             if (c_sample_info.source_timestamp < this->monitor_callback_list_[domainID][it->first].monitor_launch_time) {
                 continue;
             }
-            ((it->second).callback)(&h_info, (it->second).data);      
+            ((it->second).callback)(&h_info, (it->second).data);
         }
         dds_free(part_info);
         part_info = nullptr;
@@ -140,7 +140,7 @@ void ParticipantMonitor::OnParticipantMonitor(const uint32_t &domainID)
     void *builtin_samples = nullptr;
     dds_sample_info_t builtin_infos;
     dds_builtintopic_participant_t *builtin_msg = nullptr;
-    
+
     int builtin_rc = 0;
     while (this->monitor_thread_list_[domainID].counter) {
         builtin_rc = dds_take(builtin_reader, &builtin_samples, &builtin_infos, 1, 1);

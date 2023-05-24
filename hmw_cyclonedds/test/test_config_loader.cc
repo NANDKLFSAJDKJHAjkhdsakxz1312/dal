@@ -16,10 +16,10 @@
 #include "cyclonedds/dds/dds.h"
 #include "cyclonedds/dds/ddsrt/environ.h"
 
-TEST(config_loader, test_create_domain_from_config)
+TEST(test_create_domain_from_config, config_loader)
 {
     hmw_ret_t ret = HMW_RETCODE_ERROR;
-    ret = hmw_load_config_from_path("./test_config_loader_resource/cyclonedds_config.xml", nullptr);
+    ret = hmw_load_config_from_path("./cyclonedds_config.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_STRNE(getenv("CYCLONEDDS_URI"), NULL);
 
@@ -32,14 +32,14 @@ TEST(config_loader, test_create_domain_from_config)
     dds_get_domainid(domain_from_conf, &id);
 
     EXPECT_EQ(id, 0);
-    
+
     EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
 }
 
-TEST(config_loader, test_create_participant_with_config)
+TEST(test_create_participant_with_config, config_loader)
 {
     hmw_ret_t ret = HMW_RETCODE_ERROR;
-    ret = hmw_load_config_from_path("./test_config_loader_resource/cyclonedds_config.xml", nullptr);
+    ret = hmw_load_config_from_path("./cyclonedds_config.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_STRNE(getenv("CYCLONEDDS_URI"), NULL);
 

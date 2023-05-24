@@ -890,3 +890,19 @@ listener
 6. 增加hmw_imp和hmw_msg_imp默认实现路径（done）
 7. cyber的init封装为可调用对象，在Node第一次被创建时，执行(done)
    1. 因为有一些依赖了cyber的应用程序在init后执行fork，而现在init中增加了fastdds的启动，会创建线程，多线程在fork后无法正常工作
+
+
+
+### 2023/5/23~2023/5/26
+
+本周任务：
+
+1. hmw第一轮测试已经回归，让黄欢欢重新提测（done）
+2. cyclonedds的participantMonitor功能测试，看看是否满足要求
+3. cyclonedds接入hmw，接入cyberRT
+
+
+
+下周：
+
+1. 改造idl定义seq的数据结构，避免拷贝

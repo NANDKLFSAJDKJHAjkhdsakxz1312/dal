@@ -18,7 +18,7 @@
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/topic/TypeSupport.hpp>
-#include "test_config_loader_resource/HelloWorldPubSubTypes.h"
+#include "test_resource/HelloWorldPubSubTypes.h"
 
 using namespace eprosima::fastdds::dds;
 

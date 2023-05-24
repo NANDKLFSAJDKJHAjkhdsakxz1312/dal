@@ -19,7 +19,7 @@
 #include "hmw/participant_monitor.h"
 #include "hmw_cyclonedds/rtps/GuidUtils.hpp"
 #include "hmw_cyclonedds/entity_impl/HmwDomainParticipantImpl.hpp"
-#include "cycloneDDS_IDL/HelloWorldData.h"
+#include "test_resource/HelloWorldData.h"
 
 TEST(domain_participant_impl, test_domain_participant)
 {
@@ -36,7 +36,7 @@ TEST(domain_participant_impl, test_domain_participant)
 
     ret = hmw_delete_domain_participant(participant);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
-    
+
     ret = hmw_delete_domain_participant_listener(listener);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
@@ -45,18 +45,18 @@ TEST(domain_participant_impl, test_domain_participant_with_topic)
 {
     hmw_ret_t ret;
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
-    
+
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
     EXPECT_NE(participant_listener, nullptr);
-    
+
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
     EXPECT_NE(participant, nullptr);
 
     hmw_type_support_t* ts = hmw_create_type_support(const_cast<dds_topic_descriptor_t*>(&HelloWorldData_Msg_desc));
     EXPECT_NE(ts, nullptr);
-    
+
     const char *type_name = hmw_type_support_get_type_name(ts);
     ret = hmw_type_support_register_type(ts, participant, type_name);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
@@ -84,7 +84,7 @@ TEST(domain_participant_impl, test_domain_participant_with_topic)
 
     ret = hmw_delete_domain_participant(participant);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
-    
+
     ret = hmw_delete_domain_participant_listener(participant_listener);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
@@ -130,10 +130,10 @@ TEST(participant_monitor, test_run_monitor)
     uint32_t domainID = 20;
 
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
-    
+
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
-    
+
     hmw_domain_participant_listener_set_participant_monitor_callback(
         participant_listener, monitor_callback, &domainID);
 
