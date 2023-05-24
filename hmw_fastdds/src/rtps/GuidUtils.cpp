@@ -18,10 +18,10 @@ std::string convertHmwGuidToString(hmw_guid_t* guid)
     int i;
     std::stringstream ss;
     for (i = 0; i < GUIDPREFIX_SIZE; i++) {
-        ss << std::setfill('0') << std::setw(2) << (int)(guid->guidprefix.value[i]);
+        ss << std::hex << std::setfill('0') << std::setw(2) << (int)(guid->guidprefix.value[i]);
     }
     for (i = 0; i < ENTITYID_SIZE; i++) {
-        ss << std::setfill('0') << std::setw(2) << (int)(guid->entity_id.value[i]);
+        ss << std::hex << std::setfill('0') << std::setw(2) << (int)(guid->entity_id.value[i]);
     }
     return ss.str();
 }

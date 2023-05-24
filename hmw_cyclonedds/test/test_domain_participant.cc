@@ -115,11 +115,15 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
             break;
     }
     for (i = 0; i < GUIDPREFIX_SIZE; i++) {
-        std::cout << std::setfill('0') << std::setw(2)
+        std::cout << std::hex << std::setfill('0') << std::setw(2)
                   << (int)(monitor_info->guid.guidprefix.value[i]);
     }
+    for (i = 0; i < ENTITYID_SIZE; i++) {
+        std::cout << std::hex << std::setfill('0') << std::setw(2)
+                  << (int)(monitor_info->guid.entity_id.value[i]);
+    }
 
-    std::cout << " participant_name: " << participant_name << std::endl;
+    std::cout << ", participant_name: " << participant_name << std::endl;
 }
 
 TEST(participant_monitor, test_run_monitor)

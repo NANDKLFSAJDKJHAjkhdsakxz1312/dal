@@ -28,9 +28,14 @@ static void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void*
             break;
     }
     for (i = 0; i < GUIDPREFIX_SIZE; i++) {
-        printf("%X8", monitor_info->guid.guidprefix.value[i]);
+        std::cout << std::hex << std::setfill('0') << std::setw(2)
+                  << (int)(monitor_info->guid.guidprefix.value[i]);
     }
-    std::cout << " participant_name: " << participant_name << std::endl;
+    for (i = 0; i < ENTITYID_SIZE; i++) {
+        std::cout << std::hex << std::setfill('0') << std::setw(2)
+                  << (int)(monitor_info->guid.entity_id.value[i]);
+    }
+    std::cout << ", participant_name: " << participant_name << std::endl;
 }
 
 int main (int argc, char *argv[])
@@ -46,12 +51,12 @@ int main (int argc, char *argv[])
     std::cout << "Monitor is watching domain : " << domainid << std::endl;
 
     hmw_ret_t ret;
-    
+
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
-    
+
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
-    
+
     // 这一步中应当使用ParticipantListenerImpl提供的接口将monitor_callback传递给ParticipantMonitor单例的callback list。
     hmw_domain_participant_listener_set_participant_monitor_callback(
         participant_listener, monitor_callback, nullptr);
