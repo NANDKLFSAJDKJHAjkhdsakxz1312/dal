@@ -1,5 +1,7 @@
 #include <iostream>
 #include <iomanip>
+#include <thread>
+#include <chrono>
 #include "hmw/domain_participant.h"
 #include "hmw/participant_monitor.h"
 #include "hmw_cyclonedds/rtps/GuidUtils.hpp"
@@ -64,6 +66,8 @@ int main (int argc, char *argv[])
     // 这一步最后应当把domainID传递给ParticipantMonitor单例并判断是否有对应的thread，没有则创建thread并更新引用计数器。
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         domainid, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
+
+    std::this_thread::sleep_for(std::chrono::seconds(100));
 
     hmw_delete_domain_participant(participant);
 

@@ -30,35 +30,14 @@
 class ParticipantMonitor
 {
 public:
-    struct hmw_guid_num_s {
-        uint64_t guid_high = 0;
-        uint64_t guid_low = 0;
-        bool operator<(const hmw_guid_num_s &other) const {
-            if (this->guid_high < other.guid_high) return true;
-            if (this->guid_high > other.guid_high) return false;
-            if (this->guid_low < other.guid_low) return true;
-            return false;
-        }
-        bool operator==(const hmw_guid_num_s &other) const {
-            return this->guid_high == other.guid_high && this->guid_low == other.guid_low;
-        }
-    };
-
     struct monitor_callback_info_s {
         hmw_participant_monitor_callback callback = nullptr;
         void *data = nullptr;
-        dds_time_t monitor_launch_time = 0;
-    };
-
-    struct process_callback_arg_s {
-        uint32_t domain_id = 0;
-        hmw_guid_num_s guid_bum = {0};
+        dds_time_t monitor_reg_time = 0;
     };
 
 private: 
-    std::unordered_map<uint32_t, std::map<hmw_guid_num_s, monitor_callback_info_s>> monitor_callback_list_;
-    std::set<hmw_guid_num_s> homogeneous_list_;
-    std::vector<process_callback_arg_s*> listener_process_callback_arg_list_;
+    std::vector<monitor_callback_info_s*> listener_process_callback_arg_list_;
 
 public:
     ParticipantMonitor() = default;
@@ -72,14 +51,10 @@ public:
     static ParticipantMonitor& GetInstance();
     void SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &ex_particiaptnt, 
                     hmw_participant_monitor_callback callback, void *data);
-    monitor_callback_info_s FetchCallback(const uint32_t &domainID, const hmw_guid_num_s& guid_num);
     std::mutex monitor_mutex;
 
 private:
     static void ProcessCallback(dds_entity_t reader, void *arg);
-    void AddCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num, 
-                     monitor_callback_info_s monitor_callbakc_info);
-    void RemoveCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num);
 };
 
 struct participant_born_info_s {
