@@ -20,12 +20,6 @@
 #include <unordered_map>
 #include <map>
 #include <set>
-#include <cstdio>
-#include <cstdlib>
-#include <unistd.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <dirent.h>
 #include "cyclonedds/dds/dds.h"
 #include "hmw/ret_type.h"
 #include "hmw/guid.h"
@@ -56,22 +50,15 @@ public:
         dds_time_t monitor_launch_time = 0;
     };
 
-    struct monitor_thread_info_s {
-        dds_entity_t monitor_builtin_participant = -1;
-        dds_entity_t monitor_builtin_reader = -1;
-        uint8_t counter = 0;
-    };
-
-    struct participant_record_s {
-        uint8_t guid[16] = {0};
-        uint8_t launch_time[8] = {0}; 
+    struct process_callback_arg_s {
+        uint32_t domain_id = 0;
+        hmw_guid_num_s guid_bum = {0};
     };
 
 private: 
-    std::mutex monitor_mutex;
-    std::unordered_map<uint32_t, monitor_thread_info_s> monitor_thread_list_;
     std::unordered_map<uint32_t, std::map<hmw_guid_num_s, monitor_callback_info_s>> monitor_callback_list_;
     std::set<hmw_guid_num_s> homogeneous_list_;
+    std::vector<process_callback_arg_s*> listener_process_callback_arg_list_;
 
 public:
     ParticipantMonitor() = default;
@@ -85,15 +72,14 @@ public:
     static ParticipantMonitor& GetInstance();
     void SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &ex_particiaptnt, 
                     hmw_participant_monitor_callback callback, void *data);
+    monitor_callback_info_s FetchCallback(const uint32_t &domainID, const hmw_guid_num_s& guid_num);
+    std::mutex monitor_mutex;
 
 private:
-    void OnParticipantMonitor(const uint32_t &domainID);
-    void ProcessCallback(const uint32_t &domainID, const dds_sample_info_t &c_sample_info, 
-                         const dds_builtintopic_participant_t *builtin_msg);
+    static void ProcessCallback(dds_entity_t reader, void *arg);
     void AddCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num, 
                      monitor_callback_info_s monitor_callbakc_info);
     void RemoveCallback(const uint32_t &domainID, const hmw_guid_num_s &guid_num);
-    void TerminateMonitor(const uint32_t &domainID);
 };
 
 struct participant_born_info_s {
