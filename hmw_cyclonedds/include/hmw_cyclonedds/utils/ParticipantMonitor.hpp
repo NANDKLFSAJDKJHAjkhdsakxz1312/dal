@@ -14,12 +14,7 @@
 
 #include <iostream>
 #include <vector>
-#include <thread>
-#include <atomic>
 #include <mutex>
-#include <unordered_map>
-#include <map>
-#include <set>
 #include "cyclonedds/dds/dds.h"
 #include "hmw/ret_type.h"
 #include "hmw/guid.h"
@@ -30,14 +25,14 @@
 class ParticipantMonitor
 {
 public:
-    struct monitor_callback_info_s {
-        hmw_participant_monitor_callback callback = nullptr;
-        void *data = nullptr;
-        dds_time_t monitor_reg_time = 0;
+    struct callback_info_s {
+        hmw_participant_monitor_callback callback_ = nullptr;
+        void *data_ = nullptr;
+        dds_time_t reg_time_ = 0;
     };
 
-private: 
-    std::vector<monitor_callback_info_s*> listener_process_callback_arg_list_;
+private:
+    std::vector<callback_info_s*> callback_info_list_;
 
 public:
     ParticipantMonitor() = default;
@@ -49,17 +44,17 @@ public:
 
 public:
     static ParticipantMonitor& GetInstance();
-    void SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &ex_particiaptnt, 
+    void SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &ex_particiaptnt,
                     hmw_participant_monitor_callback callback, void *data);
-    std::mutex monitor_mutex;
+    std::mutex mutex_;
 
 private:
     static void ProcessCallback(dds_entity_t reader, void *arg);
 };
 
 struct participant_born_info_s {
-    uint8_t monitor_flag = 0;
-    dds_time_t born_time = 0;
+    uint8_t monitor_flag_ = 0;
+    dds_time_t born_time_ = 0;
 };
 
 #endif  // _HMW_CYCLONE_PARTICIPANT_MONITOR_HPP_

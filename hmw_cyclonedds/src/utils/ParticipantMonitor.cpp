@@ -2,14 +2,14 @@
 
 ParticipantMonitor::~ParticipantMonitor()
 {
-    monitor_callback_info_s *p = nullptr;
-    for (int i = 0; i < this->listener_process_callback_arg_list_.size(); i++) {
-        p = this->listener_process_callback_arg_list_[i];
+    callback_info_s *p = nullptr;
+    for (int i = 0; i < this->callback_info_list_.size(); i++) {
+        p = this->callback_info_list_[i];
         delete p;
         p = nullptr;
-        this->listener_process_callback_arg_list_[i] = nullptr;
+        this->callback_info_list_[i] = nullptr;
     }
-    this->listener_process_callback_arg_list_.clear();
+    this->callback_info_list_.clear();
 }
 
 ParticipantMonitor& ParticipantMonitor::GetInstance()
@@ -21,11 +21,9 @@ ParticipantMonitor& ParticipantMonitor::GetInstance()
 void ParticipantMonitor::SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &h_guid,
                                     hmw_participant_monitor_callback callback, void *data)
 {
-    std::cout <<"Into SetMonitor()" << std::endl;
-
-    monitor_callback_info_s *callback_info = new monitor_callback_info_s;
+    callback_info_s *callback_info = new callback_info_s;
     *callback_info = {callback, data, dds_time()};
-    this->listener_process_callback_arg_list_.emplace_back(callback_info);
+    this->callback_info_list_.emplace_back(callback_info);
     dds_listener_t *c_listener = dds_create_listener(NULL);
     dds_lset_data_available_arg(c_listener, ParticipantMonitor::ProcessCallback, callback_info, true);
     dds_entity_t builtin_reader = dds_create_reader(monitor_participant, DDS_BUILTIN_TOPIC_DCPSPARTICIPANT, NULL, c_listener);
@@ -37,17 +35,16 @@ void ParticipantMonitor::SetMonitor(const uint32_t &domainID, dds_entity_t monit
 
 void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void *arg)
 {
-    std::cout << "Into ProcessCallback()" << std::endl;
     void *builtin_samples = nullptr;
     dds_sample_info_t builtin_infos;
     dds_builtintopic_participant_t *builtin_msg = nullptr;
-    
-    monitor_callback_info_s *callback_info = nullptr;
+
+    callback_info_s *callback_info = nullptr;
     int builtin_rc = 0;
     builtin_rc = dds_take(reader, &builtin_samples, &builtin_infos, 1, 1);
     if (builtin_rc > 0 && (builtin_infos.instance_state == DDS_IST_NOT_ALIVE_DISPOSED || builtin_infos.valid_data)) {
         builtin_msg = (dds_builtintopic_participant_t*)builtin_samples;
-        callback_info = reinterpret_cast<monitor_callback_info_s*>(arg);
+        callback_info = reinterpret_cast<callback_info_s*>(arg);
     }
     if (callback_info == nullptr) {
         std::cout << "Builtin reader read nothing." << std::endl;
@@ -55,7 +52,7 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void *arg)
     }
     ParticipantMonitor& pm = ParticipantMonitor::GetInstance();
 
-    std::lock_guard<std::mutex> lkg(pm.monitor_mutex);
+    std::lock_guard<std::mutex> lkg(pm.mutex_);
 
     hmw_participant_monitor_info_t h_info;
     h_info.participant_name.str = NULL;
@@ -81,16 +78,17 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void *arg)
     dds_qget_userdata(builtin_msg->qos, (void**)&part_info, &part_info_len);
 
     if (h_info.status == HMW_PARTICIPANT_ONLINE) {
-        if (part_info->born_time < callback_info->monitor_reg_time) {
+        if (part_info->born_time_ < callback_info->reg_time_) {
             dds_free(part_info);
             dds_return_loan(reader, &builtin_samples, 1);
             return;
         }
     }
 
-    (callback_info->callback)(&h_info, callback_info->data);
+    (callback_info->callback_)(&h_info, callback_info->data_);
 
     dds_return_loan(reader, &builtin_samples, 1);
+
     dds_free(part_info);
     return;
 }

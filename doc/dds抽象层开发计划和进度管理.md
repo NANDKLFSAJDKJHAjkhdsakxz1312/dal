@@ -884,7 +884,7 @@ listener
    2. 配置文件方式：成功
 4. 验证节点隔离功能，修改使用文档（done）
    1. localhost_only见上
-   2. multicast_locator：直接添加到多部地址list中，不影响功能
+   2. multicast_locatorq：直接添加到多部地址list中，不影响功能
    3. discovery_config：仅在init.cc中修改环境变量，不影响
 5. 将env_check_tools的fastdds接口替换为hmw接口（不用替换。且env_check_tool可以运行成功）
 6. 增加hmw_imp和hmw_msg_imp默认实现路径（done）
@@ -898,7 +898,7 @@ listener
 本周任务：
 
 1. hmw第一轮测试已经回归，让黄欢欢重新提测（done）
-2. cyclonedds的participantMonitor功能测试，看看是否满足要求
+2. cyclonedds的participantMonitor功能测试，看看是否满足要求（5.29已验证）
 3. cyclonedds接入hmw，接入cyberRT
 
 
@@ -906,3 +906,11 @@ listener
 下周：
 
 1. 改造idl定义seq的数据结构，避免拷贝
+
+### 2023/5/29~2023/6/2
+
+本周任务
+
+1. 开展hmw第二轮的sd评审
+2. cyberRT通过hmw接入cyclonedds调通
+3. 如果有时间，优化idl的sequence定义
