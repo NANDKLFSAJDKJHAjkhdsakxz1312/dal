@@ -18,7 +18,7 @@ ParticipantMonitor& ParticipantMonitor::GetInstance()
     return singleton_;
 }
 
-void ParticipantMonitor::SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &h_guid,
+void ParticipantMonitor::SetMonitor(dds_entity_t monitor_participant,
                                     hmw_participant_monitor_callback callback, void *data)
 {
     callback_info_s *callback_info = new callback_info_s;
@@ -57,11 +57,7 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void *arg)
     hmw_participant_monitor_info_t h_info;
     h_info.participant_name.str = NULL;
     h_info.participant_name.length = 0;
-    char *entity_name = NULL;
-    if (dds_qget_entity_name(builtin_msg->qos, &entity_name)) {
-        h_info.participant_name.str = entity_name;
-        h_info.participant_name.length = strlen(h_info.participant_name.str);
-    }
+
     memcpy((uint8_t*)&h_info.guid, builtin_msg->key.v, GUID_SIZE);
 
     switch (builtin_infos.instance_state) {

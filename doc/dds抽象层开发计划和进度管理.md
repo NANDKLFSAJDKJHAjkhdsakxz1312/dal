@@ -914,3 +914,5 @@ listener
 1. 开展hmw第二轮的sd评审
 2. cyberRT通过hmw接入cyclonedds调通
 3. 如果有时间，优化idl的sequence定义
+4. 增加hmw默认配置文件，梳理hmw中所有配置文件的路径
+5. 环境变量优化

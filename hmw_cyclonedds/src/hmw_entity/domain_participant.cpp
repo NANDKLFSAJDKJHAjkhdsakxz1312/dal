@@ -129,7 +129,7 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     dds_entity_t c_participant = -1;
     // TODO: if listener of participant-monitor's reader is enabled, outer participant's listener need be NULL.
     // issue for CycloneDDS : [https://github.com/eclipse-cyclonedds/cyclonedds/issues/1706]
-    c_participant = dds_create_participant(domain_id, c_qos, NULL);
+    c_participant = dds_create_participant(domain_id, c_qos, c_listener);
     dds_delete_qos(c_qos);
 
     if (c_participant < 0) {
@@ -154,7 +154,7 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
 
         ParticipantMonitor& pm = ParticipantMonitor::GetInstance();
         void* mc_data = c_listener_impl->get_participant_monitor_callback_data();
-        pm.SetMonitor(domain_id, c_participant, h_guid, monitor_callback, mc_data);
+        pm.SetMonitor(c_participant, monitor_callback, mc_data);
     }
     return participant;
 }

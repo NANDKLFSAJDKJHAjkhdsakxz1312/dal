@@ -44,7 +44,7 @@ public:
 
 public:
     static ParticipantMonitor& GetInstance();
-    void SetMonitor(const uint32_t &domainID, dds_entity_t monitor_participant, const hmw_guid_t &ex_particiaptnt,
+    void SetMonitor(dds_entity_t monitor_participant,
                     hmw_participant_monitor_callback callback, void *data);
     std::mutex mutex_;
 

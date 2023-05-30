@@ -16,10 +16,10 @@
 #include "hmw_cyclonedds/entity_impl/HmwSubscriberImpl.hpp"
 #include "hmw_cyclonedds/utils/log.hpp"
 
-static void on_inconsistent_topic_participant(dds_entity_t topic, 
+static void on_inconsistent_topic_participant(dds_entity_t topic,
     const dds_inconsistent_topic_status_t status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_inconsistent_topic == nullptr)
         return;
@@ -40,7 +40,7 @@ static void on_inconsistent_topic_participant(dds_entity_t topic,
     delete topic_impl;
 }
 
-static void on_liveliness_lost_participant(dds_entity_t writer, 
+static void on_liveliness_lost_participant(dds_entity_t writer,
     const dds_liveliness_lost_status_t status, void* arg)
 {
     hmw_domain_participant_listener_callbacks_t *callbacks_
@@ -64,10 +64,10 @@ static void on_liveliness_lost_participant(dds_entity_t writer,
     delete writer_impl;
 }
 
-static void on_offered_deadline_missed_participant(dds_entity_t writer, 
+static void on_offered_deadline_missed_participant(dds_entity_t writer,
     const dds_offered_deadline_missed_status_t status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_offered_deadline_missed == nullptr)
         return;
@@ -88,10 +88,10 @@ static void on_offered_deadline_missed_participant(dds_entity_t writer,
     delete writer_impl;
 }
 
-static void on_offered_incompatible_qos_participant(dds_entity_t writer, 
+static void on_offered_incompatible_qos_participant(dds_entity_t writer,
     const dds_offered_incompatible_qos_status_t status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_offered_incompatible_qos == nullptr)
         return;
@@ -113,7 +113,7 @@ static void on_offered_incompatible_qos_participant(dds_entity_t writer,
 
 static void on_data_on_readers_participant(dds_entity_t subscriber, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_data_on_readers == nullptr)
         return;
@@ -130,10 +130,10 @@ static void on_data_on_readers_participant(dds_entity_t subscriber, void* arg)
     delete sub_impl;
 }
 
-static void on_sample_lost_participant(dds_entity_t reader, 
+static void on_sample_lost_participant(dds_entity_t reader,
     const dds_sample_lost_status_t status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_sample_lost == nullptr)
         return;
@@ -155,7 +155,7 @@ static void on_sample_lost_participant(dds_entity_t reader,
 
 static void on_data_available_participant(dds_entity_t reader, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_data_available == nullptr)
         return;
@@ -173,10 +173,10 @@ static void on_data_available_participant(dds_entity_t reader, void* arg)
     delete reader_impl;
 }
 
-static void on_sample_rejected_participant(dds_entity_t reader, 
+static void on_sample_rejected_participant(dds_entity_t reader,
     const dds_sample_rejected_status_t status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_sample_rejected == nullptr)
         return;
@@ -197,10 +197,10 @@ static void on_sample_rejected_participant(dds_entity_t reader,
     delete reader_impl;
 }
 
-static void on_liveliness_changed_participant(dds_entity_t reader, 
+static void on_liveliness_changed_participant(dds_entity_t reader,
     const dds_liveliness_changed_status_t status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_liveliness_changed == nullptr)
         return;
@@ -221,10 +221,10 @@ static void on_liveliness_changed_participant(dds_entity_t reader,
     delete reader_impl;
 }
 
-static void on_requested_deadline_missed_participant(dds_entity_t reader, 
+static void on_requested_deadline_missed_participant(dds_entity_t reader,
     const dds_requested_deadline_missed_status_t status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_requested_deadline_missed == nullptr)
         return;
@@ -245,10 +245,10 @@ static void on_requested_deadline_missed_participant(dds_entity_t reader,
     delete reader_impl;
 }
 
-static void on_requested_incompatible_qos_participant(dds_entity_t reader, 
+static void on_requested_incompatible_qos_participant(dds_entity_t reader,
     const dds_requested_incompatible_qos_status_t status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_requested_incompatible_qos == nullptr)
         return;
@@ -269,10 +269,10 @@ static void on_requested_incompatible_qos_participant(dds_entity_t reader,
     delete reader_impl;
 }
 
-static void on_publication_matched_participant(dds_entity_t writer, 
+static void on_publication_matched_participant(dds_entity_t writer,
     const dds_publication_matched_status_t status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_publication_matched == nullptr)
         return;
@@ -293,10 +293,10 @@ static void on_publication_matched_participant(dds_entity_t writer,
     delete writer_impl;
 }
 
-static void on_subscription_matched_participant(dds_entity_t reader, 
+static void on_subscription_matched_participant(dds_entity_t reader,
     const dds_subscription_matched_status_t  status, void* arg)
 {
-    hmw_domain_participant_listener_callbacks_t *callbacks_ 
+    hmw_domain_participant_listener_callbacks_t *callbacks_
         = reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(arg);
     if (callbacks_->on_subscription_matched == nullptr)
         return;
@@ -318,7 +318,7 @@ static void on_subscription_matched_participant(dds_entity_t reader,
 }
 
 static void on_participant_discovery(dds_entity_t participant, void* info)
-{   
+{
     // dds_entity_t waitset = dds_create_waitset(DDS_CYCLONEDDS_HANDLE);
     // if (waitset < 0) {
     //     LOG_ERROR() << "HmwDataReaderImpl failed to create waitset." << LOG_ENDL;
@@ -330,7 +330,7 @@ static void on_participant_discovery(dds_entity_t participant, void* info)
     //     LOG_ERROR() << "HmwDataReaderImpl create cyclone DCPSParticipant reader failed." << LOG_ENDL;
     //     return;
     // }
-    
+
     // if (dds_set_status_mask(sd_participant_, DDS_DATA_AVAILABLE_STATUS) < 0) {
     //     LOG_ERROR() << "HmwDataReaderImpl set status mask of cyclone DCPSParticipant reader failed." << LOG_ENDL;
     //     return;
@@ -386,8 +386,8 @@ dds_listener_t* DomainParticipantListenerImpl::CycloneDDSListener()
     dds_lset_liveliness_lost_arg(c_listener_, on_liveliness_lost_participant, &callbacks_, true);
     dds_lset_offered_deadline_missed_arg(c_listener_, on_offered_deadline_missed_participant, &callbacks_, true);
     dds_lset_offered_incompatible_qos_arg(c_listener_, on_offered_incompatible_qos_participant, &callbacks_, true);
-    dds_lset_data_on_readers_arg(c_listener_, on_data_on_readers_participant, &callbacks_, true);
-    
+    // dds_lset_data_on_readers_arg(c_listener_, on_data_on_readers_participant, &callbacks_, true);
+
     dds_lset_sample_lost_arg(c_listener_, on_sample_lost_participant, &callbacks_, true);
     dds_lset_data_available_arg(c_listener_, on_data_available_participant, &callbacks_, true);
     dds_lset_sample_rejected_arg(c_listener_, on_sample_rejected_participant, &callbacks_, true);
