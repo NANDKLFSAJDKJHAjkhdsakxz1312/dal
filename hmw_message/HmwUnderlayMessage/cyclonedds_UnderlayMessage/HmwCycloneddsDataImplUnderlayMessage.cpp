@@ -9,12 +9,12 @@ class HmwCycloneddsUnderlayMessage : public HmwVirtualUnderlayMessage
 public:
     HmwCycloneddsUnderlayMessage()
     {
-        data_ptr_ = (UnderlayMessage*)malloc(sizeof(UnderlayMessage));
+        data_ptr_ = UnderlayMessage__alloc();
         memset(data_ptr_, sizeof(UnderlayMessage), 0);
     }
     ~HmwCycloneddsUnderlayMessage()
     {
-        free(data_ptr_);
+        UnderlayMessage_free(data_ptr_, DDS_FREE_ALL);
         data_ptr_ = nullptr;
     }
 

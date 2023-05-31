@@ -13,5 +13,7 @@ add_library(hmw_message_underlaymessage_cyclonedds SHARED
     ${SRCS}
 )
 
+target_link_libraries(hmw_message_underlaymessage_cyclonedds ddsc)
+
 install(TARGETS hmw_message_underlaymessage_cyclonedds
         RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR})
