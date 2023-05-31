@@ -260,6 +260,9 @@ hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToHmw(
             h_sample_info, &c_sample_info);
     }
+    if (c_ret == 0) {
+        return HMW_RETCODE_NO_DATA;
+    }
     return RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
 }
 
@@ -276,6 +279,9 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
     if (c_ret > 0 && c_sample_info.valid_data) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToHmw(
             h_sample_info, &c_sample_info);
+    }
+    if (c_ret == 0) {
+        return HMW_RETCODE_NO_DATA;
     }
     return RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
 }
