@@ -21,8 +21,7 @@
 #include "hmw_cyclonedds/entity_impl/HmwTopicImpl.hpp"
 #include "hmw_cyclonedds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_cyclonedds/utils/log.hpp"
-
-static std::unordered_map<std::string, dds_topic_descriptor_t*> topic_descriptor_map_;
+#include "hmw_cyclonedds/utils/TopicDescriptorManager.hpp"
 
 hmw_type_support_t* hmw_create_type_support(void* type)
 {
@@ -42,7 +41,8 @@ void hmw_delete_type_support(hmw_type_support_t* ts)
     if (ts == nullptr || ts->handle_ == nullptr) return;
     dds_topic_descriptor_t *descriptor = reinterpret_cast<dds_topic_descriptor_t*>(ts->handle_);
     std::string type_name = std::string(descriptor->m_typename);
-    topic_descriptor_map_.erase(type_name);
+
+    TopicDescriptorManager::GetInstance()->RemoveTopicByTypeName(type_name);
     hmw_type_support_free(ts);
 }
 
@@ -60,15 +60,13 @@ hmw_ret_t hmw_type_support_register_type(hmw_type_support_t* ts,
 
     if (type_name == nullptr || strlen(type_name) == 0)
         return HMW_RETCODE_BAD_PARAMETER;
-    
+
     auto descriptor = reinterpret_cast<dds_topic_descriptor_t*>(ts->handle_);
     std::string type_name_str = std::string(type_name);
-    if (!topic_descriptor_map_[type_name_str]) {
-        topic_descriptor_map_[type_name_str] = descriptor;
-        return HMW_RETCODE_OK;
-    }
-    LOG_ERROR() << "type has registered." << LOG_ENDL;
-    return HMW_RETCODE_ERROR;
+    dds_entity_t c_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
+                                    ->CycloneddsDomainParticipant();
+    TopicDescriptorManager::GetInstance()->AddTopic(c_participant, type_name_str, descriptor);
+    return HMW_RETCODE_OK;
 }
 
 hmw_topic_listener_t* hmw_create_topic_listener(hmw_topic_listener_callbacks_t callbacks)
@@ -118,14 +116,15 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         hmw_topic_free(h_topic);
         return nullptr;
     }
-    
+
     std::string type_name_str = std::string(type_name);
-    if (!topic_descriptor_map_[type_name_str]) {
+    auto descriptor_ptr = TopicDescriptorManager::GetInstance()->GetTopic(c_participant, type_name_str);
+    if (!descriptor_ptr) {
         LOG_ERROR_WITH_LOCATION() << "not registered type_name." << LOG_ENDL;
         hmw_topic_free(h_topic);
         return nullptr;
     }
-    
+
     auto c_listener_impl = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
     dds_listener_t *c_listener = NULL;
     if (c_listener_impl != nullptr) {
@@ -141,8 +140,7 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         return nullptr;
     }
 
-    dds_entity_t c_topic = dds_create_topic(c_participant, topic_descriptor_map_[type_name_str], 
-                                            topic_name, c_qos, c_listener);
+    dds_entity_t c_topic = dds_create_topic(c_participant, descriptor_ptr, topic_name, c_qos, c_listener);
     dds_delete_qos(c_qos);
     if (c_topic < 0) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
