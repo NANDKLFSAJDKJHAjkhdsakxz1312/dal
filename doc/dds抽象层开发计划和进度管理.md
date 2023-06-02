@@ -916,3 +916,12 @@ listener
 3. 如果有时间，优化idl的sequence定义
 4. 增加hmw默认配置文件，梳理hmw中所有配置文件的路径
 5. 环境变量优化
+
+
+
+已完成：
+
+1. cyberRT对接hmw_cyclonedds过程中的问题
+   1. HmwUnderlayMessage在构造cyclone的UnderlayMessage时，需要用UnderlayMessage.h中定义的alloc和free，不能直接malloc和free
+   2. hmw_cyclonedds中take和read改造。cyclone的read和take当没有msg时，rc=0，valid_data=1，在cyberRT中死循环
+   3. cyclonedds要接受到历史消息的话，除了正确配置qos，还需要在idl中加@key，保证每个msg的key字段变化（即不同的instance可保存，同一instance的各个sample不能保存）

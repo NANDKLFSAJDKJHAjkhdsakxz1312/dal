@@ -1,10 +1,11 @@
 struct UnderlayMessage
 {
-    int32 timestamp;
-    int32 seq;
-    string data;
-    string datatype;
-    uint64 seq_num;
-    string sender_id;
-    string spare_id;
+    long timestamp;
+    @key
+    long seq;
+    sequence<octet> data;
+    sequence<octet> datatype;
+    unsigned long long seq_num;
+    sequence<octet> sender_id;
+    sequence<octet> spare_id;
 };
