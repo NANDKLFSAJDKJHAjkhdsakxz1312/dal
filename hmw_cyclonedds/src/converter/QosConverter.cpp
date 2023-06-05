@@ -66,7 +66,7 @@ static void SetDataWriterQosPresent(dds_qos_t * qos)
 static void SetDataReaderQosPresent(dds_qos_t * qos)
 {
     qos->present |= QP_DURABILITY |
-                   QP_DEADLINE |
+                    QP_DEADLINE |
                     QP_LATENCY_BUDGET |
                     QP_LIVELINESS |
                     QP_RELIABILITY |
