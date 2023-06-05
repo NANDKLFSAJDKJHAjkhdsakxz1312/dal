@@ -58,7 +58,7 @@ static void SetDataWriterQosPresent(dds_qos_t * qos)
                     QP_RESOURCE_LIMITS |
                     QP_TRANSPORT_PRIORITY |
                     QP_LIFESPAN |
-                    QP_USER_DATA |
+                    // QP_USER_DATA |   // TODO!: enable USER_DATA present will cause cyberRT manager write fail.
                     QP_OWNERSHIP |
                     QP_OWNERSHIP_STRENGTH |
                     QP_ADLINK_WRITER_DATA_LIFECYCLE;
@@ -73,7 +73,7 @@ static void SetDataReaderQosPresent(dds_qos_t * qos)
                     QP_DESTINATION_ORDER |
                     QP_HISTORY |
                     QP_RESOURCE_LIMITS |
-                    QP_USER_DATA |
+                    // QP_USER_DATA |    // TODO!: enable USER_DATA present will cause cyberRT manager write fail.
                     QP_OWNERSHIP |
                     QP_TIME_BASED_FILTER |
                     QP_ADLINK_READER_DATA_LIFECYCLE;
