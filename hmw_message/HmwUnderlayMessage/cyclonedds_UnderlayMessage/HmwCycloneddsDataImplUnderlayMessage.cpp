@@ -38,10 +38,11 @@ public:
 
     void data(const std::vector<uint8_t>& _data)
     {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._maximum = _data.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._length = _data.size();
+        data_ = std::move(_data);
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._maximum = data_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._length = data_.size();
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._buffer =
-            const_cast<uint8_t*>(_data.data());
+            const_cast<uint8_t*>(data_.data());
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._release = 0;
     }
     void data(std::vector<uint8_t>&& _data)
@@ -66,18 +67,19 @@ public:
 
     void datatype(const std::vector<uint8_t>& _datatype)
     {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._maximum = _datatype.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._length = _datatype.size();
+        datatype_ = std::move(_datatype);
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._maximum = datatype_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._length = datatype_.size();
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._buffer =
-            const_cast<uint8_t*>(_datatype.data());
+            const_cast<uint8_t*>(datatype_.data());
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._release = 0;
     }
     void datatype(std::vector<uint8_t>&& _datatype)
     {
         datatype_ = std::move(_datatype);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._maximum = _datatype.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._length = _datatype.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._buffer = _datatype.data();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._maximum = datatype_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._length = datatype_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._buffer = datatype_.data();
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._release = 0;
     }
     const std::vector<uint8_t>& datatype() const
@@ -103,18 +105,19 @@ public:
 
     void sender_id(const std::vector<uint8_t>& _sender_id)
     {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._maximum = _sender_id.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._length = _sender_id.size();
+        sender_id_ = std::move(_sender_id);
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._maximum = sender_id_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._length = sender_id_.size();
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._buffer =
-            const_cast<uint8_t*>(_sender_id.data());
+            const_cast<uint8_t*>(sender_id_.data());
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._release = 0;
     }
     void sender_id(std::vector<uint8_t>&& _sender_id)
     {
         sender_id_ = std::move(_sender_id);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._maximum = _sender_id.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._length = _sender_id.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._buffer = _sender_id.data();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._maximum = sender_id_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._length = sender_id_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._buffer = sender_id_.data();
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._release = 0;
     }
     const std::vector<uint8_t>& sender_id() const
@@ -131,18 +134,19 @@ public:
 
     void spare_id(const std::vector<uint8_t>& _spare_id)
     {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._maximum = _spare_id.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._length = _spare_id.size();
+        spare_id_ = std::move(_spare_id);
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._maximum = spare_id_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._length = spare_id_.size();
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._buffer =
-            const_cast<uint8_t*>(_spare_id.data());
+            const_cast<uint8_t*>(spare_id_.data());
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._release = 0;
     }
     void spare_id(std::vector<uint8_t>&& _spare_id)
     {
         spare_id_ = std::move(_spare_id);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._maximum = _spare_id.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._length = _spare_id.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._buffer = _spare_id.data();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._maximum = spare_id_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._length = spare_id_.size();
+        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._buffer = spare_id_.data();
         (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._release = 0;
     }
     const std::vector<uint8_t>& spare_id() const
