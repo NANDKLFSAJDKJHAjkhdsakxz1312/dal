@@ -25,6 +25,7 @@
 #include "hmw_cyclonedds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_cyclonedds/utils/log.hpp"
 #include "hmw_cyclonedds/utils/ParticipantMonitor.hpp"
+#include "hmw_cyclonedds/utils/DomainConfigMap.hpp"
 #include "cyclonedds/dds/ddsrt/environ.h"
 #include "cyclonedds/dds/ddsrt/expand_vars.h"
 #include "cyclonedds/dds/ddsrt/heap.h"
@@ -81,17 +82,21 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         QosConverter::GetInstance()->SetUnicastToCycloneddsParticipantQos(qos, unicast_conf);
     }
     try {
-        if (!multicast_conf.empty() || !unicast_conf.empty()) {
-            char *domain_config = NULL;
-            domain_config = ddsrt_expand_envvars((multicast_conf + unicast_conf).c_str(), domain_id);
-            domain_from_conf = dds_create_domain(domain_id, domain_config);
-            ddsrt_free(domain_config);
+        domain_from_conf = DomainConfigMap::GetInstance()->GetDomainConfig(domain_id);
+        if (domain_from_conf == -1) {
+            if (!multicast_conf.empty() || !unicast_conf.empty()) {
+                char *domain_config = NULL;
+                domain_config = ddsrt_expand_envvars((multicast_conf + unicast_conf).c_str(), domain_id);
+                domain_from_conf = dds_create_domain(domain_id, domain_config);
+                ddsrt_free(domain_config);
+            }
+            else {
+                const char *domain_config = NULL;
+                ddsrt_getenv("CYCLONEDDS_URI", &domain_config);
+                domain_from_conf = dds_create_domain(domain_id, domain_config);
+            }
         }
-        else {
-            const char *domain_config = NULL;
-            ddsrt_getenv("CYCLONEDDS_URI", &domain_config);
-            domain_from_conf = dds_create_domain(domain_id, domain_config);
-        }
+        DomainConfigMap::GetInstance()->AddDomainConfig(domain_id, domain_from_conf);
     }
     catch (...) {
         LOG_ERROR_WITH_LOCATION() << "load domain configuration xml string failed.";
@@ -135,7 +140,7 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     if (c_participant < 0) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
         if (domain_from_conf > 0) {
-            dds_delete(domain_from_conf);
+            DomainConfigMap::GetInstance()->DeleteDomainConfig(domain_id);
             domain_from_conf = -1;
         }
         hmw_domain_participant_free(participant);
@@ -164,18 +169,30 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
     HmwDomainParticipantImpl* participant_impl =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
 
+    dds_domainid_t domain_id;
     dds_entity_t c_participant = participant_impl->CycloneddsDomainParticipant();
-    int c_ret = dds_delete(c_participant);
+    dds_return_t c_ret = dds_get_domainid(c_participant, &domain_id);
+    if (DDS_RETCODE_OK != c_ret) {
+        LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
+
+    c_ret = dds_delete(c_participant);
     hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
         return h_ret;
     }
 
-    h_ret = participant_impl->DestroyDomainFromConf();
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain from config failed." << LOG_ENDL;
         return h_ret;
+    }
+
+    bool ret = DomainConfigMap::GetInstance()->DeleteDomainConfig(domain_id);
+    if (!ret) {
+        LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
     }
 
     delete participant_impl;

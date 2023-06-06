@@ -97,6 +97,7 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
         return nullptr;
     }
 
+
     dds_entity_t c_sub = dds_create_subscriber(c_participant, c_qos, c_listener);
     dds_delete_qos(c_qos);
     if (c_sub < 0) {
@@ -128,7 +129,14 @@ hmw_ret_t hmw_domain_participant_delete_subscriber(hmw_domain_participant_t* par
                                                    hmw_subscriber_t* sub)
 {
     auto sub_impl = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_);
-    // c_sub delete while releasing attached participant.
+    dds_entity_t c_sub = sub_impl->CycloneddsSubscriber();
+    dds_return_t c_ret = dds_delete(c_sub);
+    hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
+    if (h_ret != HMW_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << ", c_ret = " << c_ret <<  LOG_ENDL;
+        return h_ret;
+    }
+
     delete sub_impl;
     hmw_subscriber_free(sub);
     return HMW_RETCODE_OK;
@@ -241,7 +249,14 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
 hmw_ret_t hmw_subscriber_delete_datareader(hmw_subscriber_t* sub, hmw_datareader_t* reader)
 {
     auto reader_impl = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_);
-    // c_reader delete while releasing attached participant.
+    dds_entity_t c_reader = reader_impl->CycloneddsDataReader();
+    dds_return_t c_ret = dds_delete(c_reader);
+    hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
+    if (h_ret != HMW_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << ", c_ret = " << c_ret << LOG_ENDL;
+        return h_ret;
+    }
+
     delete reader_impl;
     hmw_datareader_free(reader);
     return HMW_RETCODE_OK;

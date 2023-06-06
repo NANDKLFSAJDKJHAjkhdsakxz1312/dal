@@ -925,3 +925,37 @@ listener
    1. HmwUnderlayMessage在构造cyclone的UnderlayMessage时，需要用UnderlayMessage.h中定义的alloc和free，不能直接malloc和free
    2. hmw_cyclonedds中take和read改造。cyclone的read和take当没有msg时，rc=0，valid_data=1，在cyberRT中死循环
    3. cyclonedds要接受到历史消息的话，除了正确配置qos，还需要在idl中加@key，保证每个msg的key字段变化（即不同的instance可保存，同一instance的各个sample不能保存）
+
+### 2023/6/5~2023/6/9
+
+cyclone对接cyberRT问题
+
+1. talker/listener关闭时，报domain_participant关闭失败**（TODO）**
+
+   1. 给hmw_cyclone删pub，sub，reader，writer，topic加上了dds_delete（之前没加）
+   2. 先关的，reader删除失败，后关的，sub删除失败
+   3. 
+
+2. talker只保留writer，listener只保留reader。listener启动后直接段错误（done）
+
+   由于participant的userdata本没有东西，由设置了present，导致double_free，删掉userdata的present。完成后，talker对listner的段错误解决
+
+   ![image-20230605195824057](./images/cyc_qos_3.png)
+
+   ![image-20230605195841032](./images/cyc_qos_4.png)
+
+3. talker关闭再重启，listener侧段错误（done）
+
+4. hmw_cyclone的Qos中，如果writer/reader的qos_present启用了user_data，会导致talker启动时段错误（暂不解决，规避）
+
+   1. participant用create_default_participant_qos或HMW_DEFAULT_DOMAIN_PARTICIPANT_QOS，均复现
+
+   2. manager中writer/reader使用HMW_DEFAULT_XXX_QOS，不复现；使用create_default_xxx_qos，复现
+
+      规避方案：
+
+      ![image-20230605170506762](./images/cyc_qos_1.png)
+
+      出现问题时，hmw_cyclone实现层的c_writer变了，看起来像是内存踩踏：
+
+      ![image-20230605170506762](./images/cyc_qos_2.png)

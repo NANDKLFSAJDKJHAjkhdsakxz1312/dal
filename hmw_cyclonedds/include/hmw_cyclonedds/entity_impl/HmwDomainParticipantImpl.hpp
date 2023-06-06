@@ -25,7 +25,6 @@ public:
 
     dds_entity_t CycloneddsDomainParticipant();
     hmw_ret_t SetDomainFromConf(dds_entity_t domain_from_conf);
-    hmw_ret_t DestroyDomainFromConf();
 
 private:
     DomainParticipantListenerImpl* listener_ = nullptr;

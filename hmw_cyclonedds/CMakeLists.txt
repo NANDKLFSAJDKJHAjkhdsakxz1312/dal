@@ -41,6 +41,7 @@ add_library(hmw_cyclonedds SHARED
     src/rtps/Guid.cpp
     src/utils/StringUtils.cpp
     src/utils/TopicDescriptorManager.cpp
+    src/utils/DomainConfigMap.cpp
     src/utils/ParticipantMonitor.cpp)
 
 target_link_libraries(hmw_cyclonedds ddsc)

@@ -147,6 +147,10 @@ add_executable(hmw_cyclonedds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     test_config_loader.cc)
 
+add_executable(hmw_cyclonedds_test_domain_config_map
+    ${PROJECT_SOURCE_DIR}/../src/utils/DomainConfigMap.cpp
+    test_domain_config_map.cc)
+
 target_link_libraries(hmw_cyclonedds_test_convert_statusmask gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
 target_link_libraries(hmw_cyclonedds_test_convert_status gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
 target_link_libraries(hmw_cyclonedds_test_convert_qos gtest gtest_main pthread hmw ddsc hmw_cyclonedds)
@@ -160,6 +164,7 @@ target_link_libraries(hmw_cyclonedds_test_subscriber gtest gtest_main pthread hm
 target_link_libraries(hmw_cyclonedds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_cyclonedds_test_identifier gtest gtest_main pthread hmw)
 target_link_libraries(hmw_cyclonedds_test_config_loader gtest gtest_main pthread hmw ddsc)
+target_link_libraries(hmw_cyclonedds_test_domain_config_map gtest gtest_main pthread ddsc)
 
 install(TARGETS
         hmw_cyclonedds_test_convert_statusmask hmw_cyclonedds_test_convert_status
@@ -168,7 +173,7 @@ install(TARGETS
         hmw_cyclonedds_test_convert_guid hmw_cyclonedds_test_domain_participant
         hmw_cyclonedds_test_publisher hmw_cyclonedds_test_subscriber
         hmw_cyclonedds_test_log hmw_cyclonedds_test_config_loader
-        hmw_cyclonedds_test_identifier
+        hmw_cyclonedds_test_identifier hmw_cyclonedds_test_domain_config_map
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw/hmw_cyclonedds/test)
 
 install(DIRECTORY ./test_resource/

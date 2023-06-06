@@ -129,7 +129,14 @@ hmw_ret_t hmw_domain_participant_delete_publisher(hmw_domain_participant_t* part
                                                   hmw_publisher_t* pub)
 {
     auto pub_impl = reinterpret_cast<HmwPublisherImpl*>(pub->handle_);
-    // c_pub delete while releasing attached participant.
+    dds_entity_t c_pub = pub_impl->CycloneddsPublisher();
+    dds_return_t c_ret = dds_delete(c_pub);
+    hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
+    if (h_ret != HMW_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
+        return h_ret;
+    }
+
     delete pub_impl;
     hmw_publisher_free(pub);
     return HMW_RETCODE_OK;
@@ -215,12 +222,12 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
     dds_delete_qos(c_qos);
     if (c_writer < 0) {
         LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
-        hmw_datawriter_free(h_writer); 
+        hmw_datawriter_free(h_writer);
         return nullptr;
     }
 
     h_writer->handle_ = new HmwDataWriterImpl(c_writer, c_listener_impl);
-  
+
     uint32_t c_mask;
     h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
     if (HMW_RETCODE_OK != h_ret) {
@@ -241,7 +248,14 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
 hmw_ret_t hmw_publisher_delete_datawriter(hmw_publisher_t* pub, hmw_datawriter_t* writer)
 {
     auto writer_impl = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_);
-    // c_writer delete while releasing attached participant.
+    dds_entity_t c_writer = writer_impl->CycloneddsDataWriter();
+    dds_return_t c_ret = dds_delete(c_writer);
+    hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
+    if (h_ret != HMW_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete datawriter failed." << LOG_ENDL;
+        return h_ret;
+    }
+
     delete writer_impl;
     hmw_datawriter_free(writer);
     return HMW_RETCODE_OK;

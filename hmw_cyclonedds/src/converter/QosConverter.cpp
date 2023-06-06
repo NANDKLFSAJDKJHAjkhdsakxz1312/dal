@@ -18,7 +18,7 @@
 
 static void SetDomainParticipantQosPresent(dds_qos_t * qos)
 {
-    qos->present |= QP_USER_DATA;
+    // qos->present |= QP_USER_DATA;
 }
 
 static void SetTopicQosPresent(dds_qos_t * qos)
