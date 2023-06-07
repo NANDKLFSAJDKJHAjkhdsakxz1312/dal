@@ -971,3 +971,19 @@ cyclone对接cyberRT问题
       出现问题时，hmw_cyclone实现层的c_writer变了，看起来像是内存踩踏：
 
       ![image-20230605170506762](./images/cyc_qos_2.png)
+
+5. hmw_message优化sequence<octet>后，对接cyber，在数据通信消息析构时出现double free
+
+   服务发现消息
+
+   ![image-20230607160612788](./images/msg_opt_1.png)
+
+   数据通信消息
+
+   ![image-20230607160506474](./images/msg_opt_2.png)
+
+   解决：
+
+   不手动干预消息释放，调用提供的free函数处理
+
+   ![image-20230607161550396](./images/msg_opt_3.png)

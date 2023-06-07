@@ -16,14 +16,6 @@ public:
     }
     ~HmwCycloneddsUnderlayMessage()
     {
-        DATA_PTR->data._release = false;
-        DATA_PTR->data._release = false;
-        DATA_PTR->data._release = false;
-        DATA_PTR->data._release = false;
-        dds_free(DATA_PTR->data._buffer);
-        dds_free(DATA_PTR->datatype._buffer);
-        dds_free(DATA_PTR->sender_id._buffer);
-        dds_free(DATA_PTR->spare_id._buffer);
         UnderlayMessage_free(data_ptr_, DDS_FREE_ALL);
         data_ptr_ = nullptr;
     }
