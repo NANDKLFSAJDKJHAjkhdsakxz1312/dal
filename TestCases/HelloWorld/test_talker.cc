@@ -55,13 +55,28 @@ int main(int argc, char* argv[])
     hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
         pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
 
+    int data_size = 1024;
+    if (argc >= 2) {
+        data_size = atof(argv[1]);
+    }
+
+    double speed = 1;
+    if (argc >= 3) {
+        speed = atof(argv[2]);
+    }
+
     int seq = 0;
     HmwUnderlayMessage msg;
+    msg.set_data_length(data_size);
+    uint8_t* ptr = msg.get_data_ptr();
+    memset(ptr, 'S', data_size);
+
     while (true) {
         msg.seq(seq++);
         hmw_datawriter_write(writer, &msg, {0, 0, 0, 0});
-        std::cout << "[talker]: send msg, index: " << msg.seq() << std::endl;
-        sleep(1);
+        std::cout << "[talker]: send msg, index: " << msg.seq()
+                  << ", data_size: " << msg.get_data_length() << std::endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }
 
     hmw_publisher_delete_datawriter(pub, writer);

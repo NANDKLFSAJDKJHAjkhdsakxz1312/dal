@@ -4,6 +4,8 @@
 #include "HmwVirtualUnderlayMessage.hpp"
 #include "UnderlayMessage.h"
 
+#define DATA_PTR (reinterpret_cast<UnderlayMessage*>(data_ptr_))
+
 class HmwCycloneddsUnderlayMessage : public HmwVirtualUnderlayMessage
 {
 public:
@@ -14,158 +16,66 @@ public:
     }
     ~HmwCycloneddsUnderlayMessage()
     {
+        DATA_PTR->data._release = false;
+        DATA_PTR->data._release = false;
+        DATA_PTR->data._release = false;
+        DATA_PTR->data._release = false;
+        dds_free(DATA_PTR->data._buffer);
+        dds_free(DATA_PTR->datatype._buffer);
+        dds_free(DATA_PTR->sender_id._buffer);
+        dds_free(DATA_PTR->spare_id._buffer);
         UnderlayMessage_free(data_ptr_, DDS_FREE_ALL);
         data_ptr_ = nullptr;
     }
 
-    void timestamp(int32_t _timestamp)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->timestamp = _timestamp;
-    }
-    int32_t& timestamp() const
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->timestamp;
-    }
+    void timestamp(int32_t _timestamp) { DATA_PTR->timestamp = _timestamp; }
+    int32_t& timestamp() const { return DATA_PTR->timestamp; }
 
-    void seq(int32_t _seq)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->seq = _seq;
-    }
-    int32_t& seq()
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->seq;
-    }
+    void seq(int32_t _seq) { DATA_PTR->seq = _seq; }
+    int32_t& seq() { return DATA_PTR->seq; }
 
-    void data(const std::vector<uint8_t>& _data)
+    uint32_t get_data_length() const { return DATA_PTR->data._length; }
+    uint8_t* get_data_ptr() const { return DATA_PTR->data._buffer; }
+    void set_data_length(uint32_t len)
     {
-        data_ = std::move(_data);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._maximum = data_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._length = data_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._buffer =
-            const_cast<uint8_t*>(data_.data());
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._release = 0;
-    }
-    void data(std::vector<uint8_t>&& _data)
-    {
-        data_ = std::move(_data);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._maximum = data_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._length = data_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._buffer = data_.data();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._release = 0;
-    }
-    const std::vector<uint8_t>& data() const
-    {
-        uint32_t len = (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._length;
-        uint8_t* buf = (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data._buffer;
-
-        if (data_.capacity() < len) {
-            data_.resize(len);
+        if (len > DATA_PTR->data._length) {
+            DATA_PTR->data._buffer = (uint8_t*)dds_realloc((void*)DATA_PTR->data._buffer, len);
         }
-        data_.assign(buf, buf + len);
-        return data_;
+        DATA_PTR->data._length = len;
     }
 
-    void datatype(const std::vector<uint8_t>& _datatype)
+    uint32_t get_datatype_length() const { return DATA_PTR->datatype._length; }
+    uint8_t* get_datatype_ptr() const { return DATA_PTR->datatype._buffer; }
+    void set_datatype_length(uint32_t len)
     {
-        datatype_ = std::move(_datatype);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._maximum = datatype_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._length = datatype_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._buffer =
-            const_cast<uint8_t*>(datatype_.data());
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._release = 0;
-    }
-    void datatype(std::vector<uint8_t>&& _datatype)
-    {
-        datatype_ = std::move(_datatype);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._maximum = datatype_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._length = datatype_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._buffer = datatype_.data();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._release = 0;
-    }
-    const std::vector<uint8_t>& datatype() const
-    {
-        uint32_t len = (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._length;
-        uint8_t* buf = (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype._buffer;
-
-        if (datatype_.capacity() < len) {
-            datatype_.resize(len);
+        if (len > DATA_PTR->datatype._length) {
+            DATA_PTR->datatype._buffer = (uint8_t*)dds_realloc((void*)DATA_PTR->datatype._buffer, len);
         }
-        datatype_.assign(buf, buf + len);
-        return datatype_;
+        DATA_PTR->datatype._length = len;
     }
 
-    void seq_num(uint64_t _seq_num)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->seq_num = _seq_num;
-    }
-    uint64_t& seq_num()
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->seq_num;
-    }
+    void seq_num(uint64_t _seq_num) { DATA_PTR->seq_num = _seq_num; }
+    uint64_t& seq_num() { return DATA_PTR->seq_num; }
 
-    void sender_id(const std::vector<uint8_t>& _sender_id)
+    uint32_t get_sender_id_length() const { return DATA_PTR->sender_id._length; }
+    uint8_t* get_sender_id_ptr() const { return DATA_PTR->sender_id._buffer; }
+    void set_sender_id_length(uint32_t len)
     {
-        sender_id_ = std::move(_sender_id);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._maximum = sender_id_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._length = sender_id_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._buffer =
-            const_cast<uint8_t*>(sender_id_.data());
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._release = 0;
-    }
-    void sender_id(std::vector<uint8_t>&& _sender_id)
-    {
-        sender_id_ = std::move(_sender_id);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._maximum = sender_id_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._length = sender_id_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._buffer = sender_id_.data();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._release = 0;
-    }
-    const std::vector<uint8_t>& sender_id() const
-    {
-        uint32_t len = (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._length;
-        uint8_t* buf = (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id._buffer;
-
-        if (sender_id_.capacity() < len) {
-            sender_id_.resize(len);
+        if (len > DATA_PTR->sender_id._length) {
+            DATA_PTR->sender_id._buffer = (uint8_t*)dds_realloc((void*)DATA_PTR->sender_id._buffer, len);
         }
-        sender_id_.assign(buf, buf + len);
-        return sender_id_;
+        DATA_PTR->sender_id._length = len;
     }
 
-    void spare_id(const std::vector<uint8_t>& _spare_id)
+    uint32_t get_spare_id_length() const { return DATA_PTR->spare_id._length; }
+    uint8_t* get_spare_id_ptr() const { return DATA_PTR->spare_id._buffer; }
+    void set_spare_id_length(uint32_t len)
     {
-        spare_id_ = std::move(_spare_id);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._maximum = spare_id_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._length = spare_id_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._buffer =
-            const_cast<uint8_t*>(spare_id_.data());
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._release = 0;
-    }
-    void spare_id(std::vector<uint8_t>&& _spare_id)
-    {
-        spare_id_ = std::move(_spare_id);
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._maximum = spare_id_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._length = spare_id_.size();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._buffer = spare_id_.data();
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._release = 0;
-    }
-    const std::vector<uint8_t>& spare_id() const
-    {
-        uint32_t len = (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._length;
-        uint8_t* buf = (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id._buffer;
-
-        if (spare_id_.capacity() < len) {
-            spare_id_.resize(len);
+        if (len > DATA_PTR->spare_id._length) {
+            DATA_PTR->spare_id._buffer = (uint8_t*)dds_realloc((void*)DATA_PTR->spare_id._buffer, len);
         }
-        spare_id_.assign(buf, buf + len);
-        return spare_id_;
+        DATA_PTR->spare_id._length = len;
     }
-
-private:
-    mutable std::vector<uint8_t> data_;
-    mutable std::vector<uint8_t> datatype_;
-    mutable std::vector<uint8_t> sender_id_;
-    mutable std::vector<uint8_t> spare_id_;
 };
 
 extern "C" HmwCycloneddsUnderlayMessage* create_msg()

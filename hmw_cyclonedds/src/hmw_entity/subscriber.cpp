@@ -133,7 +133,7 @@ hmw_ret_t hmw_domain_participant_delete_subscriber(hmw_domain_participant_t* par
     dds_return_t c_ret = dds_delete(c_sub);
     hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
     if (h_ret != HMW_RETCODE_OK) {
-        LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << ", c_ret = " << c_ret <<  LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." <<  LOG_ENDL;
         return h_ret;
     }
 
@@ -253,7 +253,7 @@ hmw_ret_t hmw_subscriber_delete_datareader(hmw_subscriber_t* sub, hmw_datareader
     dds_return_t c_ret = dds_delete(c_reader);
     hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
     if (h_ret != HMW_RETCODE_OK) {
-        LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << ", c_ret = " << c_ret << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << c_ret << LOG_ENDL;
         return h_ret;
     }
 
@@ -291,12 +291,13 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
     void* c_data;
     DataConverter::GetInstance()->ConvertDataFromCycloneddsToHmw(&c_data, data);
     int c_ret = dds_take(c_reader, &c_data, &c_sample_info, 1, 1);
-    if (c_ret > 0 && c_sample_info.valid_data) {
-        return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToHmw(
-            h_sample_info, &c_sample_info);
-    }
+    SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToHmw(
+        h_sample_info, &c_sample_info);
     if (c_ret == 0) {
         return HMW_RETCODE_NO_DATA;
+    }
+    if (c_ret > 0) {
+        return HMW_RETCODE_OK;
     }
     return RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
 }

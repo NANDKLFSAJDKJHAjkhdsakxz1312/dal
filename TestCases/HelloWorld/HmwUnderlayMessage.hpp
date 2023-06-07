@@ -18,26 +18,26 @@ public:
     int32_t& timestamp() const;
 
     void seq(int32_t _seq);
-    int32_t& seq();
+    int32_t& seq() const;
 
-    void data(const std::vector<uint8_t>& _data);
-    void data(std::vector<uint8_t>&& _data);
-    const std::vector<uint8_t>& data() const;
+    uint32_t get_data_length() const;
+    void set_data_length(uint32_t len);
+    uint8_t* get_data_ptr() const;
 
-    void datatype(const std::vector<uint8_t>& _datatype);
-    void datatype(std::vector<uint8_t>&& _datatype);
-    const std::vector<uint8_t>& datatype() const;
+    uint32_t get_datatype_length() const;
+    void set_datatype_length(uint32_t len);
+    uint8_t* get_datatype_ptr() const;
 
     void seq_num(uint64_t _seq_num);
-    uint64_t& seq_num();
+    uint64_t& seq_num() const;
 
-    void sender_id(const std::vector<uint8_t>& _sender_id);
-    void sender_id(std::vector<uint8_t>&& _sender_id);
-    const std::vector<uint8_t>& sender_id() const;
+    uint32_t get_sender_id_length() const;
+    void set_sender_id_length(uint32_t len);
+    uint8_t* get_sender_id_ptr() const;
 
-    void spare_id(const std::vector<uint8_t>& _spare_id);
-    void spare_id(std::vector<uint8_t>&& _spare_id);
-    const std::vector<uint8_t>& spare_id() const;
+    uint32_t get_spare_id_length() const;
+    void set_spare_id_length(uint32_t len);
+    uint8_t* get_spare_id_ptr() const;
 
 public:
     static void Enable();

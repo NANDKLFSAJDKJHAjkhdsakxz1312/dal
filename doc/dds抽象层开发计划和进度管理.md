@@ -928,13 +928,25 @@ listener
 
 ### 2023/6/5~2023/6/9
 
+本周计划：
+
+1. 调通cyberRT对接hmw_cyclonedds的基本通信
+
+2. 优化idl的sequence定义
+
+   优化前：
+
+   ![image-20230607093708872](C:\Users\dell\AppData\Roaming\Typora\typora-user-images\image-20230607093708872.png)
+
+
+
 cyclone对接cyberRT问题
 
-1. talker/listener关闭时，报domain_participant关闭失败**（TODO）**
+1. talker/listener关闭时，报domain_participant关闭失败**（done）**
 
    1. 给hmw_cyclone删pub，sub，reader，writer，topic加上了dds_delete（之前没加）
    2. 先关的，reader删除失败，后关的，sub删除失败
-   3. 
+   3. 已定位，原因是hmw_cyclonedds中同一domain不能两次创建domain_config。增加DomainConfigMap管理domain和domainconfig，问题解决
 
 2. talker只保留writer，listener只保留reader。listener启动后直接段错误（done）
 

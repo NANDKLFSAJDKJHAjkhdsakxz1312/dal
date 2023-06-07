@@ -4,6 +4,8 @@
 #include "UnderlayMessageTopicDataType.h"
 #include "HmwVirtualUnderlayMessage.hpp"
 
+#define DATA_PTR (reinterpret_cast<UnderlayMessage*>(data_ptr_))
+
 class HmwFastddsUnderlayMessage : public HmwVirtualUnderlayMessage
 {
 public:
@@ -17,84 +19,30 @@ public:
         data_ptr_ = nullptr;
     }
 
-    void timestamp(int32_t _timestamp)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->timestamp(_timestamp);
-    }
-    int32_t& timestamp() const
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->timestamp();
-    }
+    void timestamp(int32_t _timestamp) { DATA_PTR->timestamp(_timestamp); }
+    int32_t& timestamp() const { return DATA_PTR->timestamp(); }
 
-    void seq(int32_t _seq)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->seq(_seq);
-    }
-    int32_t& seq()
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->seq();
-    }
+    void seq(int32_t _seq) { DATA_PTR->seq(_seq); }
+    int32_t& seq() { return DATA_PTR->seq(); }
 
-    void data(const std::vector<uint8_t> &_data)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data(_data);
-    }
-    void data(std::vector<uint8_t> &&_data)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data(_data);
-    }
-    const std::vector<uint8_t>& data() const
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->data();
-    }
+    uint32_t get_data_length() const { return DATA_PTR->data().size(); }
+    void set_data_length(uint32_t len) { DATA_PTR->data().resize(len); }
+    uint8_t* get_data_ptr() const { return DATA_PTR->data().data(); }
 
-    void datatype(const std::vector<uint8_t> &_data)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype(_data);
-    }
-    void datatype(std::vector<uint8_t> &&_data)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype(_data);
-    }
-    const std::vector<uint8_t>& datatype() const
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->datatype();
-    }
+    uint32_t get_datatype_length() const { return DATA_PTR->datatype().size(); }
+    void set_datatype_length(uint32_t len) { DATA_PTR->datatype().resize(len); }
+    uint8_t* get_datatype_ptr() const { return DATA_PTR->datatype().data(); }
 
-    void seq_num(uint64_t _seq_num)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->seq_num(_seq_num);
-    }
-    uint64_t& seq_num()
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->seq_num();
-    }
+    void seq_num(uint64_t _seq_num) { DATA_PTR->seq_num(_seq_num); }
+    uint64_t& seq_num() { return DATA_PTR->seq_num(); }
 
-    void sender_id(const std::vector<uint8_t> &_data)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id(_data);
-    }
-    void sender_id(std::vector<uint8_t> &&_data)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id(_data);
-    }
-    const std::vector<uint8_t>& sender_id() const
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->sender_id();
-    }
+    uint32_t get_sender_id_length() const { return DATA_PTR->sender_id().size(); }
+    void set_sender_id_length(uint32_t len) { DATA_PTR->sender_id().resize(len); }
+    uint8_t* get_sender_id_ptr() const { return DATA_PTR->sender_id().data(); }
 
-    void spare_id(const std::vector<uint8_t> &_data)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id(_data);
-    }
-    void spare_id(std::vector<uint8_t> &&_data)
-    {
-        (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id(_data);
-    }
-    const std::vector<uint8_t>& spare_id() const
-    {
-        return (reinterpret_cast<UnderlayMessage*>(data_ptr_))->spare_id();
-    }
+    uint32_t get_spare_id_length() const { return DATA_PTR->spare_id().size(); }
+    void set_spare_id_length(uint32_t len) { DATA_PTR->spare_id().resize(len); }
+    uint8_t* get_spare_id_ptr() const { return DATA_PTR->spare_id().data(); }
 };
 
 extern "C" HmwFastddsUnderlayMessage* create_msg()

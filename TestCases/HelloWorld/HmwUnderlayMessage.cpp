@@ -1,5 +1,7 @@
 #include "HmwUnderlayMessage.hpp"
 
+#define DATA_IMPL_PTR dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)
+
 std::atomic<bool> HmwUnderlayMessage::loaded_flag_ = {false};
 create_func* HmwUnderlayMessage::create_func_ = nullptr;
 destroy_func* HmwUnderlayMessage::destroy_func_ = nullptr;
@@ -17,81 +19,89 @@ HmwUnderlayMessage::HmwUnderlayMessage()
 
 void HmwUnderlayMessage::timestamp(int32_t _timestamp)
 {
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->timestamp(_timestamp);
+    DATA_IMPL_PTR->timestamp(_timestamp);
 }
 int32_t& HmwUnderlayMessage::timestamp() const
 {
-    return dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->timestamp();
+    return DATA_IMPL_PTR->timestamp();
 }
 
 void HmwUnderlayMessage::seq(int32_t _seq)
 {
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->seq(_seq);
+    DATA_IMPL_PTR->seq(_seq);
 }
-int32_t& HmwUnderlayMessage::seq()
+int32_t& HmwUnderlayMessage::seq() const
 {
-    return dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->seq();
-}
-
-void HmwUnderlayMessage::data(const std::vector<uint8_t>& _data)
-{
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->data(_data);
-}
-void HmwUnderlayMessage::data(std::vector<uint8_t>&& _data)
-{
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->data(_data);
-}
-const std::vector<uint8_t>& HmwUnderlayMessage:: data() const
-{
-    return dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->data();
+    return DATA_IMPL_PTR->seq();
 }
 
-void HmwUnderlayMessage::datatype(const std::vector<uint8_t>& _datatype)
+uint32_t HmwUnderlayMessage::get_data_length() const
 {
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->datatype(_datatype);
+    return DATA_IMPL_PTR->get_data_length();
 }
-void HmwUnderlayMessage::datatype(std::vector<uint8_t>&& _datatype)
+
+void HmwUnderlayMessage::set_data_length(uint32_t len)
 {
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->datatype(_datatype);
+    DATA_IMPL_PTR->set_data_length(len);
 }
-const std::vector<uint8_t>& HmwUnderlayMessage::datatype() const
+
+uint8_t* HmwUnderlayMessage::get_data_ptr() const
 {
-    return dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->datatype();
+    return DATA_IMPL_PTR->get_data_ptr();
+}
+
+uint32_t HmwUnderlayMessage::get_datatype_length() const
+{
+    return DATA_IMPL_PTR->get_datatype_length();
+}
+
+void HmwUnderlayMessage::set_datatype_length(uint32_t len)
+{
+    DATA_IMPL_PTR->set_datatype_length(len);
+}
+
+uint8_t* HmwUnderlayMessage::get_datatype_ptr() const
+{
+    return DATA_IMPL_PTR->get_datatype_ptr();
 }
 
 void HmwUnderlayMessage::seq_num(uint64_t _seq_num)
 {
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->seq_num(_seq_num);
+    DATA_IMPL_PTR->seq_num(_seq_num);
 }
-uint64_t& HmwUnderlayMessage::seq_num()
+uint64_t& HmwUnderlayMessage::seq_num() const
 {
-    return dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->seq_num();
-}
-
-void HmwUnderlayMessage::sender_id(const std::vector<uint8_t>& _sender_id)
-{
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->sender_id(_sender_id);
-}
-void HmwUnderlayMessage::sender_id(std::vector<uint8_t>&& _sender_id)
-{
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->sender_id(_sender_id);
-}
-const std::vector<uint8_t>& HmwUnderlayMessage::sender_id() const
-{
-    return dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->sender_id();
+    return DATA_IMPL_PTR->seq_num();
 }
 
-void HmwUnderlayMessage::spare_id(const std::vector<uint8_t>& _spare_id)
+uint32_t HmwUnderlayMessage::get_sender_id_length() const
 {
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->spare_id(_spare_id);
+    return DATA_IMPL_PTR->get_sender_id_length();
 }
-void HmwUnderlayMessage::spare_id(std::vector<uint8_t>&& _spare_id)
+
+void HmwUnderlayMessage::set_sender_id_length(uint32_t len)
 {
-    dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->spare_id(_spare_id);
+    DATA_IMPL_PTR->set_sender_id_length(len);
 }
-const std::vector<uint8_t>& HmwUnderlayMessage::spare_id() const
+
+uint8_t* HmwUnderlayMessage::get_sender_id_ptr() const
 {
-    return dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_)->spare_id();
+    return DATA_IMPL_PTR->get_sender_id_ptr();
+}
+
+uint32_t HmwUnderlayMessage::get_spare_id_length() const
+{
+    return DATA_IMPL_PTR->get_spare_id_length();
+}
+
+void HmwUnderlayMessage::set_spare_id_length(uint32_t len)
+{
+    DATA_IMPL_PTR->set_spare_id_length(len);
+}
+
+uint8_t* HmwUnderlayMessage::get_spare_id_ptr() const
+{
+    return DATA_IMPL_PTR->get_spare_id_ptr();
 }
 
 HmwUnderlayMessage::~HmwUnderlayMessage()
@@ -101,7 +111,7 @@ HmwUnderlayMessage::~HmwUnderlayMessage()
                   << "HmwUnderlayMessage lib has not been loaded." << std::endl;
         return;
     }
-    destroy_func_(dynamic_cast<HmwVirtualUnderlayMessage*>(data_impl_));
+    destroy_func_(DATA_IMPL_PTR);
 }
 
 void HmwUnderlayMessage::Enable()

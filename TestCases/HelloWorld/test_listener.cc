@@ -34,10 +34,12 @@ void on_data_available_callback(hmw_datareader_t* reader, void* data)
     hmw_sample_info_t info;
 
     if (hmw_datareader_take_next_sample(reader, &msg, &info) == HMW_RETCODE_OK) {
-        std::cout << "[lisener]: recv msg, index: " << msg.seq() << std::endl;
-    }
-    else {
-        std::cout << "[lisener]: take msg failed" << std::endl;
+        if (info.valid_data == 1) {
+            std::cout << "[lisener]: recv msg, index: " << msg.seq()
+                      << ", data_size: " << msg.get_data_length() << std::endl;
+        }
+    } else {
+        std::cout << "[lisener]: recv msg failed" << std::endl;
     }
 }
 

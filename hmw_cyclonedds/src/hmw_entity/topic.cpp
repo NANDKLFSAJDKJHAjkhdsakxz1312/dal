@@ -175,7 +175,7 @@ hmw_ret_t hmw_domain_participant_delete_topic(hmw_domain_participant_t* particip
     dds_return_t c_ret = dds_delete(c_topic);
     hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToHmw(c_ret);
     if (h_ret != HMW_RETCODE_OK) {
-        LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << ", c_ret = " << c_ret << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
         return h_ret;
     }
     delete topic_impl;

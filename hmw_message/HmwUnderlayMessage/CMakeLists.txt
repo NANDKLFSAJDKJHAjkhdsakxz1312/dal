@@ -13,7 +13,7 @@ add_subdirectory(fastdds_UnderlayMessage_Compatible)
 
 
 add_executable(hmw_message_test_underlaymessage
-    test.cpp
+    hmw_message_underlaymessage_test.cpp
     HmwUnderlayMessage.cpp
 )
 
