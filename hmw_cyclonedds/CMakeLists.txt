@@ -6,7 +6,11 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -std=c++17")
 
 include_directories($ENV{SDKTARGETSYSROOT}/usr/include/cyclonedds)
 include_directories(${PROJECT_SOURCE_DIR}/include)
-include_directories(${PROJECT_SOURCE_DIR}/include/cyclonedds)
+include_directories(${RECIPE_SYSROOT}/usr/include/cyclonedds)
+
+message("warning" ${RECIPE_SYSROOT})
+message("warning" $ENV{SDKTARGETSYSROOT})
+message("warning" ${PROJECT_SOURCE_DIR})
 
 add_library(hmw_cyclonedds SHARED
     src/hmw/identifier.cpp
