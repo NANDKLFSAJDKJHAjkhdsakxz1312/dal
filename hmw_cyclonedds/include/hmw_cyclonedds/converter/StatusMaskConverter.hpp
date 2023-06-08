@@ -12,7 +12,7 @@
 #ifndef _HMW_CYCLONEDDS_STATUSMASK_CONVERTER_HPP_
 #define _HMW_CYCLONEDDS_STATUSMASK_CONVERTER_HPP_
 
-#include "cyclonedds/dds/dds.h"
+#include "dds/dds.h"
 #include "hmw/ret_type.h"
 #include "hmw/status.h"
 
@@ -31,7 +31,7 @@
                                     DDS_REQUESTED_INCOMPATIBLE_QOS_STATUS   |\
                                     DDS_DATA_AVAILABLE_STATUS               |\
                                     DDS_SAMPLE_LOST_STATUS                  |\
-                                    DDS_SUBSCRIPTION_MATCHED_STATUS)       
+                                    DDS_SUBSCRIPTION_MATCHED_STATUS)
 
 #define CYCLONE_TOPIC_STATUS_MASK (DDS_INCONSISTENT_TOPIC_STATUS)
 

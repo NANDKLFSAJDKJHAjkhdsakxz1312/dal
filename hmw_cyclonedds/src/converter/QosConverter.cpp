@@ -10,7 +10,7 @@
 */
 
 #include <cstdlib>
-#include "cyclonedds/dds/ddsrt/time.h"
+#include "dds/ddsrt/time.h"
 #include "hmw_cyclonedds/converter/QosConverter.hpp"
 #include "hmw_cyclonedds/utils/StringUtils.hpp"
 #include "hmw_cyclonedds/utils/log.hpp"

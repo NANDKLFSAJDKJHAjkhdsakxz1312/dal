@@ -15,7 +15,7 @@
 #include <iostream>
 #include <vector>
 #include <mutex>
-#include "cyclonedds/dds/dds.h"
+#include "dds/dds.h"
 #include "hmw/ret_type.h"
 #include "hmw/guid.h"
 #include "hmw/domain_participant.h"

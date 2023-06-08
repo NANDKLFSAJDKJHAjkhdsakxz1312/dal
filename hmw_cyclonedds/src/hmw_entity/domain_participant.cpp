@@ -26,9 +26,9 @@
 #include "hmw_cyclonedds/utils/log.hpp"
 #include "hmw_cyclonedds/utils/ParticipantMonitor.hpp"
 #include "hmw_cyclonedds/utils/DomainConfigMap.hpp"
-#include "cyclonedds/dds/ddsrt/environ.h"
-#include "cyclonedds/dds/ddsrt/expand_vars.h"
-#include "cyclonedds/dds/ddsrt/heap.h"
+#include "dds/ddsrt/environ.h"
+#include "dds/ddsrt/expand_vars.h"
+#include "dds/ddsrt/heap.h"
 
 hmw_domain_participant_listener_t*
 hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t callbacks)

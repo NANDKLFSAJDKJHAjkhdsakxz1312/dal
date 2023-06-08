@@ -12,8 +12,8 @@
 #ifndef _HMW_CYCLONEDDS_DATA_CONVERTER_HPP_
 #define _HMW_CYCLONEDDS_DATA_CONVERTER_HPP_
 
-#include "cyclonedds/dds/dds.h"
-#include "cyclonedds/dds/ddsi/q_protocol.h"
+#include "dds/dds.h"
+#include "dds/ddsi/q_protocol.h"
 #include "hmw/locator.h"
 
 class LocatorKindConverter

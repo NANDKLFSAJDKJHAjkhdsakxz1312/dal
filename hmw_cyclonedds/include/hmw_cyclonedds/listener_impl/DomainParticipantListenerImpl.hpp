@@ -12,7 +12,7 @@
 #ifndef _HMW_CYCLONEDDS_DOMAINPARTICIPANT_LISTENER_IMPL_HPP_
 #define _HMW_CYCLONEDDS_DOMAINPARTICIPANT_LISTENER_IMPL_HPP_
 
-#include "cyclonedds/dds/dds.h"
+#include "dds/dds.h"
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
@@ -44,7 +44,7 @@ private:
     // offer callback the ability to access external resources, like binding
     // parameters;
     void* participant_monitor_callback_data_;
-    
+
 };
 
 #endif  // _HMW_CYCLONEDDS_DOMAINPARTICIPANT_LISTENER_IMPL_HPP_

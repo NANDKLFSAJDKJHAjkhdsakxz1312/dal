@@ -15,7 +15,7 @@
 #include <mutex>
 #include <string>
 #include <unordered_map>
-#include "cyclonedds/dds/dds.h"
+#include "dds/dds.h"
 
 class TopicDescriptorManager
 {

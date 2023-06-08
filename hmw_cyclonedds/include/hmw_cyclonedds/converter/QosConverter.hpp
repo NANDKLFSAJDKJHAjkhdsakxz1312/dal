@@ -13,10 +13,10 @@
 #define _HMW_CYCLONEDDS_QOS_CONVERTER_HPP_
 
 #include <string>
-#include "cyclonedds/dds/dds.h"
-#include "cyclonedds/dds/ddsi/ddsi_xqos.h"
-#include "cyclonedds/dds/ddsi/ddsi_plist.h"
-#include "cyclonedds/dds/ddsi/ddsi_ipaddr.h"
+#include "dds/dds.h"
+#include "dds/ddsi/ddsi_xqos.h"
+#include "dds/ddsi/ddsi_plist.h"
+#include "dds/ddsi/ddsi_ipaddr.h"
 #include "hmw/ret_type.h"
 #include "hmw/locator.h"
 #include "hmw/domain_participant.h"
@@ -24,7 +24,7 @@
 class QosConverter
 {
 private:
-    
+
     void AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, dds_qos_t* c_qos);
 
     void LoadFlowControlProfilesFromPathToParticipantQos(dds_qos_t* c_qos);
