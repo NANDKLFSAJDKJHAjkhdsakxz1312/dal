@@ -225,7 +225,7 @@ QueryCondition* hmw_datareader_create_querycondition(hmw_datareader_t* reader,
                                                      hmw_view_state_mask_t view_states,
                                                      hmw_instance_mask_t instance_states,
                                                      const char* query_expression,
-                                                     StringSeq_t* query_parameters);
+                                                     hmw_stringseq_t* query_parameters);
 hmw_ret_t hmw_datareader_delete_readcondition(hmw_datareader_t* reader, ReadCondition* a_condition);
 hmw_ret_t hmw_datareader_delete_contained_entities(hmw_datareader_t* reader);
 hmw_ret_t hmw_datareader_set_qos(hmw_datareader_t* reader, hmw_datareader_qos_t qos);

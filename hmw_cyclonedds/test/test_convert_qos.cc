@@ -119,7 +119,10 @@ TEST(ConvertPublisherQosFromHmwToCyclonedds, QosConverter)
     h_qos->presentation.access_scope = HMW_TOPIC_PRESENTATION_QOS;
     h_qos->presentation.coherent_access = HMW_TRUE;
     h_qos->presentation.ordered_access = HMW_TRUE;
-    // TODO: hmw_partition_qos_policy_t
+
+    const char* c_partitions[] = {"Partition1", "Partition2"};
+    h_qos->partition.name = {2, (char**)c_partitions};
+
     INIT_SEQUENCE(octet, &h_qos->group_data.value);
     PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 11);
     PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 22);
@@ -136,6 +139,11 @@ TEST(ConvertPublisherQosFromHmwToCyclonedds, QosConverter)
     int result = memcmp(c_qos->group_data.value, (uint8_t *)h_value, c_qos->group_data.length);
     EXPECT_EQ(result, 0);
 
+    hmw_stringseq_t h_str_seq_get;
+    dds_qget_partition(c_qos, &h_str_seq_get.n, &h_str_seq_get.strs);
+    EXPECT_EQ(0, strcmp(c_partitions[0], h_str_seq_get.strs[0]));
+    EXPECT_EQ(0, strcmp(c_partitions[1], h_str_seq_get.strs[1]));
+
     EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, HMW_TRUE);
     dds_delete_qos(c_qos);
     delete_publisher_qos(h_qos);
@@ -144,20 +152,23 @@ TEST(ConvertPublisherQosFromHmwToCyclonedds, QosConverter)
 TEST(ConvertSubscriberQosFromHmwToCyclonedds, QosConverter)
 {
     hmw_ret_t ret;
-    hmw_subscriber_qos_t h_qos;
-    memset(&h_qos, 0, sizeof(hmw_subscriber_qos_t));    // if h_qos allocate in stack, then must be zero. it's a cave.
+    hmw_subscriber_qos_t *h_qos = create_default_subscriber_qos();
+
     dds_qos_t *c_qos = dds_create_qos();
 
-    h_qos.presentation.access_scope = HMW_GROUP_PRESENTATION_QOS;
-    h_qos.presentation.coherent_access = HMW_TRUE;
-    h_qos.presentation.ordered_access = HMW_TRUE;
-    // TODO: hmw_partition_qos_policy_t
-    INIT_SEQUENCE(octet, &h_qos.group_data.value);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 11);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.group_data.value, 22);
-    h_qos.entity_factory.autoenable_created_entities = HMW_TRUE;
+    h_qos->presentation.access_scope = HMW_GROUP_PRESENTATION_QOS;
+    h_qos->presentation.coherent_access = HMW_TRUE;
+    h_qos->presentation.ordered_access = HMW_TRUE;
 
-    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToCyclonedds(&h_qos, c_qos);
+    const char* c_partitions[] = {"Partition1", "Partition2"};
+    h_qos->partition.name = {2, (char**)c_partitions};
+
+    INIT_SEQUENCE(octet, &h_qos->group_data.value);
+    PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 11);
+    PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 22);
+    h_qos->entity_factory.autoenable_created_entities = HMW_TRUE;
+
+    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToCyclonedds(h_qos, c_qos);
 
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_EQ(c_qos->presentation.access_scope, DDS_PRESENTATION_GROUP);
@@ -168,8 +179,14 @@ TEST(ConvertSubscriberQosFromHmwToCyclonedds, QosConverter)
     int result = memcmp(c_qos->group_data.value, (uint8_t *)h_value, c_qos->group_data.length);
     EXPECT_EQ(result, 0);
 
+    hmw_stringseq_t h_str_seq_get;
+    dds_qget_partition(c_qos, &h_str_seq_get.n, &h_str_seq_get.strs);
+    EXPECT_EQ(0, strcmp(c_partitions[0], h_str_seq_get.strs[0]));
+    EXPECT_EQ(0, strcmp(c_partitions[1], h_str_seq_get.strs[1]));
+
     EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, HMW_TRUE);
     dds_delete_qos(c_qos);
+    delete_subscriber_qos(h_qos);
 }
 
 TEST(ConvertTopicQosFromHmwToCyclonedds, QosConverter)
@@ -415,5 +432,22 @@ TEST(ConvertDataReaderQosFromHmwToCyclonedds, QosConverter)
 
     EXPECT_EQ(c_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay, uint64_t(33) * 1000000000 + 44);
     EXPECT_EQ(c_qos->reader_data_lifecycle.autopurge_disposed_samples_delay, uint64_t(55) * 1000000000 + 66);
+    dds_delete_qos(c_qos);
+}
+
+TEST(ConvertPartitionQos, QosConverter)
+{
+    int i;
+    const char* c_partitions[] = {"Partition1", "Partition2"};
+    hmw_stringseq_t h_str_seq = {2, (char**)c_partitions};
+    dds_qos_t *c_qos = dds_create_qos();
+    dds_qset_partition(c_qos, h_str_seq.n, (const char**)h_str_seq.strs);
+
+    hmw_stringseq_t h_str_seq_get;
+    dds_qget_partition(c_qos, &h_str_seq_get.n, &h_str_seq_get.strs);
+
+    EXPECT_EQ(0, strcmp(c_partitions[0], h_str_seq_get.strs[0]));
+    EXPECT_EQ(0, strcmp(c_partitions[1], h_str_seq_get.strs[1]));
+
     dds_delete_qos(c_qos);
 }

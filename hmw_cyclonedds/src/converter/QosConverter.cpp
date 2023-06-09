@@ -40,8 +40,7 @@ static void SetTopicQosPresent(dds_qos_t * qos)
 
 static void SetPubSubQosPresent(dds_qos_t * qos)
 {
-    qos->present |= QP_DATA_REPRESENTATION |
-                    QP_PARTITION |
+    qos->present |= QP_PRESENTATION |
                     QP_GROUP_DATA;
 }
 
@@ -293,9 +292,8 @@ hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToCyclonedds(hmw_publisher_qos
         }
     }
 
-    int partition_name_size = string_seq_size(&h_qos->partition.name);
-    if (h_qos->partition.name.length > 0 && partition_name_size > 0) {
-        dds_qset_partition(c_qos, h_qos->partition.name.length, (const char **)(&h_qos->partition.name.strs->str));
+    if (h_qos->partition.name.n > 0 && h_qos->partition.name.strs) {
+        dds_qset_partition(c_qos, h_qos->partition.name.n, (const char**)h_qos->partition.name.strs);
     }
 
     SetPubSubQosPresent(c_qos);
@@ -320,7 +318,7 @@ hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToCyclonedds(hmw_subscriber_q
             c_qos->presentation.access_scope = DDS_PRESENTATION_INSTANCE;
             break;
         case HMW_TOPIC_PRESENTATION_QOS:
-            c_qos->presentation.access_scope = DDS_PRESENTATION_INSTANCE;
+            c_qos->presentation.access_scope = DDS_PRESENTATION_TOPIC;
             break;
         case HMW_GROUP_PRESENTATION_QOS:
             c_qos->presentation.access_scope = DDS_PRESENTATION_GROUP;
@@ -343,9 +341,8 @@ hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToCyclonedds(hmw_subscriber_q
         }
     }
 
-    int partition_name_size = string_seq_size(&h_qos->partition.name);
-    if (h_qos->partition.name.length > 0 && partition_name_size > 0) {
-        dds_qset_partition(c_qos, h_qos->partition.name.length, (const char **)(&h_qos->partition.name.strs->str));
+    if (h_qos->partition.name.n > 0 && h_qos->partition.name.strs) {
+        dds_qset_partition(c_qos, h_qos->partition.name.n, (const char**)h_qos->partition.name.strs);
     }
 
     SetPubSubQosPresent(c_qos);

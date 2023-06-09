@@ -151,7 +151,7 @@ typedef struct hmw_time_based_filter_qos_policy_t
 
 typedef struct hmw_partition_qos_policy_t
 {
-    StringSeq_t name;
+    hmw_stringseq_t name;
 } hmw_partition_qos_policy_t;
 
 typedef enum hmw_reliability_qos_policy_kind_e

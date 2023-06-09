@@ -90,7 +90,8 @@ hmw_publisher_qos_t* create_default_publisher_qos()
     qos->presentation.coherent_access = HMW_FALSE;
     qos->presentation.ordered_access = HMW_FALSE;
 
-    string_seq_init(&(qos->partition.name), DEFAULT_STR_SEQ_CAPACITY);
+    qos->partition.name.n = 0;
+    qos->partition.name.strs = NULL;
     INIT_SEQUENCE(octet, &(qos->group_data.value));
 
     qos->entity_factory.autoenable_created_entities = HMW_TRUE;
@@ -102,6 +103,7 @@ void delete_publisher_qos(hmw_publisher_qos_t* qos)
 {
     if (NULL == qos)
         return;
+
     CLEAR_SEQUENCE(octet, &(qos->group_data.value));
     hmw_publisher_qos_free(qos);
 }
@@ -113,7 +115,8 @@ hmw_subscriber_qos_t* create_default_subscriber_qos()
     qos->presentation.coherent_access = HMW_FALSE;
     qos->presentation.ordered_access = HMW_FALSE;
 
-    string_seq_init(&(qos->partition.name), DEFAULT_STR_SEQ_CAPACITY);
+    qos->partition.name.n = 0;
+    qos->partition.name.strs = NULL;
     INIT_SEQUENCE(octet, &(qos->group_data.value));
 
     qos->entity_factory.autoenable_created_entities = HMW_TRUE;
@@ -125,6 +128,7 @@ void delete_subscriber_qos(hmw_subscriber_qos_t* qos)
 {
     if (NULL == qos)
         return;
+
     CLEAR_SEQUENCE(octet, &(qos->group_data.value));
     hmw_subscriber_qos_free(qos);
 }

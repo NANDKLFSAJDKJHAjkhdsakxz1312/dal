@@ -51,6 +51,11 @@ int string_seq_set(StringSeq_t* str_seq, hmw_string_t* str, int index);
         operations;                                                                                \
     }
 
+typedef struct hmw_stringseq {
+  uint32_t n;
+  char **strs;
+} hmw_stringseq_t;
+
 #ifdef __cplusplus
 }
 #endif
