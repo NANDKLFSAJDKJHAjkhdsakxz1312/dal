@@ -40,5 +40,13 @@ public:
 typedef HmwVirtualUnderlayMessage*(create_func)();
 typedef void(destroy_func)(HmwVirtualUnderlayMessage*);
 typedef void*(get_type_support)();
+typedef const char*(rti_get_type_name)();
+typedef uint32_t(rti_register_type)(void*, const char*);
+typedef uint32_t(rti_unregister_type)(void*, const char*);
+struct Rti_TypeSupport_S {
+    rti_get_type_name* rti_get_type_name_ = nullptr;
+    rti_register_type* rti_register_type_ = nullptr;
+    rti_unregister_type* rti_unregister_type_ = nullptr;
+};
 
 #endif
