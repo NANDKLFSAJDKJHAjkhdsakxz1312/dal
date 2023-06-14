@@ -113,7 +113,7 @@ void DataReaderListenerImpl::on_sample_rejected(DDSDataReader* reader,
 }
 
 void DataReaderListenerImpl::on_data_available(DDSDataReader* reader)
-{
+{   
     if (this->callbacks_.on_data_available == nullptr) {
         return;
     }

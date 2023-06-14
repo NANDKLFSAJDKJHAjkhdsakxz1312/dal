@@ -17,6 +17,8 @@
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"
 #include "hmw_rticonnextdds/listener_impl/DataReaderListenerImpl.hpp"
 
+typedef struct DDS_SampleInfo DDS_SampleInfo;
+
 class Rti_T_DataReader : public DDSDataReader
 {
 public:

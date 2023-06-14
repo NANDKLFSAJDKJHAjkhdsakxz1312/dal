@@ -14,5 +14,5 @@
 
 TEST(print_identifier, test_identifier)
 {
-    EXPECT_STREQ(hmw_get_identifier(), HMW_CONNEXTDDS_IDENTIFIER);
+    EXPECT_STREQ(hmw_get_identifier(), HMW_RTICONNEXTDDS_IDENTIFIER);
 }

@@ -8,10 +8,10 @@ MESSAGE(STATUS "SDK_ROOT: $ENV{SDKTARGETSYSROOT}")
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -std=c++17 -g")
 
-if(CMAKE_EXTRA_SYSTEM MATCHES LINUX)
-    add_definitions(-DRTI_UNIX)
-else()
+if(CMAKE_EXTRA_SYSTEM MATCHES QNX)
     add_definitions(-DRTI_QNX)
+else()
+    add_definitions(-DRTI_UNIX)
 endif()
 
 include_directories(${PROJECT_SOURCE_DIR}/hmw/include)

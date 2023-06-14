@@ -41,7 +41,7 @@ add_library(hmw_rticonnextdds SHARED
     src/rtps/Guid.cpp
     src/utils/StringUtils.cpp)
 
-target_link_libraries(hmw_rticonnextdds nddscpp nddsc nddscore)
+target_link_libraries(hmw_rticonnextdds nddscpp nddsc nddscore pthread)
 
 add_subdirectory(test)
 

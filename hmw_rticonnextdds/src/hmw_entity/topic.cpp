@@ -124,16 +124,16 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         return nullptr;
     }
     
-    
-    DDS_TopicQos r_qos;
-    h_ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToRtidds(qos, &r_qos);
+    DDS_TopicQos *r_qos = new DDS_TopicQos();
+    r_participant->get_default_topic_qos(*r_qos);
+    h_ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToRtidds(qos, r_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
         hmw_topic_free(h_topic);
         return nullptr;
     }
 
-    DDS_StatusMask r_mask;
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
     h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToRtidds(mask, &r_mask);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
@@ -145,8 +145,8 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
 
     DDSTopic *r_topic = r_participant->create_topic(topic_name, 
-        type_name, r_qos, r_listener_impl, r_mask);
-
+        type_name, *r_qos, r_listener_impl, r_mask);
+    delete r_qos;
     if (!r_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         hmw_topic_free(h_topic);

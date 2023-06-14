@@ -29,7 +29,7 @@ hmw_ret_t StatusMaskConverter::ConvertStatusMaskFromHmwToRtidds(hmw_status_mask_
     switch (h_mask)
     {
         case HMW_ANY_STATUS:
-            *r_mask = DDS_STATUS_MASK_ALL;  // SAM_STATUS_MASK
+            *r_mask = DDS_STATUS_MASK_ALL;
             break;
         case HMW_INCONSISTENT_TOPIC_STATUS:
             *r_mask = DDS_INCONSISTENT_TOPIC_STATUS;

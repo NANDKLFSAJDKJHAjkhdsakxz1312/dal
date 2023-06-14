@@ -81,15 +81,16 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
         return nullptr;
     }
 
-    DDS_SubscriberQos r_qos;
-    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToRtidds(qos, &r_qos);
+    DDS_SubscriberQos *r_qos = new DDS_SubscriberQos();
+    r_participant->get_default_subscriber_qos(*r_qos);
+    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToRtidds(qos, r_qos);
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
         hmw_subscriber_free(h_sub);
         return nullptr;
     }
 
-    DDS_StatusMask r_mask;
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
     ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToRtidds(mask, &r_mask);
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
@@ -100,7 +101,8 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
     SubscriberListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
 
-    DDSSubscriber *r_sub = r_participant->create_subscriber(r_qos, r_listener_impl, r_mask);
+    DDSSubscriber *r_sub = r_participant->create_subscriber(*r_qos, r_listener_impl, r_mask);
+    delete r_qos;
     if (!r_sub) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
         hmw_subscriber_free(h_sub);
@@ -177,22 +179,23 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         return nullptr;
     }
 
-    DDSTopic *c_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->RtiddsTopic();
-    if (c_topic < 0) {
+    DDSTopic *r_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->RtiddsTopic();
+    if (r_topic < 0) {
         LOG_ERROR() << "rtidds topic is invalid." << LOG_ENDL;
         hmw_datareader_free(h_reader);
         return nullptr;
     }
 
-    DDS_DataReaderQos r_qos;
-    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToRtidds(qos, &r_qos);
+    DDS_DataReaderQos *r_qos = new DDS_DataReaderQos();
+    r_sub->get_default_datareader_qos(*r_qos);
+    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToRtidds(qos, r_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
         hmw_datareader_free(h_reader);
         return nullptr;
     }
 
-    DDS_StatusMask r_mask;
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
     h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToRtidds(mask, &r_mask);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
@@ -203,8 +206,9 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     DataReaderListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
-    Rti_T_DataReader *r_reader = (Rti_T_DataReader*)(r_sub->create_datareader(c_topic, r_qos, 
+    Rti_T_DataReader *r_reader = (Rti_T_DataReader*)(r_sub->create_datareader(r_topic, *r_qos, 
         r_listener_impl, r_mask));
+    delete r_qos;
     if (!r_reader) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
         hmw_datareader_free(h_reader);
@@ -231,12 +235,11 @@ hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
                                           hmw_sample_info_t* h_sample_info)
 {
     Rti_T_DataReader *r_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->RtiDataReader();
-    const int MAX_SAMPLES = 1;
     DDS_SampleInfo r_sampleInfo;
-    void* r_data[MAX_SAMPLES] = {0};
-    DataConverter::GetInstance()->ConvertDataFromHmwToRtidds(data, r_data);
+    void* r_data = nullptr;
+    DataConverter::GetInstance()->ConvertDataFromHmwToRtidds(data, &r_data);
     DDS_ReturnCode_t r_ret = r_reader->read_or_take_next_sample_impl(r_data, r_sampleInfo, false);
-    if (r_ret > 0 && r_sampleInfo.valid_data) {
+    if (r_ret == DDS_RETCODE_OK && r_sampleInfo.valid_data) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromRtiddsToHmw(
             h_sample_info, &r_sampleInfo);
     }
@@ -248,12 +251,11 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
                                           hmw_sample_info_t* h_sample_info)
 {
     Rti_T_DataReader *r_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->RtiDataReader();
-    const int MAX_SAMPLES = 1;
     DDS_SampleInfo r_sampleInfo;
-    void* r_data[MAX_SAMPLES];
-    DataConverter::GetInstance()->ConvertDataFromHmwToRtidds(data, r_data);
+    void* r_data = nullptr;
+    DataConverter::GetInstance()->ConvertDataFromHmwToRtidds(data, &r_data);
     DDS_ReturnCode_t r_ret = r_reader->read_or_take_next_sample_impl(r_data, r_sampleInfo, true);
-    if (r_ret > 0 && r_sampleInfo.valid_data) {
+    if (r_ret == DDS_RETCODE_OK && r_sampleInfo.valid_data) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromRtiddsToHmw(
             h_sample_info, &r_sampleInfo);
     }

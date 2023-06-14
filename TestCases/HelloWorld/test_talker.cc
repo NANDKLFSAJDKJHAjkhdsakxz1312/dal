@@ -24,7 +24,8 @@
 std::unordered_map<std::string, const char*> conf_file_path_map = {
     { HMW_FASTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/fastdds_profiles.xml"},
     { HMW_GREENSTONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/greenstonedds_config.json"},
-    { HMW_CYCLONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/cyclonedds_config.xml"}
+    { HMW_CYCLONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/cyclonedds_config.xml"},
+    { HMW_RTICONNEXTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/USER_QOS_PROFILES.xml"}
 };
 
 int main(int argc, char* argv[])
@@ -32,11 +33,11 @@ int main(int argc, char* argv[])
     hmw_load_config_from_path(conf_file_path_map.at(hmw_get_identifier()), nullptr);
     // create participant
     hmw_domain_participant_t* part =
-        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, 0);
 
     // create publisher
     hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
-        part, HMW_PUBLISHER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+        part, HMW_PUBLISHER_QOS_DEFAULT, NULL, 0);
 
     // register type
     HmwUnderlayMessage::Enable();

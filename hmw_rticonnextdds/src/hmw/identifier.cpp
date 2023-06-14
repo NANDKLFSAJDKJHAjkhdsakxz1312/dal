@@ -13,5 +13,5 @@
 
 const char* hmw_get_identifier()
 {
-    return HMW_CONNEXTDDS_IDENTIFIER;
+    return HMW_RTICONNEXTDDS_IDENTIFIER;
 }

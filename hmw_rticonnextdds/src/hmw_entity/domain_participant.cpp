@@ -24,7 +24,6 @@
 #include "hmw_rticonnextdds/listener_impl/DomainParticipantListenerImpl.hpp"
 #include "hmw_rticonnextdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_rticonnextdds/utils/log.hpp"
-// #include "hmw_rticonnextdds/utils/ParticipantMonitor.hpp"
 #include "ndds/ndds_cpp.h"
 
 static hmw_ret_t delete_rtidds_participant(DDSDomainParticipant* r_participant)
@@ -81,8 +80,9 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         return nullptr;
     }
 
-    DDS_DomainParticipantQos r_qos = DDS_PARTICIPANT_QOS_DEFAULT;
-    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToRtidds(qos, &r_qos);
+    DDS_DomainParticipantQos *r_qos = new DDS_DomainParticipantQos();
+    DDSTheParticipantFactory->get_default_participant_qos(*r_qos);
+    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToRtidds(qos, r_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
         hmw_domain_participant_free(participant);
@@ -92,7 +92,7 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     DomainParticipantListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
 
-    DDS_StatusMask r_mask;
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
     h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToRtidds(mask, &r_mask);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
@@ -100,7 +100,8 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         return nullptr;
     }
 
-    DDSDomainParticipant* r_participant = DDSTheParticipantFactory->create_participant(domain_id, r_qos, r_listener_impl, r_mask);
+    DDSDomainParticipant* r_participant = DDSTheParticipantFactory->create_participant(domain_id, *r_qos, r_listener_impl, r_mask);
+    delete r_qos;
     if (!r_participant) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
         hmw_domain_participant_free(participant);
