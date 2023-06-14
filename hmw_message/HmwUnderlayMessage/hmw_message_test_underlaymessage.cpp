@@ -1,8 +1,9 @@
+#include <gtest/gtest.h>
 #include <iostream>
 #include <cstring>
 #include "HmwUnderlayMessage.hpp"
 
-int main()
+TEST(test_underlaymessage, test_hmw_message)
 {
     const int DATA_LEN = 2;
     const int DATATYPE_LEN = 3;
@@ -32,15 +33,18 @@ int main()
     ptr = msg->get_spare_id_ptr();
     memcpy(ptr, arr, SPARE_ID_LEN);
 
-    std::cout << "timestamp = " << msg->timestamp() << std::endl;
-    std::cout << "seq = " << msg->seq() << std::endl;
-    std::cout << "seq_num = " << msg->seq_num() << std::endl;
+    EXPECT_EQ(msg->timestamp(), 11223344) << "timestamp = " << msg->timestamp();
+    EXPECT_EQ(msg->seq(), 2345) << "seq = " << msg->seq();
+    EXPECT_EQ(msg->seq_num(), 6789) << "seq_num = " << msg->seq_num();
+
     printf("data = ");
     ptr = msg->get_data_ptr();
     for (int i = 0; i < msg->get_data_length(); i++) {
         printf("%d ", ptr[i]);
     }
     printf("\n");
+    EXPECT_EQ(ptr[0], 1);
+    EXPECT_EQ(ptr[1], 2);
 
     printf("datatype = ");
     ptr = msg->get_datatype_ptr();
@@ -48,6 +52,9 @@ int main()
         printf("%d ", ptr[i]);
     }
     printf("\n");
+    EXPECT_EQ(ptr[0], 1);
+    EXPECT_EQ(ptr[1], 2);
+    EXPECT_EQ(ptr[2], 3);
 
     printf("sender_id = ");
     ptr = msg->get_sender_id_ptr();
@@ -55,6 +62,10 @@ int main()
         printf("%d ", ptr[i]);
     }
     printf("\n");
+    EXPECT_EQ(ptr[0], 1);
+    EXPECT_EQ(ptr[1], 2);
+    EXPECT_EQ(ptr[2], 3);
+    EXPECT_EQ(ptr[3], 4);
 
     printf("spare_id = ");
     ptr = msg->get_spare_id_ptr();
@@ -62,6 +73,11 @@ int main()
         printf("%d ", ptr[i]);
     }
     printf("\n");
+    EXPECT_EQ(ptr[0], 1);
+    EXPECT_EQ(ptr[1], 2);
+    EXPECT_EQ(ptr[2], 3);
+    EXPECT_EQ(ptr[3], 4);
+    EXPECT_EQ(ptr[4], 5);
 
     {
         HmwUnderlayMessage msg1;
@@ -69,8 +85,8 @@ int main()
         HmwUnderlayMessage msg3;
     }
 
-
-    std::cout << "type support ptr = " << HmwUnderlayMessage::GetTypeSupport() << std::endl;
+    EXPECT_NE(HmwUnderlayMessage::GetTypeSupport(), nullptr) << "type support ptr = "
+        << HmwUnderlayMessage::GetTypeSupport();
 
     delete msg;
 
