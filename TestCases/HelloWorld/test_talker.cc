@@ -52,9 +52,17 @@ int main(int argc, char* argv[])
                                                              nullptr,
                                                              0);
 
+   hmw_datawriter_qos_t *h_qos = create_default_datawriter_qos();
+    h_qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
+    h_qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
+    h_qos->history.depth = 10;
+    h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
+    h_qos->reliability.max_blocking_time = {10, 0};
     // create data writer
+    // hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
+    //     pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
     hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
-        pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+        pub, topic, h_qos, NULL, HMW_ANY_STATUS);
 
     int data_size = 1024;
     if (argc >= 2) {
@@ -80,6 +88,7 @@ int main(int argc, char* argv[])
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }
 
+    delete_datawriter_qos(h_qos);
     hmw_publisher_delete_datawriter(pub, writer);
     hmw_domain_participant_delete_topic(part, topic);
     hmw_delete_type_support(ts);

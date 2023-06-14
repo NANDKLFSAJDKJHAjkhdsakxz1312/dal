@@ -72,13 +72,20 @@ int main(int argc, char* argv[])
     hmw_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callback;
     hmw_datareader_listener_t* reader_listener = hmw_create_datareader_listener(reader_callbacks);
+    hmw_datareader_qos_t *h_qos = create_default_datareader_qos();
+    h_qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
+    h_qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
+    h_qos->history.depth = 10;
+    h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
+    h_qos->reliability.max_blocking_time = {10, 0};
+    // hmw_datareader_t* reader = hmw_subscriber_create_datareader(
+    //     sub, topic, HMW_DATAREADER_QOS_DEFAULT, reader_listener, HMW_ANY_STATUS);
     hmw_datareader_t* reader = hmw_subscriber_create_datareader(
-        sub, topic, HMW_DATAREADER_QOS_DEFAULT, reader_listener, HMW_ANY_STATUS);
-
+        sub, topic, h_qos, reader_listener, HMW_ANY_STATUS);
     while (true) {
         sleep(1);
     }
-
+    delete_datareader_qos(h_qos);
     hmw_subscriber_delete_datareader(sub, reader);
     hmw_delete_datareader_listener(reader_listener);
     hmw_domain_participant_delete_topic(part, topic);

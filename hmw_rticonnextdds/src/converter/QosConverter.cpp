@@ -385,7 +385,9 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToRtidds(hmw_topic_qos_t* h_qos, D
     r_qos->history.depth = h_qos->history.depth;
 
     r_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
+    r_qos->resource_limits.initial_samples = h_qos->resource_limits.max_samples;
     r_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
+    r_qos->resource_limits.initial_instances = h_qos->resource_limits.max_instances;
     r_qos->resource_limits.max_samples_per_instance = h_qos->resource_limits.max_samples_per_instance;
 
     r_qos->transport_priority.value = h_qos->transport_priority.value;
@@ -444,6 +446,7 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t
             r_qos->durability_service.history_kind = DDS_KEEP_ALL_HISTORY_QOS;
             break;
     }
+
     r_qos->durability_service.history_depth = h_qos->durability_service.history_depth;
     r_qos->durability_service.max_samples = h_qos->durability_service.max_samples;
     r_qos->durability_service.max_instances = h_qos->durability_service.max_instances;
@@ -510,7 +513,9 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t
     r_qos->history.depth = h_qos->history.depth;
 
     r_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
+    r_qos->resource_limits.initial_samples = h_qos->resource_limits.max_samples;
     r_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
+    r_qos->resource_limits.initial_instances = h_qos->resource_limits.max_instances;
     r_qos->resource_limits.max_samples_per_instance =
         h_qos->resource_limits.max_samples_per_instance;
 
@@ -550,6 +555,7 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t
     if (is_flow_controller_profiles_exist && !flow_controller_name.empty()) {
         /* ... */
     }
+
     return HMW_RETCODE_OK;
 }
 
@@ -638,7 +644,9 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToRtidds(hmw_datareader_qos_t
     r_qos->history.depth = h_qos->history.depth;
 
     r_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
+    r_qos->resource_limits.initial_samples = h_qos->resource_limits.max_samples;
     r_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
+    r_qos->resource_limits.initial_instances = h_qos->resource_limits.max_instances;
     r_qos->resource_limits.max_samples_per_instance =
         h_qos->resource_limits.max_samples_per_instance;
 
