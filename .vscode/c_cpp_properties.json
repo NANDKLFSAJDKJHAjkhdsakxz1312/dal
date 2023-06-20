@@ -1,0 +1,22 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${default}",
+                "D:/workspace/DDS/RTI connext DDS/rti_connext_dds-6.1.1/include/**",
+                "D:/workspace/googletest-1.13.0/googletest/include/**",
+                "${workspaceFolder}/hmw_message/include/**",
+                "${workspaceFolder}/hmw/include/**",
+                "${workspaceFolder}/hmw_rticonnextdds/include/**",
+                "${workspaceFolder}/hmw_message/HmwUnderlayMessage/**"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE"
+            ]
+        }
+    ],
+    "version": 4
+}

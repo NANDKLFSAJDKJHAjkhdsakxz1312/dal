@@ -25,6 +25,7 @@
 #include "hmw_rticonnextdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_rticonnextdds/utils/log.hpp"
 #include "ndds/ndds_cpp.h"
+#include "ndds/dds_c/dds_c_infrastructure_impl.h"
 
 static hmw_ret_t delete_rtidds_participant(DDSDomainParticipant* r_participant)
 {
@@ -100,6 +101,9 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         return nullptr;
     }
 
+    DDS_Octet data_arr[16] = {0};
+    memset(data_arr, 0x1, 16);
+    DDS_OctetSeq_from_array(&(r_qos->user_data.value), data_arr, 16);
     DDSDomainParticipant* r_participant = DDSTheParticipantFactory->create_participant(domain_id, *r_qos, r_listener_impl, r_mask);
     delete r_qos;
     if (!r_participant) {
@@ -107,6 +111,12 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         hmw_domain_participant_free(participant);
         return nullptr;
     }
+
+    printf("### handle:");
+    for (int i = 0; i < 16; i++) {
+        printf("%0x", *(r_participant->get_instance_handle().keyHash.value + i));
+    }
+    printf("\n");
 
     HmwDomainParticipantImpl *participant_impl = new HmwDomainParticipantImpl(r_participant, r_listener_impl);
     if (!participant_impl) {
