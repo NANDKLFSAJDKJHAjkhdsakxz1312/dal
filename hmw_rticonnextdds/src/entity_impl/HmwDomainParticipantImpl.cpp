@@ -44,3 +44,38 @@ hmw_ret_t HmwDomainParticipantImpl::DestroyDomainFromConf()
 {
     return HMW_RETCODE_OK;
 }
+
+void HmwDomainParticipantImpl::set_participant_monitor(std::thread &th)
+{
+    participant_monitor_thread_ = std::move<std::thread&>(th);
+}
+
+void HmwDomainParticipantImpl::enable_participant_monitor()
+{
+    participant_monitor_thread_flag_.store(true);
+}
+
+using namespace std::chrono_literals;
+
+void HmwDomainParticipantImpl::disable_participant_monitor()
+{
+    participant_monitor_thread_flag_.store(false);
+    if(participant_monitor_thread_.joinable()) {
+        participant_monitor_thread_.join();
+    }
+}
+
+std::atomic_bool& HmwDomainParticipantImpl::get_participant_monitor_flag()
+{
+    return participant_monitor_thread_flag_;
+}
+
+hmw_participant_monitor_callback HmwDomainParticipantImpl::get_monitor_callback()
+{
+    return this->listener_->get_participant_monitor_callback();
+}
+
+void* HmwDomainParticipantImpl::get_monitor_callback_data()
+{
+    return this->listener_->get_participant_monitor_callback_data();
+}

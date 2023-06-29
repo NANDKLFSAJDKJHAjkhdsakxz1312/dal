@@ -48,6 +48,7 @@ add_executable(hmw_rticonnextdds_test_domain_participant
     ${PROJECT_SOURCE_DIR}/../src/rtps/Guid.cpp
     ${PROJECT_SOURCE_DIR}/../src/rtps/GuidUtils.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
     test_domain_participant.cc)
 
 add_executable(hmw_rticonnextdds_test_publisher
@@ -74,6 +75,7 @@ add_executable(hmw_rticonnextdds_test_publisher
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DataWriterListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
     test_publisher.cc)
 
 add_executable(hmw_rticonnextdds_test_subscriber
@@ -100,6 +102,7 @@ add_executable(hmw_rticonnextdds_test_subscriber
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DataReaderListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
     test_subscriber.cc)
 
 add_executable(hmw_rticonnextdds_test_convert_sample_info
@@ -128,6 +131,7 @@ add_executable(hmw_rticonnextdds_test_convert_guid
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/DomainParticipantListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/listener_impl/TopicListenerImpl.cpp
     ${PROJECT_SOURCE_DIR}/../src/utils/StringUtils.cpp
+    ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp
     test_convert_guid.cc)
 
 add_executable(hmw_rticonnextdds_test_log

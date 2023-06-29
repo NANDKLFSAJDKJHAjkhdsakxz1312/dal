@@ -39,9 +39,10 @@ add_library(hmw_rticonnextdds SHARED
     src/entity_impl/HmwDataWriterImpl.cpp
     src/entity_impl/HmwDataReaderImpl.cpp
     src/rtps/Guid.cpp
-    src/utils/StringUtils.cpp)
+    src/utils/StringUtils.cpp
+    src/utils/ParticipantMonitor.cpp)
 
-target_link_libraries(hmw_rticonnextdds nddscpp nddsc nddscore pthread)
+target_link_libraries(hmw_rticonnextdds hmw nddscpp nddsc nddscore pthread)
 
 add_subdirectory(test)
 

@@ -19,6 +19,7 @@
 #include "ndds/dds_c/dds_c_publication.h"
 #include "ndds/dds_c/dds_c_subscription.h"
 #include "ndds/dds_c/dds_c_topic.h"
+#include "hmw/string_sequence.h"
 #include "hmw/ret_type.h"
 #include "hmw/locator.h"
 #include "hmw/domain_participant.h"

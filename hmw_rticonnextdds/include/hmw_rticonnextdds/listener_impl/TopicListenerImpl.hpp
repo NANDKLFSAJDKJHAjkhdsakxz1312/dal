@@ -26,7 +26,7 @@ public:
     ReferenceCount ref_count_;
 
     virtual void on_inconsistent_topic(DDSTopic* topic, 
-        const DDS_InconsistentTopicStatus& status);
+        const DDS_InconsistentTopicStatus& status) override;
 
 private:
     hmw_topic_listener_callbacks_t callbacks_;

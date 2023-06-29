@@ -12,6 +12,8 @@
 #include <iostream>
 #include <dlfcn.h>
 #include <gnu/lib-names.h>
+#include "ndds/ndds_cpp.h"
+#include "ndds/dds_c/dds_c_infrastructure_impl.h"
 #include "hmw/allocator.h"
 #include "hmw/error_handling.h"
 #include "hmw/domain_participant.h"
@@ -24,8 +26,7 @@
 #include "hmw_rticonnextdds/listener_impl/DomainParticipantListenerImpl.hpp"
 #include "hmw_rticonnextdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_rticonnextdds/utils/log.hpp"
-#include "ndds/ndds_cpp.h"
-#include "ndds/dds_c/dds_c_infrastructure_impl.h"
+#include "hmw_rticonnextdds/utils/ParticipantMonitor.hpp"
 
 static hmw_ret_t delete_rtidds_participant(DDSDomainParticipant* r_participant)
 {
@@ -101,9 +102,10 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         return nullptr;
     }
 
-    DDS_Octet data_arr[16] = {0};
-    memset(data_arr, 0x1, 16);
-    DDS_OctetSeq_from_array(&(r_qos->user_data.value), data_arr, 16);
+    rti_participant_discovery_info_s participant_info;
+    participant_info.born_time = rti_monitor_timestamp();
+    participant_info.meta = 1;
+    r_qos->user_data.value.from_array((DDS_Octet*)&participant_info, sizeof(rti_participant_discovery_info_s));
     DDSDomainParticipant* r_participant = DDSTheParticipantFactory->create_participant(domain_id, *r_qos, r_listener_impl, r_mask);
     delete r_qos;
     if (!r_participant) {
@@ -112,12 +114,6 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         return nullptr;
     }
 
-    printf("### handle:");
-    for (int i = 0; i < 16; i++) {
-        printf("%0x", *(r_participant->get_instance_handle().keyHash.value + i));
-    }
-    printf("\n");
-
     HmwDomainParticipantImpl *participant_impl = new HmwDomainParticipantImpl(r_participant, r_listener_impl);
     if (!participant_impl) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant_impl failed." << LOG_ENDL;
@@ -125,6 +121,13 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         delete_rtidds_participant(r_participant);
         return nullptr;
     }
+    
+    if (r_listener_impl != nullptr && r_listener_impl->is_participant_monitor_callback_set()) {
+        participant_impl->enable_participant_monitor();
+        std::thread th(rti_participant_monitor, participant_impl);
+        participant_impl->set_participant_monitor(th);
+    }
+
     participant->handle_ = participant_impl;
     return participant;
 }
@@ -134,6 +137,10 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
     HmwDomainParticipantImpl* participant_impl =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     
+    if (participant_impl->get_participant_monitor_flag().load()) {
+        participant_impl->disable_participant_monitor();
+    }
+
     DDSDomainParticipant *r_participant = static_cast<DDSDomainParticipant*>(participant_impl->RtiddsDomainParticipant());
     hmw_ret_t h_ret = delete_rtidds_participant(r_participant);
     if (h_ret != HMW_RETCODE_OK) {

@@ -28,16 +28,16 @@ public:
     DDS_PublisherListener* RtiddsListener();
 
     virtual void on_offered_deadline_missed(DDSDataWriter* writer, 
-        const DDS_OfferedDeadlineMissedStatus& status);
+        const DDS_OfferedDeadlineMissedStatus& status) override;
 
     virtual void on_liveliness_lost(DDSDataWriter* writer, 
-        const DDS_LivelinessLostStatus& status);
+        const DDS_LivelinessLostStatus& status) override;
 
     virtual void on_offered_incompatible_qos(DDSDataWriter* writer, 
-        const DDS_OfferedIncompatibleQosStatus& status);
+        const DDS_OfferedIncompatibleQosStatus& status) override;
 
     virtual void on_publication_matched(DDSDataWriter* writer, 
-        const DDS_PublicationMatchedStatus& status);
+        const DDS_PublicationMatchedStatus& status) override;
 
 private:
     hmw_publisher_listener_callbacks_t callbacks_;

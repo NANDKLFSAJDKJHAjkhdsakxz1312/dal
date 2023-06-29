@@ -317,6 +317,7 @@ void DomainParticipantListenerImpl::set_participant_monitor_callback(
     hmw_participant_monitor_callback callback)
 {
     this->participant_monitor_callback_ = callback;
+    this->participant_monitor_callback_is_set_ = true;
 }
 
 void DomainParticipantListenerImpl::set_participant_monitor_callback_data(void* data)
@@ -332,4 +333,9 @@ hmw_participant_monitor_callback DomainParticipantListenerImpl::get_participant_
 void* DomainParticipantListenerImpl::get_participant_monitor_callback_data()
 {
     return this->participant_monitor_callback_data_;
+}
+
+bool DomainParticipantListenerImpl::is_participant_monitor_callback_set()
+{
+    return this->participant_monitor_callback_is_set_;
 }
