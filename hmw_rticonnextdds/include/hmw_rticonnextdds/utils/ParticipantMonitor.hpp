@@ -28,7 +28,7 @@
 
 struct rti_participant_guid_num_s {
     uint64_t first_half = 0;
-    uint64_t second_half = 0;   
+    uint64_t second_half = 0;
     void copy_from_rti(DDS_InstanceHandle_t &r_ins) {
         memcpy(&this->first_half, r_ins.keyHash.value, 8);
         memcpy(&this->second_half, r_ins.keyHash.value + 8, 8);

@@ -2,25 +2,6 @@
 
 using namespace std::chrono_literals;
 
-static void print_guid_num(rti_participant_guid_num_s guid_num)
-{
-    for (int i = 0; i < 8; i++) {
-        printf("%x", *((uint8_t *)&guid_num.first_half + i));
-    }
-    for (int i = 0; i < 8; i++) {
-        printf("%x", *((uint8_t *)&guid_num.second_half + i));
-    }
-    printf("\n");
-}
-
-static void print_ins_handle(DDS_InstanceHandle_t ins_handle)
-{
-    for (int i = 0; i < 16; i++) {
-        printf("%x", *((uint8_t *)ins_handle.keyHash.value + i));
-    }
-    printf("\n");
-}
-
 static bool retreval_handle_seq(int index, const DDS_InstanceHandleSeq &ins_seq, 
     rti_participant_guid_num_s &guid_num, DDS_InstanceHandle_t &ins_handle)
 {
@@ -73,16 +54,10 @@ void rti_participant_monitor(HmwDomainParticipantImpl *h_participant_impl)
                     if (discoveried_part_list.count(guid_num) == 0) {
                         discoveried_part_list.insert(guid_num);
                         if (discovery_info->born_time > monitor_born_timestamp) {
-                            std::cout << "execute on callback." << std::endl;
-                            print_guid_num(guid_num);
                             memcpy(h_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
                             memcpy(h_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
-                            if (participant_data.participant_name.name) {
-                                std::string name = std::string(participant_data.participant_name.name);
-                                h_info->participant_name.length = name.length();
-                                h_info->participant_name.str = new char[name.length() + 1]();
-                                memcpy(h_info->participant_name.str, name.c_str(), name.length());
-                            }
+                            h_info->participant_name.length = 0;
+                            h_info->participant_name.str = nullptr;
                             h_info->status = HMW_PARTICIPANT_ONLINE;
                             monitor_callback(h_info, monitor_callback_data);
                             if(h_info->participant_name.str) {  
@@ -96,8 +71,6 @@ void rti_participant_monitor(HmwDomainParticipantImpl *h_participant_impl)
 
             for (it = discoveried_part_list.begin(); it != discoveried_part_list.end(); ) {
                 if (latest_discoveried_part_list.count(*it) == 0) {
-                    std::cout << "execute down callback." << std::endl;
-                    print_guid_num(*it);
                     memcpy(ins_handle.keyHash.value, &(it->first_half), 8);
                     memcpy(ins_handle.keyHash.value, &(it->second_half), 8);
                     local_participant->get_discovered_participant_data(participant_data, ins_handle);
