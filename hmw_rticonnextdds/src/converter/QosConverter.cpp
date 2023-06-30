@@ -142,7 +142,7 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToRtidds(hmw_domain_particip
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    if (h_qos == HMW_PARTICIPANT_QOS_DEFAULT) {
+    if (h_qos == HMW_PARTICIPANT_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
         return HMW_RETCODE_OK;
     }
 
@@ -176,9 +176,9 @@ hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToRtidds(hmw_publisher_qos_t* 
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    if (h_qos == HMW_PUBLISHER_QOS_DEFAULT) {
+    if (h_qos == HMW_PUBLISHER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
         return HMW_RETCODE_OK;
-    }
+    }   
 
     switch (h_qos->presentation.access_scope) {
         default:
@@ -211,9 +211,8 @@ hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToRtidds(hmw_publisher_qos_t* 
         delete[] data_arr;
     }
 
-    int partition_name_size = string_seq_size(&h_qos->partition.name);
-    if (h_qos->partition.name.length > 0 && partition_name_size > 0) {
-        r_qos->partition.name.from_array((const char**)&(h_qos->partition.name.strs->str), partition_name_size);
+    if (h_qos->partition.name.n > 0) {
+        r_qos->partition.name.from_array((const char**)h_qos->partition.name.strs, h_qos->partition.name.n);
     }
 
     return HMW_RETCODE_OK;
@@ -226,7 +225,7 @@ hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToRtidds(hmw_subscriber_qos_t
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    if (h_qos == HMW_SUBSCRIBER_QOS_DEFAULT) {
+    if (h_qos == HMW_SUBSCRIBER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
         return HMW_RETCODE_OK;
     }
 
@@ -261,9 +260,8 @@ hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToRtidds(hmw_subscriber_qos_t
         delete[] data_arr;
     }
 
-    int partition_name_size = string_seq_size(&h_qos->partition.name);
-    if (h_qos->partition.name.length > 0 && partition_name_size > 0) {
-        r_qos->partition.name.from_array((const char**)&h_qos->partition.name.strs->str, partition_name_size);
+    if (h_qos->partition.name.n > 0) {
+        r_qos->partition.name.from_array((const char**)h_qos->partition.name.strs, h_qos->partition.name.n);
     }
 
     return HMW_RETCODE_OK;
@@ -275,9 +273,10 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToRtidds(hmw_topic_qos_t* h_qos, D
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    if (h_qos == HMW_TOPIC_QOS_DEFAULT) {
+    if (h_qos == HMW_TOPIC_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
         return HMW_RETCODE_OK;
     }
+
     int seq_size = SIZE_SEQUENCE(octet, &h_qos->topic_data.value);
     if (0l != seq_size) {
         DDS_Octet *data_arr = new DDS_Octet[seq_size]();
@@ -414,7 +413,7 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    if (h_qos == HMW_DATAWRITER_QOS_DEFAULT) {
+    if (h_qos == HMW_DATAWRITER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
         return HMW_RETCODE_OK;
     }
 
@@ -566,7 +565,7 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToRtidds(hmw_datareader_qos_t
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    if (h_qos == HMW_DATAREADER_QOS_DEFAULT) {
+    if (h_qos == HMW_DATAREADER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
         return HMW_RETCODE_OK;
     }
 
