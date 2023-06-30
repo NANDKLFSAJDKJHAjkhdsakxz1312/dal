@@ -12,7 +12,7 @@
 #ifndef _HMW_CYCLONEDDS_SAMPLE_INFO_CONVERTER_HPP_
 #define _HMW_CYCLONEDDS_SAMPLE_INFO_CONVERTER_HPP_
 
-#include "cyclonedds/dds/dds.h"
+#include "dds/dds.h"
 #include "hmw/ret_type.h"
 #include "hmw/sample_info.h"
 

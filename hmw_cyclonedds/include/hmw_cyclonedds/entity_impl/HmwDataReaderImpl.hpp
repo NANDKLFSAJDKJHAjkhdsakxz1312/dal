@@ -12,7 +12,7 @@
 #ifndef _HMW_CYCLONEDDS_HMW_DATAREADER_IMPL_HPP_
 #define _HMW_CYCLONEDDS_HMW_DATAREADER_IMPL_HPP_
 
-#include "cyclonedds/dds/dds.h"
+#include "dds/dds.h"
 #include "hmw_cyclonedds/utils/ReferenceCount.hpp"
 #include "hmw_cyclonedds/listener_impl/DataReaderListenerImpl.hpp"
 

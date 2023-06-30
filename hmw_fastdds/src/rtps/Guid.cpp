@@ -29,5 +29,5 @@ BOOLEAN hmw_guidprefix_is_same(hmw_guid_t* guid_1, hmw_guid_t* guid_2)
 {
     return memcmp(guid_1->guidprefix.value,
                   guid_2->guidprefix.value,
-                  same_host_byte_num + same_proc_byte_num) == 0;
+                  GUIDPREFIX_SIZE) == 0;
 }

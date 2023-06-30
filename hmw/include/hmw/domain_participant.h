@@ -144,7 +144,7 @@ hmw_domain_participant_create_contentfilteredtopic(hmw_domain_participant_t* par
                                                    const char* name,
                                                    hmw_topic_t* related_topic,
                                                    const char* filter_expression,
-                                                   StringSeq_t* expression_parameters);
+                                                   hmw_stringseq_t* expression_parameters);
 
 hmw_ret_t
 hmw_domain_participant_delete_contentfilteredtopic(hmw_domain_participant_t* participant,
@@ -154,7 +154,7 @@ MultiTopic hmw_domain_participant_create_multitopic(hmw_domain_participant_t* pa
                                                     const char* name,
                                                     const char* type_name,
                                                     const char* subscription_expression,
-                                                    StringSeq_t* expression_parameters);
+                                                    hmw_stringseq_t* expression_parameters);
 
 hmw_ret_t hmw_domain_participant_delete_multitopic(hmw_domain_participant_t* participant,
                                                    MultiTopic multitopic);

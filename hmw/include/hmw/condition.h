@@ -56,8 +56,8 @@ typedef struct hmw_query_condition_s
 } hmw_query_condition_t;
 
 hmw_string_t* get_query_expression(hmw_query_condition_t* qc);
-hmw_ret_t get_query_parameters(hmw_query_condition_t* qc, StringSeq_t* query_parameters);
-hmw_ret_t set_query_parameters(hmw_query_condition_t* qc StringSeq_t* query_parameters);
+hmw_ret_t get_query_parameters(hmw_query_condition_t* qc, hmw_stringseq_t* query_parameters);
+hmw_ret_t set_query_parameters(hmw_query_condition_t* qc, hmw_stringseq_t* query_parameters);
 
 #ifdef __cplusplus
 }
