@@ -277,6 +277,9 @@ COMM_FUNCTION_ARG_3(
 
 COMM_FUNCTION_ARG_1(hmw_type_support_get_type_name, hmw_type_support_t*, const char*)
 COMM_FUNCTION_ARG_1(hmw_delete_type_support, hmw_type_support_t*, void)
+COMM_FUNCTION_ARG_1(hmw_domain_participant_delete_contained_entities,
+                    hmw_domain_participant_t*,
+                    hmw_ret_t)
 
 #ifdef __cplusplus
 }

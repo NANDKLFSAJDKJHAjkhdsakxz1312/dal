@@ -225,3 +225,8 @@ void hmw_domain_participant_listener_set_participant_monitor_callback(
     listener_impl->set_participant_monitor_callback(callback);
     listener_impl->set_participant_monitor_callback_data(callback_data);
 }
+
+hmw_ret_t hmw_domain_participant_delete_contained_entities(hmw_domain_participant_t* participant)
+{
+    return HMW_RETCODE_OK;
+}

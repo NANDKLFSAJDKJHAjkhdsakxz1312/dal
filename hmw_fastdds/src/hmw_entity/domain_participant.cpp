@@ -147,3 +147,17 @@ void hmw_domain_participant_listener_set_participant_monitor_callback(
     listener_impl->set_participant_monitor_callback(callback);
     listener_impl->set_participant_monitor_callback_data(callback_data);
 }
+
+hmw_ret_t hmw_domain_participant_delete_contained_entities(hmw_domain_participant_t* participant)
+{
+    if (!participant)
+        return HMW_RETCODE_BAD_PARAMETER;
+
+    auto f_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
+                             ->FastddsDomainParticipant();
+    if (!f_participant)
+        return HMW_RETCODE_BAD_PARAMETER;
+
+    ReturnCode_t f_ret = f_participant->delete_contained_entities();
+    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
+}
