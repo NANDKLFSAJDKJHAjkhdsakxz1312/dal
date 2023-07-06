@@ -3,11 +3,15 @@ include(GNUInstallDirs)
 
 project(rticonnextdds_UnderlayMessage)
 
-include_directories(
-    ${PROJECT_SOURCE_DIR}
-	$ENV{NDDSHOME}/include
-	$ENV{NDDSHOME}include/ndds
-)
+if(CMAKE_EXTRA_SYSTEM MATCHES QNX)
+    add_definitions(-DRTI_QNX)
+else()
+    add_definitions(-DRTI_UNIX)
+endif()
+
+include_directories($ENV{NDDSHOME}/include)
+include_directories($ENV{NDDSHOME}/include/ndds)
+include_directories(${PROJECT_SOURCE_DIR})
 link_directories($ENV{RTI_LD_LIBRARY_PATH})
 
 file(GLOB SRCS

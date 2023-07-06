@@ -159,9 +159,9 @@ hmw_datawriter_qos_t* create_default_datawriter_qos()
     qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
     qos->history.depth = 1;
 
-    qos->resource_limits.max_samples = 5000;
+    qos->resource_limits.max_samples = 10000;
     qos->resource_limits.max_instances = 10;
-    qos->resource_limits.max_samples_per_instance = 400;
+    qos->resource_limits.max_samples_per_instance = 1000;
 
     qos->transport_priority.value = 0;
 
@@ -204,9 +204,9 @@ hmw_datareader_qos_t* create_default_datareader_qos()
     qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
     qos->history.depth = 1;
 
-    qos->resource_limits.max_samples = 5000;
+    qos->resource_limits.max_samples = 10000;
     qos->resource_limits.max_instances = 10;
-    qos->resource_limits.max_samples_per_instance = 400;
+    qos->resource_limits.max_samples_per_instance = 1000;
 
     INIT_SEQUENCE(octet, &(qos->user_data.value));
 

@@ -4,6 +4,14 @@ project(hmw_rticonnextdds)
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -std=c++17")
 
+if(CMAKE_EXTRA_SYSTEM MATCHES QNX)
+    add_definitions(-DRTI_QNX)
+else()
+    add_definitions(-DRTI_UNIX)
+endif()
+
+include_directories($ENV{NDDSHOME}/include)
+include_directories($ENV{NDDSHOME}/include/ndds)
 include_directories(${PROJECT_SOURCE_DIR}/include)
 link_directories($ENV{RTI_LD_LIBRARY_PATH})
 
