@@ -48,10 +48,10 @@ DDS_TypeCode * UnderlayMessage_get_typecode(void)
 {
     static RTIBool is_initialized = RTI_FALSE;
 
-    static DDS_TypeCode UnderlayMessage_g_tc_data_sequence = DDS_INITIALIZE_SEQUENCE_TYPECODE((100L),NULL);
-    static DDS_TypeCode UnderlayMessage_g_tc_datatype_sequence = DDS_INITIALIZE_SEQUENCE_TYPECODE((100L),NULL);
-    static DDS_TypeCode UnderlayMessage_g_tc_sender_id_sequence = DDS_INITIALIZE_SEQUENCE_TYPECODE((100L),NULL);
-    static DDS_TypeCode UnderlayMessage_g_tc_spare_id_sequence = DDS_INITIALIZE_SEQUENCE_TYPECODE((100L),NULL);
+    static DDS_TypeCode UnderlayMessage_g_tc_data_sequence = DDS_INITIALIZE_SEQUENCE_TYPECODE((2147483647L),NULL);
+    static DDS_TypeCode UnderlayMessage_g_tc_datatype_sequence = DDS_INITIALIZE_SEQUENCE_TYPECODE((2147483647L),NULL);
+    static DDS_TypeCode UnderlayMessage_g_tc_sender_id_sequence = DDS_INITIALIZE_SEQUENCE_TYPECODE((2147483647L),NULL);
+    static DDS_TypeCode UnderlayMessage_g_tc_spare_id_sequence = DDS_INITIALIZE_SEQUENCE_TYPECODE((2147483647L),NULL);
 
     static DDS_TypeCode_Member UnderlayMessage_g_tc_members[7]=
     {
@@ -420,10 +420,10 @@ RTIBool UnderlayMessage_initialize_w_params(
         if(!DDS_OctetSeq_initialize(&sample->data  )){
             return RTI_FALSE;
         }
-        if(!DDS_OctetSeq_set_absolute_maximum(&sample->data , (100L))){
+        if(!DDS_OctetSeq_set_absolute_maximum(&sample->data , (2147483647L))){
             return RTI_FALSE;
         }
-        if (!DDS_OctetSeq_set_maximum(&sample->data , (100L))) {
+        if (!DDS_OctetSeq_set_maximum(&sample->data , (2147483647L))) {
             return RTI_FALSE;
         }
     } else { 
@@ -435,10 +435,10 @@ RTIBool UnderlayMessage_initialize_w_params(
         if(!DDS_OctetSeq_initialize(&sample->datatype  )){
             return RTI_FALSE;
         }
-        if(!DDS_OctetSeq_set_absolute_maximum(&sample->datatype , (100L))){
+        if(!DDS_OctetSeq_set_absolute_maximum(&sample->datatype , (2147483647L))){
             return RTI_FALSE;
         }
-        if (!DDS_OctetSeq_set_maximum(&sample->datatype , (100L))) {
+        if (!DDS_OctetSeq_set_maximum(&sample->datatype , (2147483647L))) {
             return RTI_FALSE;
         }
     } else { 
@@ -452,10 +452,10 @@ RTIBool UnderlayMessage_initialize_w_params(
         if(!DDS_OctetSeq_initialize(&sample->sender_id  )){
             return RTI_FALSE;
         }
-        if(!DDS_OctetSeq_set_absolute_maximum(&sample->sender_id , (100L))){
+        if(!DDS_OctetSeq_set_absolute_maximum(&sample->sender_id , (2147483647L))){
             return RTI_FALSE;
         }
-        if (!DDS_OctetSeq_set_maximum(&sample->sender_id , (100L))) {
+        if (!DDS_OctetSeq_set_maximum(&sample->sender_id , (2147483647L))) {
             return RTI_FALSE;
         }
     } else { 
@@ -467,10 +467,10 @@ RTIBool UnderlayMessage_initialize_w_params(
         if(!DDS_OctetSeq_initialize(&sample->spare_id  )){
             return RTI_FALSE;
         }
-        if(!DDS_OctetSeq_set_absolute_maximum(&sample->spare_id , (100L))){
+        if(!DDS_OctetSeq_set_absolute_maximum(&sample->spare_id , (2147483647L))){
             return RTI_FALSE;
         }
-        if (!DDS_OctetSeq_set_maximum(&sample->spare_id , (100L))) {
+        if (!DDS_OctetSeq_set_maximum(&sample->spare_id , (2147483647L))) {
             return RTI_FALSE;
         }
     } else { 

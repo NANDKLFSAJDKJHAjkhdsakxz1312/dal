@@ -142,6 +142,27 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToRtidds(hmw_domain_particip
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
+
+    // for async transmittion of large size data.
+    // r_qos->receiver_pool.buffer_size = 65536;
+    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+    //     "dds.transport.UDPv4.builtin.parent.message_size_max", "65530", DDS_BOOLEAN_FALSE);
+    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+    //     "dds.transport.UDPv4.builtin.recv_socket_buffer_size", "65530", DDS_BOOLEAN_FALSE);
+    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+    //     "dds.transport.UDPv4.builtin.send_socket_buffer_size", "65530", DDS_BOOLEAN_FALSE);
+    
+    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+    //     "dds.transport.shmem.builtin.parent.message_size_max", "65530", DDS_BOOLEAN_FALSE);
+    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+    //     "dds.transport.shmem.builtin.receive_buffer_size", "65530", DDS_BOOLEAN_FALSE);
+    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+    //     "dds.transport.shmem.builtin.received_message_count_max", "32", DDS_BOOLEAN_FALSE);
+    
+    // set max_size to infinite to dynamic allocate mem(<absolute_max_size).
+    DDS::PropertyQosPolicyHelper::add_property(r_qos->property, 
+        "dds.builtin_type.octets.max_size", "2147483647", DDS::BOOLEAN_FALSE);
+
     if (h_qos == HMW_PARTICIPANT_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
         return HMW_RETCODE_OK;
     }
@@ -384,10 +405,11 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToRtidds(hmw_topic_qos_t* h_qos, D
     r_qos->history.depth = h_qos->history.depth;
 
     r_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
-    r_qos->resource_limits.initial_samples = h_qos->resource_limits.max_samples;
+    r_qos->resource_limits.initial_samples = 1;
     r_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
-    r_qos->resource_limits.initial_instances = h_qos->resource_limits.max_instances;
-    r_qos->resource_limits.max_samples_per_instance = h_qos->resource_limits.max_samples_per_instance;
+    r_qos->resource_limits.initial_instances = 1;
+    r_qos->resource_limits.max_samples_per_instance = 
+        h_qos->resource_limits.max_samples_per_instance;
 
     r_qos->transport_priority.value = h_qos->transport_priority.value;
 
@@ -413,6 +435,15 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
+  
+    // for async
+    // r_qos->publish_mode.kind = DDS::ASYNCHRONOUS_PUBLISH_MODE_QOS;
+
+    // for dynamic
+    DDS::PropertyQosPolicyHelper::add_property(r_qos->property, 
+        "dds.data_writer.history.memory_manager.fast_pool.pool_buffer_max_size", 
+        "12582912", DDS::BOOLEAN_FALSE);
+  
     if (h_qos == HMW_DATAWRITER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
         return HMW_RETCODE_OK;
     }
@@ -512,9 +543,9 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t
     r_qos->history.depth = h_qos->history.depth;
 
     r_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
-    r_qos->resource_limits.initial_samples = h_qos->resource_limits.max_samples;
+    r_qos->resource_limits.initial_samples = 1;
     r_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
-    r_qos->resource_limits.initial_instances = h_qos->resource_limits.max_instances;
+    r_qos->resource_limits.initial_instances = 1;
     r_qos->resource_limits.max_samples_per_instance =
         h_qos->resource_limits.max_samples_per_instance;
 
@@ -565,6 +596,13 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToRtidds(hmw_datareader_qos_t
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
+  
+    // for dynamic.
+    r_qos->reader_resource_limits.dynamically_allocate_fragmented_samples = DDS::BOOLEAN_TRUE;
+    DDS::PropertyQosPolicyHelper::add_property(r_qos->property, 
+        "dds.data_reader.history.memory_manager.fast_pool.pool_buffer_max_size", 
+        "12582912", DDS::BOOLEAN_FALSE);
+   
     if (h_qos == HMW_DATAREADER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
         return HMW_RETCODE_OK;
     }
@@ -643,9 +681,9 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToRtidds(hmw_datareader_qos_t
     r_qos->history.depth = h_qos->history.depth;
 
     r_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
-    r_qos->resource_limits.initial_samples = h_qos->resource_limits.max_samples;
+    r_qos->resource_limits.initial_samples = 1;
     r_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
-    r_qos->resource_limits.initial_instances = h_qos->resource_limits.max_instances;
+    r_qos->resource_limits.initial_instances = 1;
     r_qos->resource_limits.max_samples_per_instance =
         h_qos->resource_limits.max_samples_per_instance;
 

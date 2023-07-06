@@ -10,8 +10,8 @@ For more information, type 'rtiddsgen -help' at a command shell
 or consult the Code Generator User's Manual.
 */
 
-#ifndef UnderlayMessagePlugin_1067865127_h
-#define UnderlayMessagePlugin_1067865127_h
+#ifndef UnderlayMessagePlugin_1067865118_h
+#define UnderlayMessagePlugin_1067865118_h
 
 #include "UnderlayMessage.h"
 
@@ -254,5 +254,5 @@ extern "C"{
 #define NDDSUSERDllExport
 #endif
 
-#endif /* UnderlayMessagePlugin_1067865127_h */
+#endif /* UnderlayMessagePlugin_1067865118_h */
 

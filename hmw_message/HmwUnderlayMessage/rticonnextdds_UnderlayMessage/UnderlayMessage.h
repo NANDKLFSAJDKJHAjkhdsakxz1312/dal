@@ -10,8 +10,8 @@ For more information, type 'rtiddsgen -help' at a command shell
 or consult the Code Generator User's Manual.
 */
 
-#ifndef UnderlayMessage_1067865127_h
-#define UnderlayMessage_1067865127_h
+#ifndef UnderlayMessage_1067865118_h
+#define UnderlayMessage_1067865118_h
 
 #ifndef NDDS_STANDALONE_TYPE
 #ifndef ndds_cpp_h

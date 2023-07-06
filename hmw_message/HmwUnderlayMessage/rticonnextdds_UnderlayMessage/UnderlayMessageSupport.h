@@ -9,8 +9,8 @@ For more information, type 'rtiddsgen -help' at a command shell
 or consult the Code Generator User's Manual.
 */
 
-#ifndef UnderlayMessageSupport_1067865127_h
-#define UnderlayMessageSupport_1067865127_h
+#ifndef UnderlayMessageSupport_1067865118_h
+#define UnderlayMessageSupport_1067865118_h
 
 /* Uses */
 #include "UnderlayMessage.h"
@@ -63,5 +63,5 @@ DDS_DATAREADER_W_DATA_CONSISTENCY_CHECK(UnderlayMessageDataReader, UnderlayMessa
 #define NDDSUSERDllExport
 #endif
 
-#endif  /* UnderlayMessageSupport_1067865127_h */
+#endif  /* UnderlayMessageSupport_1067865118_h */
 

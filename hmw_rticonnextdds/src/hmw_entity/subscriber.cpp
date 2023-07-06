@@ -200,7 +200,7 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
         hmw_datareader_free(h_reader);
-        return nullptr;    
+        return nullptr;
     }
 
     DataReaderListenerImpl* r_listener_impl =

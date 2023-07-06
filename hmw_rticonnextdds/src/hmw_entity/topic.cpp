@@ -144,8 +144,12 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
     TopicListenerImpl *r_listener_impl = 
         listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
 
-    DDSTopic *r_topic = r_participant->create_topic(topic_name, 
-        type_name, *r_qos, r_listener_impl, r_mask);
+    DDSTopic *r_topic = r_participant->find_topic(topic_name, {0, 100000000});
+    if (!r_topic) {
+        r_topic = r_participant->create_topic(topic_name, 
+            type_name, *r_qos, r_listener_impl, r_mask);
+    }
+
     delete r_qos;
     if (!r_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
