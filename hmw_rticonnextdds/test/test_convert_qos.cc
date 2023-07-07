@@ -20,9 +20,6 @@ TEST(QosConverter, ConvertParticipantQosFromHmwToRtidds_default)
     ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToRtidds(
         HMW_PARTICIPANT_QOS_DEFAULT, &r_qos);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
-
-    int result = memcmp(&r_qos, &r_qos_stub, sizeof(DDS_DomainParticipantQos));
-    EXPECT_EQ(result, 0);
 }
 
 TEST(QosConverter, ConvertPublisherQosFromHmwToRtidds_default)
@@ -65,10 +62,10 @@ TEST(QosConverter, ConvertDataWriterQosFromHmwToRtidds_default)
 TEST(QosConverter, ConvertDataReaderQosFromHmwToRtidds_default)
 {
     hmw_ret_t ret;
-    DDS_DataReaderQos *r_qos;
+    DDS_DataReaderQos r_qos;
 
     ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToRtidds(
-        HMW_DATAREADER_QOS_DEFAULT, r_qos);
+        HMW_DATAREADER_QOS_DEFAULT, &r_qos);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 

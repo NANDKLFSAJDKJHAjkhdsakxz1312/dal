@@ -437,7 +437,7 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t
     }
   
     // for async
-    // r_qos->publish_mode.kind = DDS::ASYNCHRONOUS_PUBLISH_MODE_QOS;
+    r_qos->publish_mode.kind = DDS::ASYNCHRONOUS_PUBLISH_MODE_QOS;
 
     // for dynamic
     DDS::PropertyQosPolicyHelper::add_property(r_qos->property, 
