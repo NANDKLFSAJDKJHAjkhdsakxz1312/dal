@@ -10,6 +10,7 @@ add_subdirectory(fastdds_UnderlayMessage)
 add_subdirectory(fastdds_UnderlayMessage_Compatible)
 # add_subdirectory(greenstonedds_UnderlayMessage)
 add_subdirectory(cyclonedds_UnderlayMessage)
+add_subdirectory(rticonnextdds_UnderlayMessage)
 
 
 add_executable(hmw_message_test_underlaymessage

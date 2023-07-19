@@ -24,7 +24,8 @@
 std::unordered_map<std::string, const char*> conf_file_path_map = {
     { HMW_FASTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/fastdds_profiles.xml"},
     { HMW_GREENSTONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/greenstonedds_config.json"},
-    { HMW_CYCLONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/cyclonedds_config.xml"}
+    { HMW_CYCLONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/cyclonedds_config.xml"},
+    { HMW_RTICONNEXTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/USER_QOS_PROFILES.xml"}
 };
 
 void on_data_available_callback(hmw_datareader_t* reader, void* data)
@@ -48,11 +49,11 @@ int main(int argc, char* argv[])
     hmw_load_config_from_path(conf_file_path_map.at(hmw_get_identifier()), nullptr);
     // create participant
     hmw_domain_participant_t* part =
-        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, 0);
 
     // create subscriber
     hmw_subscriber_t* sub = hmw_domain_participant_create_subscriber(
-        part, HMW_SUBSCRIBER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+        part, HMW_SUBSCRIBER_QOS_DEFAULT, NULL, 0);
 
     // register type
     HmwUnderlayMessage::Enable();
@@ -71,13 +72,20 @@ int main(int argc, char* argv[])
     hmw_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callback;
     hmw_datareader_listener_t* reader_listener = hmw_create_datareader_listener(reader_callbacks);
+    hmw_datareader_qos_t *h_qos = create_default_datareader_qos();
+    h_qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
+    h_qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
+    h_qos->history.depth = 10;
+    h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
+    h_qos->reliability.max_blocking_time = {10, 0};
+    // hmw_datareader_t* reader = hmw_subscriber_create_datareader(
+    //     sub, topic, HMW_DATAREADER_QOS_DEFAULT, reader_listener, HMW_ANY_STATUS);
     hmw_datareader_t* reader = hmw_subscriber_create_datareader(
-        sub, topic, HMW_DATAREADER_QOS_DEFAULT, reader_listener, HMW_ANY_STATUS);
-
+        sub, topic, h_qos, reader_listener, HMW_ANY_STATUS);
     while (true) {
         sleep(1);
     }
-
+    delete_datareader_qos(h_qos);
     hmw_subscriber_delete_datareader(sub, reader);
     hmw_delete_datareader_listener(reader_listener);
     hmw_domain_participant_delete_topic(part, topic);
