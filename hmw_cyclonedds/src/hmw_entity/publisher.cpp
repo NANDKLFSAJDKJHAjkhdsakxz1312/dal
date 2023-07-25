@@ -75,7 +75,7 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
     }
 
     dds_entity_t c_participant = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
-                                    ->CycloneddsDomainParticipant();
+                                     ->CycloneddsDomainParticipant();
     if (c_participant < 0) {
         LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
         hmw_publisher_free(h_pub);
@@ -84,12 +84,12 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
 
     PublisherListenerImpl* c_listener_impl =
         listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
-    dds_listener_t *c_listener = NULL;
+    dds_listener_t* c_listener = NULL;
     if (c_listener_impl != nullptr) {
         c_listener = c_listener_impl->CycloneDDSListener();
     }
 
-    dds_qos_t *c_qos = dds_create_qos();
+    dds_qos_t* c_qos = dds_create_qos();
     h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToCyclonedds(qos, c_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
@@ -108,15 +108,9 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
 
     h_pub->handle_ = new HmwPublisherImpl(c_pub, c_listener_impl);
 
-    uint32_t c_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
-        return h_pub;
-    }
-    if (c_mask == 0u) {
-        c_mask = CYCLONE_PUBLISHER_STATUS_MASK;
-    }
+    uint32_t c_mask = 0;
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
+    StatusMaskConverter::GetInstance()->FilterPublisherStatusMask(&c_mask);
     if (dds_set_status_mask(c_pub, c_mask) != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "set publisher status mask failed." << LOG_ENDL;
         return h_pub;
@@ -188,6 +182,12 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         return nullptr;
     }
 
+    if (!topic || !topic->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "topic is nullptr." << LOG_ENDL;
+        hmw_datawriter_free(h_writer);
+        return nullptr;
+    }
+
     dds_entity_t c_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->CycloneddsPublisher();
     if (c_pub < 0) {
         LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
@@ -197,7 +197,7 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
 
     DataWriterListenerImpl* c_listener_impl =
         listener ? reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) : nullptr;
-    dds_listener_t *c_listener = NULL;
+    dds_listener_t* c_listener = NULL;
     if (c_listener_impl != nullptr) {
         c_listener = c_listener_impl->CycloneDDSListener();
     }
@@ -209,7 +209,7 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         return nullptr;
     }
 
-    dds_qos_t *c_qos = dds_create_qos();
+    dds_qos_t* c_qos = dds_create_qos();
     h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToCyclonedds(qos, c_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
@@ -228,15 +228,9 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
 
     h_writer->handle_ = new HmwDataWriterImpl(c_writer, c_listener_impl);
 
-    uint32_t c_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert datawriter statusmask failed." << LOG_ENDL;
-        return h_writer;
-    }
-    if (c_mask == 0u) {
-        c_mask = CYCLONE_WRITER_STATUS_MASK;
-    }
+    uint32_t c_mask = 0;
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(mask, &c_mask);
+    StatusMaskConverter::GetInstance()->FilterDataWriterStatusMask(&c_mask);
     if (dds_set_status_mask(c_writer, c_mask) != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "set datawriter status mask failed." << LOG_ENDL;
         return h_writer;
@@ -266,15 +260,15 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
                                hmw_instance_handle_t handle = HMW_HANDLE_NIL)
 {
     dds_instance_handle_t c_handle;
-    hmw_ret_t h_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromHmwToCyclonedds(
-        &handle, &c_handle);
+    hmw_ret_t h_ret =
+        InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromHmwToCyclonedds(&handle,
+                                                                                         &c_handle);
     if (HMW_RETCODE_OK != h_ret)
         return h_ret;
 
-    void* c_data = nullptr;
-    DataConverter::GetInstance()->ConvertDataFromHmwToCyclonedds(data, &c_data);
-    dds_entity_t c_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->CycloneddsDataWriter();
-    if (DDS_RETCODE_OK != dds_write(c_writer, c_data)) {
+    dds_entity_t c_writer =
+        reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->CycloneddsDataWriter();
+    if (DDS_RETCODE_OK != dds_write(c_writer, data)) {
         return HMW_RETCODE_ERROR;
     }
     return HMW_RETCODE_OK;
@@ -283,10 +277,11 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
 hmw_guid_t hmw_datawriter_get_guid(hmw_datawriter_t* writer)
 {
     hmw_guid_t h_guid = {0};
-    dds_entity_t c_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->CycloneddsDataWriter();
+    dds_entity_t c_writer =
+        reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->CycloneddsDataWriter();
     dds_guid_t c_guid;
     if (dds_get_guid(c_writer, &c_guid) != DDS_RETCODE_OK) {
-        LOG_ERROR_WITH_LOCATION() << "get gudi by entity failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "get guid by entity failed." << LOG_ENDL;
         return h_guid;
     }
     ddsi_guid_t c_guid_s;

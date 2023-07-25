@@ -9,31 +9,31 @@
  maximum extent possible under the law.
 */
 
-#include "hmw_cyclonedds/utils/TopicDescriptorManager.hpp"
+#include "hmw_cyclonedds/utils/TopicSertypeManager.hpp"
 
-TopicDescriptorManager* TopicDescriptorManager::singleton_ = nullptr;
+TopicSertypeManager* TopicSertypeManager::singleton_ = nullptr;
 
-TopicDescriptorManager::TopicDescriptorManager() {}
+TopicSertypeManager::TopicSertypeManager() {}
 
-TopicDescriptorManager* TopicDescriptorManager::GetInstance()
+TopicSertypeManager* TopicSertypeManager::GetInstance()
 {
     if (singleton_ == nullptr) {
-        singleton_ = new TopicDescriptorManager();
+        singleton_ = new TopicSertypeManager();
     }
     return singleton_;
 }
 
-void TopicDescriptorManager::AddTopic(const dds_entity_t& participant, const std::string& type_name,
-                             dds_topic_descriptor_t* descriptor_ptr)
+void TopicSertypeManager::AddTopic(const dds_entity_t& participant, const std::string& type_name,
+                             struct sertype_rmw* descriptor_ptr)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     if (map_.find(participant) == map_.end()) {
-        map_.insert({participant, std::unordered_map<std::string, dds_topic_descriptor_t*>()});
+        map_.insert({participant, std::unordered_map<std::string, struct sertype_rmw*>()});
     }
     map_[participant][type_name] = descriptor_ptr;
 }
 
-void TopicDescriptorManager::RemoveTopic(const dds_entity_t& participant, const std::string& type_name)
+void TopicSertypeManager::RemoveTopic(const dds_entity_t& participant, const std::string& type_name)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     if (map_.find(participant) != map_.end()) {
@@ -41,7 +41,7 @@ void TopicDescriptorManager::RemoveTopic(const dds_entity_t& participant, const 
     }
 }
 
-void TopicDescriptorManager::RemoveTopicByTypeName(const std::string& type_name)
+void TopicSertypeManager::RemoveTopicByTypeName(const std::string& type_name)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     for (auto& item : map_) {
@@ -51,7 +51,7 @@ void TopicDescriptorManager::RemoveTopicByTypeName(const std::string& type_name)
     }
 }
 
-dds_topic_descriptor_t* TopicDescriptorManager::GetTopic(const dds_entity_t& participant, const std::string& type_name)
+struct sertype_rmw* TopicSertypeManager::GetTopic(const dds_entity_t& participant, const std::string& type_name)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     if (map_.find(participant) != map_.end()) {
@@ -62,7 +62,7 @@ dds_topic_descriptor_t* TopicDescriptorManager::GetTopic(const dds_entity_t& par
     return nullptr;
 }
 
-void TopicDescriptorManager::RemoveParticipant(const dds_entity_t& participant)
+void TopicSertypeManager::RemoveParticipant(const dds_entity_t& participant)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     if (map_.find(participant) != map_.end()) {

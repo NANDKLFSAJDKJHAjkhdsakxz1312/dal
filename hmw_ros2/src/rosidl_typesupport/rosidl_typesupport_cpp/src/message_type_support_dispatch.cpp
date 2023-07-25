@@ -23,7 +23,6 @@ const rosidl_message_type_support_t *
 get_message_typesupport_handle_function(
   const rosidl_message_type_support_t * handle, const char * identifier) noexcept
 {
-  std::cout << "get_message_typesupport_handle_function123123123" << std::endl;
   return rosidl_typesupport_cpp::get_typesupport_handle_function<
     rosidl_message_type_support_t>(handle, identifier);
 }

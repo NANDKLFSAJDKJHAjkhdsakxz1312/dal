@@ -16,14 +16,15 @@
 #include "hmw/ret_type.h"
 #include "hmw/status.h"
 
+#define CYCLONE_DOMAIN_PARTICIPANT_STATUS_MASK (0u)
 #define CYCLONE_PUBLISHER_STATUS_MASK (0u)
+#define CYCLONE_SUBSCRIBER_STATUS_MASK (DDS_DATA_ON_READERS_STATUS)
+#define CYCLONE_TOPIC_STATUS_MASK (DDS_INCONSISTENT_TOPIC_STATUS)
 
 #define CYCLONE_WRITER_STATUS_MASK (DDS_LIVELINESS_LOST_STATUS          |\
                                     DDS_OFFERED_DEADLINE_MISSED_STATUS  |\
                                     DDS_OFFERED_INCOMPATIBLE_QOS_STATUS |\
                                     DDS_PUBLICATION_MATCHED_STATUS)
-
-#define CYCLONE_SUBSCRIBER_STATUS_MASK (DDS_DATA_ON_READERS_STATUS)
 
 #define CYCLONE_READER_STATUS_MASK (DDS_SAMPLE_REJECTED_STATUS              |\
                                     DDS_LIVELINESS_CHANGED_STATUS           |\
@@ -32,8 +33,6 @@
                                     DDS_DATA_AVAILABLE_STATUS               |\
                                     DDS_SAMPLE_LOST_STATUS                  |\
                                     DDS_SUBSCRIPTION_MATCHED_STATUS)
-
-#define CYCLONE_TOPIC_STATUS_MASK (DDS_INCONSISTENT_TOPIC_STATUS)
 
 class StatusMaskConverter
 {
@@ -46,7 +45,13 @@ public:
     void operator=(const StatusMaskConverter&) = delete;
     static StatusMaskConverter* GetInstance();
 
-    hmw_ret_t ConvertStatusMaskFromHmwToCyclonedds(hmw_status_mask_t h_mask, uint32_t* c_mask);
+    void ConvertStatusMaskFromHmwToCyclonedds(hmw_status_mask_t h_mask, uint32_t* c_mask);
+    void FilterDomainParticipantStatusMask(uint32_t* c_mask);
+    void FilterPublisherStatusMask(uint32_t* c_mask);
+    void FilterSubscriberStatusMask(uint32_t* c_mask);
+    void FilterTopicStatusMask(uint32_t* c_mask);
+    void FilterDataWriterStatusMask(uint32_t* c_mask);
+    void FilterDataReaderStatusMask(uint32_t* c_mask);
 };
 
 #endif  // _HMW_CYCLONEDDS_STATUSMASK_CONVERTER_HPP_

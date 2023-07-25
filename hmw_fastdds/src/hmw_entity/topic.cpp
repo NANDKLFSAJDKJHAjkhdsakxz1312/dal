@@ -43,13 +43,14 @@ hmw_type_support_t* hmw_create_type_support(void* type_support)
         return nullptr;
     }
 
-    const char* flname = static_cast<const char*>(type_support);
-    if (!MsgLibLoader::loadLibrary(flname)) {
+    // fully qualified name
+    const char* fqname = static_cast<const char*>(type_support);
+    if (!MsgLibLoader::loadLibrary(fqname)) {
         LOG_ERROR() << "Load msg lib failed." << LOG_ENDL;
         return nullptr;
     }
 
-    void* func = MsgLibLoader::getFunction(flname);
+    void* func = MsgLibLoader::getFunction(fqname);
     if (!func) {
         LOG_ERROR() << "Get function failed." << LOG_ENDL;
         return nullptr;
@@ -57,19 +58,24 @@ hmw_type_support_t* hmw_create_type_support(void* type_support)
 
     const rosidl_message_type_support_t* ts_handles =
         reinterpret_cast<const rosidl_message_type_support_t* (*)()>(func)();
+    if (!ts_handles) {
+        LOG_ERROR() << "Get message type supports failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     const rosidl_message_type_support_t* ts_handle =
         get_message_typesupport_handle(ts_handles, RMW_FASTRTPS_CPP_TYPESUPPORT_CPP);
+    if (!ts_handle) {
+        LOG_ERROR() << "Get message type support handle failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     auto callbacks = static_cast<const message_type_support_callbacks_t*>(ts_handle->data);
     std::string type_name = _create_type_name(callbacks);
     auto tsupport = new (std::nothrow) MessageTypeSupport_cpp(callbacks);
 
     auto ts = hmw_type_support_allocate();
     ts->handle_ = new TypeSupport(tsupport);
-    if (!ts->handle_) {
-        LOG_ERROR() << "TypeSupport memory allocation failed." << LOG_ENDL;
-        hmw_type_support_free(ts);
-        return nullptr;
-    }
     ts->type_name_ = hmw_strdup(type_name.c_str());
     ts->type_support_impl_ = callbacks;
 

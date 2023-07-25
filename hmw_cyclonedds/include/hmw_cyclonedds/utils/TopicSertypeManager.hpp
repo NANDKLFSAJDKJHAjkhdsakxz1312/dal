@@ -17,26 +17,26 @@
 #include <unordered_map>
 #include "dds/dds.h"
 
-class TopicDescriptorManager
+class TopicSertypeManager
 {
 protected:
-    TopicDescriptorManager();
-    static TopicDescriptorManager* singleton_;
+    TopicSertypeManager();
+    static TopicSertypeManager* singleton_;
 
 public:
-    TopicDescriptorManager(TopicDescriptorManager& other) = delete;
-    void operator=(const TopicDescriptorManager&) = delete;
-    static TopicDescriptorManager* GetInstance();
+    TopicSertypeManager(TopicSertypeManager& other) = delete;
+    void operator=(const TopicSertypeManager&) = delete;
+    static TopicSertypeManager* GetInstance();
 
     void AddTopic(const dds_entity_t& participant, const std::string& type_name,
-                             dds_topic_descriptor_t* descriptor_ptr);
+                             struct sertype_rmw* sertype);
     void RemoveTopic(const dds_entity_t& participant, const std::string& type_name);
     void RemoveTopicByTypeName(const std::string& type_name);
-    dds_topic_descriptor_t* GetTopic(const dds_entity_t& participant, const std::string& type_name);
+    struct sertype_rmw* GetTopic(const dds_entity_t& participant, const std::string& type_name);
     void RemoveParticipant(const dds_entity_t& participant);
 
 private:
-    std::unordered_map<dds_entity_t, std::unordered_map<std::string, dds_topic_descriptor_t*>> map_;
+    std::unordered_map<dds_entity_t, std::unordered_map<std::string, struct sertype_rmw*>> map_;
     std::mutex mutex_;
 };
 

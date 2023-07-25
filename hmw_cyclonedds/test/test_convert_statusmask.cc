@@ -15,12 +15,14 @@
 TEST(StatusMaskConverter, test_ConvertStatusMaskFromHmwToCyclonedds)
 {
     uint32_t mask;
-    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(HMW_SAMPLE_LOST_STATUS, &mask);
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(HMW_SAMPLE_LOST_STATUS,
+                                                                             &mask);
     EXPECT_EQ(mask, DDS_SAMPLE_LOST_STATUS);
 
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(HMW_ANY_STATUS, &mask);
     EXPECT_EQ(mask, 0);
 
-    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(HMW_DATA_AVAILABLE_STATUS, &mask);
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(
+        HMW_DATA_AVAILABLE_STATUS, &mask);
     EXPECT_EQ(mask, DDS_DATA_AVAILABLE_STATUS);
 }

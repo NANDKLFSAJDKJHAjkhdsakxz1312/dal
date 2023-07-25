@@ -28,7 +28,7 @@ SampleInfoConverter* SampleInfoConverter::GetInstance()
 }
 
 hmw_ret_t SampleInfoConverter::ConvertSampleInfoFromCycloneddsToHmw(hmw_sample_info_t* h_sampleinfo,
-                                                                 dds_sample_info_t* c_sampleinfo)
+                                                                    dds_sample_info_t* c_sampleinfo)
 {
     // sample_state
     switch (c_sampleinfo->sample_state) {

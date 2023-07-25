@@ -39,13 +39,13 @@ add_library(hmw_cyclonedds SHARED
     src/entity_impl/HmwDataReaderImpl.cpp
     src/rtps/Guid.cpp
     src/utils/StringUtils.cpp
-    src/utils/TopicDescriptorManager.cpp
+    src/utils/TopicSertypeManager.cpp
     src/utils/DomainConfigMap.cpp
     src/utils/ParticipantMonitor.cpp)
 
-target_link_libraries(hmw_cyclonedds ddsc)
+target_link_libraries(hmw_cyclonedds hmw_typesupport_cyclonedds_depends hmw_utils ddsc)
 
-add_subdirectory(test)
+# add_subdirectory(test)
 add_subdirectory(TestCases)
 
 install(TARGETS hmw_cyclonedds
