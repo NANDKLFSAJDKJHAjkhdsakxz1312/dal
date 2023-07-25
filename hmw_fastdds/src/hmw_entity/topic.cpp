@@ -8,6 +8,7 @@
  portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
  maximum extent possible under the law.
 */
+#include <type_traits>
 
 #include "hmw/allocator.h"
 #include "hmw/topic.h"
@@ -20,19 +21,59 @@
 #include "hmw_fastdds/entity_impl/HmwTopicImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
+
+#include "hmw_utils/StrHelper.hpp"
+#include "hmw_utils/MsgLibLoader.hpp"
+
+#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "rosidl_typesupport_fastrtps_cpp/identifier.hpp"
+#include "rmw_fastrtps_cpp/type_support_common.hpp"
+#include "rosidl_runtime_cpp/traits.hpp"
+#include "rosidl_typesupport_cpp/message_type_support.hpp"
+#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
+
 #include <fastdds/dds/topic/TypeSupport.hpp>
 
 using namespace eprosima::fastdds::dds;
 
-hmw_type_support_t* hmw_create_type_support(void* type)
+hmw_type_support_t* hmw_create_type_support(void* type_support)
 {
+    if (!type_support) {
+        LOG_ERROR() << "TypeSupport is null. " << LOG_ENDL;
+        return nullptr;
+    }
+
+    const char* flname = static_cast<const char*>(type_support);
+    if (!MsgLibLoader::loadLibrary(flname)) {
+        LOG_ERROR() << "Load msg lib failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    void* func = MsgLibLoader::getFunction(flname);
+    if (!func) {
+        LOG_ERROR() << "Get function failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    const rosidl_message_type_support_t* ts_handles =
+        reinterpret_cast<const rosidl_message_type_support_t* (*)()>(func)();
+    const rosidl_message_type_support_t* ts_handle =
+        get_message_typesupport_handle(ts_handles, RMW_FASTRTPS_CPP_TYPESUPPORT_CPP);
+    auto callbacks = static_cast<const message_type_support_callbacks_t*>(ts_handle->data);
+    std::string type_name = _create_type_name(callbacks);
+    auto tsupport = new (std::nothrow) MessageTypeSupport_cpp(callbacks);
+
     auto ts = hmw_type_support_allocate();
-    ts->handle_ = new TypeSupport(reinterpret_cast<TopicDataType*>(type));
+    ts->handle_ = new TypeSupport(tsupport);
     if (!ts->handle_) {
         LOG_ERROR() << "TypeSupport memory allocation failed." << LOG_ENDL;
         hmw_type_support_free(ts);
         return nullptr;
     }
+    ts->type_name_ = hmw_strdup(type_name.c_str());
+    ts->type_support_impl_ = callbacks;
+
+    MsgLibLoader::typeSupportMap_[type_name] = callbacks;
 
     return ts;
 }
@@ -40,12 +81,13 @@ hmw_type_support_t* hmw_create_type_support(void* type)
 void hmw_delete_type_support(hmw_type_support_t* ts)
 {
     delete reinterpret_cast<TypeSupport*>(ts->handle_);
+    hmw_strfree(ts->type_name_);
     hmw_type_support_free(ts);
 }
 
 const char* hmw_type_support_get_type_name(hmw_type_support_t* ts)
 {
-    return reinterpret_cast<TypeSupport*>(ts->handle_)->get_type_name().c_str();
+    return ts->type_name_;
 }
 
 hmw_ret_t hmw_type_support_register_type(hmw_type_support_t* ts,
@@ -103,6 +145,13 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         LOG_ERROR_WITH_LOCATION() << "hmw topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
+
+    auto ts_impl = MsgLibLoader::typeSupportMap_[type_name];
+    if (!ts_impl) {
+        LOG_ERROR_WITH_LOCATION() << "type support not created." << LOG_ENDL;
+        return nullptr;
+    }
+    h_topic->type_support_impl_ = ts_impl;
 
     TopicQos f_qos;
     h_ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(qos, &f_qos);

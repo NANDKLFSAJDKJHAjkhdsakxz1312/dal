@@ -90,6 +90,10 @@ TEST(participant_qos_convert_with_locator, test_convert_qos)
     hmw_locator_t m_locator_2;
     hmw_locator_t u_locator_1;
     hmw_locator_t u_locator_2;
+    memset(&m_locator_1, 0, sizeof(hmw_locator_t));
+    memset(&m_locator_2, 0, sizeof(hmw_locator_t));
+    memset(&u_locator_1, 0, sizeof(hmw_locator_t));
+    memset(&u_locator_1, 0, sizeof(hmw_locator_t));
     m_locator_1.kind = HMW_LOCATOR_KIND_UDPv4;
     m_locator_2.kind = HMW_LOCATOR_KIND_UDPv4;
     u_locator_1.kind = HMW_LOCATOR_KIND_UDPv4;

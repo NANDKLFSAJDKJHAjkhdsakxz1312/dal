@@ -18,28 +18,28 @@
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
 #include "hmw/config_loader.h"
-#include "HmwUnderlayMessage.hpp"
-#include "HmwVirtualUnderlayMessage.hpp"
+
+#include "mj_interfaces/msg/mjtype.hpp"
 
 std::unordered_map<std::string, const char*> conf_file_path_map = {
-    { HMW_FASTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/fastdds_profiles.xml"},
-    { HMW_GREENSTONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/greenstonedds_config.json"},
-    { HMW_CYCLONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/cyclonedds_config.xml"},
-    { HMW_RTICONNEXTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/USER_QOS_PROFILES.xml"}
-};
+    {HMW_FASTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/fastdds_profiles.xml"},
+    {HMW_GREENSTONEDDS_IDENTIFIER,
+     "/usr/bin/hmw/TestCases/Helloworld/conf/greenstonedds_config.json"},
+    {HMW_CYCLONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/cyclonedds_config.xml"},
+    {HMW_RTICONNEXTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/USER_QOS_PROFILES.xml"}};
 
 void on_data_available_callback(hmw_datareader_t* reader, void* data)
 {
-    (void*)data;
-    HmwUnderlayMessage msg;
     hmw_sample_info_t info;
+    mj_interfaces::msg::Mjtype msg;
 
     if (hmw_datareader_take_next_sample(reader, &msg, &info) == HMW_RETCODE_OK) {
         if (info.valid_data == 1) {
-            std::cout << "[lisener]: recv msg, index: " << msg.seq()
-                      << ", data_size: " << msg.get_data_length() << std::endl;
+            std::cout << "[lisener]: recv msg, i8: " << msg.i8 << ", i16: " << msg.i16
+                      << ", str: " << msg.str << std::endl;
         }
-    } else {
+    }
+    else {
         std::cout << "[lisener]: recv msg failed" << std::endl;
     }
 }
@@ -52,12 +52,12 @@ int main(int argc, char* argv[])
         hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, 0);
 
     // create subscriber
-    hmw_subscriber_t* sub = hmw_domain_participant_create_subscriber(
-        part, HMW_SUBSCRIBER_QOS_DEFAULT, NULL, 0);
+    hmw_subscriber_t* sub =
+        hmw_domain_participant_create_subscriber(part, HMW_SUBSCRIBER_QOS_DEFAULT, NULL, 0);
 
     // register type
-    HmwUnderlayMessage::Enable();
-    hmw_type_support_t* ts = hmw_create_type_support(HmwUnderlayMessage::GetTypeSupport());
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
     hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
 
     // create topic
@@ -72,7 +72,7 @@ int main(int argc, char* argv[])
     hmw_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callback;
     hmw_datareader_listener_t* reader_listener = hmw_create_datareader_listener(reader_callbacks);
-    hmw_datareader_qos_t *h_qos = create_default_datareader_qos();
+    hmw_datareader_qos_t* h_qos = create_default_datareader_qos();
     h_qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
     h_qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
     h_qos->history.depth = 10;
@@ -80,8 +80,8 @@ int main(int argc, char* argv[])
     h_qos->reliability.max_blocking_time = {10, 0};
     // hmw_datareader_t* reader = hmw_subscriber_create_datareader(
     //     sub, topic, HMW_DATAREADER_QOS_DEFAULT, reader_listener, HMW_ANY_STATUS);
-    hmw_datareader_t* reader = hmw_subscriber_create_datareader(
-        sub, topic, h_qos, reader_listener, HMW_ANY_STATUS);
+    hmw_datareader_t* reader =
+        hmw_subscriber_create_datareader(sub, topic, h_qos, reader_listener, HMW_ANY_STATUS);
     while (true) {
         sleep(1);
     }
@@ -90,7 +90,6 @@ int main(int argc, char* argv[])
     hmw_delete_datareader_listener(reader_listener);
     hmw_domain_participant_delete_topic(part, topic);
     hmw_delete_type_support(ts);
-    HmwUnderlayMessage::Disable();
     hmw_domain_participant_delete_subscriber(part, sub);
     hmw_delete_domain_participant(part);
 }

@@ -13,20 +13,20 @@
 #include <iostream>
 #include <unistd.h>
 #include <unordered_map>
+#include <typeinfo>
 #include "hmw/identifier.h"
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
 #include "hmw/config_loader.h"
-#include "HmwUnderlayMessage.hpp"
-#include "HmwVirtualUnderlayMessage.hpp"
+#include "mj_interfaces/msg/mjtype.hpp"
 
 std::unordered_map<std::string, const char*> conf_file_path_map = {
-    { HMW_FASTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/fastdds_profiles.xml"},
-    { HMW_GREENSTONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/greenstonedds_config.json"},
-    { HMW_CYCLONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/cyclonedds_config.xml"},
-    { HMW_RTICONNEXTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/USER_QOS_PROFILES.xml"}
-};
+    {HMW_FASTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/fastdds_profiles.xml"},
+    {HMW_GREENSTONEDDS_IDENTIFIER,
+     "/usr/bin/hmw/TestCases/Helloworld/conf/greenstonedds_config.json"},
+    {HMW_CYCLONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/cyclonedds_config.xml"},
+    {HMW_RTICONNEXTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/USER_QOS_PROFILES.xml"}};
 
 int main(int argc, char* argv[])
 {
@@ -36,12 +36,12 @@ int main(int argc, char* argv[])
         hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, 0);
 
     // create publisher
-    hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
-        part, HMW_PUBLISHER_QOS_DEFAULT, NULL, 0);
+    hmw_publisher_t* pub =
+        hmw_domain_participant_create_publisher(part, HMW_PUBLISHER_QOS_DEFAULT, NULL, 0);
 
     // register type
-    HmwUnderlayMessage::Enable();
-    hmw_type_support_t* ts = hmw_create_type_support(HmwUnderlayMessage::GetTypeSupport());
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
     hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
 
     // create topic
@@ -52,7 +52,7 @@ int main(int argc, char* argv[])
                                                              nullptr,
                                                              0);
 
-   hmw_datawriter_qos_t *h_qos = create_default_datawriter_qos();
+    hmw_datawriter_qos_t* h_qos = create_default_datawriter_qos();
     h_qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
     h_qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
     h_qos->history.depth = 10;
@@ -61,8 +61,8 @@ int main(int argc, char* argv[])
     // create data writer
     // hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
     //     pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
-    hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
-        pub, topic, h_qos, NULL, HMW_ANY_STATUS);
+    hmw_datawriter_t* writer =
+        hmw_publisher_create_datawriter(pub, topic, h_qos, NULL, HMW_ANY_STATUS);
 
     int data_size = 1024;
     if (argc >= 2) {
@@ -74,17 +74,16 @@ int main(int argc, char* argv[])
         speed = atof(argv[2]);
     }
 
-    int seq = 0;
-    HmwUnderlayMessage msg;
-    msg.set_data_length(data_size);
-    uint8_t* ptr = msg.get_data_ptr();
-    memset(ptr, 'S', data_size);
+    mj_interfaces::msg::Mjtype msg;
+    msg.str = "mjtype";
 
     while (true) {
-        msg.seq(seq++);
-        hmw_datawriter_write(writer, &msg, {0, 0, 0, 0});
-        std::cout << "[talker]: send msg, index: " << msg.seq()
-                  << ", data_size: " << msg.get_data_length() << std::endl;
+        auto ret = hmw_datawriter_write(writer, &msg, {0, 0, 0, 0});
+        std::cout << "[talker]: write ret: " << ret << std::endl;
+        msg.i8 += 1;
+        msg.i16 += 1;
+        std::cout << "[talker]: send msg, i8: " << msg.i8 << ", i16: " << msg.i16
+                  << ", str:" << msg.str << std::endl;
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }
 
@@ -92,7 +91,6 @@ int main(int argc, char* argv[])
     hmw_publisher_delete_datawriter(pub, writer);
     hmw_domain_participant_delete_topic(part, topic);
     hmw_delete_type_support(ts);
-    HmwUnderlayMessage::Disable();
     hmw_domain_participant_delete_publisher(part, pub);
     hmw_delete_domain_participant(part);
 }

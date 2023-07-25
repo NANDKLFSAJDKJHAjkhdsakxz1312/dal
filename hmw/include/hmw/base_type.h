@@ -51,15 +51,15 @@ typedef SEQUENCE(hmw_instance_handle_t) InstanceHandleSeq;
 typedef UNDEFINED_TYPE_NATIVE SubscriptionBuiltinTopicData;
 typedef UNDEFINED_TYPE_NATIVE PublicationBuiltinTopicData;
 
-typedef UNDEFINED_TYPE_NATIVE ContentFilteredTopic;
-typedef UNDEFINED_TYPE_NATIVE MultiTopic;
+typedef UNDEFINED_TYPE_NATIVE hmw_content_filtered_topic;
+typedef UNDEFINED_TYPE_NATIVE hmw_multi_topic;
 
 typedef SEQUENCE(QosPolicyCount) QosPolicyCountSeq;
 
 typedef void* hmw_data;
 typedef SEQUENCE(hmw_data) DataSeq;
 typedef SEQUENCE(DataReader) DataReaderSeq;
-typedef UNDEFINED_TYPE_NATIVE StatusCondition;
+typedef UNDEFINED_TYPE_NATIVE hmw_status_condition;
 
 typedef UNDEFINED_TYPE_NATIVE ReadCondition;
 typedef UNDEFINED_TYPE_NATIVE QueryCondition;

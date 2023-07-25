@@ -139,7 +139,7 @@ hmw_topic_description_t*
 hmw_domain_participant_lookup_topicdescription(hmw_domain_participant_t* participant,
                                                const char* name);
 
-ContentFilteredTopic
+hmw_content_filtered_topic
 hmw_domain_participant_create_contentfilteredtopic(hmw_domain_participant_t* participant,
                                                    const char* name,
                                                    hmw_topic_t* related_topic,
@@ -148,16 +148,16 @@ hmw_domain_participant_create_contentfilteredtopic(hmw_domain_participant_t* par
 
 hmw_ret_t
 hmw_domain_participant_delete_contentfilteredtopic(hmw_domain_participant_t* participant,
-                                                   ContentFilteredTopic contentfilteredtopic);
+                                                   hmw_content_filtered_topic contentfilteredtopic);
 
-MultiTopic hmw_domain_participant_create_multitopic(hmw_domain_participant_t* participant,
+hmw_multi_topic hmw_domain_participant_create_multitopic(hmw_domain_participant_t* participant,
                                                     const char* name,
                                                     const char* type_name,
                                                     const char* subscription_expression,
                                                     hmw_stringseq_t* expression_parameters);
 
 hmw_ret_t hmw_domain_participant_delete_multitopic(hmw_domain_participant_t* participant,
-                                                   MultiTopic multitopic);
+                                                   hmw_multi_topic multitopic);
 
 hmw_ret_t hmw_domain_participant_delete_contained_entities(hmw_domain_participant_t* part);
 

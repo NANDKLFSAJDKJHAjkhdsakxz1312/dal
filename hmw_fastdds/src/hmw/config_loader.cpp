@@ -22,7 +22,7 @@ hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
     (void*)config;
 
     if (access(path, F_OK) != 0) {
-        LOG_ERROR_WITH_LOCATION() << "config file " << path << " not exist." << LOG_ENDL;
+        LOG_INFO() << "config file " << path << " not exist." << LOG_ENDL;
         return HMW_RETCODE_OK;
     }
 

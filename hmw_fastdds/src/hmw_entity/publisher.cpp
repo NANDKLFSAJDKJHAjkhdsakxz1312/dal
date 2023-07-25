@@ -28,6 +28,9 @@
 #include "hmw_fastdds/listener_impl/DataWriterListenerImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
 
+#include "rmw_fastrtps_shared_cpp/TypeSupport.hpp"
+#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
+
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
 
@@ -175,6 +178,19 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         return nullptr;
     }
 
+    if (!topic || !topic->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "topic is nullptr." << LOG_ENDL;
+        hmw_datawriter_free(h_writer);
+        return nullptr;
+    }
+
+    if (!topic->type_support_impl_) {
+        LOG_ERROR_WITH_LOCATION() << "topic type support is nullptr." << LOG_ENDL;
+        hmw_datawriter_free(h_writer);
+        return nullptr;
+    }
+    h_writer->type_support_impl_ = topic->type_support_impl_;
+
     auto f_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->FastddsPublisher();
 
     DataWriterQos f_qos;
@@ -244,10 +260,14 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
     if (HMW_RETCODE_OK != h_ret)
         return h_ret;
 
-    void* f_data;
-    DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data, &f_data);
     auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->FastddsDataWriter();
-    f_ret = f_writer->write(f_data, f_handle);
+
+    rmw_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = static_cast<void*>(data);
+    sdata.impl = writer->type_support_impl_;
+
+    f_ret = f_writer->write(&sdata, f_handle);
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
 }
 
@@ -255,14 +275,18 @@ hmw_ret_t hmw_datawriter_write_with_params(hmw_datawriter_t* writer,
                                            hmw_data data,
                                            hmw_write_params_t* write_params)
 {
-    ReturnCode_t f_ret = HMW_RETCODE_OK;
     WriteParams f_params;
-    void* f_data;
-    DataConverter::GetInstance()->ConvertDataFromHmwToFastdds(data, &f_data);
+    ReturnCode_t f_ret = HMW_RETCODE_OK;
+    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->FastddsDataWriter();
+
     WriteParamsConverter::GetInstance()->ConvertWriteParamsFromHmwToFastdds(write_params,
                                                                             &f_params);
-    auto f_writer = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->FastddsDataWriter();
-    if (!f_writer->write(f_data, f_params)) {
+    rmw_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = static_cast<void*>(data);
+    sdata.impl = writer->type_support_impl_;
+
+    if (!f_writer->write(&sdata, f_params)) {
         f_ret = HMW_RETCODE_ERROR;
     }
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);

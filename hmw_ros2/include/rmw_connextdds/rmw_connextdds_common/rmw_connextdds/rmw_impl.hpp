@@ -1,0 +1,73 @@
+// Copyright 2020 Real-Time Innovations, Inc. (RTI)
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+#ifndef RMW_CONNEXTDDS__RMW_IMPL_HPP_
+#define RMW_CONNEXTDDS__RMW_IMPL_HPP_
+
+#include <string>
+#include <vector>
+#include <map>
+#include <mutex>
+#include <condition_variable>
+#include <atomic>
+
+#include "rmw_connextdds/type_support.hpp"
+
+#include "rcutils/types/uint8_array.h"
+
+/******************************************************************************
+ * General helpers and utilities.
+ ******************************************************************************/
+
+rcutils_ret_t
+rcutils_uint8_array_copy(
+  rcutils_uint8_array_t * const dst,
+  const rcutils_uint8_array_t * const src);
+
+/******************************************************************************
+ * Type helpers
+ ******************************************************************************/
+std::string
+rmw_connextdds_create_type_name(
+  const message_type_support_callbacks_t * callbacks,
+  const bool mangle_names = true);
+
+std::string
+rmw_connextdds_create_type_name(
+  const rosidl_typesupport_introspection_cpp::MessageMembers * const members,
+  const bool mangle_names = true);
+
+std::string
+rmw_connextdds_create_type_name(
+  const rosidl_typesupport_introspection_c__MessageMembers * const members,
+  const bool mangle_names = true);
+
+/******************************************************************************
+ * Topic Helpers
+ ******************************************************************************/
+// std::string
+// rmw_connextdds_create_topic_name(
+//   const char * prefix,
+//   const char * topic_name,
+//   const char * suffix,
+//   bool avoid_ros_namespace_conventions);
+
+// std::string
+// rmw_connextdds_create_topic_name(
+//   const char * prefix,
+//   const char * topic_name,
+//   const char * suffix,
+//   const rmw_qos_profile_t * qos_policies);
+
+#endif  // RMW_CONNEXTDDS__RMW_IMPL_HPP_

@@ -12,6 +12,7 @@
 #include "hmw_fastdds/listener_impl/PublisherListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDataWriterImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
+#include "hmw_fastdds/utils/EntityMappingManager.hpp"
 
 PublisherListenerImpl::PublisherListenerImpl(hmw_publisher_listener_callbacks_t callbacks)
     : callbacks_(callbacks)
@@ -26,20 +27,18 @@ void PublisherListenerImpl::on_offered_deadline_missed(DataWriter* writer,
     if (callbacks_.on_offered_deadline_missed == nullptr)
         return;
 
-    hmw_datawriter_t hmw_writer;
-    hmw_offered_deadline_missed_status_t hmw_status;
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "Publisher on_offered_deadline_missed - GetDataWriter failed." << LOG_ENDL;
         return;
     }
-    hmw_writer.handle_ = writer_impl;
+
+    hmw_offered_deadline_missed_status_t hmw_status;
     StatusConverter::GetInstance()->ConvertOfferedDeadlineMissedStatusFromFastddsToHmw(&status,
                                                                                        &hmw_status);
 
     void* data = callbacks_.data_;
-    (callbacks_.on_offered_deadline_missed)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
+    (callbacks_.on_offered_deadline_missed)(hmw_writer, &hmw_status, data);
 }
 
 void PublisherListenerImpl::on_offered_incompatible_qos(DataWriter* writer,
@@ -47,20 +46,19 @@ void PublisherListenerImpl::on_offered_incompatible_qos(DataWriter* writer,
 {
     if (callbacks_.on_offered_incompatible_qos == nullptr)
         return;
-    hmw_datawriter_t hmw_writer;
-    hmw_offered_incompatible_qos_status_t hmw_status;
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "Publisher on_offered_incompatible_qos - GetDataWriter failed." << LOG_ENDL;
         return;
     }
-    hmw_writer.handle_ = writer_impl;
+
+    hmw_offered_incompatible_qos_status_t hmw_status;
     StatusConverter::GetInstance()->ConvertOfferedIncompatibleQosStatusFromFastddsToHmw(
         &status, &hmw_status);
 
     void* data = callbacks_.data_;
-    (callbacks_.on_offered_incompatible_qos)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
+    (callbacks_.on_offered_incompatible_qos)(hmw_writer, &hmw_status, data);
 }
 
 void PublisherListenerImpl::on_liveliness_lost(DataWriter* writer,
@@ -69,20 +67,18 @@ void PublisherListenerImpl::on_liveliness_lost(DataWriter* writer,
     if (callbacks_.on_liveliness_lost == nullptr)
         return;
 
-    hmw_datawriter_t hmw_writer;
-    hmw_liveliness_lost_status_t hmw_status;
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "Publisher on_liveliness_lost - GetDataWriter failed." << LOG_ENDL;
         return;
     }
-    hmw_writer.handle_ = writer_impl;
+
+    hmw_liveliness_lost_status_t hmw_status;
     StatusConverter::GetInstance()->ConvertLivelinessLostStatusFromFastddsToHmw(&status,
                                                                                 &hmw_status);
 
     void* data = callbacks_.data_;
-    (callbacks_.on_liveliness_lost)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
+    (callbacks_.on_liveliness_lost)(hmw_writer, &hmw_status, data);
 }
 
 void PublisherListenerImpl::on_publication_matched(DataWriter* writer,
@@ -91,18 +87,16 @@ void PublisherListenerImpl::on_publication_matched(DataWriter* writer,
     if (callbacks_.on_publication_matched == nullptr)
         return;
 
-    hmw_datawriter_t hmw_writer;
-    hmw_publication_matched_status_t hmw_status;
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "Publisher on_liveliness_lost - GetDataWriter failed." << LOG_ENDL;
         return;
     }
-    hmw_writer.handle_ = writer_impl;
+
+    hmw_publication_matched_status_t hmw_status;
     StatusConverter::GetInstance()->ConvertPublicationMatchedStatusFromFastddsToHmw(&info,
                                                                                     &hmw_status);
 
     void* data = callbacks_.data_;
-    (callbacks_.on_publication_matched)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
+    (callbacks_.on_publication_matched)(hmw_writer, &hmw_status, data);
 }

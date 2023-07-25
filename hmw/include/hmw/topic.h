@@ -28,6 +28,8 @@ typedef struct hmw_domain_participant_s hmw_domain_participant_t;
 typedef struct hmw_type_support_s
 {
     void* handle_;
+    char* type_name_;
+    const void* type_support_impl_;
 } hmw_type_support_t;
 
 hmw_ret_t hmw_type_support_register_type(hmw_type_support_t* ts,
@@ -42,6 +44,7 @@ const char* hmw_type_support_get_type_name(hmw_type_support_t* ts);
 typedef struct hmw_topic_s
 {
     void* handle_;
+    const void* type_support_impl_;
 } hmw_topic_t;
 
 typedef hmw_topic_t hmw_topic_description_t;
@@ -65,7 +68,7 @@ hmw_topic_listener_t* hmw_create_topic_listener(hmw_topic_listener_callbacks_t c
 hmw_ret_t hmw_delete_topic_listener(hmw_topic_listener_t* listener);
 
 hmw_ret_t hmw_topic_enable(hmw_topic_t* topic);
-StatusCondition hmw_topic_get_statuscondition(hmw_topic_t* topic);
+hmw_status_condition hmw_topic_get_statuscondition(hmw_topic_t* topic);
 hmw_status_mask_t hmw_topic_get_status_changes(hmw_topic_t* topic);
 hmw_instance_handle_t hmw_topic_get_instance_handle(hmw_topic_t* topic);
 hmw_ret_t hmw_topic_set_qos(hmw_topic_t* topic, hmw_topic_qos_t qos);

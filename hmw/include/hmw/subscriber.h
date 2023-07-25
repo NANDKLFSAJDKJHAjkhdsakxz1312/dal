@@ -33,6 +33,7 @@ typedef struct hmw_subscriber_s
 typedef struct hmw_datareader_s
 {
     void* handle_;
+    const void* type_support_impl_;
 } hmw_datareader_t;
 
 // User must init callbacks' memory to 0 before using.
@@ -95,7 +96,7 @@ hmw_create_datareader_listener(hmw_datareader_listener_callbacks_t callbacks);
 hmw_ret_t hmw_delete_datareader_listener(hmw_datareader_listener_t* listener);
 
 hmw_ret_t hmw_subscriber_enable(hmw_subscriber_t* sub);
-StatusCondition hmw_subscriber_get_statuscondition(hmw_subscriber_t* sub);
+hmw_status_condition hmw_subscriber_get_statuscondition(hmw_subscriber_t* sub);
 hmw_status_mask_t hmw_subscriber_get_status_changes(hmw_subscriber_t* sub);
 hmw_instance_handle_t hmw_subscriber_get_instance_handle(hmw_subscriber_t* sub);
 
@@ -132,7 +133,7 @@ hmw_ret_t hmw_subscriber_copy_from_topic_qos(hmw_subscriber_t* sub,
                                              hmw_topic_qos_t* topic_qos);
 
 hmw_ret_t hmw_datareader_enable(hmw_datareader_t* reader);
-StatusCondition hmw_datareader_get_statuscondition(hmw_datareader_t* reader);
+hmw_status_condition hmw_datareader_get_statuscondition(hmw_datareader_t* reader);
 hmw_status_mask_t hmw_datareader_get_status_changes(hmw_datareader_t* reader);
 hmw_instance_handle_t hmw_datareader_get_instance_handle(hmw_datareader_t* reader);
 hmw_ret_t hmw_datareader_read(hmw_datareader_t* reader,

@@ -27,6 +27,12 @@
 #include "hmw_fastdds/listener_impl/SubscriberListenerImpl.hpp"
 #include "hmw_fastdds/listener_impl/DataReaderListenerImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
+#include "hmw_fastdds/utils/EntityMappingManager.hpp"
+
+#include "rmw_fastrtps_shared_cpp/TypeSupport.hpp"
+#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
+
+#include "fastdds/dds/core/StackAllocatedSequence.hpp"
 
 using namespace eprosima::fastdds::dds;
 
@@ -172,6 +178,19 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         return nullptr;
     }
 
+    if (!topic_desc || !topic_desc->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "topic description is nullptr." << LOG_ENDL;
+        hmw_datareader_free(h_reader);
+        return nullptr;
+    }
+
+    if (!topic_desc->type_support_impl_) {
+        LOG_ERROR_WITH_LOCATION() << "topic description type support is nullptr." << LOG_ENDL;
+        hmw_datareader_free(h_reader);
+        return nullptr;
+    }
+    h_reader->type_support_impl_ = topic_desc->type_support_impl_;
+
     auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->FastddsSubscriber();
 
     DataReaderQos f_qos;
@@ -208,6 +227,7 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         return nullptr;
     }
 
+    EntityMappingManager::GetInstance()->AddDataReader(f_reader, h_reader);
     h_reader->handle_ = new HmwDataReaderImpl(f_reader, f_listener);
     return h_reader;
 }
@@ -225,6 +245,8 @@ hmw_ret_t hmw_subscriber_delete_datareader(hmw_subscriber_t* sub, hmw_datareader
         return h_ret;
     }
 
+    EntityMappingManager::GetInstance()->RemoveDataReader(f_reader);
+
     delete reader_impl;
     hmw_datareader_free(reader);
     return HMW_RETCODE_OK;
@@ -234,14 +256,20 @@ hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
                                           hmw_data data,
                                           hmw_sample_info_t* h_sample_info)
 {
-    SampleInfo f_sample_info;
-    void* f_data;
-    DataConverter::GetInstance()->ConvertDataFromFastddsToHmw(&f_data, data);
     auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->FastddsDataReader();
-    ReturnCode_t f_ret = f_reader->read_next_sample(f_data, &f_sample_info);
+
+    rmw_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = data;
+    sdata.impl = reader->type_support_impl_;
+
+    StackAllocatedSequence<void*, 1> data_values;
+    const_cast<void**>(data_values.buffer())[0] = &sdata;
+    SampleInfoSeq info_seq{1};
+    ReturnCode_t f_ret = f_reader->read(data_values, info_seq, 1);
     if (ReturnCode_t::RETCODE_OK == f_ret) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(
-            h_sample_info, &f_sample_info);
+            h_sample_info, &(info_seq[0]));
     }
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
 }
@@ -250,14 +278,20 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
                                           hmw_data data,
                                           hmw_sample_info_t* h_sample_info)
 {
-    SampleInfo f_sample_info;
-    void* f_data;
-    DataConverter::GetInstance()->ConvertDataFromFastddsToHmw(&f_data, data);
     auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->FastddsDataReader();
-    ReturnCode_t f_ret = f_reader->take_next_sample(f_data, &f_sample_info);
+    
+    rmw_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = data;
+    sdata.impl = reader->type_support_impl_;
+
+    StackAllocatedSequence<void*, 1> data_values;
+    const_cast<void**>(data_values.buffer())[0] = &sdata;
+    SampleInfoSeq info_seq{1};
+    ReturnCode_t f_ret = f_reader->take(data_values, info_seq, 1);
     if (ReturnCode_t::RETCODE_OK == f_ret) {
         return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToHmw(
-            h_sample_info, &f_sample_info);
+            h_sample_info, &(info_seq[0]));
     }
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
 }

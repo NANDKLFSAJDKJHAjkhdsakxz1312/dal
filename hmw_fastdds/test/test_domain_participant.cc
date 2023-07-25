@@ -16,9 +16,9 @@
 #include "hmw/topic.h"
 #include "hmw/participant_monitor.h"
 #include "hmw_fastdds/rtps/GuidUtils.hpp"
-#include "test_resource/HelloWorldPubSubTypes.h"
 #include <fastdds/dds/topic/TopicDataType.hpp>
 #include <fastdds/dds/domain/DomainParticipantListener.hpp>
+#include "mj_interfaces/msg/mjtype.hpp"
 
 using namespace eprosima::fastdds::dds;
 
@@ -49,7 +49,8 @@ TEST(topic_create_and_delete, test_domain_participant)
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
 
-    hmw_type_support_t* ts = hmw_create_type_support(new HelloWorldPubSubType());
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
     ret = hmw_type_support_register_type(ts, participant, hmw_type_support_get_type_name(ts));
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
