@@ -1,5 +1,4 @@
 cmake_minimum_required(VERSION 3.5)
-include(GNUInstallDirs)
 
 project(hmw_utils)
 
@@ -10,7 +9,7 @@ add_library(hmw_utils SHARED
 
 target_include_directories(hmw_utils PUBLIC
     include/
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/
 )
 
 target_link_libraries(hmw_utils

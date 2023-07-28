@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.5)
-include(GNUInstallDirs)
 
-project(hmw_ros2)
+project(hmw_msg)
+
+add_subdirectory(test)
 
 # fastdds
 file(GLOB HMW_TYPESUPPORT_FASTDDS_SRCS
@@ -97,3 +98,8 @@ target_include_directories(hmw_typesupport_rticonnextdds_depends PUBLIC
     include/rmw_dds_common
     include/rmw_connextdds/rmw_connextdds_common
 )
+
+target_link_libraries(hmw_typesupport_rticonnextdds_depends
+    nddscore
+    nddsc
+    dl)

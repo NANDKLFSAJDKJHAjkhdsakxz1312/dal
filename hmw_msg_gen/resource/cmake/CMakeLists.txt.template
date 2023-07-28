@@ -1,0 +1,71 @@
+cmake_minimum_required(VERSION 3.5)
+include(GNUInstallDirs)
+
+project(lib_package)
+
+set(CMAKE_CXX_FLAGS "$${CMAKE_CXX_FLAGS} -O0 -std=c++17 -g")
+
+add_library(${PKG_NAME}__rosidl_typesupport_cpp SHARED
+    ${SRC_DIR}/rcutils/src/strdup.c
+    ${SRC_DIR}/rcutils/src/snprintf.c
+    ${SRC_DIR}/rcutils/src/allocator.c
+    ${SRC_DIR}/rcutils/src/shared_library.c
+    ${SRC_DIR}/rcutils/src/error_handling.c
+    ${SRC_DIR}/rcpputils/src/shared_library.cpp
+    ${SRC_DIR}/rosidl_typesupport/rosidl_typesupport_cpp/src/identifier.cpp
+    ${SRC_DIR}/rosidl_typesupport/rosidl_typesupport_cpp/src/message_type_support_dispatch.cpp
+    ${ROSIDL_TYPESUPPORT_ITEMS}
+)
+
+target_include_directories(${PKG_NAME}__rosidl_typesupport_cpp PUBLIC
+    ${INCLUDE_DIR}/rcutils
+    ${INCLUDE_DIR}/rcpputils
+    ${INCLUDE_DIR}/rosidl
+    ${INCLUDE_DIR}/rosidl/rosidl_runtime_cpp
+    ${INCLUDE_DIR}/rosidl_typesupport
+    ${INCLUDE_DIR}/rosidl_typesupport_interface
+    ${BUILD_DIR}/${PKG_NAME}/rosidl_generator_cpp
+)
+
+add_library(${PKG_NAME}__rosidl_typesupport_fastrtps_cpp SHARED
+    ${SRC_DIR}/rcutils/src/strdup.c
+    ${SRC_DIR}/rosidl/rosidl_runtime_c/src/message_type_support.c
+    ${SRC_DIR}/rosidl_typesupport/rosidl_typesupport_cpp/src/identifier.cpp
+    ${SRC_DIR}/rosidl_typesupport/rosidl_typesupport_cpp/src/message_type_support_dispatch.cpp
+    ${SRC_DIR}/rosidl_typesupport_fastrtps/rosidl_typesupport_fastrtps_cpp/src/identifier.cpp
+    ${ROSIDL_TYPESUPPORT_FASTRTPS_ITEMS}
+)
+
+target_link_libraries(${PKG_NAME}__rosidl_typesupport_fastrtps_cpp fastrtps fastcdr)
+
+target_include_directories(${PKG_NAME}__rosidl_typesupport_fastrtps_cpp PUBLIC
+    ${INCLUDE_DIR}/rcutils
+    ${INCLUDE_DIR}/rcpputils
+    ${INCLUDE_DIR}/rosidl
+    ${INCLUDE_DIR}/rosidl/rosidl_runtime_cpp
+    ${INCLUDE_DIR}/rosidl_typesupport
+    ${INCLUDE_DIR}/rosidl_typesupport_fastrtps
+    ${INCLUDE_DIR}/rosidl_typesupport_interface
+    ${BUILD_DIR}/${PKG_NAME}/rosidl_generator_cpp
+    ${BUILD_DIR}/${PKG_NAME}/rosidl_typesupport_fastrtps_cpp
+)
+
+add_library(${PKG_NAME}__rosidl_typesupport_introspection_cpp SHARED
+    ${SRC_DIR}/rosidl/rosidl_runtime_c/src/message_type_support.c
+    ${SRC_DIR}/rosidl_typesupport/rosidl_typesupport_cpp/src/identifier.cpp
+    ${SRC_DIR}/rosidl/rosidl_typesupport_introspection_cpp/src/identifier.cpp
+    ${SRC_DIR}/rosidl_typesupport/rosidl_typesupport_cpp/src/message_type_support_dispatch.cpp
+    ${ROSIDL_TYPESUPPORT_INTROSPECTION_ITEMS}
+)
+
+target_include_directories(${PKG_NAME}__rosidl_typesupport_introspection_cpp PUBLIC
+    ${INCLUDE_DIR}/rcutils
+    ${INCLUDE_DIR}/rcpputils
+    ${INCLUDE_DIR}/rosidl
+    ${INCLUDE_DIR}/rosidl/rosidl_runtime_cpp
+    ${INCLUDE_DIR}/rosidl_typesupport
+    ${INCLUDE_DIR}/rosidl_typesupport_interface
+    ${INCLUDE_DIR}/rosidl_typesupport_introspection
+    ${BUILD_DIR}/${PKG_NAME}/rosidl_generator_cpp
+    ${BUILD_DIR}/${PKG_NAME}/rosidl_typesupport_introspection_cpp
+)

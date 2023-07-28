@@ -1,0 +1,56 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from mj_interfaces/msg/Mjtype.msg
+// generated code does not contain a copyright notice
+
+#include "mj_interfaces/msg/Mjtypeunder.idl"
+
+module mj_interfaces {
+  module msg {
+    typedef int32 int32__5[5];
+    struct Mjtype_123_entity {
+      boolean bo;
+
+      octet by;
+
+      uint8 ch;
+
+      float f32;
+
+      double f64;
+
+      int8 i8;
+
+      int16 i16;
+
+      int32 i32;
+
+      int64 i64;
+
+      uint8 u8;
+
+      uint16 u16;
+
+      uint32 u32;
+
+      uint64 u64;
+
+      string str;
+
+      string<10> up_to_ten_ch_str;
+
+      sequence<int32> unbound_int_arr;
+
+      int32__5 five_int_arr;
+
+      sequence<int32, 5> up_to_five_int_arr;
+
+      sequence<string, 5> up_to_five_unbounded_strings;
+
+      sequence<string<10>> unbounded_array_of_strings_up_to_ten_characters_each;
+
+      sequence<string<10>, 5> up_to_five_strings_up_to_ten_characters_each;
+
+      mj_interfaces::msg::Mjtypeunder under;
+    };
+  };
+};

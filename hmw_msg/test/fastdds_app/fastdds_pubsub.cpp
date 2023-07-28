@@ -1,0 +1,127 @@
+#include <thread>
+#include <typeinfo>
+
+#include <fastdds/dds/domain/DomainParticipantFactory.hpp>
+#include <fastdds/dds/domain/DomainParticipant.hpp>
+#include <fastdds/dds/topic/TypeSupport.hpp>
+#include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/publisher/DataWriter.hpp>
+#include <fastdds/dds/publisher/DataWriterListener.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
+#include <fastdds/dds/subscriber/DataReader.hpp>
+#include <fastdds/dds/subscriber/DataReaderListener.hpp>
+#include <fastdds/dds/subscriber/qos/DataReaderQos.hpp>
+#include <fastdds/dds/subscriber/SampleInfo.hpp>
+
+#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "rosidl_typesupport_fastrtps_cpp/identifier.hpp"
+#include "rmw_fastrtps_cpp/type_support_common.hpp"
+
+#include "mj_interfaces/msg/mjtype.hpp"
+#include "fastdds_pubsub.hpp"
+
+using namespace eprosima::fastdds::dds;
+
+#define RMW_FASTRTPS_CPP_TYPESUPPORT_CPP rosidl_typesupport_fastrtps_cpp::typesupport_identifier
+
+extern "C" {
+extern const rosidl_message_type_support_t * 
+    rosidl_typesupport_cpp__get_message_type_support_handle__mj_interfaces__msg__Mjtype();
+}
+
+const rosidl_message_type_support_t *GetTypeSupport()
+{
+    const rosidl_message_type_support_t &type_supports = get_message_type_support_handle<mj_interfaces::msg::Mjtype>();
+    const rosidl_message_type_support_t *type_support = get_message_typesupport_handle(
+        &type_supports, RMW_FASTRTPS_CPP_TYPESUPPORT_CPP);
+    return type_support;
+}
+
+const rosidl_message_type_support_t *GetTypeSupport2()
+{
+    const rosidl_message_type_support_t *type_supports = 
+        rosidl_typesupport_cpp__get_message_type_support_handle__mj_interfaces__msg__Mjtype();
+    const rosidl_message_type_support_t *type_support = get_message_typesupport_handle(
+        type_supports, RMW_FASTRTPS_CPP_TYPESUPPORT_CPP);
+    return type_support;
+}
+
+int main(int argc, char **argv)
+{
+    // Create RTPSParticipant
+    DomainParticipant *participant = DomainParticipantFactory::get_instance()->create_participant(20, PARTICIPANT_QOS_DEFAULT);
+    if (!participant)
+    {
+        std::cout << "participant is null";
+        return 1;
+    }
+
+    Publisher *publisher = participant->create_publisher(PUBLISHER_QOS_DEFAULT);
+    if (!publisher)
+    {
+        std::cout << "publisher is null";
+        return 1;
+    }
+
+    Subscriber *subscriber = participant->create_subscriber(SUBSCRIBER_QOS_DEFAULT);
+    if (!subscriber)
+    {
+        std::cout << "subscriber is null";
+        return 1;
+    }
+
+    const rosidl_message_type_support_t *type_support = GetTypeSupport();
+    if (!type_support)
+    {
+        std::cout << "type_support is null";
+        return 1;
+    }
+
+    auto callbacks = static_cast<const message_type_support_callbacks_t *>(type_support->data);
+    std::string type_name = _create_type_name(callbacks);
+    auto tsupport = new (std::nothrow) MessageTypeSupport_cpp(callbacks);
+    TypeSupport fastdds_type(tsupport);
+
+    if (ReturnCode_t::RETCODE_OK != fastdds_type.register_type(participant))
+    {
+        std::cout << "create_publisher() failed to register type";
+        return 1;
+    }
+
+    Topic *topic = participant->create_topic("Mj_Topic", type_name, TOPIC_QOS_DEFAULT);
+    if (!topic)
+    {
+        std::cout << "topic is null";
+        return 1;
+    }
+
+    DataWriter *writer = publisher->create_datawriter(topic, DATAWRITER_QOS_DEFAULT, nullptr);
+    if (!writer)
+    {
+        std::cout << "writer is null";
+        return 1;
+    }
+
+    SubListener listener_;
+    listener_.ts_callbacks_ = callbacks;
+    DataReader *reader = subscriber->create_datareader(topic, DATAREADER_QOS_DEFAULT, &listener_);
+
+    mj_interfaces::msg::Mjtype mj_type;
+    mj_type.str = "mjtype";
+
+
+    std::cout << typeid(mj_type).name() << std::endl;
+    rmw_fastrtps_shared_cpp::SerializedData data;
+    data.is_cdr_buffer = false;
+    data.data = static_cast<void *>(&mj_type);
+    data.impl = callbacks;
+    while (1)
+    {
+        mj_type.i8 += 1;
+        mj_type.i16 += 1;
+        writer->write(&data);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+
+    return 0;
+}

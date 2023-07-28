@@ -43,17 +43,17 @@ add_library(hmw_fastdds SHARED
     src/rtps/Guid.cpp)
 
 include_directories(
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rcutils
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rcpputils
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rosidl
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rosidl/rosidl_runtime_cpp
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rosidl_typesupport
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rosidl_typesupport_interface
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rosidl_typesupport_fastrtps
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rosidl_typesupport_introspection
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rmw
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rmw_fastrtps
-    ${PROJECT_SOURCE_DIR}/../hmw_ros2/include/rmw_fastrtps/rmw_fastrtps_cpp)
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rcutils
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rcpputils
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rosidl
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rosidl/rosidl_runtime_cpp
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rosidl_typesupport
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rosidl_typesupport_interface
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rosidl_typesupport_fastrtps
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rosidl_typesupport_introspection
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rmw
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rmw_fastrtps
+    ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rmw_fastrtps/rmw_fastrtps_cpp)
 
 target_link_libraries(hmw_fastdds PUBLIC 
     hmw_typesupport_fastdds_depends hmw_utils fastrtps tinyxml2 dl)
