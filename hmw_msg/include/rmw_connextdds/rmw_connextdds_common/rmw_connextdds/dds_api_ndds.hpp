@@ -16,6 +16,7 @@
 #define RMW_CONNEXTDDS__DDS_API_NDDS_HPP_
 
 #include "ndds/ndds_c.h"
+#include "ndds/ndds_cpp.h"
 
 #if RMW_CONNEXT_DDS_API_PRO_LEGACY
 #ifndef RTIXCdrLong_MAX

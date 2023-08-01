@@ -969,7 +969,7 @@ rmw_connextdds_unregister_type_support(
 
 
 
-void RegisterType(
+bool RegisterType(
   DDS_DomainParticipant * participant,
   const rosidl_message_type_support_t * const type_supports)
 {
@@ -977,7 +977,7 @@ void RegisterType(
         new RMW_Connext_MessageTypeSupport(RMW_CONNEXT_MESSAGE_USERDATA, type_supports, nullptr, nullptr);
     if (!type_support_wrapper) {
         std::cout << "type_support_wrapper is null" << '\n';
-        return;
+        return false;
     }
 
     struct REDAFastBufferPoolProperty
@@ -991,7 +991,7 @@ void RegisterType(
     
     if (!pool_samples) {
         std::cout << "pool_samples is null" << '\n';
-        return;
+        return false;
     }
 
     DDS_TypeCode * dds_tc = nullptr;
@@ -1005,7 +1005,7 @@ void RegisterType(
         &tc_cache);
     if (!dds_tc) {
         std::cout << "DDS_TypeCode is null" << '\n';
-        return;   
+        return false;   
     }
 
     RMW_Connext_NddsTypePluginI * type_plugin =
@@ -1016,7 +1016,7 @@ void RegisterType(
         &tc_cache);
     if (!dds_tc) {
         std::cout << "RMW_Connext_NddsTypePluginI is null" << '\n';
-        return;   
+        return false;   
     }
 
     RMW_Connext_TypePlugin_initialize(
@@ -1030,10 +1030,83 @@ void RegisterType(
         &type_plugin->base,
         NULL)) {
         std::cout << "register_type failed" << '\n';
-        return;      
+        return false;      
     }
 
     std::cout << "registered type: name=" << type_support_wrapper->type_name() 
               << ", type_support=" << (void *)type_support_wrapper
               << '\n';
+    return true;
+}
+
+bool RegisterTypeCpp(
+  DDSDomainParticipant * participant,
+  const rosidl_message_type_support_t * const type_supports)
+{
+    RMW_Connext_MessageTypeSupport * type_support_wrapper = 
+        new RMW_Connext_MessageTypeSupport(RMW_CONNEXT_MESSAGE_USERDATA, type_supports, nullptr, nullptr);
+    if (!type_support_wrapper) {
+        std::cout << "type_support_wrapper is null" << '\n';
+        return false;
+    }
+
+    struct REDAFastBufferPoolProperty
+        pool_prop = REDA_FAST_BUFFER_POOL_PROPERTY_DEFAULT;
+
+    struct REDAFastBufferPool * const pool_samples =
+        REDAFastBufferPool_new(
+        sizeof(RMW_Connext_Message),
+        RTIOsapiAlignment_getDefaultAlignment(),
+        &pool_prop);
+    
+    if (!pool_samples) {
+        std::cout << "pool_samples is null" << '\n';
+        return false;
+    }
+
+    DDS_TypeCode * dds_tc = nullptr;
+    struct RMW_Connext_TypeCodePtrSeq tc_cache = DDS_SEQUENCE_INITIALIZER;
+    dds_tc = rmw_connextdds_create_typecode(
+        type_support_wrapper,
+        type_supports,
+        type_support_wrapper->type_name(),
+        nullptr,
+        false,
+        &tc_cache);
+    if (!dds_tc) {
+        std::cout << "DDS_TypeCode is null" << '\n';
+        return false;   
+    }
+
+    RMW_Connext_NddsTypePluginI * type_plugin =
+        new (std::nothrow) RMW_Connext_NddsTypePluginI(
+        type_support_wrapper,
+        pool_samples,
+        dds_tc,
+        &tc_cache);
+    if (!dds_tc) {
+        std::cout << "RMW_Connext_NddsTypePluginI is null" << '\n';
+        return false;   
+    }
+
+    RMW_Connext_TypePlugin_initialize(
+        &type_plugin->base,
+        &type_plugin->type_code.base,
+        type_support_wrapper->type_name());
+    
+    RTIBool alreadyRegistered = participant->is_type_registered(type_support_wrapper->type_name());
+
+    if (DDS_RETCODE_OK != participant->register_type(
+        type_support_wrapper->type_name(),
+        &type_plugin->base,
+        NULL,
+        !alreadyRegistered)) {
+        std::cout << "register_type failed" << '\n';
+        return false;      
+    }
+
+    std::cout << "registered type: name=" << type_support_wrapper->type_name() 
+              << ", type_support=" << (void *)type_support_wrapper
+              << '\n';
+    return true;
 }

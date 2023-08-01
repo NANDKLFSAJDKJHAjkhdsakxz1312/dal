@@ -51,8 +51,12 @@ enum RMW_Connext_MessageType
 RMW_CONNEXTDDS_PUBLIC extern const char * const RMW_CONNEXTDDS_ID;
 extern const char * const RMW_CONNEXTDDS_SERIALIZATION_FORMAT;
 
-void RegisterType(
+bool RegisterType(
   DDS_DomainParticipant * participant,
+  const rosidl_message_type_support_t * const type_supports);
+
+bool RegisterTypeCpp(
+  DDSDomainParticipant * participant,
   const rosidl_message_type_support_t * const type_supports);
 
 #endif  // RMW_CONNEXTDDS__DDS_API_HPP_

@@ -18,7 +18,7 @@
 
 class Rti_T_DataWriter : public DDSDataWriter {
 public:
-    DDS_ReturnCode_t write_impl(const void* instance_data, const DDS_InstanceHandle_t& handle);
+    DDS_ReturnCode_t write_untypedI_impl(const void* instance_data, const DDS_InstanceHandle_t& handle);
 };
 
 class HmwDataWriterImpl

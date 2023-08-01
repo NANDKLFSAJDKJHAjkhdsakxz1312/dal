@@ -82,7 +82,7 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         return nullptr;
     }
 
-    DDS_DomainParticipantQos *r_qos = new DDS_DomainParticipantQos();
+    DDS_DomainParticipantQos* r_qos = new DDS_DomainParticipantQos();
     DDSTheParticipantFactory->get_default_participant_qos(*r_qos);
     h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToRtidds(qos, r_qos);
     if (HMW_RETCODE_OK != h_ret) {
@@ -105,8 +105,10 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     rti_participant_discovery_info_s participant_info;
     participant_info.born_time = rti_monitor_timestamp();
     participant_info.meta = 1;
-    r_qos->user_data.value.from_array((DDS_Octet*)&participant_info, sizeof(rti_participant_discovery_info_s));
-    DDSDomainParticipant* r_participant = DDSTheParticipantFactory->create_participant(domain_id, *r_qos, r_listener_impl, r_mask);
+    r_qos->user_data.value.from_array((DDS_Octet*)&participant_info,
+                                      sizeof(rti_participant_discovery_info_s));
+    DDSDomainParticipant* r_participant =
+        DDSTheParticipantFactory->create_participant(domain_id, *r_qos, r_listener_impl, r_mask);
     delete r_qos;
     if (!r_participant) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
@@ -114,14 +116,15 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         return nullptr;
     }
 
-    HmwDomainParticipantImpl *participant_impl = new HmwDomainParticipantImpl(r_participant, r_listener_impl);
+    HmwDomainParticipantImpl* participant_impl =
+        new HmwDomainParticipantImpl(r_participant, r_listener_impl);
     if (!participant_impl) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant_impl failed." << LOG_ENDL;
         hmw_domain_participant_free(participant);
         delete_rtidds_participant(r_participant);
         return nullptr;
     }
-    
+
     if (r_listener_impl != nullptr && r_listener_impl->is_participant_monitor_callback_set()) {
         participant_impl->enable_participant_monitor();
         std::thread th(rti_participant_monitor, participant_impl);
@@ -136,12 +139,13 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
 {
     HmwDomainParticipantImpl* participant_impl =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
-    
+
     if (participant_impl->get_participant_monitor_flag().load()) {
         participant_impl->disable_participant_monitor();
     }
 
-    DDSDomainParticipant *r_participant = static_cast<DDSDomainParticipant*>(participant_impl->RtiddsDomainParticipant());
+    DDSDomainParticipant* r_participant =
+        static_cast<DDSDomainParticipant*>(participant_impl->RtiddsDomainParticipant());
     hmw_ret_t h_ret = delete_rtidds_participant(r_participant);
     if (h_ret != HMW_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete rtidds domain participant failed." << LOG_ENDL;
@@ -156,12 +160,13 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
 hmw_guid_t hmw_domain_participant_get_guid(hmw_domain_participant_t* participant)
 {
     hmw_guid_t h_guid = {0};
-    DDSDomainParticipant* r_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
-        ->RtiddsDomainParticipant();
+    DDSDomainParticipant* r_participant =
+        (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
+            ->RtiddsDomainParticipant();
     DDS_InstanceHandle_t r_ins_handle;
     r_ins_handle = r_participant->get_instance_handle();
     DDS_GUID_t r_guid;
-    memcpy(r_guid.value, r_ins_handle.keyHash.value, DDS_GUID_LENGTH); 
+    memcpy(r_guid.value, r_ins_handle.keyHash.value, DDS_GUID_LENGTH);
     GuidConverter::GetInstance()->ConvertGuidFromRtiddsToHmw(&r_guid, &h_guid);
     return h_guid;
 }

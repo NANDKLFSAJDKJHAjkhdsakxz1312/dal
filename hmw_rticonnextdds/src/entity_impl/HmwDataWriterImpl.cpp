@@ -11,7 +11,7 @@
 
 #include "hmw_rticonnextdds/entity_impl/HmwDataWriterImpl.hpp"
 
-DDS_ReturnCode_t Rti_T_DataWriter::write_impl(const void* instance_data, 
+DDS_ReturnCode_t Rti_T_DataWriter::write_untypedI_impl(const void* instance_data, 
     const DDS_InstanceHandle_t& handle)
 {
     return write_untypedI(instance_data, handle);

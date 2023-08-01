@@ -50,7 +50,8 @@ add_library(hmw_rticonnextdds SHARED
     src/utils/StringUtils.cpp
     src/utils/ParticipantMonitor.cpp)
 
-target_link_libraries(hmw_rticonnextdds hmw nddscpp nddsc nddscore pthread)
+target_link_libraries(hmw_rticonnextdds 
+    hmw_typesupport_rticonnextdds_depends hmw_utils nddscpp nddsc nddscore fastcdr pthread)
 
 add_subdirectory(test)
 
