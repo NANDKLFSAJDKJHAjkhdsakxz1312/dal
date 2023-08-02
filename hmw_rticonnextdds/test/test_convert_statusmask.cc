@@ -12,7 +12,7 @@
 #include <gtest/gtest.h>
 #include "hmw_rticonnextdds/converter/StatusMaskConverter.hpp"
 
-TEST(StatusMaskConverter, test_ConvertStatusMaskFromHmwToRtidds)
+TEST(test_ConvertStatusMaskFromHmwToRtidds, StatusMaskConverter)
 {
     DDS_StatusMask mask;
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToRtidds(HMW_SAMPLE_LOST_STATUS, &mask);

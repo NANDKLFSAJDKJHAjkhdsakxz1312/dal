@@ -13,7 +13,7 @@
 #include "hmw/qos_policy.h"
 #include "hmw_rticonnextdds/converter/StatusConverter.hpp"
 
-TEST(StatusConverter, ConvertInconsistentTopicStatusFromRtiddsToHmw)
+TEST(ConvertInconsistentTopicStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_InconsistentTopicStatus r_status;
     hmw_inconsistent_topic_status_t h_status;
@@ -25,7 +25,7 @@ TEST(StatusConverter, ConvertInconsistentTopicStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.total_count_change, r_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertSampleLostStatusFromRtiddsToHmw)
+TEST(ConvertSampleLostStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_SampleLostStatus r_status;
     hmw_sample_lost_status_t h_status;
@@ -36,7 +36,7 @@ TEST(StatusConverter, ConvertSampleLostStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.total_count_change, r_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertSampleRejectedStatusFromRtiddsToHmw)
+TEST(ConvertSampleRejectedStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_SampleRejectedStatus r_status;
     hmw_sample_rejected_status_t h_status;
@@ -46,7 +46,7 @@ TEST(StatusConverter, ConvertSampleRejectedStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.last_reason, HMW_REJECTED_BY_INSTANCES_LIMIT);
 }
 
-TEST(StatusConverter, ConvertLivelinessLostStatusFromRtiddsToHmw)
+TEST(ConvertLivelinessLostStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_LivelinessLostStatus r_status;
     hmw_liveliness_lost_status_t h_status;
@@ -57,7 +57,7 @@ TEST(StatusConverter, ConvertLivelinessLostStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.total_count_change, r_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertLivelinessChangedStatusFromRtiddsToHmw)
+TEST(ConvertLivelinessChangedStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_LivelinessChangedStatus r_status;
     hmw_liveliness_changed_status_t h_status;
@@ -73,7 +73,7 @@ TEST(StatusConverter, ConvertLivelinessChangedStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.not_alive_count_change, r_status.not_alive_count_change);
 }
 
-TEST(StatusConverter, ConvertOfferedDeadlineMissedStatusFromRtiddsToHmw)
+TEST(ConvertOfferedDeadlineMissedStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_OfferedDeadlineMissedStatus r_status;
     hmw_offered_deadline_missed_status_t h_status;
@@ -84,7 +84,7 @@ TEST(StatusConverter, ConvertOfferedDeadlineMissedStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.total_count_change, r_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertRequestedDeadlineMissedStatusFromRtiddsToHmw)
+TEST(ConvertRequestedDeadlineMissedStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_RequestedDeadlineMissedStatus r_status;
     hmw_requested_deadline_missed_status_t h_status;
@@ -95,7 +95,7 @@ TEST(StatusConverter, ConvertRequestedDeadlineMissedStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.total_count_change, r_status.total_count_change);
 }
 
-TEST(StatusConverter, ConvertOfferedIncompatibleQosStatusFromRtiddsToHmw)
+TEST(ConvertOfferedIncompatibleQosStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_OfferedIncompatibleQosStatus r_status;
     hmw_offered_incompatible_qos_status_t h_status;
@@ -110,7 +110,7 @@ TEST(StatusConverter, ConvertOfferedIncompatibleQosStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.last_policy_id, HMW_ENTITYFACTORY_QOS_POLICY_ID);
 }
 
-TEST(StatusConverter, ConvertRequestedIncompatibleQosStatusFromRtiddsToHmw)
+TEST(ConvertRequestedIncompatibleQosStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_RequestedIncompatibleQosStatus r_status;
     hmw_requested_incompatible_qos_status_t h_status;
@@ -125,7 +125,7 @@ TEST(StatusConverter, ConvertRequestedIncompatibleQosStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.last_policy_id, HMW_ENTITYFACTORY_QOS_POLICY_ID);
 }
 
-TEST(StatusConverter, ConvertPublicationMatchedStatusFromRtiddsToHmw)
+TEST(ConvertPublicationMatchedStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_PublicationMatchedStatus r_status;
     hmw_publication_matched_status_t h_status;
@@ -141,7 +141,7 @@ TEST(StatusConverter, ConvertPublicationMatchedStatusFromRtiddsToHmw)
     EXPECT_EQ(h_status.current_count_change, r_status.current_count_change);
 }
 
-TEST(StatusConverter, ConvertSubscriptionMatchedStatusFromRtiddsToHmw)
+TEST(ConvertSubscriptionMatchedStatusFromRtiddsToHmw, StatusConverter)
 {
     DDS_SubscriptionMatchedStatus r_status;
     hmw_subscription_matched_status_t h_status;

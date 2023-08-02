@@ -17,7 +17,7 @@
 #include "rticonnextdds_IDL/hello_world.h"
 #include "rticonnextdds_IDL/RtiTypeSupport.h"
 
-TEST(domain_participant, pub_create_and_delete)
+TEST(pub_create_and_delete, test_publisher)
 {
     hmw_ret_t ret;
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
@@ -51,7 +51,7 @@ TEST(domain_participant, pub_create_and_delete)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 
-TEST(domain_participant, datawriter_create_and_delete)
+TEST(datawriter_create_and_delete, test_publisher)
 {
     hmw_ret_t ret;
     

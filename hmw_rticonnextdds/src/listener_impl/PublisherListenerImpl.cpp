@@ -12,101 +12,170 @@
 #include "hmw_rticonnextdds/listener_impl/PublisherListenerImpl.hpp"
 #include "hmw_rticonnextdds/entity_impl/HmwDataWriterImpl.hpp"
 #include "hmw_rticonnextdds/utils/log.hpp"
+#include "hmw_rticonnextdds/utils/EntityMappingManager.hpp"
 
 PublisherListenerImpl::PublisherListenerImpl(hmw_publisher_listener_callbacks_t callbacks)
-    : callbacks_(callbacks) {}
+{
+    this->callbacks_ = callbacks;
+    this->rti_pub_listener_ = new DDS_PublisherListener();
+    *(this->rti_pub_listener_) = DDS_PublisherListener_INITIALIZER;
+
+    if (this->callbacks_.on_offered_deadline_missed) {
+        this->rti_pub_listener_->as_datawriterlistener.on_offered_deadline_missed =
+            PublisherListenerImpl::on_offered_deadline_missed;
+    } else {
+        this->rti_pub_listener_->as_datawriterlistener.on_offered_deadline_missed =
+            PublisherListenerImpl::on_offered_deadline_missed_dummy;
+    }
+
+    if (this->callbacks_.on_liveliness_lost) {
+        this->rti_pub_listener_->as_datawriterlistener.on_liveliness_lost =
+            PublisherListenerImpl::on_liveliness_lost;
+    } else {
+        this->rti_pub_listener_->as_datawriterlistener.on_liveliness_lost =
+            PublisherListenerImpl::on_liveliness_lost_dummy;
+    }
+
+    if (this->callbacks_.on_offered_incompatible_qos) {
+        this->rti_pub_listener_->as_datawriterlistener.on_offered_incompatible_qos =
+            PublisherListenerImpl::on_offered_incompatible_qos;
+    } else {
+        this->rti_pub_listener_->as_datawriterlistener.on_offered_incompatible_qos =
+            PublisherListenerImpl::on_offered_incompatible_qos_dummy;
+    }
+
+    if (this->callbacks_.on_publication_matched) {
+        this->rti_pub_listener_->as_datawriterlistener.on_publication_matched =
+            PublisherListenerImpl::on_publication_matched;
+    } else {
+        this->rti_pub_listener_->as_datawriterlistener.on_publication_matched =
+            PublisherListenerImpl::on_publication_matched_dummy;
+    }
+
+    this->rti_pub_listener_->as_datawriterlistener.as_listener.listener_data =
+        reinterpret_cast<void*>(&this->callbacks_);
+}
 
 PublisherListenerImpl::~PublisherListenerImpl()
 {
+    if (this->rti_pub_listener_) {
+        delete this->rti_pub_listener_;
+        this->rti_pub_listener_ = nullptr;
+    }
 }
 
-void PublisherListenerImpl::on_offered_deadline_missed(DDSDataWriter* writer, 
-    const DDS_OfferedDeadlineMissedStatus& status)
+DDS_PublisherListener* PublisherListenerImpl::getListener()
 {
-    if (this->callbacks_.on_offered_deadline_missed == nullptr)
+    return this->rti_pub_listener_;
+}
+
+void PublisherListenerImpl::on_offered_deadline_missed(
+    void* listener_data, DDS_DataWriter* writer, const DDS_OfferedDeadlineMissedStatus* status)
+{
+    hmw_publisher_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_publisher_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_offered_deadline_missed == nullptr)
         return;
 
-    hmw_datawriter_t hmw_writer;
-    hmw_offered_deadline_missed_status_t hmw_status;
-    Rti_T_DataWriter *t_writer = (Rti_T_DataWriter*)(t_writer);
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(t_writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "Publisher on_offered_deadline_missed - GetDataWriter failed." << LOG_ENDL;
         return;
     }
-    hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertOfferedDeadlineMissedStatusFromRtiddsToHmw(&status,
+
+    hmw_offered_deadline_missed_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertOfferedDeadlineMissedStatusFromRtiddsToHmw(status,
+                                                                                      &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_offered_deadline_missed)(hmw_writer, &hmw_status, data);
+}
+
+void PublisherListenerImpl::on_liveliness_lost(void* listener_data,
+                                               DDS_DataWriter* writer,
+                                               const DDS_LivelinessLostStatus* status)
+{
+    hmw_publisher_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_publisher_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_liveliness_lost == nullptr)
+        return;
+
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "Publisher on_liveliness_lost - GetDataWriter failed." << LOG_ENDL;
+        return;
+    }
+
+    hmw_liveliness_lost_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertLivelinessLostStatusFromRtiddsToHmw(status, &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_liveliness_lost)(hmw_writer, &hmw_status, data);
+}
+
+void PublisherListenerImpl::on_offered_incompatible_qos(
+    void* listener_data, DDS_DataWriter* writer, const DDS_OfferedIncompatibleQosStatus* status)
+{
+    hmw_publisher_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_publisher_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_offered_incompatible_qos == nullptr)
+        return;
+
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "Publisher on_offered_incompatible_qos - GetDataWriter failed." << LOG_ENDL;
+        return;
+    }
+
+    hmw_offered_incompatible_qos_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertOfferedIncompatibleQosStatusFromRtiddsToHmw(status,
                                                                                        &hmw_status);
 
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_offered_deadline_missed)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
+    void* data = callbacks->data_;
+    (callbacks->on_offered_incompatible_qos)(hmw_writer, &hmw_status, data);
 }
 
-void PublisherListenerImpl::on_liveliness_lost(DDSDataWriter* writer, 
-    const DDS_LivelinessLostStatus& status)
+void PublisherListenerImpl::on_publication_matched(void* listener_data,
+                                                   DDS_DataWriter* writer,
+                                                   const DDS_PublicationMatchedStatus* status)
 {
-    if (this->callbacks_.on_liveliness_lost == nullptr)
+    hmw_publisher_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_publisher_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_publication_matched == nullptr)
         return;
 
-    hmw_datawriter_t hmw_writer;
-    hmw_liveliness_lost_status_t hmw_status;
-    Rti_T_DataWriter *t_writer = (Rti_T_DataWriter*)(t_writer);
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(t_writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "Publisher on_liveliness_lost - GetDataWriter failed." << LOG_ENDL;
         return;
     }
-    hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertLivelinessLostStatusFromRtiddsToHmw(&status,
-                                                                                &hmw_status);
 
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_liveliness_lost)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
-}
-
-void PublisherListenerImpl::on_offered_incompatible_qos(DDSDataWriter* writer, 
-    const DDS_OfferedIncompatibleQosStatus& status)
-{
-    if (this->callbacks_.on_offered_incompatible_qos == nullptr)
-        return;
-    hmw_datawriter_t hmw_writer;
-    hmw_offered_incompatible_qos_status_t hmw_status;
-    Rti_T_DataWriter *t_writer = (Rti_T_DataWriter*)(t_writer);
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(t_writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertOfferedIncompatibleQosStatusFromRtiddsToHmw(
-        &status, &hmw_status);
-
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_offered_incompatible_qos)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
-}
-
-void PublisherListenerImpl::on_publication_matched(DDSDataWriter* writer, 
-    const DDS_PublicationMatchedStatus& status)
-{
-    if (this->callbacks_.on_publication_matched == nullptr)
-        return;
-
-    hmw_datawriter_t hmw_writer;
     hmw_publication_matched_status_t hmw_status;
-    Rti_T_DataWriter *t_writer = (Rti_T_DataWriter*)(t_writer);
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(t_writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertPublicationMatchedStatusFromRtiddsToHmw(&status,
-                                                                                    &hmw_status);
+    StatusConverter::GetInstance()->ConvertPublicationMatchedStatusFromRtiddsToHmw(status,
+                                                                                   &hmw_status);
 
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_publication_matched)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
+    void* data = callbacks->data_;
+    (callbacks->on_publication_matched)(hmw_writer, &hmw_status, data);
+}
+
+void PublisherListenerImpl::on_offered_deadline_missed_dummy(
+    void* listener_data, DDS_DataWriter* writer, const DDS_OfferedDeadlineMissedStatus* status)
+{
+}
+
+void PublisherListenerImpl::on_liveliness_lost_dummy(void* listener_data,
+                                                     DDS_DataWriter* writer,
+                                                     const DDS_LivelinessLostStatus* status)
+{
+}
+
+void PublisherListenerImpl::on_offered_incompatible_qos_dummy(
+    void* listener_data, DDS_DataWriter* writer, const DDS_OfferedIncompatibleQosStatus* status)
+{
+}
+
+void PublisherListenerImpl::on_publication_matched_dummy(void* listener_data,
+                                                         DDS_DataWriter* writer,
+                                                         const DDS_PublicationMatchedStatus* status)
+{
 }

@@ -17,7 +17,7 @@
 #include "rticonnextdds_IDL/hello_world.h"
 #include "rticonnextdds_IDL/RtiTypeSupport.h"
 
-TEST(sub_create_and_delete, test_domain_participant)
+TEST(sub_create_and_delete, test_subscriber)
 {
     hmw_ret_t ret;
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};

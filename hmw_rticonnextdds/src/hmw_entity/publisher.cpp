@@ -75,7 +75,7 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
         return nullptr;
     }
 
-    DDSDomainParticipant* r_participant =
+    DDS_DomainParticipant* r_participant =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_)
             ->RtiddsDomainParticipant();
     if (r_participant < 0) {
@@ -85,7 +85,7 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
     }
 
     DDS_PublisherQos* r_qos = new DDS_PublisherQos();
-    r_participant->get_default_publisher_qos(*r_qos);
+    DDS_DomainParticipant_get_default_publisher_qos(r_participant, r_qos);
     h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToRtidds(qos, r_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
@@ -101,10 +101,13 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
         return nullptr;
     }
 
-    PublisherListenerImpl* c_listener_impl =
+    PublisherListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
 
-    DDSPublisher* r_pub = r_participant->create_publisher(*r_qos, c_listener_impl, c_mask);
+    // DDS_Publisher* r_pub = r_participant->create_publisher(*r_qos, r_listener_impl, c_mask);
+    DDS_Publisher* r_pub = DDS_DomainParticipant_create_publisher(
+        r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, c_mask);
+
     delete r_qos;
     if (!r_pub) {
         LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
@@ -112,7 +115,7 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
         return nullptr;
     }
 
-    h_pub->handle_ = new HmwPublisherImpl(r_pub, c_listener_impl);
+    h_pub->handle_ = new HmwPublisherImpl(r_pub, r_listener_impl);
 
     return h_pub;
 }
@@ -122,7 +125,14 @@ hmw_ret_t hmw_domain_participant_delete_publisher(hmw_domain_participant_t* part
 {
     auto participant_impl = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     auto pub_impl = reinterpret_cast<HmwPublisherImpl*>(pub->handle_);
-    participant_impl->RtiddsDomainParticipant()->delete_publisher(pub_impl->RtiddsPublisher());
+    // participant_impl->RtiddsDomainParticipant()->delete_publisher(pub_impl->RtiddsPublisher());
+
+    DDS_ReturnCode_t ret = DDS_DomainParticipant_delete_publisher(
+        participant_impl->RtiddsDomainParticipant(), pub_impl->RtiddsPublisher());
+    if (ret != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
 
     delete pub_impl;
     hmw_publisher_free(pub);
@@ -175,7 +185,7 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         return nullptr;
     }
 
-    DDSPublisher* r_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->RtiddsPublisher();
+    DDS_Publisher* r_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->RtiddsPublisher();
     if (!r_pub) {
         LOG_ERROR_WITH_LOCATION() << "rtidds participant is invalid." << LOG_ENDL;
         hmw_datawriter_free(h_writer);
@@ -194,7 +204,7 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
     }
     h_writer->type_support_impl_ = topic->type_support_impl_;
 
-    DDSTopic* r_topic = reinterpret_cast<HmwTopicImpl*>(topic->handle_)->RtiddsTopic();
+    DDS_Topic* r_topic = reinterpret_cast<HmwTopicImpl*>(topic->handle_)->RtiddsTopic();
     if (!r_topic) {
         LOG_ERROR_WITH_LOCATION() << "rtidds topic is invalid." << LOG_ENDL;
         hmw_datawriter_free(h_writer);
@@ -202,7 +212,7 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
     }
 
     DDS_DataWriterQos* r_qos = new DDS_DataWriterQos();
-    r_pub->get_default_datawriter_qos(*r_qos);
+    DDS_Publisher_get_default_datawriter_qos(r_pub, r_qos);
     h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToRtidds(qos, r_qos);
     if (HMW_RETCODE_OK != h_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
@@ -210,7 +220,7 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         return nullptr;
     }
 
-    DataWriterListenerImpl* c_listener_impl =
+    DataWriterListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) : nullptr;
 
     DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
@@ -220,8 +230,10 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         hmw_datawriter_free(h_writer);
         return nullptr;
     }
-    Rti_T_DataWriter* r_writer =
-        (Rti_T_DataWriter*)(r_pub->create_datawriter(r_topic, *r_qos, c_listener_impl, r_mask));
+    // Rti_T_DataWriter* r_writer =
+    //     (Rti_T_DataWriter*)(r_pub->create_datawriter(r_topic, *r_qos, r_listener_impl, r_mask));
+    DDS_DataWriter* r_writer = DDS_Publisher_create_datawriter(
+        r_pub, r_topic, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
     delete r_qos;
     if (!r_writer) {
         LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
@@ -229,7 +241,7 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         return nullptr;
     }
 
-    h_writer->handle_ = new HmwDataWriterImpl(r_writer, c_listener_impl);
+    h_writer->handle_ = new HmwDataWriterImpl(r_writer, r_listener_impl);
 
     return h_writer;
 }
@@ -238,7 +250,15 @@ hmw_ret_t hmw_publisher_delete_datawriter(hmw_publisher_t* pub, hmw_datawriter_t
 {
     auto pub_impl = reinterpret_cast<HmwPublisherImpl*>(pub->handle_);
     auto writer_impl = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_);
-    pub_impl->RtiddsPublisher()->delete_datawriter(writer_impl->RtiddsDataWriter());
+    // pub_impl->RtiddsPublisher()->delete_datawriter(writer_impl->RtiddsDataWriter());
+
+    DDS_ReturnCode_t ret = DDS_Publisher_delete_datawriter(pub_impl->RtiddsPublisher(),
+                                                           writer_impl->RtiddsDataWriter());
+    if (DDS_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "delete datawriter failed." << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
+
     delete writer_impl;
     hmw_datawriter_free(writer);
     return HMW_RETCODE_OK;
@@ -254,7 +274,7 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
     if (HMW_RETCODE_OK != h_ret)
         return h_ret;
 
-    Rti_T_DataWriter* r_writer =
+    DDS_DataWriter* r_writer =
         reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->RtiddsDataWriter();
 
     const RtiTypeSupportImpl* tsImpl =
@@ -269,7 +289,7 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
     }
     user_msg.user_data = data;
     user_msg.serialized = false;
-    if (r_writer->write_untypedI_impl(&user_msg, r_handle) != DDS_RETCODE_OK) {
+    if (DDS_DataWriter_write_untypedI(r_writer, &user_msg, &r_handle) != DDS_RETCODE_OK) {
         return HMW_RETCODE_ERROR;
     }
     return HMW_RETCODE_OK;
@@ -278,11 +298,14 @@ hmw_ret_t hmw_datawriter_write(hmw_datawriter_t* writer,
 hmw_guid_t hmw_datawriter_get_guid(hmw_datawriter_t* writer)
 {
     hmw_guid_t h_guid = {0};
-    DDSDataWriter* r_writer =
-        reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->RtiddsDataWriter();
-    DDS_InstanceHandle_t r_ins_handle;
-    r_ins_handle = r_writer->get_instance_handle();
     DDS_GUID_t r_guid;
+    DDS_InstanceHandle_t r_ins_handle;
+
+    DDS_DataWriter* r_writer =
+        reinterpret_cast<HmwDataWriterImpl*>(writer->handle_)->RtiddsDataWriter();
+
+    r_ins_handle = DDS_Entity_get_instance_handle(DDS_DomainParticipant_as_entity(r_writer));
+
     memcpy(r_guid.value, r_ins_handle.keyHash.value, DDS_GUID_LENGTH);
     GuidConverter::GetInstance()->ConvertGuidFromRtiddsToHmw(&r_guid, &h_guid);
     return h_guid;

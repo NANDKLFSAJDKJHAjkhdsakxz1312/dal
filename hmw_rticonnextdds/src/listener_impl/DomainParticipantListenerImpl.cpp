@@ -15,302 +15,501 @@
 #include "hmw_rticonnextdds/entity_impl/HmwDataReaderImpl.hpp"
 #include "hmw_rticonnextdds/entity_impl/HmwSubscriberImpl.hpp"
 #include "hmw_rticonnextdds/utils/log.hpp"
+#include "hmw_rticonnextdds/utils/EntityMappingManager.hpp"
 
 DomainParticipantListenerImpl::DomainParticipantListenerImpl(
     hmw_domain_participant_listener_callbacks_t callbacks)
 {
-    callbacks_ = callbacks;
+    this->callbacks_ = callbacks;
     participant_monitor_callback_ = nullptr;
+    this->rti_partcipant_listener_ = new DDS_DomainParticipantListener();
+    *(this->rti_partcipant_listener_) = DDS_DomainParticipantListener_INITIALIZER;
+
+    if (callbacks.on_inconsistent_topic != nullptr) {
+        this->rti_partcipant_listener_->as_topiclistener.on_inconsistent_topic =
+            DomainParticipantListenerImpl::on_inconsistent_topic;
+    } else {
+        this->rti_partcipant_listener_->as_topiclistener.on_inconsistent_topic =
+            DomainParticipantListenerImpl::on_inconsistent_topic_dummy;
+    }
+
+    if (callbacks.on_publication_matched != nullptr) {
+        this->rti_partcipant_listener_->as_publisherlistener.as_datawriterlistener
+            .on_publication_matched = DomainParticipantListenerImpl::on_publication_matched;
+    } else {
+        this->rti_partcipant_listener_->as_publisherlistener.as_datawriterlistener
+            .on_publication_matched = DomainParticipantListenerImpl::on_publication_matched_dummy;
+    }
+
+    if (callbacks.on_liveliness_lost != nullptr) {
+        this->rti_partcipant_listener_->as_publisherlistener.as_datawriterlistener
+            .on_liveliness_lost = DomainParticipantListenerImpl::on_liveliness_lost;
+    } else {
+        this->rti_partcipant_listener_->as_publisherlistener.as_datawriterlistener
+            .on_liveliness_lost = DomainParticipantListenerImpl::on_liveliness_lost_dummy;
+    }
+
+    if (callbacks.on_offered_deadline_missed != nullptr) {
+        this->rti_partcipant_listener_->as_publisherlistener.as_datawriterlistener
+            .on_offered_deadline_missed = DomainParticipantListenerImpl::on_offered_deadline_missed;
+    } else {
+        this->rti_partcipant_listener_->as_publisherlistener.as_datawriterlistener
+            .on_offered_deadline_missed =
+            DomainParticipantListenerImpl::on_offered_deadline_missed_dummy;
+    }
+
+    if (callbacks.on_offered_incompatible_qos != nullptr) {
+        this->rti_partcipant_listener_->as_publisherlistener.as_datawriterlistener
+            .on_offered_incompatible_qos =
+            DomainParticipantListenerImpl::on_offered_incompatible_qos;
+    } else {
+        this->rti_partcipant_listener_->as_publisherlistener.as_datawriterlistener
+            .on_offered_incompatible_qos =
+            DomainParticipantListenerImpl::on_offered_incompatible_qos_dummy;
+    }
+
+    if (callbacks.on_subscription_matched != nullptr) {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_subscription_matched = DomainParticipantListenerImpl::on_subscription_matched;
+    } else {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_subscription_matched = DomainParticipantListenerImpl::on_subscription_matched_dummy;
+    }
+
+    if (callbacks.on_data_on_readers != nullptr) {
+        this->rti_partcipant_listener_->as_subscriberlistener.on_data_on_readers =
+            DomainParticipantListenerImpl::on_data_on_readers;
+    } else {
+        this->rti_partcipant_listener_->as_subscriberlistener.on_data_on_readers =
+            DomainParticipantListenerImpl::on_data_on_readers_dummy;
+    }
+
+    if (callbacks.on_sample_lost != nullptr) {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener.on_sample_lost =
+            DomainParticipantListenerImpl::on_sample_lost;
+    } else {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener.on_sample_lost =
+            DomainParticipantListenerImpl::on_sample_lost_dummy;
+    }
+
+    if (callbacks.on_data_available != nullptr) {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_data_available = DomainParticipantListenerImpl::on_data_available;
+    } else {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_data_available = DomainParticipantListenerImpl::on_data_available_dummy;
+    }
+
+    if (callbacks.on_sample_rejected != nullptr) {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_sample_rejected = DomainParticipantListenerImpl::on_sample_rejected;
+    } else {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_sample_rejected = DomainParticipantListenerImpl::on_sample_rejected_dummy;
+    }
+
+    if (callbacks.on_liveliness_changed != nullptr) {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_liveliness_changed = DomainParticipantListenerImpl::on_liveliness_changed;
+    } else {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_liveliness_changed = DomainParticipantListenerImpl::on_liveliness_changed_dummy;
+    }
+
+    if (callbacks.on_requested_deadline_missed != nullptr) {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_requested_deadline_missed =
+            DomainParticipantListenerImpl::on_requested_deadline_missed;
+    } else {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_requested_deadline_missed =
+            DomainParticipantListenerImpl::on_requested_deadline_missed_dummy;
+    }
+
+    if (callbacks.on_requested_incompatible_qos != nullptr) {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_requested_incompatible_qos =
+            DomainParticipantListenerImpl::on_requested_incompatible_qos;
+    } else {
+        this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener
+            .on_requested_incompatible_qos =
+            DomainParticipantListenerImpl::on_requested_incompatible_qos_dummy;
+    }
+
+    this->rti_partcipant_listener_->as_topiclistener.as_listener.listener_data =
+        reinterpret_cast<void*>(&this->callbacks_);
+
+    this->rti_partcipant_listener_->as_publisherlistener.as_datawriterlistener.as_listener
+        .listener_data = reinterpret_cast<void*>(&this->callbacks_);
+
+    this->rti_partcipant_listener_->as_subscriberlistener.as_datareaderlistener.as_listener
+        .listener_data = reinterpret_cast<void*>(&this->callbacks_);
 }
 
 DomainParticipantListenerImpl::~DomainParticipantListenerImpl()
 {
+    if (this->rti_partcipant_listener_) {
+        delete this->rti_partcipant_listener_;
+        this->rti_partcipant_listener_ = nullptr;
+    }
 }
 
-void DomainParticipantListenerImpl::on_publication_matched(DDSDataWriter* writer, 
-    const DDS_PublicationMatchedStatus &status)
+DDS_DomainParticipantListener* DomainParticipantListenerImpl::getListener()
 {
-    if (this->callbacks_.on_publication_matched == nullptr)
+    return this->rti_partcipant_listener_;
+}
+
+void DomainParticipantListenerImpl::on_inconsistent_topic(void* listener_data,
+                                                          DDS_Topic* topic,
+                                                          const DDS_InconsistentTopicStatus* status)
+{
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_inconsistent_topic == nullptr)
         return;
 
-    hmw_datawriter_t hmw_writer;
-    hmw_publication_matched_status_t hmw_status;
-    Rti_T_DataWriter *t_writer = (Rti_T_DataWriter*)(writer);
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(t_writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+    hmw_topic_t* hmw_topic = EntityMappingManager::GetInstance()->GetTopic(topic);
+    if (!hmw_topic) {
+        LOG_ERROR() << "DomainParticipant on_inconsistent_topic - GetTopic failed." << LOG_ENDL;
         return;
     }
-    hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertPublicationMatchedStatusFromRtiddsToHmw(&status,
-                                                                                    &hmw_status);
 
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_publication_matched)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
-}
-
-void DomainParticipantListenerImpl::on_subscription_matched(DDSDataReader* reader, 
-    const DDS_SubscriptionMatchedStatus &status)
-{
-    if (this->callbacks_.on_subscription_matched == nullptr)
-        return;
-
-    hmw_datareader_t hmw_reader;
-    hmw_subscription_matched_status_t hmw_status;
-    Rti_T_DataReader *t_reader = (Rti_T_DataReader*)(reader);
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(t_reader, nullptr);
-    if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromRtiddsToHmw(&status,
-                                                                                     &hmw_status);
-
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_subscription_matched)(&hmw_reader, &hmw_status, data);
-    delete reader_impl;
-}
-
-void DomainParticipantListenerImpl::on_inconsistent_topic(DDSTopic* topic,
-                                                          const DDS_InconsistentTopicStatus& status)
-{
-    if (this->callbacks_.on_inconsistent_topic == nullptr)
-        return;
-
-    hmw_topic_t hmw_topic;
     hmw_inconsistent_topic_status_t hmw_status;
-    HmwTopicImpl* topic_impl = new HmwTopicImpl(topic, nullptr);
-    if (!topic_impl) {
-        LOG_ERROR() << "HmwTopicImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_topic.handle_ = topic_impl;
-    StatusConverter::GetInstance()->ConvertInconsistentTopicStatusFromRtiddsToHmw(&status,
+    StatusConverter::GetInstance()->ConvertInconsistentTopicStatusFromRtiddsToHmw(status,
                                                                                   &hmw_status);
 
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_inconsistent_topic)(&hmw_topic, &hmw_status, data);
-    delete topic_impl;
-}
-
-void DomainParticipantListenerImpl::on_liveliness_lost(DDSDataWriter* writer,
-                                                       const DDS_LivelinessLostStatus& status)
-{
-    if (this->callbacks_.on_liveliness_lost == nullptr)
-        return;
-
-    hmw_datawriter_t hmw_writer;
-    hmw_liveliness_lost_status_t hmw_status;
-    Rti_T_DataWriter *t_writer = (Rti_T_DataWriter*)writer;
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(t_writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertLivelinessLostStatusFromRtiddsToHmw(&status,
-                                                                                &hmw_status);
-
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_liveliness_lost)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
+    void* data = callbacks->data_;
+    (callbacks->on_inconsistent_topic)(hmw_topic, &hmw_status, data);
 }
 
 void DomainParticipantListenerImpl::on_offered_deadline_missed(
-    DDSDataWriter* writer, const DDS_OfferedDeadlineMissedStatus& status)
+    void* listener_data, DDS_DataWriter* writer, const DDS_OfferedDeadlineMissedStatus* status)
 {
-    if (this->callbacks_.on_offered_deadline_missed == nullptr)
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_offered_deadline_missed == nullptr)
         return;
 
-    hmw_datawriter_t hmw_writer;
-    hmw_offered_deadline_missed_status_t hmw_status;
-    Rti_T_DataWriter *t_writer = (Rti_T_DataWriter*)writer;
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(t_writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "DomainParticipant on_offered_deadline_missed - GetDataWriter failed."
+                    << LOG_ENDL;
         return;
     }
-    hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertOfferedDeadlineMissedStatusFromRtiddsToHmw(&status,
-                                                                                       &hmw_status);
 
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_offered_deadline_missed)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
+    hmw_offered_deadline_missed_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertOfferedDeadlineMissedStatusFromRtiddsToHmw(status,
+                                                                                      &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_offered_deadline_missed)(hmw_writer, &hmw_status, data);
+}
+
+void DomainParticipantListenerImpl::on_liveliness_lost(void* listener_data,
+                                                       DDS_DataWriter* writer,
+                                                       const DDS_LivelinessLostStatus* status)
+{
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_liveliness_lost == nullptr)
+        return;
+
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "DomainParticipant on_liveliness_lost - GetDataWriter failed." << LOG_ENDL;
+        return;
+    }
+
+    hmw_liveliness_lost_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertLivelinessLostStatusFromRtiddsToHmw(status, &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_liveliness_lost)(hmw_writer, &hmw_status, data);
 }
 
 void DomainParticipantListenerImpl::on_offered_incompatible_qos(
-    DDSDataWriter* writer, const DDS_OfferedIncompatibleQosStatus& status)
+    void* listener_data, DDS_DataWriter* writer, const DDS_OfferedIncompatibleQosStatus* status)
 {
-    if (this->callbacks_.on_offered_incompatible_qos == nullptr)
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_offered_incompatible_qos == nullptr)
         return;
 
-    hmw_datawriter_t hmw_writer;
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "DomainParticipant on_offered_incompatible_qos - GetDataWriter failed."
+                    << LOG_ENDL;
+        return;
+    }
+
     hmw_offered_incompatible_qos_status_t hmw_status;
-    Rti_T_DataWriter *t_writer = (Rti_T_DataWriter*)writer;
-    HmwDataWriterImpl* writer_impl = new HmwDataWriterImpl(t_writer, nullptr);
-    if (!writer_impl) {
-        LOG_ERROR() << "HmwDataWriterImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_writer.handle_ = writer_impl;
-    StatusConverter::GetInstance()->ConvertOfferedIncompatibleQosStatusFromRtiddsToHmw(
-        &status, &hmw_status);
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_offered_incompatible_qos)(&hmw_writer, &hmw_status, data);
-    delete writer_impl;
+    StatusConverter::GetInstance()->ConvertOfferedIncompatibleQosStatusFromRtiddsToHmw(status,
+                                                                                       &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_offered_incompatible_qos)(hmw_writer, &hmw_status, data);
 }
 
-void DomainParticipantListenerImpl::on_data_on_readers(DDSSubscriber* sub)
+void DomainParticipantListenerImpl::on_publication_matched(
+    void* listener_data, DDS_DataWriter* writer, const DDS_PublicationMatchedStatus* status)
 {
-    if (this->callbacks_.on_data_on_readers == nullptr)
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_publication_matched == nullptr)
         return;
 
-    hmw_subscriber_t hmw_sub;
-    HmwSubscriberImpl* sub_impl = new HmwSubscriberImpl(sub, nullptr);
-    if (!sub_impl) {
-        LOG_ERROR() << "HmwSubscriberImpl memory allocation failed." << LOG_ENDL;
+    hmw_datawriter_t* hmw_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    if (!hmw_writer) {
+        LOG_ERROR() << "DomainParticipant on_publication_matched - GetDataWriter failed."
+                    << LOG_ENDL;
         return;
     }
-    hmw_sub.handle_ = sub_impl;
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_data_on_readers)(&hmw_sub, data);
-    delete sub_impl;
-}
 
-void DomainParticipantListenerImpl::on_sample_lost(DDSDataReader* reader,
-                                                   const DDS_SampleLostStatus& status)
-{
-    if (this->callbacks_.on_sample_lost == nullptr)
-        return;
-
-    hmw_datareader_t hmw_reader;
-    hmw_sample_lost_status_t hmw_status;
-    Rti_T_DataReader *t_reader = (Rti_T_DataReader*)reader;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(t_reader, nullptr);
-    if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()->ConvertSampleLostStatusFromRtiddsToHmw(&status, &hmw_status);
-
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_sample_lost)(&hmw_reader, &hmw_status, data);
-    delete reader_impl;
-}
-
-void DomainParticipantListenerImpl::on_data_available(DDSDataReader* reader)
-{
-    if (this->callbacks_.on_data_available == nullptr)
-        return;
-
-    hmw_datareader_t hmw_reader;
-    Rti_T_DataReader *t_reader = (Rti_T_DataReader*)reader;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(t_reader, nullptr);
-    if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_reader.handle_ = reader_impl;
-
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_data_available)(&hmw_reader, data);
-    delete reader_impl;
-}
-
-void DomainParticipantListenerImpl::on_sample_rejected(DDSDataReader* reader,
-                                                       const DDS_SampleRejectedStatus& status)
-{
-    if (this->callbacks_.on_sample_rejected == nullptr)
-        return;
-
-    hmw_datareader_t hmw_reader;
-    hmw_sample_rejected_status_t hmw_status;
-    Rti_T_DataReader *t_reader = (Rti_T_DataReader*)reader;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(t_reader, nullptr);
-    if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()->ConvertSampleRejectedStatusFromRtiddsToHmw(&status,
-                                                                                &hmw_status);
-
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_sample_rejected)(&hmw_reader, &hmw_status, data);
-    delete reader_impl;
-}
-
-void DomainParticipantListenerImpl::on_liveliness_changed(DDSDataReader* reader,
-                                                          const DDS_LivelinessChangedStatus& status)
-{
-    if (this->callbacks_.on_liveliness_changed == nullptr)
-        return;
-
-    hmw_datareader_t hmw_reader;
-    hmw_liveliness_changed_status_t hmw_status;
-    Rti_T_DataReader *t_reader = (Rti_T_DataReader*)reader;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(t_reader, nullptr);
-    if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
-        return;
-    }
-    hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()->ConvertLivelinessChangedStatusFromRtiddsToHmw(&status,
+    hmw_publication_matched_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertPublicationMatchedStatusFromRtiddsToHmw(status,
                                                                                    &hmw_status);
 
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_liveliness_changed)(&hmw_reader, &hmw_status, data);
-    delete reader_impl;
+    void* data = callbacks->data_;
+    (callbacks->on_publication_matched)(hmw_writer, &hmw_status, data);
 }
 
-void DomainParticipantListenerImpl::on_requested_deadline_missed(DDSDataReader* reader,
-                                                                 const DDS_RequestedDeadlineMissedStatus& status)
+void DomainParticipantListenerImpl::on_data_on_readers(void* listener_data, DDS_Subscriber* sub)
 {
-    if (this->callbacks_.on_requested_deadline_missed == nullptr)
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_data_on_readers == nullptr)
         return;
 
-    hmw_datareader_t hmw_reader;
-    hmw_requested_deadline_missed_status_t hmw_status;
-    Rti_T_DataReader *t_reader = (Rti_T_DataReader*)reader;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(t_reader, nullptr);
-    if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
+    hmw_subscriber_t* hmw_sub = EntityMappingManager::GetInstance()->GetSubscriber(sub);
+    if (!hmw_sub) {
+        LOG_ERROR() << "DomainParticipant on_data_on_readers - GetSubscriber failed." << LOG_ENDL;
         return;
     }
-    hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()->ConvertRequestedDeadlineMissedStatusFromRtiddsToHmw(
-        &status, &hmw_status);
 
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_requested_deadline_missed)(&hmw_reader, &hmw_status, data);
-    delete reader_impl;
+    void* data = callbacks->data_;
+    (callbacks->on_data_on_readers)(hmw_sub, data);
+}
+
+void DomainParticipantListenerImpl::on_sample_lost(void* listener_data,
+                                                   DDS_DataReader* reader,
+                                                   const DDS_SampleLostStatus* status)
+{
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_sample_lost == nullptr)
+        return;
+
+    hmw_datareader_t* hmw_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    if (!hmw_reader) {
+        LOG_ERROR() << "DomainParticipant on_sample_lost - GetDataReader failed." << LOG_ENDL;
+        return;
+    }
+
+    hmw_sample_lost_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertSampleLostStatusFromRtiddsToHmw(status, &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_sample_lost)(hmw_reader, &hmw_status, data);
+}
+
+void DomainParticipantListenerImpl::on_data_available(void* listener_data, DDS_DataReader* reader)
+{
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_data_available == nullptr)
+        return;
+
+    hmw_datareader_t* hmw_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    if (!hmw_reader) {
+        LOG_ERROR() << "DomainParticipant on_data_available - GetDataReader failed." << LOG_ENDL;
+        return;
+    }
+
+    void* data = callbacks->data_;
+    (callbacks->on_data_available)(hmw_reader, data);
+}
+
+void DomainParticipantListenerImpl::on_sample_rejected(void* listener_data,
+                                                       DDS_DataReader* reader,
+                                                       const DDS_SampleRejectedStatus* status)
+{
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_sample_rejected == nullptr)
+        return;
+
+    hmw_datareader_t* hmw_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    if (!hmw_reader) {
+        LOG_ERROR() << "DomainParticipant on_sample_rejected - GetDataReader failed." << LOG_ENDL;
+        return;
+    }
+
+    hmw_sample_rejected_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertSampleRejectedStatusFromRtiddsToHmw(status, &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_sample_rejected)(hmw_reader, &hmw_status, data);
+}
+
+void DomainParticipantListenerImpl::on_liveliness_changed(void* listener_data,
+                                                          DDS_DataReader* reader,
+                                                          const DDS_LivelinessChangedStatus* status)
+{
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_liveliness_changed == nullptr)
+        return;
+
+    hmw_datareader_t* hmw_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    if (!hmw_reader) {
+        LOG_ERROR() << "DomainParticipant on_liveliness_changed - GetDataReader failed."
+                    << LOG_ENDL;
+        return;
+    }
+
+    hmw_liveliness_changed_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertLivelinessChangedStatusFromRtiddsToHmw(status,
+                                                                                  &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_liveliness_changed)(hmw_reader, &hmw_status, data);
+}
+
+void DomainParticipantListenerImpl::on_requested_deadline_missed(
+    void* listener_data, DDS_DataReader* reader, const DDS_RequestedDeadlineMissedStatus* status)
+{
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_requested_deadline_missed == nullptr)
+        return;
+
+    hmw_datareader_t* hmw_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    if (!hmw_reader) {
+        LOG_ERROR() << "DomainParticipant on_requested_deadline_missed - GetDataReader failed."
+                    << LOG_ENDL;
+        return;
+    }
+
+    hmw_requested_deadline_missed_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertRequestedDeadlineMissedStatusFromRtiddsToHmw(
+        status, &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_requested_deadline_missed)(hmw_reader, &hmw_status, data);
 }
 
 void DomainParticipantListenerImpl::on_requested_incompatible_qos(
-    DDSDataReader* reader, const DDS_RequestedIncompatibleQosStatus& status)
+    void* listener_data, DDS_DataReader* reader, const DDS_RequestedIncompatibleQosStatus* status)
 {
-    if (this->callbacks_.on_requested_incompatible_qos == nullptr)
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_requested_incompatible_qos == nullptr)
         return;
 
-    hmw_datareader_t hmw_reader;
-    hmw_requested_incompatible_qos_status_t hmw_status;
-    Rti_T_DataReader *t_reader = (Rti_T_DataReader*)reader;
-    HmwDataReaderImpl* reader_impl = new HmwDataReaderImpl(t_reader, nullptr);
-    if (!reader_impl) {
-        LOG_ERROR() << "HmwDataReaderImpl memory allocation failed." << LOG_ENDL;
+    hmw_datareader_t* hmw_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    if (!hmw_reader) {
+        LOG_ERROR() << "DomainParticipant on_requested_incompatible_qos - GetDataReader failed."
+                    << LOG_ENDL;
         return;
     }
-    hmw_reader.handle_ = reader_impl;
-    StatusConverter::GetInstance()->ConvertRequestedIncompatibleQosStatusFromRtiddsToHmw(
-        &status, &hmw_status);
 
-    void* data = this->callbacks_.data_;
-    (this->callbacks_.on_requested_incompatible_qos)(&hmw_reader, &hmw_status, data);
-    delete reader_impl;
+    hmw_requested_incompatible_qos_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertRequestedIncompatibleQosStatusFromRtiddsToHmw(
+        status, &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_requested_incompatible_qos)(hmw_reader, &hmw_status, data);
+}
+
+void DomainParticipantListenerImpl::on_subscription_matched(
+    void* listener_data, DDS_DataReader* reader, const DDS_SubscriptionMatchedStatus* status)
+{
+    hmw_domain_participant_listener_callbacks_t* callbacks =
+        reinterpret_cast<hmw_domain_participant_listener_callbacks_t*>(listener_data);
+    if (callbacks->on_subscription_matched == nullptr)
+        return;
+
+    hmw_datareader_t* hmw_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    if (!hmw_reader) {
+        LOG_ERROR() << "DomainParticipant on_subscription_matched - GetDataReader failed."
+                    << LOG_ENDL;
+        return;
+    }
+
+    hmw_subscription_matched_status_t hmw_status;
+    StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromRtiddsToHmw(status,
+                                                                                    &hmw_status);
+
+    void* data = callbacks->data_;
+    (callbacks->on_subscription_matched)(hmw_reader, &hmw_status, data);
+}
+
+void DomainParticipantListenerImpl::on_publication_matched_dummy(
+    void* listener_data, DDS_DataWriter* writer, const DDS_PublicationMatchedStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_subscription_matched_dummy(
+    void* listener_data, DDS_DataReader* reader, const DDS_SubscriptionMatchedStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_inconsistent_topic_dummy(
+    void* listener_data, DDS_Topic* topic, const DDS_InconsistentTopicStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_liveliness_lost_dummy(void* listener_data,
+                                                             DDS_DataWriter* writer,
+                                                             const DDS_LivelinessLostStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_offered_deadline_missed_dummy(
+    void* listener_data, DDS_DataWriter* writer, const DDS_OfferedDeadlineMissedStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_offered_incompatible_qos_dummy(
+    void* listener_data, DDS_DataWriter* writer, const DDS_OfferedIncompatibleQosStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_data_on_readers_dummy(void* listener_data,
+                                                             DDS_Subscriber* sub)
+{
+}
+
+void DomainParticipantListenerImpl::on_sample_lost_dummy(void* listener_data,
+                                                         DDS_DataReader* reader,
+                                                         const DDS_SampleLostStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_data_available_dummy(void* listener_data,
+                                                            DDS_DataReader* reader)
+{
+}
+
+void DomainParticipantListenerImpl::on_sample_rejected_dummy(void* listener_data,
+                                                             DDS_DataReader* reader,
+                                                             const DDS_SampleRejectedStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_liveliness_changed_dummy(
+    void* listener_data, DDS_DataReader* reader, const DDS_LivelinessChangedStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_requested_deadline_missed_dummy(
+    void* listener_data, DDS_DataReader* reader, const DDS_RequestedDeadlineMissedStatus* status)
+{
+}
+
+void DomainParticipantListenerImpl::on_requested_incompatible_qos_dummy(
+    void* listener_data, DDS_DataReader* reader, const DDS_RequestedIncompatibleQosStatus* status)
+{
 }
 
 void DomainParticipantListenerImpl::set_participant_monitor_callback(

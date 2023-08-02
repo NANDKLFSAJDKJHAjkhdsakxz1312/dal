@@ -11,13 +11,7 @@
 
 #include "hmw_rticonnextdds/entity_impl/HmwDataWriterImpl.hpp"
 
-DDS_ReturnCode_t Rti_T_DataWriter::write_untypedI_impl(const void* instance_data, 
-    const DDS_InstanceHandle_t& handle)
-{
-    return write_untypedI(instance_data, handle);
-}
-
-HmwDataWriterImpl::HmwDataWriterImpl(Rti_T_DataWriter *rti_writer,
+HmwDataWriterImpl::HmwDataWriterImpl(DDS_DataWriter *rti_writer,
                                      DataWriterListenerImpl* listener)
 {
     this->rti_writer_ = rti_writer;
@@ -32,7 +26,7 @@ HmwDataWriterImpl::~HmwDataWriterImpl()
         this->listener_->ref_count_.Decrease();
 }
 
-Rti_T_DataWriter* HmwDataWriterImpl::RtiddsDataWriter()
+DDS_DataWriter* HmwDataWriterImpl::RtiddsDataWriter()
 {
     return this->rti_writer_;
 }

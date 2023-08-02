@@ -10,27 +10,32 @@
 */
 
 #include <gtest/gtest.h>
-#include "ndds/ndds_cpp.h"
+#include "ndds/ndds_c.h"
+// #include "ndds/ndds_cpp.h"
 #include "hmw/domain_participant.h"
 #include "hmw_rticonnextdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_rticonnextdds/converter/GuidConverter.hpp"
 
-TEST(GuidConverter, ConvertGuidFromRtiddsToHmw)
+TEST(ConvertGuidFromRtiddsToHmw, GuidConverter)
 {
     hmw_domain_participant_t* participant = nullptr;
-    participant = hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
+    participant =
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
     EXPECT_NE(participant, nullptr);
-    
-    DDSDomainParticipant *r_participant = nullptr;
-    r_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))->RtiddsDomainParticipant();
+
+    DDS_DomainParticipant* r_participant = nullptr;
+    r_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
+                        ->RtiddsDomainParticipant();
     EXPECT_NE(r_participant, nullptr);
-    
-    DDS_InstanceHandle_t r_ins = r_participant->get_instance_handle();
+
+    DDS_InstanceHandle_t r_ins =
+        DDS_Entity_get_instance_handle(DDS_DomainParticipant_as_entity(r_participant));
+
     DDS_GUID_t r_guid;
     memcpy(r_guid.value, r_ins.keyHash.value, GUID_SIZE);
-    
+
     hmw_guid_t h_guid = hmw_domain_participant_get_guid(participant);
-    
+
     auto ret = memcmp(r_guid.value, h_guid.guidprefix.value, GUIDPREFIX_SIZE);
     EXPECT_EQ(0, ret);
 

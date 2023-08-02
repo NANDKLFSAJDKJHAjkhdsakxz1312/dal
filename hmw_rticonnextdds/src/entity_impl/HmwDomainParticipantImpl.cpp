@@ -11,7 +11,7 @@
 
 #include "hmw_rticonnextdds/entity_impl/HmwDomainParticipantImpl.hpp"
 
-HmwDomainParticipantImpl::HmwDomainParticipantImpl(DDSDomainParticipant *rti_participant,
+HmwDomainParticipantImpl::HmwDomainParticipantImpl(DDS_DomainParticipant *rti_participant,
                                                    DomainParticipantListenerImpl* listener)
 {
     this->rti_participant_ = rti_participant;
@@ -26,12 +26,12 @@ HmwDomainParticipantImpl::~HmwDomainParticipantImpl()
         this->listener_->ref_count_.Decrease();
 }
 
-DDSDomainParticipant* HmwDomainParticipantImpl::RtiddsDomainParticipant()
+DDS_DomainParticipant* HmwDomainParticipantImpl::RtiddsDomainParticipant()
 {
     return this->rti_participant_;
 }
 
-hmw_ret_t HmwDomainParticipantImpl::SetDomainFromConf(DDSDomainParticipant* domain_from_conf)
+hmw_ret_t HmwDomainParticipantImpl::SetDomainFromConf(DDS_DomainParticipant* domain_from_conf)
 {
     if (domain_from_conf < 0) {
         return HMW_RETCODE_ERROR;

@@ -12,13 +12,15 @@
 #ifndef _HMW_RTICONNEXTDDS_DATAREADER_LISTENER_IMPL_HPP_
 #define _HMW_RTICONNEXTDDS_DATAREADER_LISTENER_IMPL_HPP_
 
-#include "ndds/ndds_cpp.h"
+#include "ndds/ndds_c.h"
 #include "hmw/topic.h"
 #include "hmw/subscriber.h"
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"
 #include "hmw_rticonnextdds/converter/StatusConverter.hpp"
 
-class DataReaderListenerImpl : public DDSDataReaderListener
+typedef struct DDS_DataReaderListener DDS_DataReaderListener;
+
+class DataReaderListenerImpl
 {
 public:
     DataReaderListenerImpl(hmw_datareader_listener_callbacks_t callbacks);
@@ -26,28 +28,63 @@ public:
 
     ReferenceCount ref_count_;
 
-    virtual void on_requested_deadline_missed(DDSDataReader* reader, 
-        const DDS_RequestedDeadlineMissedStatus& status) override;
+    DDS_DataReaderListener* getListener();
 
-    virtual void on_liveliness_changed(DDSDataReader* reader,
-        const DDS_LivelinessChangedStatus& status) override;
+    static void on_requested_deadline_missed(void* listener_data,
+                                             DDS_DataReader* reader,
+                                             const DDS_RequestedDeadlineMissedStatus* status);
 
-    virtual void on_requested_incompatible_qos(DDSDataReader* reader,
-        const DDS_RequestedIncompatibleQosStatus& status) override;
+    static void on_requested_incompatible_qos(void* listener_data,
+                                              DDS_DataReader* reader,
+                                              const DDS_RequestedIncompatibleQosStatus* status);
 
-    virtual void on_sample_rejected(DDSDataReader* reader, 
-        const DDS_SampleRejectedStatus& status) override;
+    static void on_sample_rejected(void* listener_data,
+                                   DDS_DataReader* reader,
+                                   const DDS_SampleRejectedStatus* status);
 
-    virtual void on_data_available(DDSDataReader* reader) override;
+    static void on_liveliness_changed(void* listener_data,
+                                      DDS_DataReader* reader,
+                                      const DDS_LivelinessChangedStatus* status);
 
-    virtual void on_sample_lost(DDSDataReader* reader,
-        const DDS_SampleLostStatus& status) override;
-        
-    virtual void on_subscription_matched(DDSDataReader* reader,
-        const DDS_SubscriptionMatchedStatus& status) override;
+    static void
+    on_sample_lost(void* listener_data, DDS_DataReader* reader, const DDS_SampleLostStatus* status);
+
+    static void on_subscription_matched(void* listener_data,
+                                        DDS_DataReader* reader,
+                                        const DDS_SubscriptionMatchedStatus* status);
+
+    static void on_data_available(void* listener_data, DDS_DataReader* reader);
+
+    static void on_requested_deadline_missed_dummy(void* listener_data,
+                                                   DDS_DataReader* reader,
+                                                   const DDS_RequestedDeadlineMissedStatus* status);
+
+    static void
+    on_requested_incompatible_qos_dummy(void* listener_data,
+                                        DDS_DataReader* reader,
+                                        const DDS_RequestedIncompatibleQosStatus* status);
+
+    static void on_sample_rejected_dummy(void* listener_data,
+                                         DDS_DataReader* reader,
+                                         const DDS_SampleRejectedStatus* status);
+
+    static void on_liveliness_changed_dummy(void* listener_data,
+                                            DDS_DataReader* reader,
+                                            const DDS_LivelinessChangedStatus* status);
+
+    static void on_sample_lost_dummy(void* listener_data,
+                                     DDS_DataReader* reader,
+                                     const DDS_SampleLostStatus* status);
+
+    static void on_subscription_matched_dummy(void* listener_data,
+                                              DDS_DataReader* reader,
+                                              const DDS_SubscriptionMatchedStatus* status);
+
+    static void on_data_available_dummy(void* listener_data, DDS_DataReader* reader);
 
 private:
     hmw_datareader_listener_callbacks_t callbacks_;
+    DDS_DataReaderListener* rti_reader_listener_ = nullptr;
 };
 
 #endif  // _HMW_RTICONNEXTDDS_DATAREADER_LISTENER_IMPL_HPP_

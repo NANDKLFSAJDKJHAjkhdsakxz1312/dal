@@ -12,21 +12,22 @@
 #ifndef _HMW_RTICONNEXTDDS_HMW_SUBSCRIBER_IMPL_HPP_
 #define _HMW_RTICONNEXTDDS_HMW_SUBSCRIBER_IMPL_HPP_
 
-#include "ndds/ndds_cpp.h"
+#include "ndds/ndds_c.h"
+// #include "ndds/ndds_cpp.h"
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"
 #include "hmw_rticonnextdds/listener_impl/SubscriberListenerImpl.hpp"
 
 class HmwSubscriberImpl
 {
 public:
-    explicit HmwSubscriberImpl(DDSSubscriber *rti_sub, SubscriberListenerImpl* listener);
+    explicit HmwSubscriberImpl(DDS_Subscriber *rti_sub, SubscriberListenerImpl* listener);
     ~HmwSubscriberImpl();
 
-    DDSSubscriber* RtiddsSubscriber();
+    DDS_Subscriber* RtiddsSubscriber();
 
 private:
     SubscriberListenerImpl* listener_ = nullptr;
-    DDSSubscriber *rti_sub_ = nullptr;
+    DDS_Subscriber *rti_sub_ = nullptr;
 };
 
 #endif  // _HMW_RTICONNEXTDDS_HMW_SUBSCRIBER_IMPL_HPP_

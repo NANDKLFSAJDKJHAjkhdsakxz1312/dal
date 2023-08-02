@@ -12,7 +12,7 @@
 #include <gtest/gtest.h>
 #include "hmw_rticonnextdds/converter/RetTypeConverter.hpp"
 
-TEST(ret_type_convert, test_ret_type_convert)
+TEST(test_ret_type_convert, ret_type_convert)
 {
     EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromRtiddsToHmw(
                   DDS_RETCODE_OK),

@@ -28,6 +28,7 @@
 #include "hmw_rticonnextdds/listener_impl/DataReaderListenerImpl.hpp"
 #include "hmw_rticonnextdds/utils/log.hpp"
 #include "hmw_rticonnextdds/type_support/RtiTypeSupportImpl.hpp"
+#include "hmw_rticonnextdds/utils/EntityMappingManager.hpp"
 
 #include "rmw_connextdds/type_support.hpp"
 #include "rmw_connextdds/typecode.hpp"
@@ -78,7 +79,7 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
         return nullptr;
     }
 
-    DDSDomainParticipant* r_participant =
+    DDS_DomainParticipant* r_participant =
         (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
             ->RtiddsDomainParticipant();
     if (r_participant < 0) {
@@ -88,7 +89,7 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
     }
 
     DDS_SubscriberQos* r_qos = new DDS_SubscriberQos();
-    r_participant->get_default_subscriber_qos(*r_qos);
+    DDS_DomainParticipant_get_default_subscriber_qos(r_participant, r_qos);
     ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToRtidds(qos, r_qos);
     if (HMW_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
@@ -107,7 +108,10 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
     SubscriberListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
 
-    DDSSubscriber* r_sub = r_participant->create_subscriber(*r_qos, r_listener_impl, r_mask);
+    // DDSSubscriber* r_sub = r_participant->create_subscriber(*r_qos, r_listener_impl, r_mask);
+    DDS_Subscriber* r_sub = DDS_DomainParticipant_create_subscriber(
+        r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
+
     delete r_qos;
     if (!r_sub) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
@@ -125,7 +129,14 @@ hmw_ret_t hmw_domain_participant_delete_subscriber(hmw_domain_participant_t* par
 {
     auto participant_impl = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     auto sub_impl = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_);
-    participant_impl->RtiddsDomainParticipant()->delete_subscriber(sub_impl->RtiddsSubscriber());
+    // participant_impl->RtiddsDomainParticipant()->delete_subscriber(sub_impl->RtiddsSubscriber());
+
+    DDS_ReturnCode_t ret = DDS_DomainParticipant_delete_subscriber(
+        participant_impl->RtiddsDomainParticipant(), sub_impl->RtiddsSubscriber());
+    if (ret != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
 
     delete sub_impl;
     hmw_subscriber_free(sub);
@@ -178,7 +189,7 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         return nullptr;
     }
 
-    DDSSubscriber* r_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->RtiddsSubscriber();
+    DDS_Subscriber* r_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->RtiddsSubscriber();
     if (!r_sub) {
         LOG_ERROR() << "rtidds participant is invalid." << LOG_ENDL;
         hmw_datareader_free(h_reader);
@@ -198,7 +209,7 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     }
     h_reader->type_support_impl_ = topic_desc->type_support_impl_;
 
-    DDSTopic* r_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->RtiddsTopic();
+    DDS_Topic* r_topic = reinterpret_cast<HmwTopicImpl*>(topic_desc->handle_)->RtiddsTopic();
     if (r_topic < 0) {
         LOG_ERROR() << "rtidds topic is invalid." << LOG_ENDL;
         hmw_datareader_free(h_reader);
@@ -206,34 +217,40 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     }
 
     DDS_DataReaderQos* r_qos = new DDS_DataReaderQos();
-    r_sub->get_default_datareader_qos(*r_qos);
-    // h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToRtidds(qos, r_qos);
-    // if (HMW_RETCODE_OK != h_ret) {
-    //     LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
-    //     hmw_datareader_free(h_reader);
-    //     return nullptr;
-    // }
+    DDS_Subscriber_get_default_datareader_qos(r_sub, r_qos);
+    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToRtidds(qos, r_qos);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
+        hmw_datareader_free(h_reader);
+        return nullptr;
+    }
 
     DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
-    // h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToRtidds(mask, &r_mask);
-    // if (HMW_RETCODE_OK != h_ret) {
-    //     LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
-    //     hmw_datareader_free(h_reader);
-    //     return nullptr;
-    // }
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToRtidds(mask, &r_mask);
+    if (HMW_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
+        hmw_datareader_free(h_reader);
+        return nullptr;
+    }
 
     DataReaderListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
-    // DDS_TopicDescription* topicDesc = DDS_Topic_as_topicdescription(r_topic);
-    Rti_T_DataReader* r_reader =
-        (Rti_T_DataReader*)(r_sub->create_datareader(r_topic, *r_qos, nullptr, r_mask));
+    DDS_TopicDescription* topicDesc = DDS_Topic_as_topicdescription(r_topic);
+    // Rti_T_DataReader* r_reader =
+    //     (Rti_T_DataReader*)(r_sub->create_datareader(r_topic, *r_qos, nullptr, r_mask));
+
+    DDS_DataReader* r_reader = DDS_Subscriber_create_datareader(
+        r_sub, topicDesc, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
+
     delete r_qos;
     if (!r_reader) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
         hmw_datareader_free(h_reader);
         return nullptr;
     }
+
+    EntityMappingManager::GetInstance()->AddDataReader(r_reader, h_reader);
     h_reader->handle_ = new HmwDataReaderImpl(r_reader, r_listener_impl);
 
     return h_reader;
@@ -243,7 +260,16 @@ hmw_ret_t hmw_subscriber_delete_datareader(hmw_subscriber_t* sub, hmw_datareader
 {
     auto sub_impl = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_);
     auto reader_impl = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_);
-    sub_impl->RtiddsSubscriber()->delete_datareader(reader_impl->RtiDataReader());
+    auto r_reader = reader_impl->RtiDataReader();
+    // sub_impl->RtiddsSubscriber()->delete_datareader(reader_impl->RtiDataReader());
+
+    DDS_ReturnCode_t ret = DDS_Subscriber_delete_datareader(sub_impl->RtiddsSubscriber(), r_reader);
+    if (ret != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << LOG_ENDL;
+        return HMW_RETCODE_ERROR;
+    }
+
+    EntityMappingManager::GetInstance()->RemoveDataReader(r_reader);
 
     delete reader_impl;
     hmw_datareader_free(reader);
@@ -259,7 +285,7 @@ hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    Rti_T_DataReader* r_reader =
+    DDS_DataReader* r_reader =
         reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->RtiDataReader();
 
     const RtiTypeSupportImpl* tsImpl =
@@ -273,17 +299,18 @@ hmw_ret_t hmw_datareader_read_next_sample(hmw_datareader_t* reader,
     DDS_Long data_len = 0;
     RMW_Connext_UntypedSampleSeq loan_data;
 
-    DDS_ReturnCode_t r_ret = r_reader->read_or_take_instance_untypedI_impl(&is_loan,
+    DDS_ReturnCode_t r_ret = DDS_DataReader_read_or_take_instance_untypedI(r_reader,
+                                                                           &is_loan,
                                                                            &data_buffer,
                                                                            &data_len,
-                                                                           loan_info,
+                                                                           &loan_info,
                                                                            0,
                                                                            0,
                                                                            DDS_BOOLEAN_TRUE,
                                                                            NULL,
                                                                            1,
                                                                            1,
-                                                                           DDS_HANDLE_NIL,
+                                                                           &DDS_HANDLE_NIL,
                                                                            NULL,
                                                                            DDS_ANY_SAMPLE_STATE,
                                                                            DDS_ANY_VIEW_STATE,
@@ -325,7 +352,7 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
         return HMW_RETCODE_BAD_PARAMETER;
     }
 
-    Rti_T_DataReader* r_reader =
+    DDS_DataReader* r_reader =
         reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->RtiDataReader();
 
     const RtiTypeSupportImpl* tsImpl =
@@ -339,17 +366,18 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
     DDS_Long data_len = 0;
     RMW_Connext_UntypedSampleSeq loan_data;
 
-    DDS_ReturnCode_t r_ret = r_reader->read_or_take_instance_untypedI_impl(&is_loan,
+    DDS_ReturnCode_t r_ret = DDS_DataReader_read_or_take_instance_untypedI(r_reader,
+                                                                           &is_loan,
                                                                            &data_buffer,
                                                                            &data_len,
-                                                                           loan_info,
+                                                                           &loan_info,
                                                                            0,
                                                                            0,
                                                                            DDS_BOOLEAN_TRUE,
                                                                            NULL,
                                                                            1,
                                                                            1,
-                                                                           DDS_HANDLE_NIL,
+                                                                           &DDS_HANDLE_NIL,
                                                                            NULL,
                                                                            DDS_ANY_SAMPLE_STATE,
                                                                            DDS_ANY_VIEW_STATE,
@@ -385,10 +413,14 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
 hmw_guid_t hmw_datareader_get_guid(hmw_datareader_t* reader)
 {
     hmw_guid_t h_guid = {0};
-    DDSDataReader* r_reader =
-        reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->RtiDataReader();
-    DDS_InstanceHandle_t r_ins_handle = r_reader->get_instance_handle();
     DDS_GUID_t r_guid;
+
+    DDS_DataReader* r_reader =
+        reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->RtiDataReader();
+    // DDS_InstanceHandle_t r_ins_handle = r_reader->get_instance_handle();
+    DDS_InstanceHandle_t r_ins_handle =
+        DDS_Entity_get_instance_handle(DDS_DomainParticipant_as_entity(r_reader));
+
     memcpy(r_guid.value, r_ins_handle.keyHash.value, DDS_GUID_LENGTH);
     GuidConverter::GetInstance()->ConvertGuidFromRtiddsToHmw(&r_guid, &h_guid);
     return h_guid;

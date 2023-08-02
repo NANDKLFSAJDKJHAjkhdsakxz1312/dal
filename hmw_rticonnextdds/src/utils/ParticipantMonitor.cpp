@@ -2,12 +2,15 @@
 
 using namespace std::chrono_literals;
 
-static bool retreval_handle_seq(int index, const DDS_InstanceHandleSeq &ins_seq, 
-    rti_participant_guid_num_s &guid_num, DDS_InstanceHandle_t &ins_handle)
+static bool retreval_handle_seq(int index,
+                                const DDS_InstanceHandleSeq& ins_seq,
+                                rti_participant_guid_num_s& guid_num,
+                                DDS_InstanceHandle_t& ins_handle)
 {
-    if (index < 0 || index >= ins_seq._length) return false;
-    DDS_InstanceHandle_t *ins = ins_seq.get_contiguous_buffer() + index * 16;
-    ins_handle = ins_seq.get_at(index);
+    if (index < 0 || index >= ins_seq._length)
+        return false;
+    // ins_handle = ins_seq.get_at(index);
+    ins_handle = *(DDS_InstanceHandleSeq_get_reference(&ins_seq, index));
     guid_num.copy_from_rti(ins_handle);
     return true;
 }
@@ -19,23 +22,22 @@ uint32_t rti_monitor_timestamp()
     return millsec & 0xFFFFFFFF;
 }
 
-void rti_participant_monitor(HmwDomainParticipantImpl *h_participant_impl)
+void rti_participant_monitor(HmwDomainParticipantImpl* h_participant_impl)
 {
-    if (!(h_participant_impl && h_participant_impl->RtiddsDomainParticipant())) return;
+    if (!(h_participant_impl && h_participant_impl->RtiddsDomainParticipant()))
+        return;
     uint32_t monitor_born_timestamp = rti_monitor_timestamp();
 
-    DDSDomainParticipant *local_participant = 
-        h_participant_impl->RtiddsDomainParticipant();
-    hmw_participant_monitor_callback monitor_callback 
-        = h_participant_impl->get_monitor_callback();
-    void *monitor_callback_data = h_participant_impl->get_monitor_callback_data();
+    DDS_DomainParticipant* local_participant = h_participant_impl->RtiddsDomainParticipant();
+    hmw_participant_monitor_callback monitor_callback = h_participant_impl->get_monitor_callback();
+    void* monitor_callback_data = h_participant_impl->get_monitor_callback_data();
 
     std::set<rti_participant_guid_num_s> discoveried_part_list;
     std::set<rti_participant_guid_num_s> latest_discoveried_part_list;
     std::set<rti_participant_guid_num_s>::iterator it;
-    rti_participant_discovery_info_s *discovery_info = nullptr;
+    rti_participant_discovery_info_s* discovery_info = nullptr;
     DDS_ReturnCode_t ret = DDS_RETCODE_ERROR;
-    hmw_participant_monitor_info_s *h_info = new hmw_participant_monitor_info_s;
+    hmw_participant_monitor_info_s* h_info = new hmw_participant_monitor_info_s;
 
     while (h_participant_impl->get_participant_monitor_flag().load()) {
         DDS_InstanceHandleSeq ins_seq;
@@ -43,13 +45,23 @@ void rti_participant_monitor(HmwDomainParticipantImpl *h_participant_impl)
         rti_participant_guid_num_s guid_num;
         DDS_ParticipantBuiltinTopicData participant_data;
 
-        ret = local_participant->get_discovered_participants(ins_seq);
+        // ret = local_participant->get_discovered_participants(ins_seq);
+        ret = DDS_DomainParticipant_get_discovered_participants(local_participant, &ins_seq);
         if (ret == DDS_RETCODE_OK) {
             for (int i = 0; i < ins_seq._length; i++) {
-                if (retreval_handle_seq(i, ins_seq, guid_num, ins_handle)) {          
-                    local_participant->get_discovered_participant_data(participant_data, ins_handle);
-                    discovery_info = (rti_participant_discovery_info_s*)(participant_data.user_data
-                        .value.get_contiguous_buffer());
+                if (retreval_handle_seq(i, ins_seq, guid_num, ins_handle)) {
+                    // local_participant->get_discovered_participant_data(participant_data,
+                    //                                                    ins_handle);
+                    DDS_DomainParticipant_get_discovered_participant_data(
+                        local_participant, &participant_data, &ins_handle);
+                    // discovery_info =
+                    //     (rti_participant_discovery_info_s*)(participant_data.user_data.value
+                    //                                             .get_contiguous_buffer());
+
+                    discovery_info =
+                        (rti_participant_discovery_info_s*)(DDS_OctetSeq_get_contiguous_buffer(
+                            &participant_data.user_data.value));
+
                     latest_discoveried_part_list.insert(guid_num);
                     if (discoveried_part_list.count(guid_num) == 0) {
                         discoveried_part_list.insert(guid_num);
@@ -60,7 +72,7 @@ void rti_participant_monitor(HmwDomainParticipantImpl *h_participant_impl)
                             h_info->participant_name.str = nullptr;
                             h_info->status = HMW_PARTICIPANT_ONLINE;
                             monitor_callback(h_info, monitor_callback_data);
-                            if(h_info->participant_name.str) {  
+                            if (h_info->participant_name.str) {
                                 delete h_info->participant_name.str;
                                 h_info->participant_name.str = nullptr;
                             }
@@ -69,11 +81,14 @@ void rti_participant_monitor(HmwDomainParticipantImpl *h_participant_impl)
                 }
             }
 
-            for (it = discoveried_part_list.begin(); it != discoveried_part_list.end(); ) {
+            for (it = discoveried_part_list.begin(); it != discoveried_part_list.end();) {
                 if (latest_discoveried_part_list.count(*it) == 0) {
                     memcpy(ins_handle.keyHash.value, &(it->first_half), 8);
                     memcpy(ins_handle.keyHash.value, &(it->second_half), 8);
-                    local_participant->get_discovered_participant_data(participant_data, ins_handle);
+                    // local_participant->get_discovered_participant_data(participant_data,
+                    //                                                    ins_handle);
+                    DDS_DomainParticipant_get_discovered_participant_data(
+                        local_participant, &participant_data, &ins_handle);
                     memcpy(h_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
                     memcpy(h_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
                     h_info->participant_name.length = 0;

@@ -12,13 +12,14 @@
 #ifndef _HMW_RTICONNEXTDDS_DATAWRITER_LISTENER_IMPL_HPP_
 #define _HMW_RTICONNEXTDDS_DATAWRITER_LISTENER_IMPL_HPP_
 
-#include "ndds/ndds_cpp.h"
+// #include "ndds/ndds_cpp.h"
+#include "ndds/ndds_c.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"
 #include "hmw_rticonnextdds/converter/StatusConverter.hpp"
 
-class DataWriterListenerImpl : public DDSDataWriterListener
+class DataWriterListenerImpl
 {
 public:
     DataWriterListenerImpl(hmw_datawriter_listener_callbacks_t callbacks);
@@ -26,20 +27,43 @@ public:
 
     ReferenceCount ref_count_;
 
-    virtual void on_liveliness_lost(DDSDataWriter* writer, 
-        const DDS_LivelinessLostStatus& status) override;
+    DDS_DataWriterListener* getListener();
 
-    virtual void on_offered_deadline_missed(DDSDataWriter* writer, 
-        const DDS_OfferedDeadlineMissedStatus& status) override;
+    static void on_liveliness_lost(void* listener_data,
+                                   DDS_DataWriter* writer,
+                                   const DDS_LivelinessLostStatus* status);
 
-    virtual void on_offered_incompatible_qos(DDSDataWriter* writer, 
-        const DDS_OfferedIncompatibleQosStatus& status) override;
+    static void on_offered_deadline_missed(void* listener_data,
+                                           DDS_DataWriter* writer,
+                                           const DDS_OfferedDeadlineMissedStatus* status);
 
-    virtual void on_publication_matched(DDSDataWriter* writer, 
-        const DDS_PublicationMatchedStatus& status) override;
+    static void on_offered_incompatible_qos(void* listener_data,
+                                            DDS_DataWriter* writer,
+                                            const DDS_OfferedIncompatibleQosStatus* status);
+
+    static void on_publication_matched(void* listener_data,
+                                       DDS_DataWriter* writer,
+                                       const DDS_PublicationMatchedStatus* status);
+
+    static void on_liveliness_lost_dummy(void* listener_data,
+                                   DDS_DataWriter* writer,
+                                   const DDS_LivelinessLostStatus* status);
+
+    static void on_offered_deadline_missed_dummy(void* listener_data,
+                                           DDS_DataWriter* writer,
+                                           const DDS_OfferedDeadlineMissedStatus* status);
+
+    static void on_offered_incompatible_qos_dummy(void* listener_data,
+                                            DDS_DataWriter* writer,
+                                            const DDS_OfferedIncompatibleQosStatus* status);
+
+    static void on_publication_matched_dummy(void* listener_data,
+                                       DDS_DataWriter* writer,
+                                       const DDS_PublicationMatchedStatus* status);
 
 private:
     hmw_datawriter_listener_callbacks_t callbacks_;
+    DDS_DataWriterListener* rti_writer_listener_ = nullptr;
 };
 
 #endif  // _HMW_RTICONNEXTDDS_DATAWRITER_LISTENER_IMPL_HPP_

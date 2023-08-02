@@ -11,7 +11,7 @@
 
 #include "hmw_rticonnextdds/entity_impl/HmwTopicImpl.hpp"
 
-HmwTopicImpl::HmwTopicImpl(DDSTopic *rti_topic, TopicListenerImpl* listener)
+HmwTopicImpl::HmwTopicImpl(DDS_Topic *rti_topic, TopicListenerImpl* listener)
 {
     this->rti_topic_ = rti_topic;
     this->listener_ = listener;
@@ -25,7 +25,7 @@ HmwTopicImpl::~HmwTopicImpl()
         this->listener_->ref_count_.Decrease();
 }
 
-DDSTopic* HmwTopicImpl::RtiddsTopic()
+DDS_Topic* HmwTopicImpl::RtiddsTopic()
 {
     return this->rti_topic_;
 }

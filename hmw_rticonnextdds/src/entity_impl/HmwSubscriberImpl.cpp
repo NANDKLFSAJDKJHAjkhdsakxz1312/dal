@@ -11,7 +11,7 @@
 
 #include "hmw_rticonnextdds/entity_impl/HmwSubscriberImpl.hpp"
 
-HmwSubscriberImpl::HmwSubscriberImpl(DDSSubscriber *rti_sub, SubscriberListenerImpl* listener)
+HmwSubscriberImpl::HmwSubscriberImpl(DDS_Subscriber *rti_sub, SubscriberListenerImpl* listener)
 {
     this->rti_sub_ = rti_sub;
     this->listener_ = listener;
@@ -25,7 +25,7 @@ HmwSubscriberImpl::~HmwSubscriberImpl()
         this->listener_->ref_count_.Decrease();
 }
 
-DDSSubscriber* HmwSubscriberImpl::RtiddsSubscriber()
+DDS_Subscriber* HmwSubscriberImpl::RtiddsSubscriber()
 {
     return this->rti_sub_;
 }

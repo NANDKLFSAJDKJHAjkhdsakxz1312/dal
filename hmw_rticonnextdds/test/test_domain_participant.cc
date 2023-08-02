@@ -22,7 +22,7 @@
 #include "rticonnextdds_IDL/hello_world.h"
 #include "rticonnextdds_IDL/RtiTypeSupport.h"
 
-TEST(domain_participant_impl, test_domain_participant)
+TEST(test_domain_participant, domain_participant_impl)
 {
     hmw_ret_t ret;
     hmw_domain_participant_listener_callbacks_t callbacks = {0};
@@ -42,7 +42,7 @@ TEST(domain_participant_impl, test_domain_participant)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 
-TEST(domain_participant_impl, test_domain_participant_with_topic)
+TEST(test_domain_participant_with_topic, domain_participant_impl)
 {
     hmw_ret_t ret;
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};

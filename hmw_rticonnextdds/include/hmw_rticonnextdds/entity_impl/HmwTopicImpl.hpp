@@ -12,21 +12,22 @@
 #ifndef _HMW_RTICONNEXTDDS_HMW_TOPIC_IMPL_HPP_
 #define _HMW_RTICONNEXTDDS_HMW_TOPIC_IMPL_HPP_
 
-#include "ndds/ndds_cpp.h"
+#include "ndds/ndds_c.h"
+// #include "ndds/ndds_cpp.h"
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"
 #include "hmw_rticonnextdds/listener_impl/TopicListenerImpl.hpp"
 
 class HmwTopicImpl
 {
 public:
-    explicit HmwTopicImpl(DDSTopic *rti_topic, TopicListenerImpl* listener);
+    explicit HmwTopicImpl(DDS_Topic *rti_topic, TopicListenerImpl* listener);
     ~HmwTopicImpl();
 
-    DDSTopic *RtiddsTopic();
+    DDS_Topic *RtiddsTopic();
 
 private:
     TopicListenerImpl* listener_ = nullptr;
-    DDSTopic *rti_topic_ = nullptr;
+    DDS_Topic *rti_topic_ = nullptr;
 };
 
 #endif  // _HMW_RTICONNEXTDDS_HMW_TOPIC_IMPL_HPP_

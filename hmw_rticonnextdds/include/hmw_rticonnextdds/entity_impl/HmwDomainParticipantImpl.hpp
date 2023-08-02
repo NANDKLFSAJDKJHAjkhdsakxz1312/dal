@@ -14,7 +14,8 @@
 
 #include <chrono>
 #include <thread>
-#include "ndds/ndds_cpp.h"
+#include "ndds/ndds_c.h"
+// #include "ndds/ndds_cpp.h"
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"
 #include "hmw_rticonnextdds/listener_impl/DomainParticipantListenerImpl.hpp"
 
@@ -26,12 +27,12 @@ struct rti_participant_monitor_callback_info_s {
 class HmwDomainParticipantImpl
 {
 public:
-    explicit HmwDomainParticipantImpl(DDSDomainParticipant *rti_participant,
+    explicit HmwDomainParticipantImpl(DDS_DomainParticipant *rti_participant,
                                       DomainParticipantListenerImpl* listener);
     ~HmwDomainParticipantImpl();
 
-    DDSDomainParticipant* RtiddsDomainParticipant();
-    hmw_ret_t SetDomainFromConf(DDSDomainParticipant *domain_from_conf);
+    DDS_DomainParticipant* RtiddsDomainParticipant();
+    hmw_ret_t SetDomainFromConf(DDS_DomainParticipant *domain_from_conf);
     hmw_ret_t DestroyDomainFromConf();
 
     void set_participant_monitor(std::thread &th);
@@ -43,8 +44,8 @@ public:
 
 private:
     DomainParticipantListenerImpl* listener_ = nullptr;
-    DDSDomainParticipant *domain_from_conf_ = nullptr;
-    DDSDomainParticipant *rti_participant_ = nullptr;
+    DDS_DomainParticipant *domain_from_conf_ = nullptr;
+    DDS_DomainParticipant *rti_participant_ = nullptr;
 
     rti_participant_monitor_callback_info_s monitor_callback_info_;
     std::thread participant_monitor_thread_;

@@ -14,7 +14,8 @@
 
 #include <thread>
 #include <atomic>
-#include "ndds/ndds_cpp.h"
+#include "ndds/ndds_c.h"
+// #include "ndds/ndds_cpp.h"
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"
@@ -24,60 +25,121 @@
 #include "hmw_rticonnextdds/converter/GuidConverter.hpp"
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"
 
-class DomainParticipantListenerImpl : public DDSDomainParticipantListener
+class DomainParticipantListenerImpl
 {
 public:
-  DomainParticipantListenerImpl(hmw_domain_participant_listener_callbacks_t callbacks);
-  ~DomainParticipantListenerImpl();
+    DomainParticipantListenerImpl(hmw_domain_participant_listener_callbacks_t callbacks);
+    ~DomainParticipantListenerImpl();
 
-  void set_participant_monitor_callback(hmw_participant_monitor_callback callback);
-  void set_participant_monitor_callback_data(void* data);
-  hmw_participant_monitor_callback get_participant_monitor_callback();
-  void* get_participant_monitor_callback_data();
-  bool is_participant_monitor_callback_set();
-  ReferenceCount ref_count_;
+    void set_participant_monitor_callback(hmw_participant_monitor_callback callback);
+    void set_participant_monitor_callback_data(void* data);
+    hmw_participant_monitor_callback get_participant_monitor_callback();
+    void* get_participant_monitor_callback_data();
+    bool is_participant_monitor_callback_set();
+    ReferenceCount ref_count_;
 
-  virtual void on_publication_matched(DDSDataWriter *writer,
-  const DDS_PublicationMatchedStatus &status) override;
+    DDS_DomainParticipantListener* getListener();
 
-  virtual void on_subscription_matched(DDSDataReader *reader,
-  const DDS_SubscriptionMatchedStatus &status) override;
+    static void on_publication_matched(void* listener_data,
+                                       DDS_DataWriter* writer,
+                                       const DDS_PublicationMatchedStatus* status);
 
-  virtual void on_inconsistent_topic(DDSTopic* topic, 
-    const DDS_InconsistentTopicStatus& status) override;
+    static void on_subscription_matched(void* listener_data,
+                                        DDS_DataReader* reader,
+                                        const DDS_SubscriptionMatchedStatus* status);
 
-  virtual void on_liveliness_lost(DDSDataWriter* writer, 
-    const DDS_LivelinessLostStatus& status) override;
-  
-  virtual void on_offered_deadline_missed(DDSDataWriter* writer, 
-    const DDS_OfferedDeadlineMissedStatus& status) override;
+    static void on_inconsistent_topic(void* listener_data,
+                                      DDS_Topic* topic,
+                                      const DDS_InconsistentTopicStatus* status);
 
-  virtual void on_offered_incompatible_qos(DDSDataWriter* writer, 
-    const DDS_OfferedIncompatibleQosStatus &status) override;
+    static void on_liveliness_lost(void* listener_data,
+                                   DDS_DataWriter* writer,
+                                   const DDS_LivelinessLostStatus* status);
 
-  virtual void on_data_on_readers(DDSSubscriber* sub);
+    static void on_offered_deadline_missed(void* listener_data,
+                                           DDS_DataWriter* writer,
+                                           const DDS_OfferedDeadlineMissedStatus* status);
 
-  virtual void on_sample_lost(DDSDataReader* reader,
-        const DDS_SampleLostStatus& status) override;
+    static void on_offered_incompatible_qos(void* listener_data,
+                                            DDS_DataWriter* writer,
+                                            const DDS_OfferedIncompatibleQosStatus* status);
 
-  virtual void on_data_available(DDSDataReader* reader);
+    static void on_data_on_readers(void* listener_data, DDS_Subscriber* sub);
 
-  virtual void on_sample_rejected(DDSDataReader* reader, 
-        const DDS_SampleRejectedStatus& status) override;
+    static void
+    on_sample_lost(void* listener_data, DDS_DataReader* reader, const DDS_SampleLostStatus* status);
 
-  virtual void on_liveliness_changed(DDSDataReader* reader,
-        const DDS_LivelinessChangedStatus& status) override;
+    static void on_data_available(void* listener_data, DDS_DataReader* reader);
 
-  virtual void on_requested_deadline_missed(DDSDataReader* reader,
-        const DDS_RequestedDeadlineMissedStatus& status) override;
+    static void on_sample_rejected(void* listener_data,
+                                   DDS_DataReader* reader,
+                                   const DDS_SampleRejectedStatus* status);
 
-  virtual void on_requested_incompatible_qos(DDSDataReader* reader,
-        const DDS_RequestedIncompatibleQosStatus& status) override;
+    static void on_liveliness_changed(void* listener_data,
+                                      DDS_DataReader* reader,
+                                      const DDS_LivelinessChangedStatus* status);
+
+    static void on_requested_deadline_missed(void* listener_data,
+                                             DDS_DataReader* reader,
+                                             const DDS_RequestedDeadlineMissedStatus* status);
+
+    static void on_requested_incompatible_qos(void* listener_data,
+                                              DDS_DataReader* reader,
+                                              const DDS_RequestedIncompatibleQosStatus* status);
+
+    static void on_publication_matched_dummy(void* listener_data,
+                                             DDS_DataWriter* writer,
+                                             const DDS_PublicationMatchedStatus* status);
+
+    static void on_subscription_matched_dummy(void* listener_data,
+                                              DDS_DataReader* reader,
+                                              const DDS_SubscriptionMatchedStatus* status);
+
+    static void on_inconsistent_topic_dummy(void* listener_data,
+                                            DDS_Topic* topic,
+                                            const DDS_InconsistentTopicStatus* status);
+
+    static void on_liveliness_lost_dummy(void* listener_data,
+                                         DDS_DataWriter* writer,
+                                         const DDS_LivelinessLostStatus* status);
+
+    static void on_offered_deadline_missed_dummy(void* listener_data,
+                                                 DDS_DataWriter* writer,
+                                                 const DDS_OfferedDeadlineMissedStatus* status);
+
+    static void on_offered_incompatible_qos_dummy(void* listener_data,
+                                                  DDS_DataWriter* writer,
+                                                  const DDS_OfferedIncompatibleQosStatus* status);
+
+    static void on_data_on_readers_dummy(void* listener_data, DDS_Subscriber* sub);
+
+    static void on_sample_lost_dummy(void* listener_data,
+                                     DDS_DataReader* reader,
+                                     const DDS_SampleLostStatus* status);
+
+    static void on_data_available_dummy(void* listener_data, DDS_DataReader* reader);
+
+    static void on_sample_rejected_dummy(void* listener_data,
+                                         DDS_DataReader* reader,
+                                         const DDS_SampleRejectedStatus* status);
+
+    static void on_liveliness_changed_dummy(void* listener_data,
+                                            DDS_DataReader* reader,
+                                            const DDS_LivelinessChangedStatus* status);
+
+    static void on_requested_deadline_missed_dummy(void* listener_data,
+                                                   DDS_DataReader* reader,
+                                                   const DDS_RequestedDeadlineMissedStatus* status);
+
+    static void
+    on_requested_incompatible_qos_dummy(void* listener_data,
+                                        DDS_DataReader* reader,
+                                        const DDS_RequestedIncompatibleQosStatus* status);
 
 private:
     hmw_domain_participant_listener_callbacks_t callbacks_;
-
     hmw_participant_monitor_callback participant_monitor_callback_;
+    DDS_DomainParticipantListener* rti_partcipant_listener_;
     // offer callback the ability to access external resources, like binding
     // parameters;
     void* participant_monitor_callback_data_;

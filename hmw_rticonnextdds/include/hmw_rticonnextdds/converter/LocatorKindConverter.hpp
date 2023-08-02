@@ -12,7 +12,8 @@
 #ifndef _HMW_RTICONNEXTDDS_DATA_CONVERTER_HPP_
 #define _HMW_RTICONNEXTDDS_DATA_CONVERTER_HPP_
 
-#include "ndds/ndds_cpp.h"
+#include "ndds/ndds_c.h"
+// #include "ndds/ndds_cpp.h"
 #include "ndds/dds_c/dds_c_common.h"
 #include "ndds/dds_c/dds_c_infrastructure.h"
 #include "hmw/locator.h"

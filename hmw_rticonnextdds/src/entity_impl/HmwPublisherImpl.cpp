@@ -11,7 +11,7 @@
 
 #include "hmw_rticonnextdds/entity_impl/HmwPublisherImpl.hpp"
 
-HmwPublisherImpl::HmwPublisherImpl(DDSPublisher *rti_pub, PublisherListenerImpl* listener)
+HmwPublisherImpl::HmwPublisherImpl(DDS_Publisher *rti_pub, PublisherListenerImpl* listener)
 {
     this->rti_pub_ = rti_pub;
     this->listener_ = listener;
@@ -25,7 +25,7 @@ HmwPublisherImpl::~HmwPublisherImpl()
         this->listener_->ref_count_.Decrease();
 }
 
-DDSPublisher* HmwPublisherImpl::RtiddsPublisher()
+DDS_Publisher* HmwPublisherImpl::RtiddsPublisher()
 {
     return this->rti_pub_;
 }

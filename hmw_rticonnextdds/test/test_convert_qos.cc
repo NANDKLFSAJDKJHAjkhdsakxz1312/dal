@@ -12,7 +12,7 @@
 #include <gtest/gtest.h>
 #include "hmw_rticonnextdds/converter/QosConverter.hpp"
 
-TEST(QosConverter, ConvertParticipantQosFromHmwToRtidds_default)
+TEST(ConvertParticipantQosFromHmwToRtidds_default, QosConverter)
 {
     hmw_ret_t ret;
     DDS_DomainParticipantQos r_qos, r_qos_stub;
@@ -22,7 +22,7 @@ TEST(QosConverter, ConvertParticipantQosFromHmwToRtidds_default)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 
-TEST(QosConverter, ConvertPublisherQosFromHmwToRtidds_default)
+TEST(ConvertPublisherQosFromHmwToRtidds_default, QosConverter)
 {
     hmw_ret_t ret;
     DDS_PublisherQos r_qos;
@@ -31,7 +31,7 @@ TEST(QosConverter, ConvertPublisherQosFromHmwToRtidds_default)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 
-TEST(QosConverter, ConvertSubscriberQosFromHmwToRtidds_default)
+TEST(ConvertSubscriberQosFromHmwToRtidds_default, QosConverter)
 {
     hmw_ret_t ret;
     DDS_SubscriberQos r_qos;
@@ -40,7 +40,7 @@ TEST(QosConverter, ConvertSubscriberQosFromHmwToRtidds_default)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 
-TEST(QosConverter, ConvertTopicQosFromHmwToRtidds_default)
+TEST(ConvertTopicQosFromHmwToRtidds_default, QosConverter)
 {
     hmw_ret_t ret;
     DDS_TopicQos r_qos;
@@ -49,7 +49,7 @@ TEST(QosConverter, ConvertTopicQosFromHmwToRtidds_default)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 
-TEST(QosConverter, ConvertDataWriterQosFromHmwToRtidds_default)
+TEST(ConvertDataWriterQosFromHmwToRtidds_default, QosConverter)
 {
     hmw_ret_t ret;
     DDS_DataWriterQos r_qos;
@@ -59,7 +59,7 @@ TEST(QosConverter, ConvertDataWriterQosFromHmwToRtidds_default)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 
-TEST(QosConverter, ConvertDataReaderQosFromHmwToRtidds_default)
+TEST(ConvertDataReaderQosFromHmwToRtidds_default, QosConverter)
 {
     hmw_ret_t ret;
     DDS_DataReaderQos r_qos;
@@ -69,7 +69,7 @@ TEST(QosConverter, ConvertDataReaderQosFromHmwToRtidds_default)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
 
-TEST(QosConverter, ConvertParticipantQosFromHmwToRtidds)
+TEST(ConvertParticipantQosFromHmwToRtidds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_domain_participant_qos_t h_qos = {0};
@@ -88,7 +88,8 @@ TEST(QosConverter, ConvertParticipantQosFromHmwToRtidds)
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     uint8_t h_value[2] = {11, 22};
     uint8_t r_value[2] = {0};
-    r_qos.user_data.value.to_array(r_value, 2);
+    // r_qos.user_data.value.to_array(r_value, 2);
+    DDS_OctetSeq_to_array(&r_qos.user_data.value, r_value, 2);
     int result = memcmp(r_value, h_value, 2);
     EXPECT_EQ(result, 0);
     EXPECT_EQ(r_qos.entity_factory.autoenable_created_entities, HMW_TRUE);
@@ -96,7 +97,7 @@ TEST(QosConverter, ConvertParticipantQosFromHmwToRtidds)
     EXPECT_STREQ(r_qos.participant_name.name, "DefinedParticipant");
 }
 
-TEST(QosConverter, ConvertPublisherQosFromHmwToRtidds)
+TEST(ConvertPublisherQosFromHmwToRtidds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_publisher_qos_t *h_qos = create_default_publisher_qos();
@@ -120,7 +121,8 @@ TEST(QosConverter, ConvertPublisherQosFromHmwToRtidds)
 
     uint8_t h_value[2] = {11, 22};
     uint8_t r_value[2]= {0};
-    r_qos.group_data.value.to_array(r_value, 2);
+    // r_qos.group_data.value.to_array(r_value, 2);
+    DDS_OctetSeq_to_array(&r_qos.group_data.value, r_value, 2);
     int result = memcmp(r_value, h_value, 2);
     EXPECT_EQ(result, 0);
 
@@ -128,7 +130,7 @@ TEST(QosConverter, ConvertPublisherQosFromHmwToRtidds)
     delete_publisher_qos(h_qos);
 }
 
-TEST(QosConverter, ConvertSubscriberQosFromHmwToRtidds)
+TEST(ConvertSubscriberQosFromHmwToRtidds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_subscriber_qos_t h_qos;
@@ -153,14 +155,15 @@ TEST(QosConverter, ConvertSubscriberQosFromHmwToRtidds)
 
     uint8_t h_value[2] = {11, 22};
     uint8_t r_value[2] = {0};
-    r_qos.group_data.value.to_array(r_value, 2);
+    // r_qos.group_data.value.to_array(r_value, 2);
+    DDS_OctetSeq_to_array(&r_qos.group_data.value, r_value, 2);
     int result = memcmp(r_value, h_value, 2);
     EXPECT_EQ(result, 0);
 
     EXPECT_EQ(r_qos.entity_factory.autoenable_created_entities, HMW_TRUE);
 }
 
-TEST(QosConverter, ConvertTopicQosFromHmwToRtidds)
+TEST(ConvertTopicQosFromHmwToRtidds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_topic_qos_t h_qos;
@@ -204,7 +207,8 @@ TEST(QosConverter, ConvertTopicQosFromHmwToRtidds)
 
     uint8_t h_value[2] = {11, 22};
     uint8_t r_value[2] = {0};
-    r_qos.topic_data.value.to_array(r_value, 2);
+    // r_qos.topic_data.value.to_array(r_value, 2);
+    DDS_OctetSeq_to_array(&r_qos.topic_data.value, r_value, 2);
     int result = memcmp(r_value, (uint8_t *)h_value, 2);
     EXPECT_EQ(result, 0);
 
@@ -249,7 +253,7 @@ TEST(QosConverter, ConvertTopicQosFromHmwToRtidds)
     EXPECT_EQ(r_qos.ownership.kind, DDS_EXCLUSIVE_OWNERSHIP_QOS);
 }
 
-TEST(QosConverter, ConvertDataWriterQosFromHmwToRtidds)
+TEST(ConvertDataWriterQosFromHmwToRtidds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_datawriter_qos_t h_qos;
@@ -332,7 +336,8 @@ TEST(QosConverter, ConvertDataWriterQosFromHmwToRtidds)
 
     uint8_t h_value[2] = {11, 22};
     uint8_t r_value[2] = {0};
-    r_qos.user_data.value.to_array(r_value, 2);
+    // r_qos.user_data.value.to_array(r_value, 2);
+    DDS_OctetSeq_to_array(&r_qos.user_data.value, r_value, 2);
     int result = memcmp(r_value, h_value, 2);
     EXPECT_EQ(result, 0);
 
@@ -342,7 +347,7 @@ TEST(QosConverter, ConvertDataWriterQosFromHmwToRtidds)
     EXPECT_EQ(r_qos.writer_data_lifecycle.autodispose_unregistered_instances, 5);
 }
 
-TEST(QosConverter, ConvertDataReaderQosFromHmwToRtidds)
+TEST(ConvertDataReaderQosFromHmwToRtidds, QosConverter)
 {
     hmw_ret_t ret;
     hmw_datareader_qos_t h_qos;
@@ -406,7 +411,8 @@ TEST(QosConverter, ConvertDataReaderQosFromHmwToRtidds)
 
     uint8_t h_value[2] = {11, 22};
     uint8_t r_value[2] = {0};
-    r_qos.user_data.value.to_array(r_value, 2);
+    // r_qos.user_data.value.to_array(r_value, 2);
+    DDS_OctetSeq_to_array(&r_qos.user_data.value, r_value, 2);
     int result = memcmp(r_value, h_value, 2);
     EXPECT_EQ(result, 0);
 

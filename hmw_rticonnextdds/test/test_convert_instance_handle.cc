@@ -22,7 +22,7 @@ static void Debug(uint8_t *buf, int len)
     printf("\n");
 }
 
-TEST(test_convert_instance_handle_from_rtidds_to_hmw, instance_handle_convert_default)
+TEST(test_convert_instance_handle_from_rtidds_to_hmw, instance_handle_convert)
 {
     hmw_instance_handle_t h_ins;
     DDS_InstanceHandle_t r_ins;
@@ -40,7 +40,7 @@ TEST(test_convert_instance_handle_from_rtidds_to_hmw, instance_handle_convert_de
     EXPECT_EQ(dif, 0);
 }
 
-TEST(test_convert_instance_handle_from_hmw_to_rtidds, instance_handle_convert_default)
+TEST(test_convert_instance_handle_from_hmw_to_rtidds, instance_handle_convert)
 {
     hmw_instance_handle_t h_ins;
     DDS_InstanceHandle_t r_ins;
