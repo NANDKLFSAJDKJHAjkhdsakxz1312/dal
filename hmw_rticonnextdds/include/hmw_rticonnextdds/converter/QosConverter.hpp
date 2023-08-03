@@ -28,14 +28,7 @@
 class QosConverter
 {
 private:
-    
-    void AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DDS_DomainParticipantQos * r_qos);
-
-    void LoadFlowControlProfilesFromPathToParticipantQos(DDS_DomainParticipantQos* r_qos);
-
-    bool is_flow_controller_profiles_exist;
-
-    std::string flow_controller_name;
+    void AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DDS_DomainParticipantQos* r_qos);
 
 protected:
     QosConverter();
@@ -46,22 +39,28 @@ public:
     void operator=(const QosConverter&) = delete;
     static QosConverter* GetInstance();
 
-    hmw_ret_t SetUnicastToRtiddsParticipantQos(hmw_domain_participant_qos_t *h_qos, DDS_DomainParticipantQos* r_qos);
+    hmw_ret_t SetUnicastToRtiddsParticipantQos(hmw_domain_participant_qos_t* h_qos,
+                                               DDS_DomainParticipantQos* r_qos);
 
-    hmw_ret_t SetMulticastToRtiddsParticipantQos(hmw_domain_participant_qos_t *h_qos, DDS_DomainParticipantQos* r_qos);
+    hmw_ret_t SetMulticastToRtiddsParticipantQos(hmw_domain_participant_qos_t* h_qos,
+                                                 DDS_DomainParticipantQos* r_qos);
 
     hmw_ret_t ConvertParticipantQosFromHmwToRtidds(hmw_domain_participant_qos_t* h_qos,
-                                                    DDS_DomainParticipantQos* r_qos);
+                                                   DDS_DomainParticipantQos* r_qos);
 
-    hmw_ret_t ConvertPublisherQosFromHmwToRtidds(hmw_publisher_qos_t* h_qos, DDS_PublisherQos* r_qos);
+    hmw_ret_t ConvertPublisherQosFromHmwToRtidds(hmw_publisher_qos_t* h_qos,
+                                                 DDS_PublisherQos* r_qos);
 
-    hmw_ret_t ConvertSubscriberQosFromHmwToRtidds(hmw_subscriber_qos_t* h_qos, DDS_SubscriberQos* r_qos);
+    hmw_ret_t ConvertSubscriberQosFromHmwToRtidds(hmw_subscriber_qos_t* h_qos,
+                                                  DDS_SubscriberQos* r_qos);
 
     hmw_ret_t ConvertTopicQosFromHmwToRtidds(hmw_topic_qos_t* h_qos, DDS_TopicQos* r_qos);
 
-    hmw_ret_t ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t* h_qos, DDS_DataWriterQos* r_qos);
+    hmw_ret_t ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t* h_qos,
+                                                  DDS_DataWriterQos* r_qos);
 
-    hmw_ret_t ConvertDataReaderQosFromHmwToRtidds(hmw_datareader_qos_t* h_qos, DDS_DataReaderQos* r_qos);
+    hmw_ret_t ConvertDataReaderQosFromHmwToRtidds(hmw_datareader_qos_t* h_qos,
+                                                  DDS_DataReaderQos* r_qos);
 };
 
 #endif  // _HMW_RTICONNEXTDDS_QOS_CONVERTER_HPP_

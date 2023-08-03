@@ -17,11 +17,7 @@
 
 QosConverter* QosConverter::singleton_ = nullptr;
 
-QosConverter::QosConverter()
-{
-    is_flow_controller_profiles_exist = false;
-    flow_controller_name = "";
-}
+QosConverter::QosConverter() {}
 
 QosConverter* QosConverter::GetInstance()
 {
@@ -244,7 +240,8 @@ hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToRtidds(hmw_publisher_qos_t* 
     if (h_qos->partition.name.n > 0) {
         // r_qos->partition.name.from_array((const char**)h_qos->partition.name.strs,
         //                                  h_qos->partition.name.n);
-        DDS_StringSeq_from_array(&r_qos->partition.name, (const char**)h_qos->partition.name.strs,
+        DDS_StringSeq_from_array(&r_qos->partition.name,
+                                 (const char**)h_qos->partition.name.strs,
                                  h_qos->partition.name.n);
     }
 
@@ -297,7 +294,8 @@ hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToRtidds(hmw_subscriber_qos_t
     if (h_qos->partition.name.n > 0) {
         // r_qos->partition.name.from_array((const char**)h_qos->partition.name.strs,
         //                                  h_qos->partition.name.n);
-        DDS_StringSeq_from_array(&r_qos->partition.name, (const char**)h_qos->partition.name.strs,
+        DDS_StringSeq_from_array(&r_qos->partition.name,
+                                 (const char**)h_qos->partition.name.strs,
                                  h_qos->partition.name.n);
     }
 
@@ -595,11 +593,6 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t
 
     r_qos->writer_data_lifecycle.autodispose_unregistered_instances =
         h_qos->writer_data_lifecycle.autodispose_unregistered_instances;
-
-    // flow controller
-    if (is_flow_controller_profiles_exist && !flow_controller_name.empty()) {
-        /* ... */
-    }
 
     return HMW_RETCODE_OK;
 }

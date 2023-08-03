@@ -24,14 +24,7 @@
 class QosConverter
 {
 private:
-
     void AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, dds_qos_t* c_qos);
-
-    void LoadFlowControlProfilesFromPathToParticipantQos(dds_qos_t* c_qos);
-
-    bool is_flow_controller_profiles_exist;
-
-    std::string flow_controller_name;
 
 protected:
     QosConverter();

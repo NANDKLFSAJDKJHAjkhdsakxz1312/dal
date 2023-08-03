@@ -16,69 +16,44 @@
 #include "hmw_cyclonedds/utils/log.hpp"
 #include "hmw/config_loader.h"
 
-static void SetDomainParticipantQosPresent(dds_qos_t * qos)
+static void SetDomainParticipantQosPresent(dds_qos_t* qos)
 {
     // qos->present |= QP_USER_DATA;
 }
 
-static void SetTopicQosPresent(dds_qos_t * qos)
+static void SetTopicQosPresent(dds_qos_t* qos)
 {
-    qos->present |= QP_TOPIC_DATA |
-                    QP_DURABILITY |
-                    QP_DURABILITY_SERVICE |
-                    QP_DEADLINE |
-                    QP_LATENCY_BUDGET |
-                    QP_LIVELINESS |
-                    QP_RELIABILITY |
-                    QP_DESTINATION_ORDER |
-                    QP_HISTORY |
-                    QP_RESOURCE_LIMITS |
-                    QP_TRANSPORT_PRIORITY |
-                    QP_LIFESPAN |
+    qos->present |= QP_TOPIC_DATA | QP_DURABILITY | QP_DURABILITY_SERVICE | QP_DEADLINE |
+                    QP_LATENCY_BUDGET | QP_LIVELINESS | QP_RELIABILITY | QP_DESTINATION_ORDER |
+                    QP_HISTORY | QP_RESOURCE_LIMITS | QP_TRANSPORT_PRIORITY | QP_LIFESPAN |
                     QP_OWNERSHIP;
 }
 
-static void SetPubSubQosPresent(dds_qos_t * qos)
+static void SetPubSubQosPresent(dds_qos_t* qos)
 {
-    qos->present |= QP_PRESENTATION |
-                    QP_GROUP_DATA;
+    qos->present |= QP_PRESENTATION | QP_GROUP_DATA;
 }
 
-static void SetDataWriterQosPresent(dds_qos_t * qos)
+static void SetDataWriterQosPresent(dds_qos_t* qos)
 {
-    qos->present |= QP_DURABILITY |
-                    QP_DURABILITY_SERVICE |
-                    QP_DEADLINE |
-                    QP_LATENCY_BUDGET |
-                    QP_LIVELINESS |
-                    QP_RELIABILITY |
-                    QP_DESTINATION_ORDER |
-                    QP_HISTORY |
-                    QP_RESOURCE_LIMITS |
-                    QP_TRANSPORT_PRIORITY |
-                    QP_LIFESPAN |
-                    // QP_USER_DATA |   // TODO!: enable USER_DATA present will cause cyberRT manager write fail.
-                    QP_OWNERSHIP |
-                    QP_OWNERSHIP_STRENGTH |
-                    QP_ADLINK_WRITER_DATA_LIFECYCLE;
+    qos->present |= QP_DURABILITY | QP_DURABILITY_SERVICE | QP_DEADLINE | QP_LATENCY_BUDGET |
+                    QP_LIVELINESS | QP_RELIABILITY | QP_DESTINATION_ORDER | QP_HISTORY |
+                    QP_RESOURCE_LIMITS | QP_TRANSPORT_PRIORITY | QP_LIFESPAN |
+                    // QP_USER_DATA |   // TODO!: enable USER_DATA present will cause cyberRT
+                    // manager write fail.
+                    QP_OWNERSHIP | QP_OWNERSHIP_STRENGTH | QP_ADLINK_WRITER_DATA_LIFECYCLE;
 }
-static void SetDataReaderQosPresent(dds_qos_t * qos)
+static void SetDataReaderQosPresent(dds_qos_t* qos)
 {
-    qos->present |= QP_DURABILITY |
-                    QP_DEADLINE |
-                    QP_LATENCY_BUDGET |
-                    QP_LIVELINESS |
-                    QP_RELIABILITY |
-                    QP_DESTINATION_ORDER |
-                    QP_HISTORY |
-                    QP_RESOURCE_LIMITS |
-                    // QP_USER_DATA |    // TODO!: enable USER_DATA present will cause cyberRT manager write fail.
-                    QP_OWNERSHIP |
-                    QP_TIME_BASED_FILTER |
-                    QP_ADLINK_READER_DATA_LIFECYCLE;
+    qos->present |= QP_DURABILITY | QP_DEADLINE | QP_LATENCY_BUDGET | QP_LIVELINESS |
+                    QP_RELIABILITY | QP_DESTINATION_ORDER | QP_HISTORY | QP_RESOURCE_LIMITS |
+                    // QP_USER_DATA |    // TODO!: enable USER_DATA present will cause cyberRT
+                    // manager write fail.
+                    QP_OWNERSHIP | QP_TIME_BASED_FILTER | QP_ADLINK_READER_DATA_LIFECYCLE;
 }
 
-static bool exceedsMaxNanoseconds(const hmw_duration_t& dur) {
+static bool exceedsMaxNanoseconds(const hmw_duration_t& dur)
+{
     constexpr int64_t MAX_SEC = INT64_MAX / 1000000000;
     constexpr uint64_t MAX_NANOSEC = INT64_MAX % 1000000000;
 
@@ -111,11 +86,7 @@ static dds_duration_t ConvertTimeDurtaitonFromHmwToCyclonedds(const hmw_duration
 
 QosConverter* QosConverter::singleton_ = nullptr;
 
-QosConverter::QosConverter()
-{
-    is_flow_controller_profiles_exist = false;
-    flow_controller_name = "";
-}
+QosConverter::QosConverter() {}
 
 QosConverter* QosConverter::GetInstance()
 {
@@ -125,7 +96,8 @@ QosConverter* QosConverter::GetInstance()
     return singleton_;
 }
 
-hmw_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(hmw_domain_participant_qos_t *h_qos, std::string &config_str)
+hmw_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(hmw_domain_participant_qos_t* h_qos,
+                                                             std::string& config_str)
 {
     if (h_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
@@ -139,7 +111,8 @@ hmw_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(hmw_domain_particip
     }
 
     if (h_qos->localhost_only == HMW_TRUE) {
-        config_str = expand_env_prefix + "<General><Interfaces><NetworkInterface address=\"127.0.0.1\" /></Interfaces></General>";
+        config_str = expand_env_prefix + "<General><Interfaces><NetworkInterface "
+                                         "address=\"127.0.0.1\" /></Interfaces></General>";
         return HMW_RETCODE_OK;
     }
 
@@ -172,7 +145,8 @@ hmw_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(hmw_domain_particip
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t QosConverter::SetMulticastToCycloneddsParticipantQos(hmw_domain_participant_qos_t *h_qos, std::string &config_str)
+hmw_ret_t QosConverter::SetMulticastToCycloneddsParticipantQos(hmw_domain_participant_qos_t* h_qos,
+                                                               std::string& config_str)
 {
     if (h_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
@@ -220,8 +194,9 @@ hmw_ret_t QosConverter::SetMulticastToCycloneddsParticipantQos(hmw_domain_partic
     return HMW_RETCODE_OK;
 }
 
-hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToCyclonedds(hmw_domain_participant_qos_t* h_qos,
-                                                              dds_qos_t* c_qos)
+hmw_ret_t
+QosConverter::ConvertParticipantQosFromHmwToCyclonedds(hmw_domain_participant_qos_t* h_qos,
+                                                       dds_qos_t* c_qos)
 {
     if (c_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
@@ -234,7 +209,7 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToCyclonedds(hmw_domain_part
     int seq_size = SIZE_SEQUENCE(octet, &h_qos->user_data.value);
     if (0l != seq_size) {
         c_qos->user_data.length = seq_size;
-        c_qos->user_data.value = (uint8_t *)malloc(c_qos->user_data.length);
+        c_qos->user_data.value = (uint8_t*)malloc(c_qos->user_data.length);
         for (int i = 0; i < seq_size; i++) {
             uint8_t val = 0;
             GET_ELEMENT_SEQUENCE(octet, &h_qos->user_data.value, i, &val);
@@ -242,7 +217,8 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToCyclonedds(hmw_domain_part
         }
     }
 
-    c_qos->entity_factory.autoenable_created_entities = h_qos->entity_factory.autoenable_created_entities;
+    c_qos->entity_factory.autoenable_created_entities =
+        h_qos->entity_factory.autoenable_created_entities;
 
     if (h_qos->participant_name) {
         dds_qset_entity_name(c_qos, h_qos->participant_name);
@@ -252,7 +228,7 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToCyclonedds(hmw_domain_part
 }
 
 hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToCyclonedds(hmw_publisher_qos_t* h_qos,
-                                                            dds_qos_t* c_qos)
+                                                               dds_qos_t* c_qos)
 {
     if (c_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
@@ -284,7 +260,7 @@ hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToCyclonedds(hmw_publisher_qos
     int seq_size = SIZE_SEQUENCE(octet, &h_qos->group_data.value);
     if (0l != seq_size) {
         c_qos->group_data.length = seq_size;
-        c_qos->group_data.value = (uint8_t *)malloc(c_qos->group_data.length);
+        c_qos->group_data.value = (uint8_t*)malloc(c_qos->group_data.length);
         for (int i = 0; i < seq_size; i++) {
             uint8_t val = 0;
             GET_ELEMENT_SEQUENCE(octet, &h_qos->group_data.value, i, &val);
@@ -293,7 +269,8 @@ hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToCyclonedds(hmw_publisher_qos
     }
 
     if (h_qos->partition.name.n > 0 && h_qos->partition.name.strs) {
-        dds_qset_partition(c_qos, h_qos->partition.name.n, (const char**)h_qos->partition.name.strs);
+        dds_qset_partition(
+            c_qos, h_qos->partition.name.n, (const char**)h_qos->partition.name.strs);
     }
 
     SetPubSubQosPresent(c_qos);
@@ -301,7 +278,7 @@ hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToCyclonedds(hmw_publisher_qos
 }
 
 hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToCyclonedds(hmw_subscriber_qos_t* h_qos,
-                                                            dds_qos_t* c_qos)
+                                                                dds_qos_t* c_qos)
 {
     if (c_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
@@ -333,7 +310,7 @@ hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToCyclonedds(hmw_subscriber_q
     int seq_size = SIZE_SEQUENCE(octet, &h_qos->group_data.value);
     if (0l != seq_size) {
         c_qos->group_data.length = seq_size;
-        c_qos->group_data.value = (uint8_t *)malloc(c_qos->group_data.length);
+        c_qos->group_data.value = (uint8_t*)malloc(c_qos->group_data.length);
         for (int i = 0; i < seq_size; i++) {
             uint8_t val = 0;
             GET_ELEMENT_SEQUENCE(octet, &h_qos->group_data.value, i, &val);
@@ -342,7 +319,8 @@ hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToCyclonedds(hmw_subscriber_q
     }
 
     if (h_qos->partition.name.n > 0 && h_qos->partition.name.strs) {
-        dds_qset_partition(c_qos, h_qos->partition.name.n, (const char**)h_qos->partition.name.strs);
+        dds_qset_partition(
+            c_qos, h_qos->partition.name.n, (const char**)h_qos->partition.name.strs);
     }
 
     SetPubSubQosPresent(c_qos);
@@ -362,7 +340,7 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qo
     int seq_size = SIZE_SEQUENCE(octet, &h_qos->topic_data.value);
     if (0l != seq_size) {
         c_qos->topic_data.length = seq_size;
-        c_qos->topic_data.value = (uint8_t *)malloc(c_qos->topic_data.length);
+        c_qos->topic_data.value = (uint8_t*)malloc(c_qos->topic_data.length);
         for (int i = 0; i < seq_size; i++) {
             uint8_t val = 0;
             GET_ELEMENT_SEQUENCE(octet, &h_qos->topic_data.value, i, &val);
@@ -386,8 +364,8 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qo
             break;
     }
 
-    c_qos->durability_service.service_cleanup_delay
-        = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->durability_service.service_cleanup_delay);
+    c_qos->durability_service.service_cleanup_delay =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->durability_service.service_cleanup_delay);
 
     switch (h_qos->durability_service.history_kind) {
         default:
@@ -400,13 +378,15 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qo
     }
     c_qos->durability_service.history.depth = h_qos->durability_service.history_depth;
     c_qos->durability_service.resource_limits.max_samples = h_qos->durability_service.max_samples;
-    c_qos->durability_service.resource_limits.max_instances = h_qos->durability_service.max_instances;
+    c_qos->durability_service.resource_limits.max_instances =
+        h_qos->durability_service.max_instances;
     c_qos->durability_service.resource_limits.max_samples_per_instance =
         h_qos->durability_service.max_samples_per_instance;
 
     c_qos->deadline.deadline = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->deadline.period);
 
-    c_qos->latency_budget.duration = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->latency_budget.duration);
+    c_qos->latency_budget.duration =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->latency_budget.duration);
 
     switch (h_qos->liveliness.kind) {
         default:
@@ -421,7 +401,8 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qo
             break;
     }
 
-    c_qos->liveliness.lease_duration = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->liveliness.lease_duration);
+    c_qos->liveliness.lease_duration =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->liveliness.lease_duration);
 
     switch (h_qos->reliability.kind) {
         default:
@@ -432,7 +413,8 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qo
             c_qos->reliability.kind = DDS_RELIABILITY_RELIABLE;
             break;
     }
-    c_qos->reliability.max_blocking_time = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->reliability.max_blocking_time);
+    c_qos->reliability.max_blocking_time =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->reliability.max_blocking_time);
 
     switch (h_qos->destination_order.kind) {
         default:
@@ -457,7 +439,8 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qo
 
     c_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
     c_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
-    c_qos->resource_limits.max_samples_per_instance = h_qos->resource_limits.max_samples_per_instance;
+    c_qos->resource_limits.max_samples_per_instance =
+        h_qos->resource_limits.max_samples_per_instance;
 
     c_qos->transport_priority.value = h_qos->transport_priority.value;
 
@@ -478,7 +461,7 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToCyclonedds(hmw_topic_qos_t* h_qo
 }
 
 hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_qos_t* h_qos,
-                                                             dds_qos_t* c_qos)
+                                                                dds_qos_t* c_qos)
 {
     if (c_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
@@ -506,8 +489,8 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_q
             break;
     }
 
-    c_qos->durability_service.service_cleanup_delay
-        = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->durability_service.service_cleanup_delay);
+    c_qos->durability_service.service_cleanup_delay =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->durability_service.service_cleanup_delay);
     switch (h_qos->durability_service.history_kind) {
         default:
         case HMW_KEEP_LAST_HISTORY_QOS:
@@ -519,12 +502,16 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_q
     }
     c_qos->durability_service.history.depth = h_qos->durability_service.history_depth;
     c_qos->durability_service.resource_limits.max_samples = h_qos->durability_service.max_samples;
-    c_qos->durability_service.resource_limits.max_instances = h_qos->durability_service.max_instances;
-    c_qos->durability_service.resource_limits.max_samples_per_instance = h_qos->durability_service.max_samples_per_instance;
+    c_qos->durability_service.resource_limits.max_instances =
+        h_qos->durability_service.max_instances;
+    c_qos->durability_service.resource_limits.max_samples_per_instance =
+        h_qos->durability_service.max_samples_per_instance;
 
-    c_qos->deadline.deadline = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->deadline.period); // DDS_INFINITY
+    c_qos->deadline.deadline =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->deadline.period);  // DDS_INFINITY
 
-    c_qos->latency_budget.duration = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->latency_budget.duration);
+    c_qos->latency_budget.duration =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->latency_budget.duration);
 
     switch (h_qos->liveliness.kind) {
         default:
@@ -539,7 +526,8 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_q
             break;
     }
 
-    c_qos->liveliness.lease_duration = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->liveliness.lease_duration); //DDS_INFINITY;
+    c_qos->liveliness.lease_duration =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->liveliness.lease_duration);  // DDS_INFINITY;
 
     switch (h_qos->reliability.kind) {
         default:
@@ -550,7 +538,8 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_q
             c_qos->reliability.kind = DDS_RELIABILITY_BEST_EFFORT;
             break;
     }
-    c_qos->reliability.max_blocking_time = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->reliability.max_blocking_time);
+    c_qos->reliability.max_blocking_time =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->reliability.max_blocking_time);
 
     switch (h_qos->destination_order.kind) {
         default:
@@ -580,11 +569,12 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_q
 
     c_qos->transport_priority.value = h_qos->transport_priority.value;
 
-    c_qos->lifespan.duration = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->lifespan.duration); // DDS_INFINITY;
+    c_qos->lifespan.duration =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->lifespan.duration);  // DDS_INFINITY;
 
     int seq_size = SIZE_SEQUENCE(octet, &h_qos->user_data.value);
     if (seq_size > 0) {
-        uint8_t *user_data_value = new uint8_t[seq_size]();
+        uint8_t* user_data_value = new uint8_t[seq_size]();
         for (int i = 0; i < seq_size; i++) {
             uint8_t val = 0;
             GET_ELEMENT_SEQUENCE(octet, &h_qos->user_data.value, i, &val);
@@ -609,16 +599,12 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToCyclonedds(hmw_datawriter_q
     c_qos->writer_data_lifecycle.autodispose_unregistered_instances =
         h_qos->writer_data_lifecycle.autodispose_unregistered_instances;
 
-    // flow controller
-    if (is_flow_controller_profiles_exist && !flow_controller_name.empty()) {
-        /* ... */
-    }
     SetDataWriterQosPresent(c_qos);
     return HMW_RETCODE_OK;
 }
 
 hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToCyclonedds(hmw_datareader_qos_t* h_qos,
-                                                             dds_qos_t* c_qos)
+                                                                dds_qos_t* c_qos)
 {
     if (c_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "cyclonedds qos is NULL" << LOG_ENDL;
@@ -646,9 +632,11 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToCyclonedds(hmw_datareader_q
             break;
     }
 
-    c_qos->deadline.deadline = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->deadline.period); // DDS_INFINITY;
+    c_qos->deadline.deadline =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->deadline.period);  // DDS_INFINITY;
 
-    c_qos->latency_budget.duration = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->latency_budget.duration);
+    c_qos->latency_budget.duration =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->latency_budget.duration);
 
     switch (h_qos->liveliness.kind) {
         default:
@@ -662,7 +650,8 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToCyclonedds(hmw_datareader_q
             c_qos->liveliness.kind = DDS_LIVELINESS_MANUAL_BY_TOPIC;
             break;
     }
-    c_qos->liveliness.lease_duration = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->liveliness.lease_duration); // DDS_INFINITY;
+    c_qos->liveliness.lease_duration =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->liveliness.lease_duration);  // DDS_INFINITY;
 
     switch (h_qos->reliability.kind) {
         default:
@@ -673,7 +662,8 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToCyclonedds(hmw_datareader_q
             c_qos->reliability.kind = DDS_RELIABILITY_BEST_EFFORT;
             break;
     }
-    c_qos->reliability.max_blocking_time = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->reliability.max_blocking_time);
+    c_qos->reliability.max_blocking_time =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->reliability.max_blocking_time);
 
     switch (h_qos->destination_order.kind) {
         default:
@@ -703,7 +693,7 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToCyclonedds(hmw_datareader_q
 
     int seq_size = SIZE_SEQUENCE(octet, &h_qos->user_data.value);
     if (seq_size > 0) {
-        uint8_t *user_data_value = new uint8_t[seq_size]();
+        uint8_t* user_data_value = new uint8_t[seq_size]();
         for (int i = 0; i < seq_size; i++) {
             uint8_t val = 0;
             GET_ELEMENT_SEQUENCE(octet, &h_qos->user_data.value, i, &val);
@@ -723,11 +713,16 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToCyclonedds(hmw_datareader_q
             break;
     }
 
-    c_qos->time_based_filter.minimum_separation = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->time_based_filter.minimum_separation);
+    c_qos->time_based_filter.minimum_separation =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->time_based_filter.minimum_separation);
 
-    c_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay); // DDS_INFINITY;
+    c_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(
+            h_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay);  // DDS_INFINITY;
 
-    c_qos->reader_data_lifecycle.autopurge_disposed_samples_delay = ConvertTimeDurtaitonFromHmwToCyclonedds(h_qos->reader_data_lifecycle.autopurge_disposed_samples_delay); // DDS_INFINITY;
+    c_qos->reader_data_lifecycle.autopurge_disposed_samples_delay =
+        ConvertTimeDurtaitonFromHmwToCyclonedds(
+            h_qos->reader_data_lifecycle.autopurge_disposed_samples_delay);  // DDS_INFINITY;
 
     SetDataReaderQosPresent(c_qos);
     return HMW_RETCODE_OK;
