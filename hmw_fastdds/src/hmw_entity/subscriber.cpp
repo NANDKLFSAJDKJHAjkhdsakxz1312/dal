@@ -36,6 +36,8 @@
 
 using namespace eprosima::fastdds::dds;
 
+extern std::string fastdds_profile_path;
+
 // SUBSCRIBER
 hmw_subscriber_listener_t*
 hmw_create_subscriber_listener(hmw_subscriber_listener_callbacks_t callbacks)
@@ -194,11 +196,14 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->FastddsSubscriber();
 
     DataReaderQos f_qos;
-    try {
-        f_sub->get_datareader_qos_from_profile("datareader_profile", f_qos);
-    }
-    catch (...) {
-        LOG_ERROR_WITH_LOCATION() << "load xml failed, datareader qos in xml are not effective.";
+    if (!fastdds_profile_path.empty()) {
+        try {
+            f_sub->get_datareader_qos_from_profile("datareader_profile", f_qos);
+        }
+        catch (...) {
+            LOG_ERROR_WITH_LOCATION()
+                << "load xml failed, datareader qos in xml are not effective.";
+        }
     }
 
     h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToFastdds(qos, &f_qos);
@@ -279,7 +284,7 @@ hmw_ret_t hmw_datareader_take_next_sample(hmw_datareader_t* reader,
                                           hmw_sample_info_t* h_sample_info)
 {
     auto f_reader = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->FastddsDataReader();
-    
+
     rmw_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
     sdata.data = data;

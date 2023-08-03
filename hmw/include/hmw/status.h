@@ -23,6 +23,7 @@ extern "C" {
 typedef unsigned long hmw_status_mask_t;
 typedef unsigned long hmw_status_kind_t;
 #define HMW_ANY_STATUS (hmw_status_mask_t)(0x7fe7u)
+#define HMW_NONE_STATUS (hmw_status_mask_t)(0)
 // StatusKind
 #define HMW_INCONSISTENT_TOPIC_STATUS (hmw_status_kind_t)(0x0001 << 0)
 #define HMW_OFFERED_DEADLINE_MISSED_STATUS (hmw_status_kind_t)(0x0001 << 1)

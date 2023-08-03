@@ -18,7 +18,6 @@
 #include <thread>
 #include <chrono>
 #include <string>
-// #include "ndds/ndds_cpp.h"
 #include "ndds/ndds_c.h"
 #include "hmw/ret_type.h"
 #include "hmw/guid.h"

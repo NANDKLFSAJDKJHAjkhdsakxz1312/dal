@@ -45,7 +45,7 @@ add_library(hmw_cyclonedds SHARED
 
 target_link_libraries(hmw_cyclonedds hmw_typesupport_cyclonedds_depends hmw_utils ddsc)
 
-# add_subdirectory(test)
+add_subdirectory(test)
 add_subdirectory(TestCases)
 
 install(TARGETS hmw_cyclonedds

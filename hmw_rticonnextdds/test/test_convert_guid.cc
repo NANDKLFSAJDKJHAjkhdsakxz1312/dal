@@ -11,7 +11,6 @@
 
 #include <gtest/gtest.h>
 #include "ndds/ndds_c.h"
-// #include "ndds/ndds_cpp.h"
 #include "hmw/domain_participant.h"
 #include "hmw_rticonnextdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_rticonnextdds/converter/GuidConverter.hpp"

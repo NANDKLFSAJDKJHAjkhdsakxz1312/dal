@@ -14,7 +14,7 @@
 #include "hmw/subscriber.h"
 #include "hmw/topic.h"
 #include "hmw_cyclonedds/converter/QosConverter.hpp"
-#include "test_resource/HelloWorldData.h"
+#include "mj_interfaces/msg/mjtype.hpp"
 
 TEST(sub_create_and_delete, test_domain_participant)
 {
@@ -67,7 +67,7 @@ TEST(datareader_create_and_delete, test_subscriber)
     hmw_subscriber_t* sub = hmw_domain_participant_create_subscriber(
         participant, HMW_SUBSCRIBER_QOS_DEFAULT, sub_listener, HMW_ANY_STATUS);
 
-    hmw_type_support_t* ts = hmw_create_type_support(const_cast<dds_topic_descriptor_t*>(&HelloWorldData_Msg_desc));
+    hmw_type_support_t* ts = hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
 
     const char *type_name = hmw_type_support_get_type_name(ts);
     ret = hmw_type_support_register_type(ts, participant,type_name);

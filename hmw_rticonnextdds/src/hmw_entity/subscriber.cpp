@@ -108,7 +108,6 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
     SubscriberListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
 
-    // DDSSubscriber* r_sub = r_participant->create_subscriber(*r_qos, r_listener_impl, r_mask);
     DDS_Subscriber* r_sub = DDS_DomainParticipant_create_subscriber(
         r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
 
@@ -129,7 +128,6 @@ hmw_ret_t hmw_domain_participant_delete_subscriber(hmw_domain_participant_t* par
 {
     auto participant_impl = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     auto sub_impl = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_);
-    // participant_impl->RtiddsDomainParticipant()->delete_subscriber(sub_impl->RtiddsSubscriber());
 
     DDS_ReturnCode_t ret = DDS_DomainParticipant_delete_subscriber(
         participant_impl->RtiddsDomainParticipant(), sub_impl->RtiddsSubscriber());
@@ -237,9 +235,6 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
     DDS_TopicDescription* topicDesc = DDS_Topic_as_topicdescription(r_topic);
-    // Rti_T_DataReader* r_reader =
-    //     (Rti_T_DataReader*)(r_sub->create_datareader(r_topic, *r_qos, nullptr, r_mask));
-
     DDS_DataReader* r_reader = DDS_Subscriber_create_datareader(
         r_sub, topicDesc, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
 
@@ -261,7 +256,6 @@ hmw_ret_t hmw_subscriber_delete_datareader(hmw_subscriber_t* sub, hmw_datareader
     auto sub_impl = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_);
     auto reader_impl = reinterpret_cast<HmwDataReaderImpl*>(reader->handle_);
     auto r_reader = reader_impl->RtiDataReader();
-    // sub_impl->RtiddsSubscriber()->delete_datareader(reader_impl->RtiDataReader());
 
     DDS_ReturnCode_t ret = DDS_Subscriber_delete_datareader(sub_impl->RtiddsSubscriber(), r_reader);
     if (ret != DDS_RETCODE_OK) {
@@ -417,7 +411,6 @@ hmw_guid_t hmw_datareader_get_guid(hmw_datareader_t* reader)
 
     DDS_DataReader* r_reader =
         reinterpret_cast<HmwDataReaderImpl*>(reader->handle_)->RtiDataReader();
-    // DDS_InstanceHandle_t r_ins_handle = r_reader->get_instance_handle();
     DDS_InstanceHandle_t r_ins_handle =
         DDS_Entity_get_instance_handle(DDS_DomainParticipant_as_entity(r_reader));
 

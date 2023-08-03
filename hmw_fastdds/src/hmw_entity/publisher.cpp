@@ -34,6 +34,7 @@
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
 
+extern std::string fastdds_profile_path;
 extern const hmw_instance_handle_t HMW_HANDLE_NIL;
 
 // PUBLISHER
@@ -194,11 +195,14 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
     auto f_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->FastddsPublisher();
 
     DataWriterQos f_qos;
-    try {
-        f_pub->get_datawriter_qos_from_profile("datawriter_profile", f_qos);
-    }
-    catch (...) {
-        LOG_ERROR_WITH_LOCATION() << "load xml failed, datawriter qos in xml are not effective.";
+    if (!fastdds_profile_path.empty()) {
+        try {
+            f_pub->get_datawriter_qos_from_profile("datawriter_profile", f_qos);
+        }
+        catch (...) {
+            LOG_ERROR_WITH_LOCATION()
+                << "load xml failed, datawriter qos in xml are not effective.";
+        }
     }
 
     h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(qos, &f_qos);

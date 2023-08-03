@@ -14,7 +14,6 @@
 
 #include <string>
 #include "ndds/ndds_c.h"
-// #include "ndds/ndds_cpp.h"
 #include "ndds/ndds_namespace_cpp.h"
 #include "ndds/dds_c/dds_c_infrastructure.h"
 #include "ndds/dds_c/dds_c_domain.h"

@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.10)
 
 project(hmw-cyclonedds-test)
 
+include_directories(${PROJECT_SOURCE_DIR}/test_resource/rosidl_generator_cpp)
+
 add_executable(hmw_cyclonedds_test_convert_statusmask
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusMaskConverter.cpp
     test_convert_statusmask.cc)

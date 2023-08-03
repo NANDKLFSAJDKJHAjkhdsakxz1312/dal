@@ -24,54 +24,61 @@ StatusMaskConverter* StatusMaskConverter::GetInstance()
 }
 
 hmw_ret_t StatusMaskConverter::ConvertStatusMaskFromHmwToRtidds(hmw_status_mask_t h_mask,
-                                                                    DDS_StatusMask* r_mask)
+                                                                DDS_StatusMask* r_mask)
 {
-    switch (h_mask)
-    {
-        case HMW_ANY_STATUS:
-            *r_mask = DDS_STATUS_MASK_ALL;
-            break;
-        case HMW_INCONSISTENT_TOPIC_STATUS:
-            *r_mask = DDS_INCONSISTENT_TOPIC_STATUS;
-            break;
-        case HMW_OFFERED_DEADLINE_MISSED_STATUS:
-            *r_mask = DDS_OFFERED_DEADLINE_MISSED_STATUS;
-            break;
-        case HMW_REQUESTED_DEADLINE_MISSED_STATUS:
-            *r_mask = DDS_REQUESTED_DEADLINE_MISSED_STATUS;
-            break;
-        case HMW_OFFERED_INCOMPATIBLE_QOS_STATUS:
-            *r_mask = DDS_OFFERED_INCOMPATIBLE_QOS_STATUS;
-            break;
-        case HMW_REQUESTED_INCOMPATIBLE_QOS_STATUS:
-            *r_mask = DDS_REQUESTED_INCOMPATIBLE_QOS_STATUS;
-            break;
-        case HMW_SAMPLE_LOST_STATUS:
-            *r_mask = DDS_SAMPLE_LOST_STATUS;
-            break;
-        case HMW_SAMPLE_REJECTED_STATUS:
-            *r_mask = DDS_SAMPLE_REJECTED_STATUS;
-            break;
-        case HMW_DATA_ON_READERS_STATUS:
-            *r_mask = DDS_DATA_ON_READERS_STATUS;
-            break;
-        case HMW_DATA_AVAILABLE_STATUS:
-            *r_mask = DDS_DATA_AVAILABLE_STATUS;
-            break;
-        case HMW_LIVELINESS_LOST_STATUS:
-            *r_mask = DDS_LIVELINESS_LOST_STATUS;
-            break;
-        case HMW_LIVELINESS_CHANGED_STATUS:
-            *r_mask = DDS_LIVELINESS_CHANGED_STATUS;
-            break;
-        case HMW_PUBLICATION_MATCHED_STATUS:
-            *r_mask = DDS_PUBLICATION_MATCHED_STATUS;
-            break;
-        case HMW_SUBSCRIPTION_MATCHED_STATUS:
-            *r_mask = DDS_SUBSCRIPTION_MATCHED_STATUS;
-            break;
-        default:
-            break;
+    *r_mask = 0;
+    uint32_t dds_all_mask = DDS_INCONSISTENT_TOPIC_STATUS | DDS_PUBLICATION_MATCHED_STATUS |
+                            DDS_LIVELINESS_LOST_STATUS | DDS_OFFERED_DEADLINE_MISSED_STATUS |
+                            DDS_OFFERED_INCOMPATIBLE_QOS_STATUS | DDS_SUBSCRIPTION_MATCHED_STATUS |
+                            DDS_DATA_ON_READERS_STATUS | DDS_SAMPLE_LOST_STATUS |
+                            DDS_DATA_AVAILABLE_STATUS | DDS_SAMPLE_REJECTED_STATUS |
+                            DDS_LIVELINESS_CHANGED_STATUS | DDS_REQUESTED_DEADLINE_MISSED_STATUS |
+                            DDS_REQUESTED_INCOMPATIBLE_QOS_STATUS;
+
+    if (h_mask == HMW_ANY_STATUS) {
+        *r_mask = dds_all_mask;
+        return HMW_RETCODE_OK;
     }
+
+    if (h_mask & HMW_INCONSISTENT_TOPIC_STATUS) {
+        *r_mask |= DDS_INCONSISTENT_TOPIC_STATUS;
+    }
+    if (h_mask & HMW_OFFERED_DEADLINE_MISSED_STATUS) {
+        *r_mask |= DDS_OFFERED_DEADLINE_MISSED_STATUS;
+    }
+    if (h_mask & HMW_REQUESTED_DEADLINE_MISSED_STATUS) {
+        *r_mask |= DDS_REQUESTED_DEADLINE_MISSED_STATUS;
+    }
+    if (h_mask & HMW_OFFERED_INCOMPATIBLE_QOS_STATUS) {
+        *r_mask |= DDS_OFFERED_INCOMPATIBLE_QOS_STATUS;
+    }
+    if (h_mask & HMW_REQUESTED_INCOMPATIBLE_QOS_STATUS) {
+        *r_mask |= DDS_REQUESTED_INCOMPATIBLE_QOS_STATUS;
+    }
+    if (h_mask & HMW_SAMPLE_LOST_STATUS) {
+        *r_mask |= DDS_SAMPLE_LOST_STATUS;
+    }
+    if (h_mask & HMW_SAMPLE_REJECTED_STATUS) {
+        *r_mask |= DDS_SAMPLE_REJECTED_STATUS;
+    }
+    if (h_mask & HMW_DATA_ON_READERS_STATUS) {
+        *r_mask |= DDS_DATA_ON_READERS_STATUS;
+    }
+    if (h_mask & HMW_DATA_AVAILABLE_STATUS) {
+        *r_mask |= DDS_DATA_AVAILABLE_STATUS;
+    }
+    if (h_mask & HMW_LIVELINESS_LOST_STATUS) {
+        *r_mask |= DDS_LIVELINESS_LOST_STATUS;
+    }
+    if (h_mask & HMW_LIVELINESS_CHANGED_STATUS) {
+        *r_mask |= DDS_LIVELINESS_CHANGED_STATUS;
+    }
+    if (h_mask & HMW_PUBLICATION_MATCHED_STATUS) {
+        *r_mask |= DDS_PUBLICATION_MATCHED_STATUS;
+    }
+    if (h_mask & HMW_SUBSCRIPTION_MATCHED_STATUS) {
+        *r_mask |= DDS_SUBSCRIPTION_MATCHED_STATUS;
+    }
+
     return HMW_RETCODE_OK;
 }

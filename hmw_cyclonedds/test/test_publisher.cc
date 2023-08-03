@@ -14,7 +14,7 @@
 #include "hmw/publisher.h"
 #include "hmw/topic.h"
 #include "hmw_cyclonedds/converter/QosConverter.hpp"
-#include "test_resource/HelloWorldData.h"
+#include "mj_interfaces/msg/mjtype.hpp"
 
 TEST(domain_participant, pub_create_and_delete)
 {
@@ -69,10 +69,10 @@ TEST(domain_participant, datawriter_create_and_delete)
     hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
         participant, HMW_PUBLISHER_QOS_DEFAULT, pub_listener, HMW_ANY_STATUS);
 
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
 
-    hmw_type_support_t* ts = hmw_create_type_support(const_cast<dds_topic_descriptor_t*>(&HelloWorldData_Msg_desc));
-
-    const char *type_name = hmw_type_support_get_type_name(ts);
+    const char* type_name = hmw_type_support_get_type_name(ts);
     ret = hmw_type_support_register_type(ts, participant, type_name);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 

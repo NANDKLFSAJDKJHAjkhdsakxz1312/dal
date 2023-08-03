@@ -15,7 +15,6 @@
 #include <thread>
 #include <atomic>
 #include "ndds/ndds_c.h"
-// #include "ndds/ndds_cpp.h"
 #include "hmw/domain_participant.h"
 #include "hmw/topic.h"
 #include "hmw/publisher.h"

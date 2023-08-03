@@ -19,8 +19,16 @@ TEST(StatusMaskConverter, test_ConvertStatusMaskFromHmwToCyclonedds)
                                                                              &mask);
     EXPECT_EQ(mask, DDS_SAMPLE_LOST_STATUS);
 
+    uint32_t cyclone_all_mask =
+        DDS_INCONSISTENT_TOPIC_STATUS | DDS_OFFERED_DEADLINE_MISSED_STATUS |
+        DDS_REQUESTED_DEADLINE_MISSED_STATUS | DDS_OFFERED_INCOMPATIBLE_QOS_STATUS |
+        DDS_REQUESTED_INCOMPATIBLE_QOS_STATUS | DDS_SAMPLE_LOST_STATUS |
+        DDS_SAMPLE_REJECTED_STATUS | DDS_DATA_ON_READERS_STATUS | DDS_DATA_AVAILABLE_STATUS |
+        DDS_LIVELINESS_LOST_STATUS | DDS_LIVELINESS_CHANGED_STATUS |
+        DDS_PUBLICATION_MATCHED_STATUS | DDS_SUBSCRIPTION_MATCHED_STATUS;
+
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(HMW_ANY_STATUS, &mask);
-    EXPECT_EQ(mask, 0);
+    EXPECT_EQ(mask, cyclone_all_mask);
 
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromHmwToCyclonedds(
         HMW_DATA_AVAILABLE_STATUS, &mask);

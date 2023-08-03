@@ -212,9 +212,6 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
     TopicListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
 
-    // auto r_topic =
-    //     r_participant->create_topic(topic_name, type_name, *r_qos, r_listener_impl, r_mask);
-
     DDS_Topic* r_topic =
         DDS_DomainParticipant_create_topic(r_participant,
                                            topic_name,
@@ -230,22 +227,6 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
         return nullptr;
     }
 
-    // mj_test
-    // DDS_SubscriberQos* r_sub_qos = new DDS_SubscriberQos();
-    // r_participant->get_default_subscriber_qos(*r_sub_qos);
-    // DDSSubscriber* r_sub = r_participant->create_subscriber(*r_sub_qos, nullptr, r_mask);
-
-    // DDS_DataReaderQos* r_reader_qos = new DDS_DataReaderQos();
-    // r_sub->get_default_datareader_qos(*r_reader_qos);
-
-    // auto r_reader = r_sub->create_datareader(r_participant->lookup_topicdescription(topic_name),
-    //                                          *r_reader_qos,
-    //                                          nullptr,
-    //                                          DDS_STATUS_MASK_NONE);
-    // if (r_reader) {
-    //     std::cout << "111" << std::endl;
-    // }
-
     h_topic->handle_ = new HmwTopicImpl(r_topic, r_listener_impl);
 
     return h_topic;
@@ -256,7 +237,7 @@ hmw_ret_t hmw_domain_participant_delete_topic(hmw_domain_participant_t* particip
 {
     auto participant_impl = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     auto topic_impl = reinterpret_cast<HmwTopicImpl*>(topic->handle_);
-    // participant_impl->RtiddsDomainParticipant()->delete_topic(topic_impl->RtiddsTopic());
+
     DDS_ReturnCode_t ret = DDS_DomainParticipant_delete_topic(
         participant_impl->RtiddsDomainParticipant(), topic_impl->RtiddsTopic());
     if (ret != DDS_RETCODE_OK) {

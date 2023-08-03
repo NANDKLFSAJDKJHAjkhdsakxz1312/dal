@@ -19,8 +19,7 @@
 #include "hmw/participant_monitor.h"
 #include "hmw_rticonnextdds/rtps/GuidUtils.hpp"
 #include "hmw_rticonnextdds/entity_impl/HmwDomainParticipantImpl.hpp"
-#include "rticonnextdds_IDL/hello_world.h"
-#include "rticonnextdds_IDL/RtiTypeSupport.h"
+#include "mj_interfaces/msg/mjtype.hpp"
 
 TEST(test_domain_participant, domain_participant_impl)
 {
@@ -37,7 +36,7 @@ TEST(test_domain_participant, domain_participant_impl)
 
     ret = hmw_delete_domain_participant(participant);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
-    
+
     ret = hmw_delete_domain_participant_listener(listener);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 }
@@ -46,19 +45,20 @@ TEST(test_domain_participant_with_topic, domain_participant_impl)
 {
     hmw_ret_t ret;
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
-    
+
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
     EXPECT_NE(participant_listener, nullptr);
-    
+
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
     EXPECT_NE(participant, nullptr);
 
-    hmw_type_support_t* ts = hmw_create_type_support(rti_hello_type_support); // here, has to wait a smart way to resolve.
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
     EXPECT_NE(ts, nullptr);
-    
-    const char *type_name = hmw_type_support_get_type_name(ts);
+
+    const char* type_name = hmw_type_support_get_type_name(ts);
     ret = hmw_type_support_register_type(ts, participant, type_name);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
@@ -85,13 +85,12 @@ TEST(test_domain_participant_with_topic, domain_participant_impl)
 
     ret = hmw_delete_domain_participant(participant);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
-    
+
     ret = hmw_delete_domain_participant_listener(participant_listener);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
     hmw_delete_type_support(ts);
 }
-
 
 /*
 void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
@@ -100,7 +99,8 @@ void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
     int i;
     std::string participant_name;
     if (monitor_info->participant_name.length) {
-        participant_name = std::string(monitor_info->participant_name.str, monitor_info->participant_name.length);
+        participant_name = std::string(monitor_info->participant_name.str,
+monitor_info->participant_name.length);
     }
 
     switch (monitor_info->status) {
@@ -132,10 +132,10 @@ TEST(participant_monitor, test_run_monitor)
     uint32_t domainID = 20;
 
     hmw_domain_participant_listener_callbacks_t participant_callbacks = {0};
-    
+
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
-    
+
     hmw_domain_participant_listener_set_participant_monitor_callback(
         participant_listener, monitor_callback, &domainID);
 
@@ -144,7 +144,8 @@ TEST(participant_monitor, test_run_monitor)
     participant_guid = hmw_domain_participant_get_guid(participant);
 
     hmw_domain_participant_t* participant_2 =
-        hmw_create_domain_participant(domainID, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
+        hmw_create_domain_participant(domainID, HMW_PARTICIPANT_QOS_DEFAULT, nullptr,
+HMW_ANY_STATUS);
 
     participant_2_guid = hmw_domain_participant_get_guid(participant_2);
 

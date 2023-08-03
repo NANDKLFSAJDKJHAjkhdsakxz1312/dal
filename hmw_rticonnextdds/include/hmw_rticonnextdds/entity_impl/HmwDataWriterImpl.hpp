@@ -13,7 +13,6 @@
 #define _HMW_RTICONNEXTDDS_HMW_DATAWRITER_IMPL_HPP_
 
 #include "ndds/ndds_c.h"
-// #include "ndds/ndds_cpp.h"
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"
 #include "hmw_rticonnextdds/listener_impl/DataWriterListenerImpl.hpp"
 

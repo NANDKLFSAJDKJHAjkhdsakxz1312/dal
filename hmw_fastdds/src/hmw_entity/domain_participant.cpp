@@ -26,6 +26,8 @@
 
 using namespace eprosima::fastdds::dds;
 
+extern std::string fastdds_profile_path;
+
 // PARTICIPANT
 hmw_domain_participant_listener_t*
 hmw_create_domain_participant_listener(hmw_domain_participant_listener_callbacks_t callbacks)
@@ -72,13 +74,17 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     }
 
     DomainParticipantQos f_qos;
-    try {
-        DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
-            "participant_profile", f_qos);
+    
+    if (!fastdds_profile_path.empty()) {
+        try {
+            DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
+                "participant_profile", f_qos);
+        }
+        catch (...) {
+            LOG_ERROR_WITH_LOCATION() << "load xml failed, participant qos in xml are not effective.";
+        }
     }
-    catch (...) {
-        LOG_ERROR_WITH_LOCATION() << "load xml failed, participant qos in xml are not effective.";
-    }
+
 
     h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(qos, &f_qos);
     if (HMW_RETCODE_OK != h_ret) {

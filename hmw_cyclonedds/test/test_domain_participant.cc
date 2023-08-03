@@ -19,7 +19,7 @@
 #include "hmw/participant_monitor.h"
 #include "hmw_cyclonedds/rtps/GuidUtils.hpp"
 #include "hmw_cyclonedds/entity_impl/HmwDomainParticipantImpl.hpp"
-#include "test_resource/HelloWorldData.h"
+#include "mj_interfaces/msg/mjtype.hpp"
 
 TEST(domain_participant_impl, test_domain_participant)
 {
@@ -54,10 +54,11 @@ TEST(domain_participant_impl, test_domain_participant_with_topic)
         20, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
     EXPECT_NE(participant, nullptr);
 
-    hmw_type_support_t* ts = hmw_create_type_support(const_cast<dds_topic_descriptor_t*>(&HelloWorldData_Msg_desc));
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
     EXPECT_NE(ts, nullptr);
 
-    const char *type_name = hmw_type_support_get_type_name(ts);
+    const char* type_name = hmw_type_support_get_type_name(ts);
     ret = hmw_type_support_register_type(ts, participant, type_name);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
 
@@ -91,14 +92,14 @@ TEST(domain_participant_impl, test_domain_participant_with_topic)
     hmw_delete_type_support(ts);
 }
 
-
 void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void* data)
 {
     (void*)data;
     int i;
     std::string participant_name;
     if (monitor_info->participant_name.length) {
-        participant_name = std::string(monitor_info->participant_name.str, monitor_info->participant_name.length);
+        participant_name =
+            std::string(monitor_info->participant_name.str, monitor_info->participant_name.length);
     }
 
     switch (monitor_info->status) {
@@ -145,8 +146,8 @@ TEST(participant_monitor, test_run_monitor)
         domainID, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
     participant_guid = hmw_domain_participant_get_guid(participant);
 
-    hmw_domain_participant_t* participant_2 =
-        hmw_create_domain_participant(domainID, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
+    hmw_domain_participant_t* participant_2 = hmw_create_domain_participant(
+        domainID, HMW_PARTICIPANT_QOS_DEFAULT, nullptr, HMW_ANY_STATUS);
 
     participant_2_guid = hmw_domain_participant_get_guid(participant_2);
 

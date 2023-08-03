@@ -13,7 +13,6 @@
 #define _HMW_RTICONNEXTDDS_DATA_CONVERTER_HPP_
 
 #include "ndds/ndds_c.h"
-// #include "ndds/ndds_cpp.h"
 #include "hmw/base_type.h"
 
 class DataConverter

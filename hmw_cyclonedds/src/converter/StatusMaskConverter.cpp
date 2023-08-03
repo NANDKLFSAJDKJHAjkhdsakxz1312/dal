@@ -24,13 +24,9 @@ StatusMaskConverter* StatusMaskConverter::GetInstance()
 }
 
 void StatusMaskConverter::ConvertStatusMaskFromHmwToCyclonedds(hmw_status_mask_t h_mask,
-                                                                    uint32_t* c_mask)
+                                                               uint32_t* c_mask)
 {
-    if (h_mask == HMW_ANY_STATUS) {
-        *c_mask = (uint32_t)HMW_ANY_STATUS;
-        return;
-    }
-
+    *c_mask = 0;
     if (h_mask & HMW_INCONSISTENT_TOPIC_STATUS) {
         *c_mask |= DDS_INCONSISTENT_TOPIC_STATUS;
     }

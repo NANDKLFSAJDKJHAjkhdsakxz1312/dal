@@ -13,7 +13,6 @@
 #include <dlfcn.h>
 #include <gnu/lib-names.h>
 #include "ndds/ndds_c.h"
-// #include "ndds/ndds_cpp.h"
 #include "ndds/dds_c/dds_c_infrastructure_impl.h"
 #include "hmw/allocator.h"
 #include "hmw/error_handling.h"
@@ -112,10 +111,6 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     DDS_OctetSeq_from_array(&r_qos->user_data.value,
                             (DDS_Octet*)&participant_info,
                             sizeof(rti_participant_discovery_info_s));
-    // r_qos->user_data.value.from_array((DDS_Octet*)&participant_info,
-    //                                   sizeof(rti_participant_discovery_info_s));
-    // DDSDomainParticipant* r_participant =
-    //     DDSTheParticipantFactory->create_participant(domain_id, *r_qos, r_listener_impl, r_mask);
 
     DDS_DomainParticipant* r_participant = DDS_DomainParticipantFactory_create_participant(
         factory, domain_id, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);

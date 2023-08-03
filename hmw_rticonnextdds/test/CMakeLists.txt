@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 
 project(hmw_rticonnextdds-test)
 
-add_subdirectory(rticonnextdds_IDL)
+include_directories(${PROJECT_SOURCE_DIR}/test_resource/rosidl_generator_cpp)
 
 add_executable(hmw_rticonnextdds_test_convert_statusmask
     ${PROJECT_SOURCE_DIR}/../src/converter/StatusMaskConverter.cpp
@@ -156,13 +156,13 @@ target_link_libraries(hmw_rticonnextdds_test_convert_ret_type gtest gtest_main p
 target_link_libraries(hmw_rticonnextdds_test_convert_instance_handle gtest gtest_main pthread hmw nddscpp nddsc nddscore hmw_rticonnextdds)
 target_link_libraries(hmw_rticonnextdds_test_convert_sample_info gtest gtest_main pthread hmw nddscpp nddsc nddscore hmw_rticonnextdds)
 target_link_libraries(hmw_rticonnextdds_test_convert_guid gtest gtest_main pthread hmw nddscpp nddsc nddscore hmw_rticonnextdds)
-target_link_libraries(hmw_rticonnextdds_test_domain_participant gtest gtest_main pthread hmw nddscpp nddsc nddscore rti_hello_world hmw_rticonnextdds)
-target_link_libraries(hmw_rticonnextdds_test_publisher gtest gtest_main pthread hmw nddscpp nddsc nddscore rti_hello_world hmw_rticonnextdds)
-target_link_libraries(hmw_rticonnextdds_test_subscriber gtest gtest_main pthread hmw nddscpp nddsc nddscore rti_hello_world hmw_rticonnextdds)
+target_link_libraries(hmw_rticonnextdds_test_domain_participant gtest gtest_main pthread hmw nddscpp nddsc nddscore hmw_rticonnextdds)
+target_link_libraries(hmw_rticonnextdds_test_publisher gtest gtest_main pthread hmw nddscpp nddsc nddscore hmw_rticonnextdds)
+target_link_libraries(hmw_rticonnextdds_test_subscriber gtest gtest_main pthread hmw nddscpp nddsc nddscore hmw_rticonnextdds)
 target_link_libraries(hmw_rticonnextdds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_rticonnextdds_test_identifier gtest gtest_main pthread hmw)
 # target_link_libraries(hmw_rticonnextdds_test_config_loader gtest gtest_main pthread hmw nddscpp nddsc nddscore)
-target_link_libraries(test_participant_monitor gtest gtest_main pthread hmw nddscpp nddsc nddscore rti_hello_world hmw_rticonnextdds)
+target_link_libraries(test_participant_monitor gtest gtest_main pthread hmw nddscpp nddsc nddscore hmw_rticonnextdds)
 
 install(TARGETS
         hmw_rticonnextdds_test_convert_statusmask hmw_rticonnextdds_test_convert_status
@@ -177,6 +177,6 @@ install(TARGETS
         hmw_rticonnextdds_test_identifier
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_rticonnextdds/test)
 
-install(DIRECTORY ./test_config_loader_resource/
+install(DIRECTORY ./test_resource/
         DESTINATION ${CMAKE_INSTALL_BINDIR}/hmw_rticonnextdds/test
         FILES_MATCHING PATTERN "*.xml")

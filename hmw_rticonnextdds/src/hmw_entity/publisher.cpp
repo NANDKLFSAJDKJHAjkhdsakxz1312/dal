@@ -104,7 +104,6 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
     PublisherListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
 
-    // DDS_Publisher* r_pub = r_participant->create_publisher(*r_qos, r_listener_impl, c_mask);
     DDS_Publisher* r_pub = DDS_DomainParticipant_create_publisher(
         r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, c_mask);
 
@@ -125,7 +124,6 @@ hmw_ret_t hmw_domain_participant_delete_publisher(hmw_domain_participant_t* part
 {
     auto participant_impl = reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     auto pub_impl = reinterpret_cast<HmwPublisherImpl*>(pub->handle_);
-    // participant_impl->RtiddsDomainParticipant()->delete_publisher(pub_impl->RtiddsPublisher());
 
     DDS_ReturnCode_t ret = DDS_DomainParticipant_delete_publisher(
         participant_impl->RtiddsDomainParticipant(), pub_impl->RtiddsPublisher());
@@ -230,8 +228,7 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
         hmw_datawriter_free(h_writer);
         return nullptr;
     }
-    // Rti_T_DataWriter* r_writer =
-    //     (Rti_T_DataWriter*)(r_pub->create_datawriter(r_topic, *r_qos, r_listener_impl, r_mask));
+
     DDS_DataWriter* r_writer = DDS_Publisher_create_datawriter(
         r_pub, r_topic, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
     delete r_qos;
@@ -250,7 +247,6 @@ hmw_ret_t hmw_publisher_delete_datawriter(hmw_publisher_t* pub, hmw_datawriter_t
 {
     auto pub_impl = reinterpret_cast<HmwPublisherImpl*>(pub->handle_);
     auto writer_impl = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_);
-    // pub_impl->RtiddsPublisher()->delete_datawriter(writer_impl->RtiddsDataWriter());
 
     DDS_ReturnCode_t ret = DDS_Publisher_delete_datawriter(pub_impl->RtiddsPublisher(),
                                                            writer_impl->RtiddsDataWriter());

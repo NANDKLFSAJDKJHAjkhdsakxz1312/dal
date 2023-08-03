@@ -14,7 +14,6 @@
 #include "hmw/config_loader.h"
 #include "hmw/ret_type.h"
 #include "ndds/ndds_c.h"
-// #include "ndds/ndds_cpp.h"
 
 TEST(config_loader, test_create_domain_from_config)
 {

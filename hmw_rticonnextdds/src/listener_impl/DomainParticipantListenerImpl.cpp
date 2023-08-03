@@ -17,6 +17,76 @@
 #include "hmw_rticonnextdds/utils/log.hpp"
 #include "hmw_rticonnextdds/utils/EntityMappingManager.hpp"
 
+void on_publication_matched_dummy2(void* listener_data,
+                                   DDS_DataWriter* writer,
+                                   const DDS_PublicationMatchedStatus* status)
+{
+}
+
+void on_subscription_matched_dummy2(void* listener_data,
+                                    DDS_DataReader* reader,
+                                    const DDS_SubscriptionMatchedStatus* status)
+{
+}
+
+void on_inconsistent_topic_dummy2(void* listener_data,
+                                  DDS_Topic* topic,
+                                  const DDS_InconsistentTopicStatus* status)
+{
+}
+
+void on_liveliness_lost_dummy2(void* listener_data,
+                               DDS_DataWriter* writer,
+                               const DDS_LivelinessLostStatus* status)
+{
+}
+
+void on_offered_deadline_missed_dummy2(void* listener_data,
+                                       DDS_DataWriter* writer,
+                                       const DDS_OfferedDeadlineMissedStatus* status)
+{
+}
+
+void on_offered_incompatible_qos_dummy2(void* listener_data,
+                                        DDS_DataWriter* writer,
+                                        const DDS_OfferedIncompatibleQosStatus* status)
+{
+}
+
+void on_data_on_readers_dummy2(void* listener_data, DDS_Subscriber* sub) {}
+
+void on_sample_lost_dummy2(void* listener_data,
+                           DDS_DataReader* reader,
+                           const DDS_SampleLostStatus* status)
+{
+}
+
+void on_data_available_dummy2(void* listener_data, DDS_DataReader* reader) {}
+
+void on_sample_rejected_dummy2(void* listener_data,
+                               DDS_DataReader* reader,
+                               const DDS_SampleRejectedStatus* status)
+{
+}
+
+void on_liveliness_changed_dummy2(void* listener_data,
+                                  DDS_DataReader* reader,
+                                  const DDS_LivelinessChangedStatus* status)
+{
+}
+
+void on_requested_deadline_missed_dummy2(void* listener_data,
+                                         DDS_DataReader* reader,
+                                         const DDS_RequestedDeadlineMissedStatus* status)
+{
+}
+
+void on_requested_incompatible_qos_dummy2(void* listener_data,
+                                          DDS_DataReader* reader,
+                                          const DDS_RequestedIncompatibleQosStatus* status)
+{
+}
+
 DomainParticipantListenerImpl::DomainParticipantListenerImpl(
     hmw_domain_participant_listener_callbacks_t callbacks)
 {

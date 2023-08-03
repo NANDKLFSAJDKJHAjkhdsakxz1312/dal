@@ -20,7 +20,7 @@
 
 inline std::string get_plugin_path()
 {
-    const char* root_dir = getenv("PLUGIN_PATH");
+    const char* root_dir = getenv("DAL_IMPLEMENTATION");
     std::string path;
     if (root_dir == nullptr || std::string(root_dir).empty()) {
         path = "./libhmw_fastdds.so";

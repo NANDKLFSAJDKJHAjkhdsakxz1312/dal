@@ -12,7 +12,6 @@
 #ifndef _HMW_RTICONNEXTDDS_TOPIC_LISTENER_IMPL_HPP_
 #define _HMW_RTICONNEXTDDS_TOPIC_LISTENER_IMPL_HPP_
 
-// #include "ndds/ndds_cpp.h"
 #include "ndds/ndds_c.h"
 #include "hmw/topic.h"
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"

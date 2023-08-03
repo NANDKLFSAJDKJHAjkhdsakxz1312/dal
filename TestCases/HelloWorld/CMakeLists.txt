@@ -27,6 +27,7 @@ target_include_directories(hmw_testcase_talker PUBLIC
     ${PROJECT_SOURCE_DIR}/../../hmw_msg/include/rmw
     ${PROJECT_SOURCE_DIR}/../../hmw_msg/include/rmw_fastrtps
     ${PROJECT_SOURCE_DIR}/../../hmw_msg/include/rmw_fastrtps/rmw_fastrtps_cpp)
+    
 target_include_directories(hmw_testcase_listener PUBLIC 
     ${PROJECT_SOURCE_DIR}/rosidl_generator_cpp
     ${PROJECT_SOURCE_DIR}/../../hmw_msg/include/rcutils

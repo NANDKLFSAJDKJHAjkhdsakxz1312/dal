@@ -15,7 +15,6 @@
 #include <chrono>
 #include <thread>
 #include "ndds/ndds_c.h"
-// #include "ndds/ndds_cpp.h"
 #include "hmw_rticonnextdds/utils/ReferenceCount.hpp"
 #include "hmw_rticonnextdds/listener_impl/DomainParticipantListenerImpl.hpp"
 
