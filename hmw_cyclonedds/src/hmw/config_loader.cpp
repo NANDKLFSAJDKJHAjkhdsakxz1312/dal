@@ -15,23 +15,44 @@
 #include "hmw/config_loader.h"
 #include "hmw_cyclonedds/utils/log.hpp"
 #include "hmw_cyclonedds/converter/QosConverter.hpp"
+#include "hmw_cyclonedds/config_manager/ConfigManager.hpp"
 
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
 {
-    if (path == nullptr) {
-        LOG_ERROR_WITH_LOCATION() << "path is invalid." << LOG_ENDL;
-        return HMW_RETCODE_ERROR;
-    }
+    (void*)config;
 
-    if (access(path, F_OK) != 0) {
-        LOG_INFO() << "config file " << path << " not exist." << LOG_ENDL;
+    do {
+        if (path == nullptr) {
+            LOG_INFO() << "[configloader - api mode] path is invalid." << LOG_ENDL;
+            break;
+        }
+
+        if (access(path, F_OK) != 0) {
+            LOG_INFO() << "[configloader - api mode] config file " << path << " not exist."
+                       << LOG_ENDL;
+            break;
+        }
+
+        if (setenv("CYCLONEDDS_URI", path, 1)) {
+            LOG_INFO() << "[configloader - api mode] CYCLONEDDS_URI env set fail." << LOG_ENDL;
+            break;
+        }
+
+        // if go to here, means api path takes effect.
+        ConfigManager::GetInstance()->setCycloneddsProfilePath(path);
+        ConfigManager::GetInstance()->setConfigType(
+            ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_API);
+        LOG_INFO() << "[configloader - api mode] success, "
+                   << "config file [" << path << "] takes effect." << LOG_ENDL;
+
+        return HMW_RETCODE_OK;
+    } while (true);
+
+    ConfigManager::GetInstance()->clearSetting();
+    if (ConfigManager::GetInstance()->loadConfigProfileByEnv()) {
+        // if go to here, means env path takes effect.
         return HMW_RETCODE_OK;
     }
 
-    if (setenv("CYCLONEDDS_URI", path, 1)) {
-        LOG_ERROR() << "CYCLONEDDS_URI env set fail." << LOG_ENDL;
-        return HMW_RETCODE_ERROR;
-    }
-
-    return HMW_RETCODE_OK;
+    return HMW_RETCODE_ERROR;
 }

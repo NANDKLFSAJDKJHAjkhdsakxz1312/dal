@@ -14,35 +14,117 @@
 #include "hmw/config_loader.h"
 #include "hmw/ret_type.h"
 #include "dds/dds.h"
+#include "dds/ddsi/ddsi_xqos.h"
 #include "dds/ddsrt/environ.h"
 
-TEST(test_create_domain_from_config, config_loader)
+TEST(config_loader_api_takes_effect, config_loader)
 {
+    dds_return_t c_ret;
     hmw_ret_t ret = HMW_RETCODE_ERROR;
-    hmw_load_config_from_path("./cyclonedds_config.xml", nullptr);
+
+    setenv("DAL_CONFIG_PATH", "./hmw_cyclonedds_config_2.xml", 1);
+    ret = hmw_load_config_from_path("./hmw_cyclonedds_config.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
-    EXPECT_STRNE(getenv("CYCLONEDDS_URI"), NULL);
+    EXPECT_STREQ(getenv("CYCLONEDDS_URI"), "./hmw_cyclonedds_config.xml");
 
     const char *config = NULL;
     ddsrt_getenv("CYCLONEDDS_URI", &config);
-    dds_entity_t domain_from_conf = dds_create_domain(0, config);
+    dds_entity_t domain_from_conf = dds_create_domain(23, config);
     EXPECT_GT(domain_from_conf, 0);
 
     dds_domainid_t id = -1;
     dds_get_domainid(domain_from_conf, &id);
+    EXPECT_EQ(id, 23);
 
-    EXPECT_EQ(id, 0);
+    dds_entity_t participant = dds_create_participant(23, NULL, NULL);
+    EXPECT_GT(participant, 0);
 
+    dds_qos_t* p_qos = dds_create_qos();
+    c_ret = dds_get_qos(participant, p_qos);
+    EXPECT_EQ(c_ret, DDS_RETCODE_OK);
+
+    char* name = new char[256];
+    memset(name, 0, 256);
+    dds_qget_entity_name(p_qos, &name);
+    EXPECT_NE(strlen(name), 0) << "entity name: " << name;
+
+    delete [] name;
+
+    EXPECT_EQ(dds_delete(participant), DDS_RETCODE_OK);
     EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
 }
 
-TEST(test_create_participant_with_config, config_loader)
+TEST(config_file_env_take_effect, config_loader)
 {
+    dds_return_t c_ret;
     hmw_ret_t ret = HMW_RETCODE_ERROR;
-    ret = hmw_load_config_from_path("./cyclonedds_config.xml", nullptr);
-    EXPECT_EQ(ret, HMW_RETCODE_OK);
-    EXPECT_STRNE(getenv("CYCLONEDDS_URI"), NULL);
 
-    dds_entity_t participant = dds_create_participant(0, NULL, NULL);
+    setenv("DAL_CONFIG_PATH", "./hmw_cyclonedds_config.xml", 1);
+    ret = hmw_load_config_from_path("./hmw_cyclonedds_config_3.xml", nullptr);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+    EXPECT_STREQ(getenv("CYCLONEDDS_URI"), "./hmw_cyclonedds_config.xml");
+
+    const char *config = NULL;
+    ddsrt_getenv("CYCLONEDDS_URI", &config);
+    dds_entity_t domain_from_conf = dds_create_domain(23, config);
+    EXPECT_GT(domain_from_conf, 0);
+
+    dds_domainid_t id = -1;
+    dds_get_domainid(domain_from_conf, &id);
+    EXPECT_EQ(id, 23);
+
+    dds_entity_t participant = dds_create_participant(23, NULL, NULL);
     EXPECT_GT(participant, 0);
+
+    dds_qos_t* p_qos = dds_create_qos();
+    c_ret = dds_get_qos(participant, p_qos);
+    EXPECT_EQ(c_ret, DDS_RETCODE_OK);
+
+    char* name = new char[256];
+    memset(name, 0, 256);
+    dds_qget_entity_name(p_qos, &name);
+    EXPECT_NE(strlen(name), 0) << "entity name: " << name;
+
+    delete [] name;
+
+    EXPECT_EQ(dds_delete(participant), DDS_RETCODE_OK);
+    EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
+}
+
+TEST(config_loader_not_takes_effect, config_loader)
+{
+    dds_return_t c_ret;
+    hmw_ret_t ret = HMW_RETCODE_ERROR;
+
+    unsetenv("CYCLONEDDS_URI");
+    setenv("DAL_CONFIG_PATH", "./hmw_cyclonedds_config_3.xml", 1);
+    ret = hmw_load_config_from_path("./hmw_cyclonedds_config_3.xml", nullptr);
+    EXPECT_EQ(ret, HMW_RETCODE_ERROR);
+    EXPECT_STREQ(getenv("CYCLONEDDS_URI"), NULL);
+
+    const char *config = NULL;
+    ddsrt_getenv("CYCLONEDDS_URI", &config);
+    dds_entity_t domain_from_conf = dds_create_domain(24, config);
+    EXPECT_GT(domain_from_conf, 0);
+
+    dds_domainid_t id = -1;
+    dds_get_domainid(domain_from_conf, &id);
+    EXPECT_EQ(id, 24);
+
+    dds_entity_t participant = dds_create_participant(24, NULL, NULL);
+    EXPECT_GT(participant, 0);
+
+    dds_qos_t* p_qos = dds_create_qos();
+    c_ret = dds_get_qos(participant, p_qos);
+    EXPECT_EQ(c_ret, DDS_RETCODE_OK);
+
+    char* name = new char[256];
+    memset(name, 0, 256);
+    dds_qget_entity_name(p_qos, &name);
+    EXPECT_EQ(strlen(name), 0);
+
+    delete [] name;
+
+    EXPECT_EQ(dds_delete(participant), DDS_RETCODE_OK);
+    EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
 }

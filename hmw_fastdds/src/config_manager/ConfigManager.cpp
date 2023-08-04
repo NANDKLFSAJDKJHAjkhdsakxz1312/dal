@@ -31,6 +31,8 @@ bool ConfigManager::loadConfigProfileByEnv()
     if (pathStr.empty()) {
         LOG_INFO() << "[configloader - env mode] env " << HMW_CONFIG_FILE_PATH_ENV << " is empty."
                    << LOG_ENDL;
+        LOG_INFO() << "[configloader - code mode] success, "
+                   << "no config file take effects." << LOG_ENDL;
         clearSetting();
         return false;
     }
@@ -38,6 +40,8 @@ bool ConfigManager::loadConfigProfileByEnv()
     if (access(pathStr.c_str(), F_OK) != 0) {
         LOG_INFO() << "[configloader - env mode] config file " << pathStr << " not exist."
                    << LOG_ENDL;
+        LOG_INFO() << "[configloader - code mode] success, "
+                   << "no config file take effects." << LOG_ENDL;
         clearSetting();
         return false;
     }
@@ -45,6 +49,8 @@ bool ConfigManager::loadConfigProfileByEnv()
     if (ReturnCode_t::RETCODE_OK !=
         DomainParticipantFactory::get_instance()->load_XML_profiles_file(pathStr)) {
         LOG_INFO() << "[configloader - env mode] fastdds api call failed." << LOG_ENDL;
+        LOG_INFO() << "[configloader - code mode] success, "
+                   << "no config file take effects." << LOG_ENDL;
         clearSetting();
         return false;
     }

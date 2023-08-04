@@ -38,10 +38,12 @@ add_library(hmw_cyclonedds SHARED
     src/entity_impl/HmwDataWriterImpl.cpp
     src/entity_impl/HmwDataReaderImpl.cpp
     src/rtps/Guid.cpp
+    src/rtps/GuidUtils.cpp
     src/utils/StringUtils.cpp
     src/utils/TopicSertypeManager.cpp
     src/utils/DomainConfigMap.cpp
-    src/utils/ParticipantMonitor.cpp)
+    src/utils/ParticipantMonitor.cpp
+    src/config_manager/ConfigManager.cpp)
 
 target_link_libraries(hmw_cyclonedds hmw_typesupport_cyclonedds_depends hmw_utils ddsc)
 
