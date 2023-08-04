@@ -19,7 +19,7 @@
 TEST(test_create_domain_from_config, config_loader)
 {
     hmw_ret_t ret = HMW_RETCODE_ERROR;
-    ret = hmw_load_config_from_path("./cyclonedds_config.xml", nullptr);
+    hmw_load_config_from_path("./cyclonedds_config.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
     EXPECT_STRNE(getenv("CYCLONEDDS_URI"), NULL);
 

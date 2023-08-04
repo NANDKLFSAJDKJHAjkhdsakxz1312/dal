@@ -15,6 +15,7 @@
 #include "hmw_fastdds/converter/LocatorKindConverter.hpp"
 #include "hmw_fastdds/utils/StringUtils.hpp"
 #include "hmw_fastdds/utils/log.hpp"
+#include "hmw_fastdds/config_manager/ConfigManager.hpp"
 
 #include <fastdds/rtps/transport/UDPv4TransportDescriptor.h>
 #ifndef __QNXNTO__
@@ -22,8 +23,6 @@
 #endif
 
 using namespace tinyxml2;
-
-extern std::string fastdds_profile_path;
 
 QosConverter* QosConverter::singleton_ = nullptr;
 
@@ -156,7 +155,7 @@ inline std::string GetFlowControlProfilePathFromFastddsProfilePath(const std::st
 void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainParticipantQos* f_qos)
 {
     auto flowcontrol_profiles_path =
-        GetFlowControlProfilePathFromFastddsProfilePath(fastdds_profile_path);
+        GetFlowControlProfilePathFromFastddsProfilePath(ConfigManager::GetInstance()->getFastddsProfilePath());
 
     if (flowcontrol_profiles_path.empty())
         return;

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<dds>
+    <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles" >
+        <data_writer profile_name="datawriter_profile">
+            <qos>
+                <durability>
+                    <kind>VOLATILE</kind>
+                </durability>
+
+                <reliability>
+                    <kind>BEST_EFFORT</kind>
+                    <max_blocking_time>
+                        <sec>1</sec>
+                        <nanosec>856000</nanosec>
+                    </max_blocking_time>
+                </reliability>
+
+            </qos>
+        </data_writer>
+
+    </profiles>
+</dds>

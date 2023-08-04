@@ -12,13 +12,18 @@
 #include <gtest/gtest.h>
 #include "hmw/config_loader.h"
 #include "hmw/qos_policy.h"
+#include "hmw/domain_participant.h"
+#include "hmw/publisher.h"
 #include "hmw_fastdds/converter/QosConverter.hpp"
+#include "hmw_fastdds/entity_impl/HmwDataWriterImpl.hpp"
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/topic/TypeSupport.hpp>
 #include "test_resource/HelloWorldPubSubTypes.h"
+#include "hmw_fastdds/config_manager/ConfigManager.hpp"
+#include "mj_interfaces/msg/mjtype.hpp"
 
 using namespace eprosima::fastdds::dds;
 
@@ -27,6 +32,8 @@ TEST(config_loader_participant_qos_policy_check, test_config_loader)
     hmw_ret_t ret = HMW_RETCODE_ERROR;
     ret = hmw_load_config_from_path("fastdds_profiles.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_API);
 
     DomainParticipantQos participant_qos;
     DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
@@ -75,6 +82,8 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
 
     ret = hmw_load_config_from_path("fastdds_profiles.xml", nullptr);
     EXPECT_EQ(ret, HMW_RETCODE_OK);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_API);
 
     DomainParticipantQos f_qos;
     participant_ = DomainParticipantFactory::get_instance()->create_participant(0, f_qos);
@@ -139,4 +148,66 @@ TEST(config_loader_flow_controller_check, test_config_loader)
               eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY);
     EXPECT_EQ(flow_controller->max_bytes_per_period, 117464);
     EXPECT_EQ(flow_controller->period_ms, 10);
+}
+
+TEST(config_loader_wrong_path_in_api_but_right_env, test_config_loader)
+{
+    hmw_ret_t ret = HMW_RETCODE_ERROR;
+    ConfigManager::GetInstance()->setConfigType(ConfigManager::ConfigType::CONFIG_TYPE_NOT_SET);
+
+    ret = hmw_load_config_from_path("fastdds_profiles_wrong.xml", nullptr);
+    EXPECT_EQ(ret, HMW_RETCODE_ERROR);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_NOT_SET);
+
+    setenv("DAL_CONFIG_PATH", "fastdds_profiles.xml", 1);
+    ret = hmw_load_config_from_path("fastdds_profiles_wrong.xml", nullptr);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_ENV);
+}
+
+TEST(config_loader_api_takes_effect, test_config_loader)
+{
+    hmw_ret_t ret = HMW_RETCODE_ERROR;
+    ret = hmw_load_config_from_path("hmw_fastdds_profiles.xml", nullptr);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_API);
+
+    hmw_domain_participant_t* participant =
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+
+    hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
+        participant, HMW_PUBLISHER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    ret = hmw_type_support_register_type(ts, participant, hmw_type_support_get_type_name(ts));
+
+    hmw_topic_t* topic = hmw_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             hmw_type_support_get_type_name(ts),
+                                                             HMW_TOPIC_QOS_DEFAULT,
+                                                             NULL,
+                                                             HMW_ANY_STATUS);
+
+    hmw_datawriter_qos_t* h_writer_qos = create_default_datawriter_qos();
+    EXPECT_EQ(h_writer_qos->durability.kind, HMW_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(h_writer_qos->reliability.kind, HMW_RELIABLE_RELIABILITY_QOS);
+
+    hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
+        pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+    EXPECT_NE(writer->handle_, nullptr);
+
+    auto writer_impl = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_);
+    auto f_writer = writer_impl->FastddsDataWriter();
+
+    DataWriterQos f_writer_qos;
+    f_writer->get_qos(f_writer_qos);
+
+    EXPECT_EQ(f_writer_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
+    EXPECT_EQ(f_writer_qos.reliability().kind,
+              eprosima::fastrtps::BEST_EFFORT_RELIABILITY_QOS);
+    EXPECT_EQ(f_writer_qos.reliability().max_blocking_time.to_ns(), 1000856000);
 }

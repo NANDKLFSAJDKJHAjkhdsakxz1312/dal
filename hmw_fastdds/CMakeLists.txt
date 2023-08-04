@@ -40,7 +40,9 @@ add_library(hmw_fastdds SHARED
     src/entity_impl/HmwDataReaderImpl.cpp
     src/utils/StringUtils.cpp
     src/utils/EntityMappingManager.cpp
-    src/rtps/Guid.cpp)
+    src/rtps/Guid.cpp
+    src/rtps/GuidUtils.cpp
+    src/config_manager/ConfigManager.cpp)
 
 include_directories(
     ${PROJECT_SOURCE_DIR}/../hmw_msg/include/rcutils

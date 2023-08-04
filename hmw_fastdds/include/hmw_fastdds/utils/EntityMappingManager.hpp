@@ -1,5 +1,5 @@
-#ifndef _HMW_FASTDDS_DATAREADER_MANAGER_HPP_
-#define _HMW_FASTDDS_DATAREADER_MANAGER_HPP_
+#ifndef _HMW_FASTDDS_ENTITY_MAPPING_MANAGER_HPP_
+#define _HMW_FASTDDS_ENTITY_MAPPING_MANAGER_HPP_
 
 #include <mutex>
 #include <unordered_map>
@@ -70,4 +70,4 @@ private:
     std::mutex domainParticipantMtx;
 };
 
-#endif // _HMW_FASTDDS_DATAREADER_MANAGER_HPP_
+#endif // _HMW_FASTDDS_ENTITY_MAPPING_MANAGER_HPP_

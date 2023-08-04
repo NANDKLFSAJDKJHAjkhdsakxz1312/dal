@@ -28,6 +28,7 @@
 #include "hmw_fastdds/listener_impl/DataReaderListenerImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
 #include "hmw_fastdds/utils/EntityMappingManager.hpp"
+#include "hmw_fastdds/config_manager/ConfigManager.hpp"
 
 #include "rmw_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
@@ -35,8 +36,6 @@
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 
 using namespace eprosima::fastdds::dds;
-
-extern std::string fastdds_profile_path;
 
 // SUBSCRIBER
 hmw_subscriber_listener_t*
@@ -83,12 +82,24 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
         return nullptr;
     }
 
+    auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
+                             ->FastddsDomainParticipant();
+
     SubscriberQos f_qos;
-    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToFastdds(qos, &f_qos);
-    if (HMW_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
-        hmw_subscriber_free(h_sub);
-        return nullptr;
+    if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
+        try {
+            f_participant->get_subscriber_qos_from_profile("subscriber_profile", f_qos);
+        }
+        catch (...) {
+            LOG_ERROR_WITH_LOCATION() << "subscriber qos in xml are not effective.";
+        }
+    } else {
+        ret = QosConverter::GetInstance()->ConvertSubscriberQosFromHmwToFastdds(qos, &f_qos);
+        if (HMW_RETCODE_OK != ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
+            hmw_subscriber_free(h_sub);
+            return nullptr;
+        }
     }
 
     StatusMask f_mask;
@@ -102,8 +113,6 @@ hmw_subscriber_t* hmw_domain_participant_create_subscriber(hmw_domain_participan
     SubscriberListenerImpl* f_listener =
         listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
-                             ->FastddsDomainParticipant();
     auto f_sub = f_participant->create_subscriber(f_qos, f_listener, f_mask);
     if (!f_sub) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
@@ -196,21 +205,20 @@ hmw_datareader_t* hmw_subscriber_create_datareader(hmw_subscriber_t* sub,
     auto f_sub = reinterpret_cast<HmwSubscriberImpl*>(sub->handle_)->FastddsSubscriber();
 
     DataReaderQos f_qos;
-    if (!fastdds_profile_path.empty()) {
+    if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
             f_sub->get_datareader_qos_from_profile("datareader_profile", f_qos);
         }
         catch (...) {
-            LOG_ERROR_WITH_LOCATION()
-                << "load xml failed, datareader qos in xml are not effective.";
+            LOG_ERROR_WITH_LOCATION() << "datareader qos in xml are not effective.";
         }
-    }
-
-    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToFastdds(qos, &f_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
-        hmw_datareader_free(h_reader);
-        return nullptr;
+    } else {
+        h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromHmwToFastdds(qos, &f_qos);
+        if (HMW_RETCODE_OK != h_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
+            hmw_datareader_free(h_reader);
+            return nullptr;
+        }
     }
 
     StatusMask f_mask;

@@ -18,6 +18,8 @@
 extern "C" {
 #endif
 
+#define HMW_CONFIG_FILE_PATH_ENV "DAL_CONFIG_PATH"
+
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config);
 
 #ifdef __cplusplus

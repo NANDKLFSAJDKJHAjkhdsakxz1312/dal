@@ -22,11 +22,10 @@
 #include "hmw_fastdds/listener_impl/DomainParticipantListenerImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
+#include "hmw_fastdds/config_manager/ConfigManager.hpp"
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
 
 using namespace eprosima::fastdds::dds;
-
-extern std::string fastdds_profile_path;
 
 // PARTICIPANT
 hmw_domain_participant_listener_t*
@@ -74,23 +73,22 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
     }
 
     DomainParticipantQos f_qos;
-    
-    if (!fastdds_profile_path.empty()) {
+
+    if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
             DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
                 "participant_profile", f_qos);
         }
         catch (...) {
-            LOG_ERROR_WITH_LOCATION() << "load xml failed, participant qos in xml are not effective.";
+            LOG_ERROR_WITH_LOCATION() << "participant qos in xml are not effective.";
         }
-    }
-
-
-    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(qos, &f_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
-        hmw_domain_participant_free(participant);
-        return nullptr;
+    } else {
+        h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromHmwToFastdds(qos, &f_qos);
+        if (HMW_RETCODE_OK != h_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
+            hmw_domain_participant_free(participant);
+            return nullptr;
+        }
     }
 
     StatusMask f_mask;
@@ -121,7 +119,8 @@ hmw_ret_t hmw_delete_domain_participant(hmw_domain_participant_t* participant)
     HmwDomainParticipantImpl* participant_impl =
         reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_);
     DomainParticipant* f_participant = participant_impl->FastddsDomainParticipant();
-    ReturnCode_t f_ret = DomainParticipantFactory::get_instance()->delete_participant(f_participant);
+    ReturnCode_t f_ret =
+        DomainParticipantFactory::get_instance()->delete_participant(f_participant);
 
     hmw_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToHmw(f_ret);
     if (HMW_RETCODE_OK != h_ret) {

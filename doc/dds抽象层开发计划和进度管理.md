@@ -996,21 +996,23 @@ cyclone对接cyberRT问题
 
 ### 2023/8/3
 
-1. 设计配置文件设置方案，确定Qos如何生效
+1. 设计配置文件设置方案，确定Qos如何生效（TODO 画流程图）
 
    > 如何指定配置文件？
    >
    > 1. 环境变量
-   > 2. 调用API,指定环境变量的path
+   > 2. 调用API,指定配置文件的path（   ${DAL_CONFIG_PATH}   ）
    >
    > 优先级：1 < 2
+   >
+   > 环境变量是否生效：如果环境变量指定的conf文件不存在，则调用api会生效；如果环境变量指定的conf文件存在，则调用
    >
    >  
    >
    > Qos如何生效
    >
-   > 1. fasdds：代码/conf 二选一。conf配置了，代码中的配置就无效
-   > 2. rtidds：代码/conf 二选一。conf配置了，代码中的配置就无效
+   > 1. fasdds：代码/conf 二选一。conf配置了且成功加载了，代码中的配置就无效；
+   > 2. rtidds：代码/conf 二选一。conf配置了且成功加载了，代码中的配置就无效；
    > 3. cyclonedds：代码。cyclonedds的conf不能配置Qos
    >
    >  

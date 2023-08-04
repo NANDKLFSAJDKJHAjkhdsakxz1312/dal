@@ -27,6 +27,7 @@
 #include "hmw_fastdds/listener_impl/PublisherListenerImpl.hpp"
 #include "hmw_fastdds/listener_impl/DataWriterListenerImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
+#include "hmw_fastdds/config_manager/ConfigManager.hpp"
 
 #include "rmw_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
@@ -34,7 +35,6 @@
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
 
-extern std::string fastdds_profile_path;
 extern const hmw_instance_handle_t HMW_HANDLE_NIL;
 
 // PUBLISHER
@@ -81,13 +81,24 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
         LOG_ERROR_WITH_LOCATION() << "hmw publisher allocate failed." << LOG_ENDL;
         return nullptr;
     }
+    auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
+                             ->FastddsDomainParticipant();
 
     PublisherQos f_qos;
-    h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(qos, &f_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
-        hmw_publisher_free(h_pub);
-        return nullptr;
+    if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
+        try {
+            f_participant->get_publisher_qos_from_profile("publisher_profile", f_qos);
+        }
+        catch (...) {
+            LOG_ERROR_WITH_LOCATION() << "publisher qos in xml are not effective.";
+        }
+    } else {
+        h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromHmwToFastdds(qos, &f_qos);
+        if (HMW_RETCODE_OK != h_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
+            hmw_publisher_free(h_pub);
+            return nullptr;
+        }
     }
 
     StatusMask f_mask;
@@ -101,8 +112,6 @@ hmw_publisher_t* hmw_domain_participant_create_publisher(hmw_domain_participant_
     PublisherListenerImpl* f_listener =
         listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
-                             ->FastddsDomainParticipant();
     auto f_pub = f_participant->create_publisher(f_qos, f_listener, f_mask);
     if (!f_pub) {
         LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
@@ -195,7 +204,7 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
     auto f_pub = reinterpret_cast<HmwPublisherImpl*>(pub->handle_)->FastddsPublisher();
 
     DataWriterQos f_qos;
-    if (!fastdds_profile_path.empty()) {
+    if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
             f_pub->get_datawriter_qos_from_profile("datawriter_profile", f_qos);
         }
@@ -203,13 +212,13 @@ hmw_datawriter_t* hmw_publisher_create_datawriter(hmw_publisher_t* pub,
             LOG_ERROR_WITH_LOCATION()
                 << "load xml failed, datawriter qos in xml are not effective.";
         }
-    }
-
-    h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(qos, &f_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
-        hmw_datawriter_free(h_writer);
-        return nullptr;
+    } else {
+        h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromHmwToFastdds(qos, &f_qos);
+        if (HMW_RETCODE_OK != h_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
+            hmw_datawriter_free(h_writer);
+            return nullptr;
+        }
     }
 
     StatusMask f_mask;

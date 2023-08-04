@@ -21,6 +21,7 @@
 #include "hmw_fastdds/entity_impl/HmwTopicImpl.hpp"
 #include "hmw_fastdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_fastdds/utils/log.hpp"
+#include "hmw_fastdds/config_manager/ConfigManager.hpp"
 
 #include "hmw_utils/StrHelper.hpp"
 #include "hmw_utils/MsgLibLoader.hpp"
@@ -159,11 +160,23 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
     }
     h_topic->type_support_impl_ = ts_impl;
 
+    auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
+                             ->FastddsDomainParticipant();
+
     TopicQos f_qos;
-    h_ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(qos, &f_qos);
-    if (HMW_RETCODE_OK != h_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
-        return nullptr;
+    if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
+        try {
+            f_participant->get_topic_qos_from_profile("topic_profile", f_qos);
+        }
+        catch (...) {
+            LOG_ERROR_WITH_LOCATION() << "topic qos in xml are not effective.";
+        }
+    } else {
+        h_ret = QosConverter::GetInstance()->ConvertTopicQosFromHmwToFastdds(qos, &f_qos);
+        if (HMW_RETCODE_OK != h_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
+            return nullptr;
+        }
     }
 
     StatusMask f_mask;
@@ -174,8 +187,7 @@ hmw_topic_t* hmw_domain_participant_create_topic(hmw_domain_participant_t* parti
     }
 
     auto f_listener = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
-    auto f_participant = (reinterpret_cast<HmwDomainParticipantImpl*>(participant->handle_))
-                             ->FastddsDomainParticipant();
+
     auto f_topic = f_participant->create_topic(topic_name, type_name, f_qos, f_listener, f_mask);
     if (!f_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
