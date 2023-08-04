@@ -47,6 +47,7 @@ hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
         return HMW_RETCODE_OK;
     } while (true);
 
+    ConfigManager::GetInstance()->clearSetting();
     if (ConfigManager::GetInstance()->loadConfigProfileByEnv()) {
         // if go to here, means env path takes effect.
         return HMW_RETCODE_OK;

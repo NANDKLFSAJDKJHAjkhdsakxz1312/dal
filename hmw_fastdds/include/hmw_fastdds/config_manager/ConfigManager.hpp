@@ -23,6 +23,7 @@ public:
     bool loadConfigProfileByEnv();
     void setFastddsProfilePath(const std::string path);
     const std::string getFastddsProfilePath();
+    void clearSetting();
     
 private:
     ConfigManager() = default;

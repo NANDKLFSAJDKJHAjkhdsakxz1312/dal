@@ -72,8 +72,16 @@ hmw_domain_participant_t* hmw_create_domain_participant(hmw_domain_id domain_id,
         return nullptr;
     }
 
-    DomainParticipantQos f_qos;
+    // if user doesn't call api to load config file, we will try to load config file by env.
+    if (ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_API &&
+        ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_ENV) {
+        if (!ConfigManager::GetInstance()->loadConfigProfileByEnv()) {
+            LOG_INFO() << "[configloader - code mode] success, "
+                       << "no config file take effect." << LOG_ENDL;
+        }
+    }
 
+    DomainParticipantQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
             DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(

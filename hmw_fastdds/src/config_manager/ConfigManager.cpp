@@ -31,22 +31,25 @@ bool ConfigManager::loadConfigProfileByEnv()
     if (pathStr.empty()) {
         LOG_INFO() << "[configloader - env mode] env " << HMW_CONFIG_FILE_PATH_ENV << " is empty."
                    << LOG_ENDL;
+        clearSetting();
         return false;
     }
 
     if (access(pathStr.c_str(), F_OK) != 0) {
         LOG_INFO() << "[configloader - env mode] config file " << pathStr << " not exist."
                    << LOG_ENDL;
+        clearSetting();
         return false;
     }
 
     if (ReturnCode_t::RETCODE_OK !=
         DomainParticipantFactory::get_instance()->load_XML_profiles_file(pathStr)) {
         LOG_INFO() << "[configloader - env mode] fastdds api call failed." << LOG_ENDL;
+        clearSetting();
         return false;
     }
 
-    setConfigType(ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_ENV);
+    setConfigType(CONFIG_TYPE_SET_BY_ENV);
     setFastddsProfilePath(pathStr);
     LOG_INFO() << "[configloader - env mode] success, "
                << "config file [" << pathStr << "] takes effect." << LOG_ENDL;
@@ -71,4 +74,10 @@ void ConfigManager::setFastddsProfilePath(const std::string path)
 const std::string ConfigManager::getFastddsProfilePath()
 {
     return fastdds_profile_path_;
+}
+
+void ConfigManager::clearSetting()
+{
+    fastdds_profile_path_ = "";
+    config_type_ = CONFIG_TYPE_NOT_SET;
 }
