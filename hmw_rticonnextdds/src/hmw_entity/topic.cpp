@@ -22,23 +22,10 @@
 #include "hmw_rticonnextdds/entity_impl/HmwDomainParticipantImpl.hpp"
 #include "hmw_rticonnextdds/utils/log.hpp"
 #include "hmw_rticonnextdds/type_support/RtiTypeSupportImpl.hpp"
-
 #include "hmw_utils/StrHelper.hpp"
 #include "hmw_utils/MsgLibLoader.hpp"
 
 #include "rmw_connextdds/dds_api.hpp"
-
-#include "hmw/subscriber.h"
-
-typedef const char*(rti_get_type_name_impl)();
-typedef DDS_ReturnCode_t(rti_register_type_impl)(DDSDomainParticipant*, const char*);
-typedef DDS_ReturnCode_t(rti_unregister_type_impl)(DDSDomainParticipant*, const char*);
-struct Rti_TypeSupport_Impl_S
-{
-    rti_get_type_name_impl* rti_get_type_name_ = nullptr;
-    rti_register_type_impl* rti_register_type_ = nullptr;
-    rti_unregister_type_impl* rti_unregister_type_ = nullptr;
-};
 
 hmw_type_support_t* hmw_create_type_support(void* type_support)
 {

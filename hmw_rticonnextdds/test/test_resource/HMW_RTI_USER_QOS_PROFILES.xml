@@ -26,7 +26,7 @@
         QoS Library containing the QoS profile used in this example.
         A QoS library is a named set of QoS profiles.
     -->
-     <qos_library name="rticonnextdds_user_qos_Library">
+     <qos_library name="my_lib">
 
           <!-- 
             QoS profile used to configure reliable communication between the
@@ -43,11 +43,11 @@
             file is in the working directory when running the example.
             set is_default_qos="false" to disable default.
         -->
-          <qos_profile name="user_Profile" base_name="BuiltinQosLib::Generic.BestEffort" is_default_qos="true">
+          <qos_profile name="my_profile">
 
                <!-- QoS specified to override the QoS in the base profile.
                  Configures the DataWriter in the example code. -->
-               <datawriter_qos name="user_writer_qos">
+               <datawriter_qos>
                     <durability>
                          <kind>TRANSIENT_LOCAL_DURABILITY_QOS</kind>
                     </durability>
@@ -66,7 +66,7 @@
 
                <!-- QoS specified to override the QoS in the base profile. 
                  Configures the DataReader in the example code. -->
-               <datareader_qos name="user_reader_qos">
+               <datareader_qos>
                     <durability>
                          <kind>TRANSIENT_LOCAL_DURABILITY_QOS</kind>
                     </durability>
@@ -85,28 +85,21 @@
 
                <!-- QoS specified to override the QoS in the base profile. 
                  Configures the Publisher in the example code. -->
-               <publisher_qos name="user_publisher_qos">
+               <publisher_qos>
 
                </publisher_qos>
 
                <!-- QoS specified to override the QoS in the base profile. 
                  Configures the Subscriber in the example code. -->
-               <subscriber_qos name="user_subscriber_qos">
+               <subscriber_qos>
 
                </subscriber_qos>
 
                <!-- QoS specified to override the QoS in the base profile. 
                  Configures the Topic in the example code. -->
-               <topic_qos name="user_topic_qos">
+               <topic_qos>
 
                </topic_qos>
-
-               <!-- QoS specified to override the QoS in the base profile. 
-                 Configures the DomainParticipant in the example code. -->
-               <domain_participant_qos name="user_participant_qos">
-
-               </domain_participant_qos>
-
           </qos_profile>
      </qos_library>
 </dds>

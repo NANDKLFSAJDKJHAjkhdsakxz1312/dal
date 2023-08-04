@@ -49,7 +49,8 @@ add_library(hmw_rticonnextdds SHARED
     src/rtps/Guid.cpp
     src/utils/StringUtils.cpp
     src/utils/ParticipantMonitor.cpp
-    src/utils/EntityMappingManager.cpp)
+    src/utils/EntityMappingManager.cpp
+    src/config_manager/ConfigManager.cpp)
 
 target_link_libraries(hmw_rticonnextdds 
     hmw_typesupport_rticonnextdds_depends hmw_utils nddscpp nddsc nddscore fastcdr pthread)
