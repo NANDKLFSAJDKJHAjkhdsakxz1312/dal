@@ -22,16 +22,39 @@
 
 #include "mj_interfaces/msg/mjtype.hpp"
 
-TEST(config_loader_api_takes_effect, config_loader)
+TEST(rti_qos_default, config_loader)
 {
-	hmw_ret_t ret = HMW_RETCODE_ERROR;
-    // setenv("DAL_CONFIG_PATH", "./USER_QOS_PROFILES_2.xml", 1);
-    // ret = hmw_load_config_from_path("./USER_QOS_PROFILES.xml", nullptr);
-    // EXPECT_EQ(ret, HMW_RETCODE_OK);
-    // EXPECT_STREQ(getenv("NDDS_QOS_PROFILES"), "./USER_QOS_PROFILES.xml");
+    DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+    DDS_DomainParticipantQos* r_part_qos = new DDS_DomainParticipantQos();
+    DDS_DomainParticipantFactory_get_default_participant_qos(factory, r_part_qos);
+    DDS_DomainParticipant* r_participant = DDS_DomainParticipantFactory_create_participant(
+        factory, 23, r_part_qos, NULL, DDS_STATUS_MASK_NONE);
 
+    DDS_PublisherQos* r_pub_qos = new DDS_PublisherQos();
+    DDS_DomainParticipant_get_default_publisher_qos(r_participant, r_pub_qos);
+    DDS_Publisher* r_pub = DDS_DomainParticipant_create_publisher(
+        r_participant, r_pub_qos, NULL, DDS_STATUS_MASK_NONE);
 
-	setenv("NDDS_QOS_PROFILES", "./HMW_RTI_USER_QOS_PROFILES.xml", 1);
+    DDS_DataWriterQos* r_writer_qos = new DDS_DataWriterQos();
+    DDS_Publisher_get_default_datawriter_qos(r_pub, r_writer_qos);
+
+    EXPECT_EQ(r_writer_qos->durability.kind, DDS_VOLATILE_DURABILITY_QOS);
+    EXPECT_EQ(r_writer_qos->reliability.kind, DDS_RELIABLE_RELIABILITY_QOS);
+    EXPECT_EQ(r_writer_qos->history.kind, DDS_KEEP_LAST_HISTORY_QOS);
+    EXPECT_EQ(r_writer_qos->liveliness.kind, DDS_AUTOMATIC_LIVELINESS_QOS);
+}
+
+TEST(config_loader_code_takes_effect, config_loader)
+{
+    hmw_ret_t ret = HMW_RETCODE_ERROR;
+    setenv("NDDS_USER_QOS_SET_FLAG", "0", 1);
+    setenv(
+        "DAL_CONFIG_PATH", "./HMW_RTI_USER_QOS_PROFILES_wrong.xml", 1);
+    ret = hmw_load_config_from_path("./HMW_RTI_USER_QOS_PROFILES_wrong.xml", nullptr);
+    EXPECT_EQ(ret, HMW_RETCODE_ERROR);
+
+    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
+    EXPECT_STREQ(flag, "0");
 
     hmw_domain_participant_t* participant =
         hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
@@ -54,18 +77,155 @@ TEST(config_loader_api_takes_effect, config_loader)
     EXPECT_EQ(h_writer_qos->durability.kind, HMW_TRANSIENT_LOCAL_DURABILITY_QOS);
     EXPECT_EQ(h_writer_qos->reliability.kind, HMW_RELIABLE_RELIABILITY_QOS);
 
-	h_writer_qos->durability.kind = HMW_TRANSIENT_DURABILITY_QOS;
-	h_writer_qos->reliability.kind = HMW_BEST_EFFORT_RELIABILITY_QOS;
+    h_writer_qos->durability.kind = HMW_TRANSIENT_DURABILITY_QOS;
+    h_writer_qos->reliability.kind = HMW_BEST_EFFORT_RELIABILITY_QOS;
+    h_writer_qos->history.kind = HMW_KEEP_ALL_HISTORY_QOS;
+    h_writer_qos->liveliness.kind = HMW_MANUAL_BY_TOPIC_LIVELINESS_QOS;
 
-    hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
-        pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+    hmw_datawriter_t* writer =
+        hmw_publisher_create_datawriter(pub, topic, h_writer_qos, NULL, HMW_ANY_STATUS);
     EXPECT_NE(writer->handle_, nullptr);
 
     auto writer_impl = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_);
     auto r_writer = writer_impl->RtiddsDataWriter();
-	DDS_DataWriterQos* r_qos = new DDS_DataWriterQos();
-	EXPECT_EQ(DDS_DataWriter_get_qos(r_writer, r_qos), DDS_RETCODE_OK);
+    DDS_DataWriterQos* r_qos = new DDS_DataWriterQos();
+    EXPECT_EQ(DDS_DataWriter_get_qos(r_writer, r_qos), DDS_RETCODE_OK);
 
-	EXPECT_EQ(r_qos->durability.kind, DDS_TRANSIENT_LOCAL_DURABILITY_QOS);
-	EXPECT_EQ(r_qos->reliability.kind, DDS_RELIABLE_RELIABILITY_QOS);
+    EXPECT_EQ(r_qos->durability.kind, DDS_TRANSIENT_DURABILITY_QOS);
+    EXPECT_EQ(r_qos->reliability.kind, DDS_BEST_EFFORT_RELIABILITY_QOS);
+    EXPECT_EQ(r_qos->history.kind, DDS_KEEP_ALL_HISTORY_QOS);
+    EXPECT_EQ(r_qos->liveliness.kind, DDS_MANUAL_BY_TOPIC_LIVELINESS_QOS);
 }
+
+TEST(rti_qos_by_profile, config_loader)
+{
+    DDS_DomainParticipantFactoryQos* r_factory_qos = new DDS_DomainParticipantFactoryQos();
+    DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+    DDS_ReturnCode_t retcode = DDS_DomainParticipantFactory_get_qos(factory, r_factory_qos);
+    EXPECT_EQ(retcode, DDS_RETCODE_OK);
+
+    const char* url_profiles[1] = {"./HMW_RTI_USER_QOS_PROFILES.xml"};
+    DDS_StringSeq_from_array(&r_factory_qos->profile.url_profile, url_profiles, 1);
+    retcode = DDS_DomainParticipantFactory_set_qos(factory, r_factory_qos);
+    EXPECT_EQ(retcode, DDS_RETCODE_OK);
+
+    DDS_DomainParticipantQos* r_part_qos = new DDS_DomainParticipantQos();
+    DDS_DomainParticipantFactory_get_default_participant_qos(factory, r_part_qos);
+    DDS_DomainParticipant* r_participant = DDS_DomainParticipantFactory_create_participant(
+        factory, 23, r_part_qos, NULL, DDS_STATUS_MASK_NONE);
+
+    DDS_PublisherQos* r_pub_qos = new DDS_PublisherQos();
+    DDS_DomainParticipant_get_default_publisher_qos(r_participant, r_pub_qos);
+    DDS_Publisher* r_pub = DDS_DomainParticipant_create_publisher(
+        r_participant, r_pub_qos, NULL, DDS_STATUS_MASK_NONE);
+
+    DDS_DataWriterQos* r_writer_qos = new DDS_DataWriterQos();
+    DDS_Publisher_get_default_datawriter_qos(r_pub, r_writer_qos);
+
+    EXPECT_EQ(r_writer_qos->durability.kind, DDS_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(r_writer_qos->reliability.kind, DDS_RELIABLE_RELIABILITY_QOS);
+    EXPECT_EQ(r_writer_qos->history.kind, DDS_KEEP_ALL_HISTORY_QOS);
+    EXPECT_EQ(r_writer_qos->liveliness.kind, DDS_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS);
+}
+
+TEST(config_loader_api_takes_effect, config_loader)
+{
+    hmw_ret_t ret = HMW_RETCODE_ERROR;
+    setenv("NDDS_USER_QOS_SET_FLAG", "0", 1);
+    setenv("DAL_CONFIG_PATH", "./HMW_RTI_USER_QOS_PROFILES_2.xml", 1);
+    ret = hmw_load_config_from_path("./HMW_RTI_USER_QOS_PROFILES.xml", nullptr);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+
+    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
+    EXPECT_STREQ(flag, "1");
+
+    hmw_domain_participant_t* participant =
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+
+    hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
+        participant, HMW_PUBLISHER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    ret = hmw_type_support_register_type(ts, participant, hmw_type_support_get_type_name(ts));
+
+    hmw_topic_t* topic = hmw_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             hmw_type_support_get_type_name(ts),
+                                                             HMW_TOPIC_QOS_DEFAULT,
+                                                             NULL,
+                                                             HMW_ANY_STATUS);
+
+    hmw_datawriter_qos_t* h_writer_qos = create_default_datawriter_qos();
+    EXPECT_EQ(h_writer_qos->durability.kind, HMW_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(h_writer_qos->reliability.kind, HMW_RELIABLE_RELIABILITY_QOS);
+
+    h_writer_qos->durability.kind = HMW_TRANSIENT_DURABILITY_QOS;
+    h_writer_qos->reliability.kind = HMW_BEST_EFFORT_RELIABILITY_QOS;
+
+    hmw_datawriter_t* writer =
+        hmw_publisher_create_datawriter(pub, topic, h_writer_qos, NULL, HMW_ANY_STATUS);
+    EXPECT_NE(writer->handle_, nullptr);
+
+    auto writer_impl = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_);
+    auto r_writer = writer_impl->RtiddsDataWriter();
+    DDS_DataWriterQos* r_qos = new DDS_DataWriterQos();
+    EXPECT_EQ(DDS_DataWriter_get_qos(r_writer, r_qos), DDS_RETCODE_OK);
+
+    EXPECT_EQ(r_qos->durability.kind, DDS_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(r_qos->reliability.kind, DDS_RELIABLE_RELIABILITY_QOS);
+    EXPECT_EQ(r_qos->history.kind, DDS_KEEP_ALL_HISTORY_QOS);
+    EXPECT_EQ(r_qos->liveliness.kind, DDS_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS);
+}
+
+TEST(config_loader_env_takes_effect, config_loader)
+{
+    hmw_ret_t ret = HMW_RETCODE_ERROR;
+    setenv("NDDS_USER_QOS_SET_FLAG", "0", 1);
+    setenv("DAL_CONFIG_PATH", "./HMW_RTI_USER_QOS_PROFILES_2.xml", 1);
+    ret = hmw_load_config_from_path("./HMW_RTI_USER_QOS_PROFILES_wrong.xml", nullptr);
+    EXPECT_EQ(ret, HMW_RETCODE_OK);
+
+    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
+    EXPECT_STREQ(flag, "1");
+
+    hmw_domain_participant_t* participant =
+        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+
+    hmw_publisher_t* pub = hmw_domain_participant_create_publisher(
+        participant, HMW_PUBLISHER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
+
+    hmw_type_support_t* ts =
+        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    ret = hmw_type_support_register_type(ts, participant, hmw_type_support_get_type_name(ts));
+
+    hmw_topic_t* topic = hmw_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             hmw_type_support_get_type_name(ts),
+                                                             HMW_TOPIC_QOS_DEFAULT,
+                                                             NULL,
+                                                             HMW_ANY_STATUS);
+
+    hmw_datawriter_qos_t* h_writer_qos = create_default_datawriter_qos();
+    EXPECT_EQ(h_writer_qos->durability.kind, HMW_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(h_writer_qos->reliability.kind, HMW_RELIABLE_RELIABILITY_QOS);
+
+    h_writer_qos->durability.kind = HMW_TRANSIENT_DURABILITY_QOS;
+    h_writer_qos->reliability.kind = HMW_BEST_EFFORT_RELIABILITY_QOS;
+
+    hmw_datawriter_t* writer =
+        hmw_publisher_create_datawriter(pub, topic, h_writer_qos, NULL, HMW_ANY_STATUS);
+    EXPECT_NE(writer->handle_, nullptr);
+
+    auto writer_impl = reinterpret_cast<HmwDataWriterImpl*>(writer->handle_);
+    auto r_writer = writer_impl->RtiddsDataWriter();
+    DDS_DataWriterQos* r_qos = new DDS_DataWriterQos();
+    EXPECT_EQ(DDS_DataWriter_get_qos(r_writer, r_qos), DDS_RETCODE_OK);
+
+    EXPECT_EQ(r_qos->durability.kind, DDS_VOLATILE_DURABILITY_QOS);
+    EXPECT_EQ(r_qos->reliability.kind, DDS_BEST_EFFORT_RELIABILITY_QOS);
+    EXPECT_EQ(r_qos->history.kind, DDS_KEEP_LAST_HISTORY_QOS);
+    EXPECT_EQ(r_qos->liveliness.kind, DDS_AUTOMATIC_LIVELINESS_QOS);
+}
+
+

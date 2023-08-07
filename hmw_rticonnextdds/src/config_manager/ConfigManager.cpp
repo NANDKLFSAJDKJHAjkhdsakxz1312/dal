@@ -10,6 +10,7 @@
 */
 
 #include "hmw_rticonnextdds/config_manager/ConfigManager.hpp"
+#include "ndds/ndds_c.h"
 
 ConfigManager* ConfigManager::GetInstance()
 {
@@ -43,13 +44,21 @@ bool ConfigManager::loadConfigProfileByEnv()
         return false;
     }
 
-    if (setenv("NDDS_QOS_PROFILES", path, 1)) {
+    if (setenv("NDDS_USER_QOS_SET_FLAG", "1", 1) != 0) {
         LOG_INFO() << "[configloader - env mode] NDDS_QOS_PROFILES env set fail." << LOG_ENDL;
         LOG_INFO() << "[configloader - code mode] success, "
                    << "no config file take effects." << LOG_ENDL;
         clearSetting();
         return false;
     }
+
+    DDS_DomainParticipantFactoryQos* r_factory_qos = new DDS_DomainParticipantFactoryQos();
+    DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+    DDS_DomainParticipantFactory_get_qos(factory, r_factory_qos);
+
+    const char* url_profiles[1] = {path};
+    DDS_StringSeq_from_array(&r_factory_qos->profile.url_profile, url_profiles, 1);
+    DDS_DomainParticipantFactory_set_qos(factory, r_factory_qos);
 
     setConfigType(CONFIG_TYPE_SET_BY_ENV);
     setRtiddsProfilePath(pathStr);

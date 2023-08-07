@@ -16,6 +16,8 @@
 #include "hmw_rticonnextdds/utils/log.hpp"
 #include "hmw_rticonnextdds/config_manager/ConfigManager.hpp"
 
+#include "ndds/ndds_c.h"
+
 hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
 {
     (void*)config;
@@ -32,10 +34,18 @@ hmw_ret_t hmw_load_config_from_path(const char* path, void* config)
             break;
         }
 
-        if (setenv("NDDS_QOS_PROFILES", path, 1)) {
+        if (setenv("NDDS_USER_QOS_SET_FLAG", "1", 1) != 0) {
             LOG_INFO() << "[configloader - api mode] NDDS_QOS_PROFILES env set fail." << LOG_ENDL;
             break;
         }
+
+        DDS_DomainParticipantFactoryQos* r_factory_qos = new DDS_DomainParticipantFactoryQos();
+        DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+        DDS_DomainParticipantFactory_get_qos(factory, r_factory_qos);
+
+        const char* url_profiles[1] = {path};
+        DDS_StringSeq_from_array(&r_factory_qos->profile.url_profile, url_profiles, 1);
+        DDS_DomainParticipantFactory_set_qos(factory, r_factory_qos);
 
         // if go to here, means api path takes effect.
         ConfigManager::GetInstance()->setRtiddsProfilePath(path);

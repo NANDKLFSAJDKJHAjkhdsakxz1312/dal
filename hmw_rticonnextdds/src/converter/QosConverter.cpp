@@ -164,7 +164,12 @@ hmw_ret_t QosConverter::ConvertParticipantQosFromHmwToRtidds(hmw_domain_particip
     DDS::PropertyQosPolicyHelper::add_property(
         r_qos->property, "dds.builtin_type.octets.max_size", "2147483647", DDS::BOOLEAN_FALSE);
 
-    if (h_qos == HMW_PARTICIPANT_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
+    if (h_qos == HMW_PARTICIPANT_QOS_DEFAULT) {
+        return HMW_RETCODE_OK;
+    }
+
+    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
+    if (flag && strcmp(flag, "1") == 0) {
         return HMW_RETCODE_OK;
     }
 
@@ -201,7 +206,12 @@ hmw_ret_t QosConverter::ConvertPublisherQosFromHmwToRtidds(hmw_publisher_qos_t* 
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    if (h_qos == HMW_PUBLISHER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
+    if (h_qos == HMW_PUBLISHER_QOS_DEFAULT) {
+        return HMW_RETCODE_OK;
+    }
+
+    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
+    if (flag && strcmp(flag, "1") == 0) {
         return HMW_RETCODE_OK;
     }
 
@@ -255,7 +265,12 @@ hmw_ret_t QosConverter::ConvertSubscriberQosFromHmwToRtidds(hmw_subscriber_qos_t
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    if (h_qos == HMW_SUBSCRIBER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
+    if (h_qos == HMW_SUBSCRIBER_QOS_DEFAULT) {
+        return HMW_RETCODE_OK;
+    }
+
+    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
+    if (flag && strcmp(flag, "1") == 0) {
         return HMW_RETCODE_OK;
     }
 
@@ -308,7 +323,12 @@ hmw_ret_t QosConverter::ConvertTopicQosFromHmwToRtidds(hmw_topic_qos_t* h_qos, D
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return HMW_RETCODE_ERROR;
     }
-    if (h_qos == HMW_TOPIC_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
+    if (h_qos == HMW_TOPIC_QOS_DEFAULT) {
+        return HMW_RETCODE_OK;
+    }
+
+    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
+    if (flag && strcmp(flag, "1") == 0) {
         return HMW_RETCODE_OK;
     }
 
@@ -459,7 +479,12 @@ hmw_ret_t QosConverter::ConvertDataWriterQosFromHmwToRtidds(hmw_datawriter_qos_t
         "12582912",
         DDS::BOOLEAN_FALSE);
 
-    if (h_qos == HMW_DATAWRITER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
+    if (h_qos == HMW_DATAWRITER_QOS_DEFAULT) {
+        return HMW_RETCODE_OK;
+    }
+
+    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
+    if (flag && strcmp(flag, "1") == 0) {
         return HMW_RETCODE_OK;
     }
 
@@ -613,7 +638,12 @@ hmw_ret_t QosConverter::ConvertDataReaderQosFromHmwToRtidds(hmw_datareader_qos_t
         "12582912",
         DDS::BOOLEAN_FALSE);
 
-    if (h_qos == HMW_DATAREADER_QOS_DEFAULT || getenv("NDDS_USER_QOS_SET_FLAG") != nullptr) {
+    if (h_qos == HMW_DATAREADER_QOS_DEFAULT) {
+        return HMW_RETCODE_OK;
+    }
+
+    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
+    if (flag && strcmp(flag, "1") == 0) {
         return HMW_RETCODE_OK;
     }
 
