@@ -12,7 +12,8 @@ static void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void*
     int i;
     std::string participant_name;
     if (monitor_info->participant_name.length) {
-        participant_name = std::string(monitor_info->participant_name.str, monitor_info->participant_name.length);
+        participant_name =
+            std::string(monitor_info->participant_name.str, monitor_info->participant_name.length);
     }
 
     switch (monitor_info->status) {
@@ -42,7 +43,7 @@ static void monitor_callback(hmw_participant_monitor_info_t* monitor_info, void*
     std::cout << std::endl;
 }
 
-int main (int argc, char *argv[])
+int main(int argc, char* argv[])
 {
     std::cout << "===================================================================" << std::endl;
     std::cout << "[CMD] hmw_rtidds_monitor <domainID>  # default <domainID> is 0." << std::endl;
@@ -61,11 +62,13 @@ int main (int argc, char *argv[])
     hmw_domain_participant_listener_t* participant_listener =
         hmw_create_domain_participant_listener(participant_callbacks);
 
-    // 这一步中应当使用ParticipantListenerImpl提供的接口将monitor_callback传递给ParticipantMonitor单例的callback list。
+    // 这一步中应当使用ParticipantListenerImpl提供的接口将monitor_callback传递给
+    // ParticipantMonitor单例的callbacklist。
     hmw_domain_participant_listener_set_participant_monitor_callback(
         participant_listener, monitor_callback, nullptr);
 
-    // 这一步最后应当把domainID传递给ParticipantMonitor单例并判断是否有对应的thread，没有则创建thread并更新引用计数器。
+    // 这一步最后应当把domainID传递给ParticipantMonitor单例并判断是否有对应的thread,
+    // 没有则创建thread并更新引用计数器。
     hmw_domain_participant_t* participant = hmw_create_domain_participant(
         domainid, HMW_PARTICIPANT_QOS_DEFAULT, participant_listener, HMW_ANY_STATUS);
 

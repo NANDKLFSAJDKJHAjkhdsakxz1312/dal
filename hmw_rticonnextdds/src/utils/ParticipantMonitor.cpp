@@ -45,32 +45,26 @@ void rti_participant_monitor(HmwDomainParticipantImpl* h_participant_impl)
         rti_participant_guid_num_s guid_num;
         DDS_ParticipantBuiltinTopicData participant_data;
 
-        // ret = local_participant->get_discovered_participants(ins_seq);
         ret = DDS_DomainParticipant_get_discovered_participants(local_participant, &ins_seq);
         if (ret == DDS_RETCODE_OK) {
             for (int i = 0; i < ins_seq._length; i++) {
                 if (retreval_handle_seq(i, ins_seq, guid_num, ins_handle)) {
-                    // local_participant->get_discovered_participant_data(participant_data,
-                    //                                                    ins_handle);
                     DDS_DomainParticipant_get_discovered_participant_data(
                         local_participant, &participant_data, &ins_handle);
-                    // discovery_info =
-                    //     (rti_participant_discovery_info_s*)(participant_data.user_data.value
-                    //                                             .get_contiguous_buffer());
-
                     discovery_info =
                         (rti_participant_discovery_info_s*)(DDS_OctetSeq_get_contiguous_buffer(
                             &participant_data.user_data.value));
-
                     latest_discoveried_part_list.insert(guid_num);
                     if (discoveried_part_list.count(guid_num) == 0) {
                         discoveried_part_list.insert(guid_num);
                         if (discovery_info->born_time > monitor_born_timestamp) {
                             memcpy(h_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
                             memcpy(h_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
+
                             h_info->participant_name.length = 0;
                             h_info->participant_name.str = nullptr;
                             h_info->status = HMW_PARTICIPANT_ONLINE;
+
                             monitor_callback(h_info, monitor_callback_data);
                             if (h_info->participant_name.str) {
                                 delete h_info->participant_name.str;
@@ -84,20 +78,21 @@ void rti_participant_monitor(HmwDomainParticipantImpl* h_participant_impl)
             for (it = discoveried_part_list.begin(); it != discoveried_part_list.end();) {
                 if (latest_discoveried_part_list.count(*it) == 0) {
                     memcpy(ins_handle.keyHash.value, &(it->first_half), 8);
-                    memcpy(ins_handle.keyHash.value, &(it->second_half), 8);
-                    // local_participant->get_discovered_participant_data(participant_data,
-                    //                                                    ins_handle);
+                    memcpy(ins_handle.keyHash.value + 8, &(it->second_half), 8);
+
                     DDS_DomainParticipant_get_discovered_participant_data(
                         local_participant, &participant_data, &ins_handle);
+
                     memcpy(h_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
                     memcpy(h_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
+
                     h_info->participant_name.length = 0;
                     h_info->participant_name.str = nullptr;
                     h_info->status = HMW_PARTICIPANT_OFFLINE_NORMALLY;
+
                     monitor_callback(h_info, monitor_callback_data);
                     it = discoveried_part_list.erase(it);
-                }
-                else {
+                } else {
                     ++it;
                 }
             }
