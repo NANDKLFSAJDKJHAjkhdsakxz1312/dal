@@ -1,28 +1,28 @@
 cmake_minimum_required(VERSION 3.5)
 include(GNUInstallDirs)
 
-project(hmw)
+project(dal)
 include(version.cmake)
 
 MESSAGE(STATUS "SDK_ROOT: $ENV{SDKTARGETSYSROOT}")
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -std=c++17 -g")
 
-include_directories(${PROJECT_SOURCE_DIR}/hmw/include)
-include_directories(${PROJECT_SOURCE_DIR}/hmw_utils/include)
-include_directories(${PROJECT_SOURCE_DIR}/hmw_fastdds/include)
-# include_directories(${PROJECT_SOURCE_DIR}/hmw_greenstonedds/include)
-# include_directories(${PROJECT_SOURCE_DIR}/hmw_greenstonedds/include/greenstoneDDS)
-include_directories(${PROJECT_SOURCE_DIR}/hmw_cyclonedds/include)
-include_directories(${PROJECT_SOURCE_DIR}/hmw_rticonnextdds/include)
+include_directories(${PROJECT_SOURCE_DIR}/dal/include)
+include_directories(${PROJECT_SOURCE_DIR}/dal_utils/include)
+include_directories(${PROJECT_SOURCE_DIR}/dal_fastdds/include)
+include_directories(${PROJECT_SOURCE_DIR}/dal_cyclonedds/include)
+include_directories(${PROJECT_SOURCE_DIR}/dal_rticonnextdds/include)
+# include_directories(${PROJECT_SOURCE_DIR}/dal_greenstonedds/include)
+# include_directories(${PROJECT_SOURCE_DIR}/dal_greenstonedds/include/greenstoneDDS)
 
-add_subdirectory(hmw_utils)
-add_subdirectory(hmw)
-add_subdirectory(hmw_fastdds)
-add_subdirectory(hmw_msg)
-# add_subdirectory(hmw_greenstonedds)
-add_subdirectory(hmw_cyclonedds)
-add_subdirectory(hmw_rticonnextdds)
+add_subdirectory(dal)
+add_subdirectory(dal_utils)
+add_subdirectory(dal_msg)
+add_subdirectory(dal_fastdds)
+add_subdirectory(dal_cyclonedds)
+add_subdirectory(dal_rticonnextdds)
+# add_subdirectory(dal_greenstonedds)
 add_subdirectory(TestCases)
 
 

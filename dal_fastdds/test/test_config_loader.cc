@@ -1,0 +1,305 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
+*/
+
+#include <gtest/gtest.h>
+#include "dal/config_loader.h"
+#include "dal/qos_policy.h"
+#include "dal/domain_participant.h"
+#include "dal/publisher.h"
+#include "dal_fastdds/converter/QosConverter.hpp"
+#include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
+#include <fastdds/dds/domain/DomainParticipantFactory.hpp>
+#include <fastdds/dds/domain/DomainParticipant.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
+#include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/topic/TypeSupport.hpp>
+#include "test_resource/HelloWorldPubSubTypes.h"
+#include "dal_fastdds/config_manager/ConfigManager.hpp"
+#include "mj_interfaces/msg/mjtype.hpp"
+
+using namespace eprosima::fastdds::dds;
+
+TEST(config_loader_participant_qos_policy_check, test_config_loader)
+{
+    dal_ret_t ret = DAL_RETCODE_ERROR;
+    ret = dal_load_config_from_path("fastdds_profiles.xml", nullptr);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_API);
+
+    DomainParticipantQos participant_qos;
+    DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
+        "participant_profile_01", participant_qos);
+
+    EXPECT_EQ(participant_qos.name(), "TestParticipant_01");
+    EXPECT_EQ(participant_qos.transport().send_socket_buffer_size, 8192);
+    EXPECT_EQ(participant_qos.transport().listen_socket_buffer_size, 1024);
+    EXPECT_EQ(participant_qos.wire_protocol().builtin.discovery_config.discoveryProtocol,
+              eprosima::fastrtps::rtps::DiscoveryProtocol_t::SIMPLE);
+    EXPECT_EQ(participant_qos.wire_protocol()
+                  .builtin.discovery_config.use_SIMPLE_EndpointDiscoveryProtocol,
+              true);
+    EXPECT_EQ(participant_qos.wire_protocol()
+                  .builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter,
+              true);
+    EXPECT_EQ(participant_qos.wire_protocol()
+                  .builtin.discovery_config.m_simpleEDP.use_PublicationReaderANDSubscriptionWriter,
+              true);
+    EXPECT_EQ(participant_qos.wire_protocol().builtin.discovery_config.leaseDuration.seconds, 12);
+    EXPECT_EQ(participant_qos.wire_protocol()
+                  .builtin.discovery_config.leaseDuration_announcementperiod.seconds,
+              3);
+    EXPECT_EQ(participant_qos.wire_protocol().port.domainIDGain, 100);
+    EXPECT_EQ(participant_qos.wire_protocol().port.portBase, 20000);
+
+    EXPECT_EQ(participant_qos.wire_protocol().default_unicast_locator_list.size(), 1);
+    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficMulticastLocatorList.size(), 2);
+    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficMulticastLocatorList.isValid(),
+              true);
+    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficUnicastLocatorList.size(), 2);
+    EXPECT_EQ(participant_qos.wire_protocol().builtin.metatrafficUnicastLocatorList.isValid(),
+              true);
+}
+
+TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
+{
+    dal_ret_t ret = DAL_RETCODE_ERROR;
+    DomainParticipant* participant_;
+    Publisher* publisher_;
+    Subscriber* subscriber_;
+    Topic* topic_;
+    DataWriterQos writer_qos;
+    DataReaderQos reader_qos;
+    TypeSupport* type_ = new TypeSupport(new HelloWorldPubSubType());
+
+    ret = dal_load_config_from_path("fastdds_profiles.xml", nullptr);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_API);
+
+    DomainParticipantQos f_qos;
+    participant_ = DomainParticipantFactory::get_instance()->create_participant(0, f_qos);
+    EXPECT_NE(participant_, nullptr);
+
+    type_->register_type(participant_);
+    topic_ = participant_->create_topic("HelloWorldTopic", "HelloWorld", TOPIC_QOS_DEFAULT);
+    EXPECT_NE(topic_, nullptr);
+
+    publisher_ = participant_->create_publisher(PUBLISHER_QOS_DEFAULT, nullptr);
+    EXPECT_NE(publisher_, nullptr);
+    subscriber_ = participant_->create_subscriber(SUBSCRIBER_QOS_DEFAULT, nullptr);
+    EXPECT_NE(subscriber_, nullptr);
+
+    publisher_->get_datawriter_qos_from_profile("datawriter_profile_01", writer_qos);
+    subscriber_->get_datareader_qos_from_profile("datareader_profile_01", reader_qos);
+
+    EXPECT_EQ(writer_qos.resource_limits().max_samples, 10000);
+    EXPECT_EQ(writer_qos.history().depth, 2);
+
+    EXPECT_EQ(writer_qos.history().kind, eprosima::fastrtps::KEEP_LAST_HISTORY_QOS);
+    EXPECT_EQ(writer_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
+
+    EXPECT_EQ(writer_qos.publish_mode().kind, eprosima::fastrtps::ASYNCHRONOUS_PUBLISH_MODE);
+    EXPECT_EQ(writer_qos.endpoint().history_memory_policy,
+              eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
+
+    EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.seconds, 1);
+    EXPECT_EQ(writer_qos.reliable_writer_qos().times.heartbeatPeriod.nanosec, 0);
+
+    EXPECT_EQ(reader_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
+    EXPECT_EQ(reader_qos.history().depth, 2);
+    EXPECT_EQ(reader_qos.resource_limits().max_samples, 10000);
+    EXPECT_EQ(reader_qos.endpoint().history_memory_policy,
+              eprosima::fastrtps::rtps::MemoryManagementPolicy::DYNAMIC_RESERVE_MEMORY_MODE);
+
+    participant_->delete_topic(topic_);
+    participant_->delete_publisher(publisher_);
+    participant_->delete_subscriber(subscriber_);
+    DomainParticipantFactory::get_instance()->delete_participant(participant_);
+}
+
+TEST(config_loader_flow_controller_check, test_config_loader)
+{
+    dal_ret_t ret = DAL_RETCODE_ERROR;
+    DomainParticipant* participant_;
+
+    ret = dal_load_config_from_path("fastdds_profiles.xml", nullptr);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_domain_participant_qos_t* h_qos = create_default_participant_qos();
+    DomainParticipantQos participantQos;
+
+    auto converter = QosConverter::GetInstance();
+    ret = converter->ConvertParticipantQosFromDalToFastdds(h_qos, &participantQos);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+    EXPECT_EQ(participantQos.flow_controllers().size(), 1);
+
+    auto flow_controller = participantQos.flow_controllers()[0];
+    EXPECT_STREQ(flow_controller->name, "my_flow_controller");
+    EXPECT_EQ(flow_controller->scheduler,
+              eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY);
+    EXPECT_EQ(flow_controller->max_bytes_per_period, 117464);
+    EXPECT_EQ(flow_controller->period_ms, 10);
+}
+
+TEST(config_loader_wrong_path_in_api_but_right_env, test_config_loader)
+{
+    dal_ret_t ret = DAL_RETCODE_ERROR;
+    ConfigManager::GetInstance()->setConfigType(ConfigManager::ConfigType::CONFIG_TYPE_NOT_SET);
+
+    ret = dal_load_config_from_path("fastdds_profiles_wrong.xml", nullptr);
+    EXPECT_EQ(ret, DAL_RETCODE_ERROR);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_NOT_SET);
+
+    setenv("DAL_CONFIG_PATH", "fastdds_profiles.xml", 1);
+    ret = dal_load_config_from_path("fastdds_profiles_wrong.xml", nullptr);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_ENV);
+}
+
+TEST(config_loader_api_takes_effect, test_config_loader)
+{
+    dal_ret_t ret = DAL_RETCODE_ERROR;
+    ret = dal_load_config_from_path("dal_fastdds_profiles.xml", nullptr);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_API);
+
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_publisher_t* pub = dal_domain_participant_create_publisher(
+        participant, DAL_PUBLISHER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    ret = dal_type_support_register_type(ts, participant, dal_type_support_get_type_name(ts));
+
+    dal_topic_t* topic = dal_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             dal_type_support_get_type_name(ts),
+                                                             DAL_TOPIC_QOS_DEFAULT,
+                                                             NULL,
+                                                             DAL_ANY_STATUS);
+
+    dal_datawriter_qos_t* h_writer_qos = create_default_datawriter_qos();
+    EXPECT_EQ(h_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(h_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
+
+    dal_datawriter_t* writer = dal_publisher_create_datawriter(
+        pub, topic, DAL_DATAWRITER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    EXPECT_NE(writer->handle_, nullptr);
+
+    auto writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
+    auto f_writer = writer_impl->FastddsDataWriter();
+
+    DataWriterQos f_writer_qos;
+    f_writer->get_qos(f_writer_qos);
+
+    EXPECT_EQ(f_writer_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
+    EXPECT_EQ(f_writer_qos.reliability().kind,
+              eprosima::fastrtps::BEST_EFFORT_RELIABILITY_QOS);
+    EXPECT_EQ(f_writer_qos.reliability().max_blocking_time.to_ns(), 1000856000);
+}
+
+TEST(config_loader_env_takes_effect, test_config_loader)
+{
+    dal_ret_t ret = DAL_RETCODE_ERROR;
+    setenv("DAL_CONFIG_PATH", "dal_fastdds_profiles.xml", 1);
+    ret = dal_load_config_from_path("dal_fastdds_profiles_wrong.xml", nullptr);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_SET_BY_ENV);
+
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_publisher_t* pub = dal_domain_participant_create_publisher(
+        participant, DAL_PUBLISHER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    ret = dal_type_support_register_type(ts, participant, dal_type_support_get_type_name(ts));
+
+    dal_topic_t* topic = dal_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             dal_type_support_get_type_name(ts),
+                                                             DAL_TOPIC_QOS_DEFAULT,
+                                                             NULL,
+                                                             DAL_ANY_STATUS);
+
+    dal_datawriter_qos_t* h_writer_qos = create_default_datawriter_qos();
+    EXPECT_EQ(h_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(h_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
+
+    dal_datawriter_t* writer = dal_publisher_create_datawriter(
+        pub, topic, DAL_DATAWRITER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    EXPECT_NE(writer->handle_, nullptr);
+
+    auto writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
+    auto f_writer = writer_impl->FastddsDataWriter();
+
+    DataWriterQos f_writer_qos;
+    f_writer->get_qos(f_writer_qos);
+
+    EXPECT_EQ(f_writer_qos.durability().kind, eprosima::fastrtps::VOLATILE_DURABILITY_QOS);
+    EXPECT_EQ(f_writer_qos.reliability().kind,
+              eprosima::fastrtps::BEST_EFFORT_RELIABILITY_QOS);
+    EXPECT_EQ(f_writer_qos.reliability().max_blocking_time.to_ns(), 1000856000);
+}
+
+TEST(config_loader_code_takes_effect, test_config_loader)
+{
+    dal_ret_t ret = DAL_RETCODE_ERROR;
+    setenv("DAL_CONFIG_PATH", "dal_fastdds_profiles_wrong.xml", 1);
+    ret = dal_load_config_from_path("dal_fastdds_profiles_wrong.xml", nullptr);
+    EXPECT_EQ(ret, DAL_RETCODE_ERROR);
+    EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
+              ConfigManager::ConfigType::CONFIG_TYPE_NOT_SET);
+
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_publisher_t* pub = dal_domain_participant_create_publisher(
+        participant, DAL_PUBLISHER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    ret = dal_type_support_register_type(ts, participant, dal_type_support_get_type_name(ts));
+
+    dal_topic_t* topic = dal_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             dal_type_support_get_type_name(ts),
+                                                             DAL_TOPIC_QOS_DEFAULT,
+                                                             NULL,
+                                                             DAL_ANY_STATUS);
+
+    dal_datawriter_qos_t* h_writer_qos = create_default_datawriter_qos();
+    EXPECT_EQ(h_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(h_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
+
+    dal_datawriter_t* writer = dal_publisher_create_datawriter(
+        pub, topic, DAL_DATAWRITER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    EXPECT_NE(writer->handle_, nullptr);
+
+    auto writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
+    auto f_writer = writer_impl->FastddsDataWriter();
+
+    DataWriterQos f_writer_qos;
+    f_writer->get_qos(f_writer_qos);
+
+    EXPECT_EQ(f_writer_qos.durability().kind, eprosima::fastrtps::TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(f_writer_qos.reliability().kind,
+              eprosima::fastrtps::RELIABLE_RELIABILITY_QOS);
+    EXPECT_EQ(f_writer_qos.reliability().max_blocking_time.to_ns(), 100000000);
+}

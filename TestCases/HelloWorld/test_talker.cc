@@ -14,55 +14,56 @@
 #include <unistd.h>
 #include <unordered_map>
 #include <typeinfo>
-#include "hmw/identifier.h"
-#include "hmw/domain_participant.h"
-#include "hmw/topic.h"
-#include "hmw/publisher.h"
-#include "hmw/config_loader.h"
+#include "dal/identifier.h"
+#include "dal/domain_participant.h"
+#include "dal/topic.h"
+#include "dal/publisher.h"
+#include "dal/config_loader.h"
 #include "mj_interfaces/msg/mjtype.hpp"
 
 std::unordered_map<std::string, const char*> conf_file_path_map = {
-    {HMW_FASTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/fastdds_profiles.xml"},
-    {HMW_GREENSTONEDDS_IDENTIFIER,
-     "/usr/bin/hmw/TestCases/Helloworld/conf/greenstonedds_config.json"},
-    {HMW_CYCLONEDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/cyclonedds_config.xml"},
-    {HMW_RTICONNEXTDDS_IDENTIFIER, "/usr/bin/hmw/TestCases/Helloworld/conf/USER_QOS_PROFILES.xml"}};
+    {DAL_FASTDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/fastdds_profiles.xml"},
+    {DAL_GREENSTONEDDS_IDENTIFIER,
+     "/usr/bin/dal/TestCases/Helloworld/conf/greenstonedds_config.json"},
+    {DAL_CYCLONEDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/cyclonedds_config.xml"},
+    {DAL_RTICONNEXTDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/USER_QOS_PROFILES.xml"}};
 
 int main(int argc, char* argv[])
 {
-    hmw_load_config_from_path(conf_file_path_map.at(hmw_get_identifier()), nullptr);
+    dal_load_config_from_path(conf_file_path_map.at(dal_get_identifier()), nullptr);
     // create participant
-    hmw_domain_participant_t* part =
-        hmw_create_domain_participant(20, HMW_PARTICIPANT_QOS_DEFAULT, NULL, 0);
+    dal_domain_participant_t* part =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, 0);
 
     // create publisher
-    hmw_publisher_t* pub =
-        hmw_domain_participant_create_publisher(part, HMW_PUBLISHER_QOS_DEFAULT, NULL, 0);
+    dal_publisher_t* pub =
+        dal_domain_participant_create_publisher(part, DAL_PUBLISHER_QOS_DEFAULT, NULL, 0);
 
     // register type
-    hmw_type_support_t* ts =
-        hmw_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
-    hmw_type_support_register_type(ts, part, hmw_type_support_get_type_name(ts));
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
 
     // create topic
-    hmw_topic_t* topic = hmw_domain_participant_create_topic(part,
+    dal_topic_t* topic = dal_domain_participant_create_topic(part,
                                                              "HelloWorldTopic",
-                                                             hmw_type_support_get_type_name(ts),
-                                                             HMW_TOPIC_QOS_DEFAULT,
+                                                             dal_type_support_get_type_name(ts),
+                                                             DAL_TOPIC_QOS_DEFAULT,
                                                              nullptr,
                                                              0);
 
-    hmw_datawriter_qos_t* h_qos = create_default_datawriter_qos();
-    h_qos->durability.kind = HMW_TRANSIENT_LOCAL_DURABILITY_QOS;
-    h_qos->history.kind = HMW_KEEP_LAST_HISTORY_QOS;
+    dal_datawriter_qos_t* h_qos = create_default_datawriter_qos();
+    h_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    h_qos->history.kind = DAL_KEEP_LAST_HISTORY_QOS;
     h_qos->history.depth = 10;
-    h_qos->reliability.kind = HMW_RELIABLE_RELIABILITY_QOS;
+    h_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
     h_qos->reliability.max_blocking_time = {10, 0};
+    
     // create data writer
-    // hmw_datawriter_t* writer = hmw_publisher_create_datawriter(
-    //     pub, topic, HMW_DATAWRITER_QOS_DEFAULT, NULL, HMW_ANY_STATUS);
-    hmw_datawriter_t* writer =
-        hmw_publisher_create_datawriter(pub, topic, h_qos, NULL, HMW_ANY_STATUS);
+    // dal_datawriter_t* writer = dal_publisher_create_datawriter(
+    //     pub, topic, DAL_DATAWRITER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    dal_datawriter_t* writer =
+        dal_publisher_create_datawriter(pub, topic, h_qos, NULL, DAL_ANY_STATUS);
 
     int data_size = 1024;
     if (argc >= 2) {
@@ -78,19 +79,19 @@ int main(int argc, char* argv[])
     msg.str = "mjtype";
 
     while (true) {
-        auto ret = hmw_datawriter_write(writer, &msg, {0, 0, 0, 0});
+        auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
         std::cout << "[talker]: write ret: " << ret << std::endl;
-        msg.i8 += 1;
-        msg.i16 += 1;
         std::cout << "[talker]: send msg, i8: " << msg.i8 << ", i16: " << msg.i16
                   << ", str:" << msg.str << std::endl;
+        msg.i8 += 1;
+        msg.i16 += 1;
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }
 
     delete_datawriter_qos(h_qos);
-    hmw_publisher_delete_datawriter(pub, writer);
-    hmw_domain_participant_delete_topic(part, topic);
-    hmw_delete_type_support(ts);
-    hmw_domain_participant_delete_publisher(part, pub);
-    hmw_delete_domain_participant(part);
+    dal_publisher_delete_datawriter(pub, writer);
+    dal_domain_participant_delete_topic(part, topic);
+    dal_delete_type_support(ts);
+    dal_domain_participant_delete_publisher(part, pub);
+    dal_delete_domain_participant(part);
 }

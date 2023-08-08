@@ -1,0 +1,306 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
+*/
+
+#include "dal/allocator.h"
+#include "dal/subscriber.h"
+#include "dal/config_loader.h"
+#include "dal_cyclonedds/converter/StatusConverter.hpp"
+#include "dal_cyclonedds/converter/StatusMaskConverter.hpp"
+#include "dal_cyclonedds/converter/RetTypeConverter.hpp"
+#include "dal_cyclonedds/converter/QosConverter.hpp"
+#include "dal_cyclonedds/converter/RetTypeConverter.hpp"
+#include "dal_cyclonedds/converter/SampleInfoConverter.hpp"
+#include "dal_cyclonedds/converter/GuidConverter.hpp"
+#include "dal_cyclonedds/entity_impl/DalDomainParticipantImpl.hpp"
+#include "dal_cyclonedds/entity_impl/DalSubscriberImpl.hpp"
+#include "dal_cyclonedds/entity_impl/DalDataReaderImpl.hpp"
+#include "dal_cyclonedds/entity_impl/DalTopicImpl.hpp"
+#include "dal_cyclonedds/listener_impl/SubscriberListenerImpl.hpp"
+#include "dal_cyclonedds/listener_impl/DataReaderListenerImpl.hpp"
+#include "dal_cyclonedds/utils/log.hpp"
+
+// SUBSCRIBER
+dal_subscriber_listener_t*
+dal_create_subscriber_listener(dal_subscriber_listener_callbacks_t callbacks)
+{
+    dal_subscriber_listener_t* listener = dal_subscriber_listener_allocate();
+    if (listener == nullptr) {
+        return nullptr;
+    }
+    listener->handle_ = new SubscriberListenerImpl(callbacks);
+    if (!listener->handle_) {
+        LOG_ERROR() << "SubscriberListenerImpl memory allocation failed." << LOG_ENDL;
+        dal_subscriber_listener_free(listener);
+        return nullptr;
+    }
+
+    return listener;
+}
+
+dal_ret_t dal_delete_subscriber_listener(dal_subscriber_listener_t* listener)
+{
+    SubscriberListenerImpl* listener_impl =
+        reinterpret_cast<SubscriberListenerImpl*>(listener->handle_);
+    if (listener_impl->ref_count_.Get() > 0) {
+        LOG_ERROR() << "can't delete subscriber listener because it's entity still exist."
+                    << LOG_ENDL;
+        return DAL_RETCODE_PRECONDITION_NOT_MET;
+    }
+
+    delete listener_impl;
+    dal_subscriber_listener_free(listener);
+    return DAL_RETCODE_OK;
+}
+
+dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participant_t* participant,
+                                                           dal_subscriber_qos_t* qos,
+                                                           dal_subscriber_listener_t* listener,
+                                                           dal_status_mask_t mask)
+{
+    dal_ret_t ret = DAL_RETCODE_OK;
+    dal_subscriber_t* h_sub = dal_subscriber_allocate();
+    if (!h_sub) {
+        LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    SubscriberListenerImpl* c_listener_impl =
+        listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
+    dds_listener_t* c_listener = NULL;
+    if (c_listener_impl != nullptr) {
+        c_listener = c_listener_impl->CycloneDDSListener();
+    }
+
+    dds_entity_t c_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
+                                     ->CycloneddsDomainParticipant();
+    if (c_participant < 0) {
+        LOG_ERROR() << "cyclone participant is invalid." << LOG_ENDL;
+        dal_subscriber_free(h_sub);
+        return nullptr;
+    }
+
+    dds_qos_t* c_qos = dds_create_qos();
+    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToCyclonedds(qos, c_qos);
+    if (DAL_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
+        dal_subscriber_free(h_sub);
+        dds_delete_qos(c_qos);
+        return nullptr;
+    }
+
+    dds_entity_t c_sub = dds_create_subscriber(c_participant, c_qos, c_listener);
+    dds_delete_qos(c_qos);
+    if (c_sub < 0) {
+        LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
+        dal_subscriber_free(h_sub);
+        return nullptr;
+    }
+
+    h_sub->handle_ = new DalSubscriberImpl(c_sub, c_listener_impl);
+
+    uint32_t c_mask = 0;
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToCyclonedds(mask, &c_mask);
+    StatusMaskConverter::GetInstance()->FilterSubscriberStatusMask(&c_mask);
+    if (dds_set_status_mask(c_sub, c_mask) != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "set subscriber status mask failed." << LOG_ENDL;
+        return h_sub;
+    }
+
+    return h_sub;
+}
+
+dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
+                                                   dal_subscriber_t* sub)
+{
+    auto sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+    dds_entity_t c_sub = sub_impl->CycloneddsSubscriber();
+    dds_return_t c_ret = dds_delete(c_sub);
+    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
+    if (h_ret != DAL_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
+        return h_ret;
+    }
+
+    delete sub_impl;
+    dal_subscriber_free(sub);
+    return DAL_RETCODE_OK;
+}
+
+// DATAREADER
+dal_datareader_listener_t*
+dal_create_datareader_listener(dal_datareader_listener_callbacks_t callbacks)
+{
+    dal_datareader_listener_t* listener = dal_datareader_listener_allocate();
+    if (listener == nullptr) {
+        return nullptr;
+    }
+    listener->handle_ = (new DataReaderListenerImpl(callbacks));
+    if (!listener->handle_) {
+        LOG_ERROR() << "DataReaderListenerImpl memory allocation failed." << LOG_ENDL;
+        dal_datareader_listener_free(listener);
+        return nullptr;
+    }
+
+    return listener;
+}
+
+dal_ret_t dal_delete_datareader_listener(dal_datareader_listener_t* listener)
+{
+    DataReaderListenerImpl* listener_impl =
+        reinterpret_cast<DataReaderListenerImpl*>(listener->handle_);
+    if (listener_impl->ref_count_.Get() > 0) {
+        LOG_ERROR() << "can't delete datareader listener because it's entity still exist."
+                    << LOG_ENDL;
+        return DAL_RETCODE_PRECONDITION_NOT_MET;
+    }
+
+    delete listener_impl;
+    dal_datareader_listener_free(listener);
+    return DAL_RETCODE_OK;
+}
+
+dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
+                                                   dal_topic_description_t* topic_desc,
+                                                   dal_datareader_qos_t* qos,
+                                                   dal_datareader_listener_t* listener,
+                                                   dal_status_mask_t mask)
+{
+    dal_ret_t h_ret = DAL_RETCODE_OK;
+    dal_datareader_t* h_reader = dal_datareader_allocate();
+    if (!h_reader) {
+        LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dds_entity_t c_sub = reinterpret_cast<DalSubscriberImpl*>(sub->handle_)->CycloneddsSubscriber();
+    if (c_sub < 0) {
+        LOG_ERROR() << "cyclone participant is invalid." << LOG_ENDL;
+        dal_datareader_free(h_reader);
+        return nullptr;
+    }
+
+    DataReaderListenerImpl* c_listener_impl =
+        listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
+    dds_listener_t* c_listener = NULL;
+    if (c_listener_impl != nullptr) {
+        c_listener = c_listener_impl->CycloneDDSListener();
+    }
+
+    dds_entity_t c_topic = reinterpret_cast<DalTopicImpl*>(topic_desc->handle_)->CycloneddsTopic();
+    if (c_topic < 0) {
+        LOG_ERROR() << "cyclone topic is invalid." << LOG_ENDL;
+        dal_datareader_free(h_reader);
+        return nullptr;
+    }
+
+    dds_qos_t* c_qos = dds_create_qos();
+    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToCyclonedds(qos, c_qos);
+    if (DAL_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
+        dal_datareader_free(h_reader);
+        dds_delete_qos(c_qos);
+        return nullptr;
+    }
+
+    dds_entity_t c_reader = dds_create_reader(c_sub, c_topic, c_qos, c_listener);
+    dds_delete_qos(c_qos);
+    if (c_reader < 0) {
+        LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
+        dal_datareader_free(h_reader);
+        return nullptr;
+    }
+
+    h_reader->handle_ = new DalDataReaderImpl(c_reader, c_listener_impl);
+
+    uint32_t c_mask = 0;
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToCyclonedds(mask, &c_mask);
+    StatusMaskConverter::GetInstance()->FilterDataReaderStatusMask(&c_mask);
+    if (dds_set_status_mask(c_reader, c_mask) != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "set datareader status mask failed." << LOG_ENDL;
+        return h_reader;
+    }
+
+    return h_reader;
+}
+
+dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
+{
+    auto reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
+    dds_entity_t c_reader = reader_impl->CycloneddsDataReader();
+    dds_return_t c_ret = dds_delete(c_reader);
+    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
+    if (h_ret != DAL_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << c_ret << LOG_ENDL;
+        return h_ret;
+    }
+
+    delete reader_impl;
+    dal_datareader_free(reader);
+    return DAL_RETCODE_OK;
+}
+
+dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
+                                          dal_data data,
+                                          dal_sample_info_t* h_sample_info)
+{
+    const int MAX_SAMPLES = 1;
+    dds_sample_info_t c_sample_info;
+    dds_entity_t c_reader =
+        reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
+
+    int c_ret = dds_read(c_reader, &data, &c_sample_info, 1, 1);
+    SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToDal(h_sample_info,
+                                                                             &c_sample_info);
+    if (c_ret == 0) {
+        return DAL_RETCODE_NO_DATA;
+    }
+    if (c_ret > 0) {
+        return DAL_RETCODE_OK;
+    }
+    return RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
+}
+
+dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
+                                          dal_data data,
+                                          dal_sample_info_t* h_sample_info)
+{
+    const int MAX_SAMPLES = 1;
+    dds_sample_info_t c_sample_info;
+    dds_entity_t c_reader =
+        reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
+
+    int c_ret = dds_take(c_reader, &data, &c_sample_info, 1, 1);
+    SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToDal(h_sample_info,
+                                                                             &c_sample_info);
+    if (c_ret == 0) {
+        return DAL_RETCODE_NO_DATA;
+    }
+    if (c_ret > 0) {
+        return DAL_RETCODE_OK;
+    }
+    return RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
+}
+
+dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
+{
+    dal_guid_t h_guid = {0};
+    dds_entity_t c_reader =
+        reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
+    dds_guid_t c_guid;
+    if (dds_get_guid(c_reader, &c_guid) != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "get gudi by entity failed." << LOG_ENDL;
+        return h_guid;
+    }
+    ddsi_guid_t c_guid_s;
+    memcpy(&c_guid_s, &c_guid, sizeof(dds_guid_t));
+    GuidConverter::GetInstance()->ConvertGuidFromCycloneddsToDal(&c_guid_s, &h_guid);
+    return h_guid;
+}

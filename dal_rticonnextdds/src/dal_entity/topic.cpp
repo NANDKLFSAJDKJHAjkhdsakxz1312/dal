@@ -1,0 +1,238 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
+*/
+
+#include <unordered_map>
+#include "dal/allocator.h"
+#include "dal/topic.h"
+#include "dal_rticonnextdds/utils/ReferenceCount.hpp"
+#include "dal_rticonnextdds/converter/StatusConverter.hpp"
+#include "dal_rticonnextdds/converter/StatusMaskConverter.hpp"
+#include "dal_rticonnextdds/converter/QosConverter.hpp"
+#include "dal_rticonnextdds/converter/RetTypeConverter.hpp"
+#include "dal_rticonnextdds/listener_impl/TopicListenerImpl.hpp"
+#include "dal_rticonnextdds/entity_impl/DalTopicImpl.hpp"
+#include "dal_rticonnextdds/entity_impl/DalDomainParticipantImpl.hpp"
+#include "dal_rticonnextdds/utils/log.hpp"
+#include "dal_rticonnextdds/type_support/RtiTypeSupportImpl.hpp"
+#include "dal_utils/StrHelper.hpp"
+#include "dal_utils/MsgLibLoader.hpp"
+
+#include "rmw_connextdds/dds_api.hpp"
+
+dal_type_support_t* dal_create_type_support(void* type_support)
+{
+    if (!type_support) {
+        LOG_ERROR() << "TypeSupport is null. " << LOG_ENDL;
+        return nullptr;
+    }
+
+    // fully qualified name
+    const char* fqname = static_cast<const char*>(type_support);
+    if (!MsgLibLoader::loadLibrary(fqname)) {
+        LOG_ERROR() << "Load msg lib failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    void* func = MsgLibLoader::getFunction(fqname);
+    if (!func) {
+        LOG_ERROR() << "Get function failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    const rosidl_message_type_support_t* ts_handles =
+        reinterpret_cast<const rosidl_message_type_support_t* (*)()>(func)();
+    if (!ts_handles) {
+        LOG_ERROR() << "Get message type supports failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    RMW_Connext_MessageTypeSupport* cxtMsgTs = new RMW_Connext_MessageTypeSupport(
+        RMW_CONNEXT_MESSAGE_USERDATA, ts_handles, nullptr, nullptr);
+
+    RtiTypeSupportImpl* tsImpl = new RtiTypeSupportImpl();
+    tsImpl->tsHandles_ = ts_handles;
+    tsImpl->cxtMsgTs_ = cxtMsgTs;
+
+    auto ts = dal_type_support_allocate();
+    ts->handle_ = tsImpl;
+    ts->type_name_ = dal_strdup(cxtMsgTs->type_name());
+
+    MsgLibLoader::typeSupportMap_[ts->type_name_] = tsImpl;
+
+    return ts;
+}
+
+void dal_delete_type_support(dal_type_support_t* ts)
+{
+    if (ts == nullptr || ts->handle_ == nullptr)
+        return;
+
+    RtiTypeSupportImpl* tsImpl = reinterpret_cast<RtiTypeSupportImpl*>(ts->handle_);
+    if (tsImpl->cxtMsgTs_) {
+        delete tsImpl->cxtMsgTs_;
+        tsImpl->cxtMsgTs_ = nullptr;
+    }
+    dal_strfree(ts->type_name_);
+    dal_type_support_free(ts);
+}
+
+const char* dal_type_support_get_type_name(dal_type_support_t* ts)
+{
+    if (ts == nullptr || ts->handle_ == nullptr)
+        return nullptr;
+
+    RtiTypeSupportImpl* tsImpl = reinterpret_cast<RtiTypeSupportImpl*>(ts->handle_);
+    return tsImpl->cxtMsgTs_->type_name();
+}
+
+dal_ret_t dal_type_support_register_type(dal_type_support_t* ts,
+                                         dal_domain_participant_t* participant,
+                                         const char* type_name)
+{
+    if (!ts || !ts->handle_ || !participant)
+        return DAL_RETCODE_BAD_PARAMETER;
+
+    if (!type_name || strlen(type_name) == 0)
+        return DAL_RETCODE_BAD_PARAMETER;
+
+    DDS_DomainParticipant* r_participant =
+        reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
+            ->RtiddsDomainParticipant();
+    if (!r_participant) {
+        LOG_ERROR() << "DomainParticipant is null." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
+    RtiTypeSupportImpl* tsImpl = reinterpret_cast<RtiTypeSupportImpl*>(ts->handle_);
+    if (!tsImpl->tsHandles_) {
+        LOG_ERROR() << "TypeSupport handles is null." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
+    bool ret = RegisterType(r_participant, tsImpl->tsHandles_);
+
+    return ret ? DAL_RETCODE_OK : DAL_RETCODE_ERROR;
+}
+
+dal_topic_listener_t* dal_create_topic_listener(dal_topic_listener_callbacks_t callbacks)
+{
+    auto listener = dal_topic_listener_allocate();
+    if (listener == nullptr) {
+        return nullptr;
+    }
+    listener->handle_ = new TopicListenerImpl(callbacks);
+    if (!listener->handle_)
+        LOG_ERROR() << "TopicListenerImpl memory allocation failed." << LOG_ENDL;
+    return listener;
+}
+
+dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
+{
+    auto r_listener_impl = reinterpret_cast<TopicListenerImpl*>(listener->handle_);
+    if (r_listener_impl->ref_count_.Get() > 0) {
+        LOG_ERROR() << "can't delete topic listener because it's entity still exist." << LOG_ENDL;
+        return DAL_RETCODE_PRECONDITION_NOT_MET;
+    }
+
+    delete r_listener_impl;
+    dal_topic_listener_free(listener);
+
+    return DAL_RETCODE_OK;
+}
+
+dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* participant,
+                                                 const char* topic_name,
+                                                 const char* type_name,
+                                                 dal_topic_qos_t* qos,
+                                                 dal_topic_listener_t* listener,
+                                                 dal_status_mask_t mask)
+{
+    dal_ret_t h_ret = DAL_RETCODE_OK;
+    auto h_topic = dal_topic_allocate();
+    if (!h_topic) {
+        LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    auto tsImpl = MsgLibLoader::typeSupportMap_[type_name];
+    if (!tsImpl) {
+        LOG_ERROR_WITH_LOCATION() << "type support is null." << LOG_ENDL;
+        dal_topic_free(h_topic);
+        return nullptr;
+    }
+    h_topic->type_support_impl_ = tsImpl;
+
+    DDS_DomainParticipant* r_participant =
+        (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
+            ->RtiddsDomainParticipant();
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "rtidds participant is invalid." << LOG_ENDL;
+        dal_topic_free(h_topic);
+        return nullptr;
+    }
+
+    DDS_TopicQos* r_qos = new DDS_TopicQos();
+    DDS_DomainParticipant_get_default_topic_qos(r_participant, r_qos);
+    h_ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToRtidds(qos, r_qos);
+    if (DAL_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
+        dal_topic_free(h_topic);
+        return nullptr;
+    }
+
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
+    if (DAL_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
+        dal_topic_free(h_topic);
+        return nullptr;
+    }
+
+    TopicListenerImpl* r_listener_impl =
+        listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
+
+    DDS_Topic* r_topic =
+        DDS_DomainParticipant_create_topic(r_participant,
+                                           topic_name,
+                                           type_name,
+                                           r_qos,
+                                           r_listener_impl ? r_listener_impl->getListener() : NULL,
+                                           r_mask);
+
+    delete r_qos;
+    if (!r_topic) {
+        LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
+        dal_topic_free(h_topic);
+        return nullptr;
+    }
+
+    h_topic->handle_ = new DalTopicImpl(r_topic, r_listener_impl);
+
+    return h_topic;
+}
+
+dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
+                                              dal_topic_t* topic)
+{
+    auto participant_impl = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
+    auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
+
+    DDS_ReturnCode_t ret = DDS_DomainParticipant_delete_topic(
+        participant_impl->RtiddsDomainParticipant(), topic_impl->RtiddsTopic());
+    if (ret != DDS_RETCODE_OK) {
+        LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
+    delete topic_impl;
+    dal_topic_free(topic);
+    return DAL_RETCODE_OK;
+}

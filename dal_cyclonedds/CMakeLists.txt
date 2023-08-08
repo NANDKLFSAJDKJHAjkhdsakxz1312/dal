@@ -1,0 +1,61 @@
+cmake_minimum_required(VERSION 3.10)
+
+project(dal_cyclonedds)
+
+include_directories(${PROJECT_SOURCE_DIR}/include)
+
+add_library(dal_cyclonedds SHARED
+    src/dal/identifier.cpp
+    src/dal/config_loader.cpp
+    src/dal/utils.c
+    src/dal/allocator.c
+    src/dal/version.cpp
+    src/dal_entity/domain_participant.cpp
+    src/dal_entity/topic.cpp
+    src/dal_entity/publisher.cpp
+    src/dal_entity/subscriber.cpp
+    src/converter/StatusConverter.cpp
+    src/converter/StatusMaskConverter.cpp
+    src/converter/QosConverter.cpp
+    src/converter/SampleInfoConverter.cpp
+    src/converter/RetTypeConverter.cpp
+    src/converter/InstanceHandleConverter.cpp
+    src/converter/GuidConverter.cpp
+    src/converter/LocatorKindConverter.cpp
+    src/listener_impl/DomainParticipantListenerImpl.cpp
+    src/listener_impl/PublisherListenerImpl.cpp
+    src/listener_impl/SubscriberListenerImpl.cpp
+    src/listener_impl/TopicListenerImpl.cpp
+    src/listener_impl/DataWriterListenerImpl.cpp
+    src/listener_impl/DataReaderListenerImpl.cpp
+    src/entity_impl/DalDomainParticipantImpl.cpp
+    src/entity_impl/DalPublisherImpl.cpp
+    src/entity_impl/DalSubscriberImpl.cpp
+    src/entity_impl/DalTopicImpl.cpp
+    src/entity_impl/DalDataWriterImpl.cpp
+    src/entity_impl/DalDataReaderImpl.cpp
+    src/rtps/Guid.cpp
+    src/rtps/GuidUtils.cpp
+    src/utils/StringUtils.cpp
+    src/utils/TopicSertypeManager.cpp
+    src/utils/DomainConfigMap.cpp
+    src/utils/ParticipantMonitor.cpp
+    src/config_manager/ConfigManager.cpp)
+
+target_link_libraries(dal_cyclonedds dal_typesupport_cyclonedds_depends dal_utils ddsc)
+
+add_subdirectory(test)
+add_subdirectory(TestCases)
+
+install(TARGETS dal_cyclonedds
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
+        DESTINATION include)
+
+get_property( dal_cyclonedds_version GLOBAL PROPERTY dal_cyclonedds_version )
+set_property(
+    TARGET dal_cyclonedds
+    PROPERTY VERSION ${dal_cyclonedds_version}
+)
+target_compile_definitions(dal_cyclonedds PRIVATE LIB_VERSION=\"Version:${dal_cyclonedds_version}\")
+

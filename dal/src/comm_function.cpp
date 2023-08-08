@@ -1,0 +1,286 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
+*/
+
+#include <dlfcn.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <iostream>
+#include "dal/domain_participant.h"
+#include "dal/topic.h"
+#include "dal/publisher.h"
+#include "dal/subscriber.h"
+
+inline std::string get_plugin_path()
+{
+    const char* root_dir = getenv("DAL_IMPLEMENTATION");
+    std::string path;
+    if (root_dir == nullptr || std::string(root_dir).empty()) {
+        path = "./libdal_fastdds.so";
+    }
+    else {
+        path = root_dir;
+    }
+
+    if (access(path.c_str(), F_OK) != -1) {
+        return path;
+    }
+
+    path = "/usr/lib/libdal_fastdds.so";
+    if (access(path.c_str(), F_OK) != -1) {
+        return path;
+    }
+
+    std::cerr << "ERROR: dal impl plugin path is invalid." << std::endl;
+    exit(1);
+}
+
+static struct PluginHandle
+{
+    void* handle_;
+    PluginHandle()
+    {
+        handle_ = dlopen(get_plugin_path().c_str(), RTLD_NOW);
+        if (handle_ == nullptr) {
+            std::cerr << "ERROR: Unable to open plugin: " << dlerror() << std::endl;
+            exit(1);
+        }
+    }
+
+    ~PluginHandle()
+    {
+        dlclose(handle_);
+    }
+} plugin_handle;
+
+#define COMM_FUNCTION_ARG_0(func, return_type)                                                     \
+    return_type func()                                                                             \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)()>(func_handle)();                                 \
+    }
+
+#define COMM_FUNCTION_ARG_1(func, type, return_type)                                               \
+    return_type func(type arg)                                                                     \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type)>(func_handle)(arg);                          \
+    }
+
+#define COMM_FUNCTION_ARG_2(func, type1, type2, return_type)                                       \
+    return_type func(type1 arg1, type2 arg2)                                                       \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2)>(func_handle)(arg1, arg2);           \
+    }
+
+#define COMM_FUNCTION_ARG_3(func, type1, type2, type3, return_type)                                \
+    return_type func(type1 arg1, type2 arg2, type3 arg3)                                           \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2, type3)>(func_handle)(                \
+            arg1, arg2, arg3);                                                                     \
+    }
+
+#define COMM_FUNCTION_ARG_4(func, type1, type2, type3, type4, return_type)                         \
+    return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4)                               \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2, type3, type4)>(func_handle)(         \
+            arg1, arg2, arg3, arg4);                                                               \
+    }
+
+#define COMM_FUNCTION_ARG_5(func, type1, type2, type3, type4, type5, return_type)                  \
+    return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4, type5 arg5)                   \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2, type3, type4, type5)>(func_handle)(  \
+            arg1, arg2, arg3, arg4, arg5);                                                         \
+    }
+
+#define COMM_FUNCTION_ARG_6(func, type1, type2, type3, type4, type5, type6, return_type)           \
+    return_type func(type1 arg1, type2 arg2, type3 arg3, type4 arg4, type5 arg5, type6 arg6)       \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2, type3, type4, type5, type6)>(        \
+            func_handle)(arg1, arg2, arg3, arg4, arg5, arg6);                                      \
+    }
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// for test
+COMM_FUNCTION_ARG_0(dal_1, void)
+COMM_FUNCTION_ARG_1(dal_2, int, int)
+COMM_FUNCTION_ARG_1(dal_3, struct dal_ds*, void)
+COMM_FUNCTION_ARG_2(dal_4, int, int, void)
+
+// API definition
+COMM_FUNCTION_ARG_4(dal_create_domain_participant,
+                    dal_domain_id,
+                    dal_domain_participant_qos_t*,
+                    dal_domain_participant_listener_t*,
+                    dal_status_mask_t,
+                    dal_domain_participant_t*)
+
+COMM_FUNCTION_ARG_1(dal_delete_domain_participant, dal_domain_participant_t*, dal_ret_t)
+
+COMM_FUNCTION_ARG_6(dal_domain_participant_create_topic,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    dal_topic_qos_t*,
+                    dal_topic_listener_t*,
+                    dal_status_mask_t,
+                    dal_topic_t*)
+
+COMM_FUNCTION_ARG_2(dal_domain_participant_delete_topic,
+                    dal_domain_participant_t*,
+                    dal_topic_t*,
+                    dal_ret_t)
+
+COMM_FUNCTION_ARG_4(dal_domain_participant_create_publisher,
+                    dal_domain_participant_t*,
+                    dal_publisher_qos_t*,
+                    dal_publisher_listener_t*,
+                    dal_status_mask_t,
+                    dal_publisher_t*)
+
+COMM_FUNCTION_ARG_2(dal_domain_participant_delete_publisher,
+                    dal_domain_participant_t*,
+                    dal_publisher_t*,
+                    dal_ret_t)
+
+COMM_FUNCTION_ARG_4(dal_domain_participant_create_subscriber,
+                    dal_domain_participant_t*,
+                    dal_subscriber_qos_t*,
+                    dal_subscriber_listener_t*,
+                    dal_status_mask_t,
+                    dal_subscriber_t*)
+
+COMM_FUNCTION_ARG_2(dal_domain_participant_delete_subscriber,
+                    dal_domain_participant_t*,
+                    dal_subscriber_t*,
+                    dal_ret_t)
+
+COMM_FUNCTION_ARG_5(dal_publisher_create_datawriter,
+                    dal_publisher_t*,
+                    dal_topic_t*,
+                    dal_datawriter_qos_t*,
+                    dal_datawriter_listener_t*,
+                    dal_status_mask_t,
+                    dal_datawriter_t*)
+
+COMM_FUNCTION_ARG_2(dal_publisher_delete_datawriter, dal_publisher_t*, dal_datawriter_t*, dal_ret_t)
+
+COMM_FUNCTION_ARG_5(dal_subscriber_create_datareader,
+                    dal_subscriber_t*,
+                    dal_topic_description_t*,
+                    dal_datareader_qos_t*,
+                    dal_datareader_listener_t*,
+                    dal_status_mask_t,
+                    dal_datareader_t*)
+
+COMM_FUNCTION_ARG_2(dal_subscriber_delete_datareader,
+                    dal_subscriber_t*,
+                    dal_datareader_t*,
+                    dal_ret_t)
+
+COMM_FUNCTION_ARG_3(dal_domain_participant_listener_set_participant_monitor_callback,
+                    dal_domain_participant_listener_t*,
+                    dal_participant_monitor_callback,
+                    void*,
+                    void)
+
+COMM_FUNCTION_ARG_1(dal_create_domain_participant_listener,
+                    dal_domain_participant_listener_callbacks_t,
+                    dal_domain_participant_listener_t*)
+
+COMM_FUNCTION_ARG_1(dal_delete_domain_participant_listener,
+                    dal_domain_participant_listener_t*,
+                    dal_ret_t)
+
+COMM_FUNCTION_ARG_3(
+    dal_datareader_take_next_sample, dal_datareader_t*, dal_data, dal_sample_info_t*, dal_ret_t)
+
+COMM_FUNCTION_ARG_1(dal_create_datareader_listener,
+                    dal_datareader_listener_callbacks_t,
+                    dal_datareader_listener_t*)
+
+COMM_FUNCTION_ARG_1(dal_delete_datareader_listener, dal_datareader_listener_t*, dal_ret_t)
+
+COMM_FUNCTION_ARG_3(dal_datawriter_write, dal_datawriter_t*, dal_data, dal_instance_handle_t, dal_ret_t)
+
+COMM_FUNCTION_ARG_1(dal_create_type_support, void*, dal_type_support_t*)
+
+COMM_FUNCTION_ARG_0(dal_get_identifier, const char*)
+
+COMM_FUNCTION_ARG_2(dal_load_config_from_path, const char*, void*, dal_ret_t)
+
+COMM_FUNCTION_ARG_3(dal_type_support_register_type,
+                    dal_type_support_t*,
+                    dal_domain_participant_t*,
+                    const char*,
+                    dal_ret_t)
+
+COMM_FUNCTION_ARG_1(dal_create_datawriter_listener,
+                    dal_datawriter_listener_callbacks_t,
+                    dal_datawriter_listener_t*)
+
+COMM_FUNCTION_ARG_1(dal_delete_datawriter_listener, dal_datawriter_listener_t*, dal_ret_t)
+
+COMM_FUNCTION_ARG_3(
+    dal_datawriter_write_with_params, dal_datawriter_t*, dal_data, dal_write_params_t*, dal_ret_t)
+
+COMM_FUNCTION_ARG_1(dal_type_support_get_type_name, dal_type_support_t*, const char*)
+COMM_FUNCTION_ARG_1(dal_delete_type_support, dal_type_support_t*, void)
+COMM_FUNCTION_ARG_1(dal_domain_participant_delete_contained_entities,
+                    dal_domain_participant_t*,
+                    dal_ret_t)
+
+#ifdef __cplusplus
+}
+#endif

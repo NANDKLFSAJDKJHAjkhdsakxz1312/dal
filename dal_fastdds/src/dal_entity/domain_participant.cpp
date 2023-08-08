@@ -1,0 +1,173 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
+*/
+
+#include <iostream>
+#include "dal/allocator.h"
+#include "dal/error_handling.h"
+#include "dal/domain_participant.h"
+#include "dal/config_loader.h"
+#include "dal_fastdds/converter/StatusConverter.hpp"
+#include "dal_fastdds/converter/StatusMaskConverter.hpp"
+#include "dal_fastdds/converter/QosConverter.hpp"
+#include "dal_fastdds/converter/RetTypeConverter.hpp"
+#include "dal_fastdds/converter/GuidConverter.hpp"
+#include "dal_fastdds/listener_impl/DomainParticipantListenerImpl.hpp"
+#include "dal_fastdds/entity_impl/DalDomainParticipantImpl.hpp"
+#include "dal_fastdds/utils/log.hpp"
+#include "dal_fastdds/config_manager/ConfigManager.hpp"
+#include <fastdds/dds/domain/DomainParticipantFactory.hpp>
+
+using namespace eprosima::fastdds::dds;
+
+// PARTICIPANT
+dal_domain_participant_listener_t*
+dal_create_domain_participant_listener(dal_domain_participant_listener_callbacks_t callbacks)
+{
+    dal_domain_participant_listener_t* listener = dal_domain_participant_listener_allocate();
+    if (listener == nullptr) {
+        return nullptr;
+    }
+    listener->handle_ = (new DomainParticipantListenerImpl(callbacks));
+    if (!listener->handle_) {
+        LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed." << LOG_ENDL;
+        dal_domain_participant_listener_free(listener);
+        return nullptr;
+    }
+
+    return listener;
+}
+
+dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener_t* listener)
+{
+    DomainParticipantListenerImpl* listener_impl =
+        reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
+    if (listener_impl->ref_count_.Get() > 0) {
+        LOG_ERROR() << "can't delete domain participant listener because it's entity still exist."
+                    << LOG_ENDL;
+        return DAL_RETCODE_PRECONDITION_NOT_MET;
+    }
+
+    delete listener_impl;
+    dal_domain_participant_listener_free(listener);
+    return DAL_RETCODE_OK;
+}
+
+dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
+                                                        dal_domain_participant_qos_t* qos,
+                                                        dal_domain_participant_listener_t* listener,
+                                                        dal_status_mask_t mask)
+{
+    dal_ret_t h_ret = DAL_RETCODE_OK;
+    dal_domain_participant_t* participant = dal_domain_participant_allocate();
+    if (!participant) {
+        LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    // if user doesn't call api to load config file, we will try to load config file by env.
+    if (ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_API &&
+        ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_ENV) {
+        ConfigManager::GetInstance()->loadConfigProfileByEnv();
+    }
+
+    DomainParticipantQos f_qos;
+    if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
+        try {
+            DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
+                "participant_profile", f_qos);
+        }
+        catch (...) {
+            LOG_ERROR_WITH_LOCATION() << "participant qos in xml are not effective.";
+        }
+    } else {
+        h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);
+        if (DAL_RETCODE_OK != h_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
+            dal_domain_participant_free(participant);
+            return nullptr;
+        }
+    }
+
+    StatusMask f_mask;
+    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert domain participant statusmask failed." << LOG_ENDL;
+        dal_domain_participant_free(participant);
+        return nullptr;
+    }
+
+    DomainParticipantListenerImpl* f_listener =
+        listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
+
+    DomainParticipant* f_participant = DomainParticipantFactory::get_instance()->create_participant(
+        domain_id, f_qos, f_listener, f_mask);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
+        dal_domain_participant_free(participant);
+        return nullptr;
+    }
+
+    participant->handle_ = new DalDomainParticipantImpl(f_participant, f_listener);
+    return participant;
+}
+
+dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
+{
+    DalDomainParticipantImpl* participant_impl =
+        reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
+    DomainParticipant* f_participant = participant_impl->FastddsDomainParticipant();
+    ReturnCode_t f_ret =
+        DomainParticipantFactory::get_instance()->delete_participant(f_participant);
+
+    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+    if (DAL_RETCODE_OK != h_ret) {
+        LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
+        return h_ret;
+    }
+
+    delete participant_impl;
+    dal_domain_participant_free(participant);
+    return DAL_RETCODE_OK;
+}
+
+dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
+{
+    dal_guid_t h_guid = {0};
+    auto f_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
+                             ->FastddsDomainParticipant();
+    auto f_guid = f_participant->guid();
+    GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(&f_guid, &h_guid);
+    return h_guid;
+}
+
+void dal_domain_participant_listener_set_participant_monitor_callback(
+    dal_domain_participant_listener_t* listener,
+    dal_participant_monitor_callback callback,
+    void* callback_data)
+{
+    auto listener_impl = reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
+    listener_impl->set_participant_monitor_callback(callback);
+    listener_impl->set_participant_monitor_callback_data(callback_data);
+}
+
+dal_ret_t dal_domain_participant_delete_contained_entities(dal_domain_participant_t* participant)
+{
+    if (!participant)
+        return DAL_RETCODE_BAD_PARAMETER;
+
+    auto f_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
+                             ->FastddsDomainParticipant();
+    if (!f_participant)
+        return DAL_RETCODE_BAD_PARAMETER;
+
+    ReturnCode_t f_ret = f_participant->delete_contained_entities();
+    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+}
