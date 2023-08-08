@@ -45,10 +45,6 @@ add_executable(hmw_rticonnextdds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/hmw/config_loader.cpp
     test_config_loader.cc) 
 
-add_executable(test_participant_monitor 
-    test_participant_monitor.cc
-    ${PROJECT_SOURCE_DIR}/../src/utils/ParticipantMonitor.cpp)
-
 target_link_libraries(hmw_rticonnextdds_test_convert_statusmask gtest gtest_main pthread hmw_rticonnextdds)
 target_link_libraries(hmw_rticonnextdds_test_convert_status gtest gtest_main pthread hmw_rticonnextdds)
 target_link_libraries(hmw_rticonnextdds_test_convert_qos gtest gtest_main pthread hmw_rticonnextdds)
@@ -62,7 +58,6 @@ target_link_libraries(hmw_rticonnextdds_test_subscriber gtest gtest_main pthread
 target_link_libraries(hmw_rticonnextdds_test_log gtest gtest_main pthread)
 target_link_libraries(hmw_rticonnextdds_test_identifier gtest gtest_main pthread hmw_rticonnextdds)
 target_link_libraries(hmw_rticonnextdds_test_config_loader gtest gtest_main pthread hmw_rticonnextdds)
-target_link_libraries(test_participant_monitor gtest gtest_main pthread hmw_rticonnextdds)
 
 install(TARGETS
         hmw_rticonnextdds_test_convert_statusmask hmw_rticonnextdds_test_convert_status

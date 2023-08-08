@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.10)
 
 project(hmw_rticonnextdds)
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -std=c++17")
-
 if(CMAKE_EXTRA_SYSTEM MATCHES QNX)
     add_definitions(-DRTI_QNX)
 else()
@@ -56,6 +54,7 @@ target_link_libraries(hmw_rticonnextdds
     hmw_typesupport_rticonnextdds_depends hmw_utils nddscpp nddsc nddscore fastcdr pthread)
 
 add_subdirectory(test)
+add_subdirectory(TestCases)
 
 install(TARGETS hmw_rticonnextdds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
