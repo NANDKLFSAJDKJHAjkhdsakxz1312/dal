@@ -19,7 +19,7 @@
 #include "dal/topic.h"
 #include "dal/publisher.h"
 #include "dal/config_loader.h"
-#include "mj_interfaces/msg/mjtype.hpp"
+#include "my_package/msg/all_type.hpp"
 
 std::unordered_map<std::string, const char*> conf_file_path_map = {
     {DAL_FASTDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/fastdds_profiles.xml"},
@@ -41,7 +41,7 @@ int main(int argc, char* argv[])
 
     // register type
     dal_type_support_t* ts =
-        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+        dal_create_type_support((void*)(my_package::msg::AllType::FullyQualifiedName()));
     dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
 
     // create topic
@@ -58,10 +58,8 @@ int main(int argc, char* argv[])
     d_qos->history.depth = 10;
     d_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
     d_qos->reliability.max_blocking_time = {10, 0};
-    
+
     // create data writer
-    // dal_datawriter_t* writer = dal_publisher_create_datawriter(
-    //     pub, topic, DAL_DATAWRITER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
     dal_datawriter_t* writer =
         dal_publisher_create_datawriter(pub, topic, d_qos, NULL, DAL_ANY_STATUS);
 
@@ -75,15 +73,15 @@ int main(int argc, char* argv[])
         speed = atof(argv[2]);
     }
 
-    mj_interfaces::msg::Mjtype msg;
-    msg.str = "mjtype";
+    my_package::msg::AllType msg;
+    msg.str = "AllType";
+    // msg.unbound_u8_arr = std::vector<uint8_t>(data_size, 8);
 
     while (true) {
         auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
-        std::cout << "[talker]: write ret: " << ret << std::endl;
         std::cout << "[talker]: send msg, i8: " << msg.i8 << ", i16: " << msg.i16
-                  << ", str:" << msg.str << std::endl;
-        msg.i8 += 1;
+                  << ", str:" << msg.str << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size()
+                  << std::endl;
         msg.i16 += 1;
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }

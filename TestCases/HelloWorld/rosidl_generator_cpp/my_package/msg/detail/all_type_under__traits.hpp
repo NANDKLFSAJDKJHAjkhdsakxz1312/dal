@@ -1,9 +1,9 @@
 // generated from rosidl_generator_cpp/resource/idl__traits.hpp.em
-// with input from mj_interfaces:msg/Mjtypeunder.idl
+// with input from my_package:msg/AllTypeUnder.idl
 // generated code does not contain a copyright notice
 
-#ifndef MJ_INTERFACES__MSG__DETAIL__MJTYPEUNDER__TRAITS_HPP_
-#define MJ_INTERFACES__MSG__DETAIL__MJTYPEUNDER__TRAITS_HPP_
+#ifndef MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__TRAITS_HPP_
+#define MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__TRAITS_HPP_
 
 #include <stdint.h>
 
@@ -11,17 +11,17 @@
 #include <string>
 #include <type_traits>
 
-#include "mj_interfaces/msg/detail/mjtypeunder__struct.hpp"
+#include "my_package/msg/detail/all_type_under__struct.hpp"
 #include "rosidl_runtime_cpp/traits.hpp"
 
-namespace mj_interfaces
+namespace my_package
 {
 
 namespace msg
 {
 
 inline void to_flow_style_yaml(
-  const Mjtypeunder & msg,
+  const AllTypeUnder & msg,
   std::ostream & out)
 {
   out << "{";
@@ -52,7 +52,7 @@ inline void to_flow_style_yaml(
 }  // NOLINT(readability/fn_size)
 
 inline void to_block_style_yaml(
-  const Mjtypeunder & msg,
+  const AllTypeUnder & msg,
   std::ostream & out, size_t indentation = 0)
 {
   // member: name
@@ -86,7 +86,7 @@ inline void to_block_style_yaml(
   }
 }  // NOLINT(readability/fn_size)
 
-inline std::string to_yaml(const Mjtypeunder & msg, bool use_flow_style = false)
+inline std::string to_yaml(const AllTypeUnder & msg, bool use_flow_style = false)
 {
   std::ostringstream out;
   if (use_flow_style) {
@@ -99,49 +99,49 @@ inline std::string to_yaml(const Mjtypeunder & msg, bool use_flow_style = false)
 
 }  // namespace msg
 
-}  // namespace mj_interfaces
+}  // namespace my_package
 
 namespace rosidl_generator_traits
 {
 
-[[deprecated("use mj_interfaces::msg::to_block_style_yaml() instead")]]
+[[deprecated("use my_package::msg::to_block_style_yaml() instead")]]
 inline void to_yaml(
-  const mj_interfaces::msg::Mjtypeunder & msg,
+  const my_package::msg::AllTypeUnder & msg,
   std::ostream & out, size_t indentation = 0)
 {
-  mj_interfaces::msg::to_block_style_yaml(msg, out, indentation);
+  my_package::msg::to_block_style_yaml(msg, out, indentation);
 }
 
-[[deprecated("use mj_interfaces::msg::to_yaml() instead")]]
-inline std::string to_yaml(const mj_interfaces::msg::Mjtypeunder & msg)
+[[deprecated("use my_package::msg::to_yaml() instead")]]
+inline std::string to_yaml(const my_package::msg::AllTypeUnder & msg)
 {
-  return mj_interfaces::msg::to_yaml(msg);
+  return my_package::msg::to_yaml(msg);
 }
 
 template<>
-inline const char * data_type<mj_interfaces::msg::Mjtypeunder>()
+inline const char * data_type<my_package::msg::AllTypeUnder>()
 {
-  return "mj_interfaces::msg::Mjtypeunder";
+  return "my_package::msg::AllTypeUnder";
 }
 
 template<>
-inline const char * name<mj_interfaces::msg::Mjtypeunder>()
+inline const char * name<my_package::msg::AllTypeUnder>()
 {
-  return "mj_interfaces/msg/Mjtypeunder";
+  return "my_package/msg/AllTypeUnder";
 }
 
 template<>
-struct has_fixed_size<mj_interfaces::msg::Mjtypeunder>
+struct has_fixed_size<my_package::msg::AllTypeUnder>
   : std::integral_constant<bool, false> {};
 
 template<>
-struct has_bounded_size<mj_interfaces::msg::Mjtypeunder>
+struct has_bounded_size<my_package::msg::AllTypeUnder>
   : std::integral_constant<bool, false> {};
 
 template<>
-struct is_message<mj_interfaces::msg::Mjtypeunder>
+struct is_message<my_package::msg::AllTypeUnder>
   : std::true_type {};
 
 }  // namespace rosidl_generator_traits
 
-#endif  // MJ_INTERFACES__MSG__DETAIL__MJTYPEUNDER__TRAITS_HPP_
+#endif  // MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__TRAITS_HPP_

@@ -19,7 +19,7 @@
 #include "dal/topic.h"
 #include "dal/config_loader.h"
 
-#include "mj_interfaces/msg/mjtype.hpp"
+#include "my_package/msg/all_type.hpp"
 
 std::unordered_map<std::string, const char*> conf_file_path_map = {
     {DAL_FASTDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/fastdds_profiles.xml"},
@@ -31,15 +31,14 @@ std::unordered_map<std::string, const char*> conf_file_path_map = {
 void on_data_available_callback(dal_datareader_t* reader, void* data)
 {
     dal_sample_info_t info;
-    mj_interfaces::msg::Mjtype msg;
+    my_package::msg::AllType msg;
 
     if (dal_datareader_take_next_sample(reader, &msg, &info) == DAL_RETCODE_OK) {
         if (info.valid_data == 1) {
-            std::cout << "[lisener]: recv msg, i8: " << msg.i8 << ", i16: " << msg.i16
-                      << ", str: " << msg.str << std::endl;
+            std::cout << "[lisener]: recv msg, i16: " << msg.i16 << ", str: " << msg.str
+                      << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
         }
-    }
-    else {
+    } else {
         std::cout << "[lisener]: recv msg failed" << std::endl;
     }
 }
@@ -57,7 +56,7 @@ int main(int argc, char* argv[])
 
     // register type
     dal_type_support_t* ts =
-        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+        dal_create_type_support((void*)(my_package::msg::AllType::FullyQualifiedName()));
     dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
 
     // create topic
@@ -68,11 +67,10 @@ int main(int argc, char* argv[])
                                                              nullptr,
                                                              0);
 
-    // create data reader
     dal_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callback;
     dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);
-    
+
     dal_datareader_qos_t* d_qos = create_default_datareader_qos();
     d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
     d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
@@ -80,8 +78,7 @@ int main(int argc, char* argv[])
     d_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
     d_qos->reliability.max_blocking_time = {10, 0};
 
-    // dal_datareader_t* reader = dal_subscriber_create_datareader(
-    //     sub, topic, DAL_DATAREADER_QOS_DEFAULT, reader_listener, DAL_ANY_STATUS);
+    // create data reader
     dal_datareader_t* reader =
         dal_subscriber_create_datareader(sub, topic, d_qos, reader_listener, DAL_ANY_STATUS);
     while (true) {

@@ -1,9 +1,9 @@
 // generated from rosidl_generator_cpp/resource/idl__struct.hpp.em
-// with input from mj_interfaces:msg/Mjtypeunder.idl
+// with input from my_package:msg/AllTypeUnder.idl
 // generated code does not contain a copyright notice
 
-#ifndef MJ_INTERFACES__MSG__DETAIL__MJTYPEUNDER__STRUCT_HPP_
-#define MJ_INTERFACES__MSG__DETAIL__MJTYPEUNDER__STRUCT_HPP_
+#ifndef MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__STRUCT_HPP_
+#define MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__STRUCT_HPP_
 
 #include <algorithm>
 #include <array>
@@ -16,12 +16,12 @@
 
 
 #ifndef _WIN32
-# define DEPRECATED__mj_interfaces__msg__Mjtypeunder __attribute__((deprecated))
+# define DEPRECATED__my_package__msg__AllTypeUnder __attribute__((deprecated))
 #else
-# define DEPRECATED__mj_interfaces__msg__Mjtypeunder __declspec(deprecated)
+# define DEPRECATED__my_package__msg__AllTypeUnder __declspec(deprecated)
 #endif
 
-namespace mj_interfaces
+namespace my_package
 {
 
 namespace msg
@@ -29,11 +29,11 @@ namespace msg
 
 // message struct
 template<class ContainerAllocator>
-struct Mjtypeunder_
+struct AllTypeUnder_
 {
-  using Type = Mjtypeunder_<ContainerAllocator>;
+  using Type = AllTypeUnder_<ContainerAllocator>;
 
-  explicit Mjtypeunder_(rosidl_runtime_cpp::MessageInitialization _init = rosidl_runtime_cpp::MessageInitialization::ALL)
+  explicit AllTypeUnder_(rosidl_runtime_cpp::MessageInitialization _init = rosidl_runtime_cpp::MessageInitialization::ALL)
   {
     if (rosidl_runtime_cpp::MessageInitialization::ALL == _init ||
       rosidl_runtime_cpp::MessageInitialization::ZERO == _init)
@@ -42,7 +42,7 @@ struct Mjtypeunder_
     }
   }
 
-  explicit Mjtypeunder_(const ContainerAllocator & _alloc, rosidl_runtime_cpp::MessageInitialization _init = rosidl_runtime_cpp::MessageInitialization::ALL)
+  explicit AllTypeUnder_(const ContainerAllocator & _alloc, rosidl_runtime_cpp::MessageInitialization _init = rosidl_runtime_cpp::MessageInitialization::ALL)
   : name(_alloc)
   {
     if (rosidl_runtime_cpp::MessageInitialization::ALL == _init ||
@@ -78,43 +78,43 @@ struct Mjtypeunder_
 
   // pointer types
   using RawPtr =
-    mj_interfaces::msg::Mjtypeunder_<ContainerAllocator> *;
+    my_package::msg::AllTypeUnder_<ContainerAllocator> *;
   using ConstRawPtr =
-    const mj_interfaces::msg::Mjtypeunder_<ContainerAllocator> *;
+    const my_package::msg::AllTypeUnder_<ContainerAllocator> *;
   using SharedPtr =
-    std::shared_ptr<mj_interfaces::msg::Mjtypeunder_<ContainerAllocator>>;
+    std::shared_ptr<my_package::msg::AllTypeUnder_<ContainerAllocator>>;
   using ConstSharedPtr =
-    std::shared_ptr<mj_interfaces::msg::Mjtypeunder_<ContainerAllocator> const>;
+    std::shared_ptr<my_package::msg::AllTypeUnder_<ContainerAllocator> const>;
 
   template<typename Deleter = std::default_delete<
-      mj_interfaces::msg::Mjtypeunder_<ContainerAllocator>>>
+      my_package::msg::AllTypeUnder_<ContainerAllocator>>>
   using UniquePtrWithDeleter =
-    std::unique_ptr<mj_interfaces::msg::Mjtypeunder_<ContainerAllocator>, Deleter>;
+    std::unique_ptr<my_package::msg::AllTypeUnder_<ContainerAllocator>, Deleter>;
 
   using UniquePtr = UniquePtrWithDeleter<>;
 
   template<typename Deleter = std::default_delete<
-      mj_interfaces::msg::Mjtypeunder_<ContainerAllocator>>>
+      my_package::msg::AllTypeUnder_<ContainerAllocator>>>
   using ConstUniquePtrWithDeleter =
-    std::unique_ptr<mj_interfaces::msg::Mjtypeunder_<ContainerAllocator> const, Deleter>;
+    std::unique_ptr<my_package::msg::AllTypeUnder_<ContainerAllocator> const, Deleter>;
   using ConstUniquePtr = ConstUniquePtrWithDeleter<>;
 
   using WeakPtr =
-    std::weak_ptr<mj_interfaces::msg::Mjtypeunder_<ContainerAllocator>>;
+    std::weak_ptr<my_package::msg::AllTypeUnder_<ContainerAllocator>>;
   using ConstWeakPtr =
-    std::weak_ptr<mj_interfaces::msg::Mjtypeunder_<ContainerAllocator> const>;
+    std::weak_ptr<my_package::msg::AllTypeUnder_<ContainerAllocator> const>;
 
   // pointer types similar to ROS 1, use SharedPtr / ConstSharedPtr instead
   // NOTE: Can't use 'using' here because GNU C++ can't parse attributes properly
-  typedef DEPRECATED__mj_interfaces__msg__Mjtypeunder
-    std::shared_ptr<mj_interfaces::msg::Mjtypeunder_<ContainerAllocator>>
+  typedef DEPRECATED__my_package__msg__AllTypeUnder
+    std::shared_ptr<my_package::msg::AllTypeUnder_<ContainerAllocator>>
     Ptr;
-  typedef DEPRECATED__mj_interfaces__msg__Mjtypeunder
-    std::shared_ptr<mj_interfaces::msg::Mjtypeunder_<ContainerAllocator> const>
+  typedef DEPRECATED__my_package__msg__AllTypeUnder
+    std::shared_ptr<my_package::msg::AllTypeUnder_<ContainerAllocator> const>
     ConstPtr;
 
   // comparison operators
-  bool operator==(const Mjtypeunder_ & other) const
+  bool operator==(const AllTypeUnder_ & other) const
   {
     if (this->name != other.name) {
       return false;
@@ -124,25 +124,25 @@ struct Mjtypeunder_
     }
     return true;
   }
-  bool operator!=(const Mjtypeunder_ & other) const
+  bool operator!=(const AllTypeUnder_ & other) const
   {
     return !this->operator==(other);
   }
 
   static const char* FullyQualifiedName() {
-    return "mj_interfaces::msg::Mjtypeunder";
+    return "my_package::msg::AllTypeUnder";
   } 
 
-};  // struct Mjtypeunder_
+};  // struct AllTypeUnder_
 
 // alias to use template instance with default allocator
-using Mjtypeunder =
-  mj_interfaces::msg::Mjtypeunder_<std::allocator<void>>;
+using AllTypeUnder =
+  my_package::msg::AllTypeUnder_<std::allocator<void>>;
 
 // constant definitions
 
 }  // namespace msg
 
-}  // namespace mj_interfaces
+}  // namespace my_package
 
-#endif  // MJ_INTERFACES__MSG__DETAIL__MJTYPEUNDER__STRUCT_HPP_
+#endif  // MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__STRUCT_HPP_
