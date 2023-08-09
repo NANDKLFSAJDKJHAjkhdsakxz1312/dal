@@ -256,7 +256,8 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
             DDS_BOOLEAN_FALSE);
     }
     // optimize when sending large data
-    if (ts->large_data()) {
+    const int LARGE_DATA_SER_SIZE = 1048576;
+    if (ts->type_serialized_size_max() >= LARGE_DATA_SER_SIZE) {
         optimize_datawriter_qos_for_large_data(r_qos);
     }
 

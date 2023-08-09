@@ -241,7 +241,8 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
             DDS_BOOLEAN_FALSE);
     }
     // optimize when sending large data
-    if (ts->large_data()) {
+    const int LARGE_DATA_SER_SIZE = 1048576;
+    if (ts->type_serialized_size_max() >= LARGE_DATA_SER_SIZE) {
         optimize_datareader_qos_for_large_data(r_qos);
     }
 
