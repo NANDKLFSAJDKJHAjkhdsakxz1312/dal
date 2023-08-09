@@ -161,8 +161,8 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_particip
     //     "dds.transport.shmem.builtin.received_message_count_max", "32", DDS_BOOLEAN_FALSE);
 
     // set max_size to infinite to dynamic allocate mem(<absolute_max_size).
-    DDS::PropertyQosPolicyHelper::add_property(
-        r_qos->property, "dds.builtin_type.octets.max_size", "2147483647", DDS::BOOLEAN_FALSE);
+    // DDS::PropertyQosPolicyHelper::add_property(
+    //     r_qos->property, "dds.builtin_type.octets.max_size", "2147483647", DDS::BOOLEAN_FALSE);
 
     if (d_qos == DAL_PARTICIPANT_QOS_DEFAULT) {
         return DAL_RETCODE_OK;
@@ -469,16 +469,6 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
         return DAL_RETCODE_ERROR;
     }
 
-    // for async
-    r_qos->publish_mode.kind = DDS::ASYNCHRONOUS_PUBLISH_MODE_QOS;
-
-    // for dynamic
-    DDS::PropertyQosPolicyHelper::add_property(
-        r_qos->property,
-        "dds.data_writer.history.memory_manager.fast_pool.pool_buffer_max_size",
-        "12582912",
-        DDS::BOOLEAN_FALSE);
-
     if (d_qos == DAL_DATAWRITER_QOS_DEFAULT) {
         return DAL_RETCODE_OK;
     }
@@ -629,14 +619,6 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
-
-    // for dynamic.
-    r_qos->reader_resource_limits.dynamically_allocate_fragmented_samples = DDS::BOOLEAN_TRUE;
-    DDS::PropertyQosPolicyHelper::add_property(
-        r_qos->property,
-        "dds.data_reader.history.memory_manager.fast_pool.pool_buffer_max_size",
-        "12582912",
-        DDS::BOOLEAN_FALSE);
 
     if (d_qos == DAL_DATAREADER_QOS_DEFAULT) {
         return DAL_RETCODE_OK;

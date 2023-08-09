@@ -169,6 +169,30 @@ dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
     return DAL_RETCODE_OK;
 }
 
+static void optimize_datawriter_qos_for_large_data(DDS_DataWriterQos* qos)
+{
+    qos->protocol.rtps_reliable_writer.min_send_window_size =
+        RMW_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MIN;
+    qos->protocol.rtps_reliable_writer.max_send_window_size =
+        RMW_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MAX;
+    qos->protocol.rtps_reliable_writer.heartbeats_per_max_samples =
+        RMW_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MAX;
+
+    qos->protocol.rtps_reliable_writer.heartbeat_period = RMW_CONNEXT_LARGE_DATA_HEARTBEAT_PERIOD;
+    qos->protocol.rtps_reliable_writer.late_joiner_heartbeat_period =
+        RMW_CONNEXT_LARGE_DATA_HEARTBEAT_PERIOD_FAST;
+    qos->protocol.rtps_reliable_writer.fast_heartbeat_period =
+        RMW_CONNEXT_LARGE_DATA_HEARTBEAT_PERIOD_FAST;
+
+    qos->protocol.rtps_reliable_writer.max_nack_response_delay = DDS_DURATION_ZERO;
+
+    qos->protocol.rtps_reliable_writer.high_watermark =
+        RMW_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MIN;
+    qos->protocol.rtps_reliable_writer.low_watermark = 0;
+
+    qos->protocol.rtps_reliable_writer.max_heartbeat_retries = 500;
+}
+
 dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
                                                   dal_topic_t* topic,
                                                   dal_datawriter_qos_t* qos,
@@ -215,6 +239,25 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
         LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
         dal_datawriter_free(d_writer);
         return nullptr;
+    }
+
+    // for async
+    r_qos->publish_mode.kind = DDS_ASYNCHRONOUS_PUBLISH_MODE_QOS;
+
+    // if type is unbound set property to force allocation of samples from heap
+    const RtiTypeSupportImpl* tsImpl =
+        reinterpret_cast<const RtiTypeSupportImpl*>(d_writer->type_support_impl_);
+    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    if (ts->unbounded()) {
+        DDS_PropertyQosPolicyHelper_add_property(
+            &r_qos->property,
+            "dds.data_writer.history.memory_manager.fast_pool.pool_buffer_max_size",
+            "0",
+            DDS_BOOLEAN_FALSE);
+    }
+    // optimize when sending large data
+    if (ts->large_data()) {
+        optimize_datawriter_qos_for_large_data(r_qos);
     }
 
     DataWriterListenerImpl* r_listener_impl =
