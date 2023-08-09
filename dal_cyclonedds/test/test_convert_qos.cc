@@ -283,7 +283,7 @@ TEST(ConvertDataWriterQosFromDalToCyclonedds, QosConverter)
     dal_datawriter_qos_t d_qos;
     dds_qos_t *c_qos = dds_create_qos();
 
-    d_qos.durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    d_qos.durability.kind = DAL_VOLATILE_DURABILITY_QOS;
     d_qos.durability_service.service_cleanup_delay.sec = 111;
     d_qos.durability_service.service_cleanup_delay.nanosec = 222;
     d_qos.durability_service.history_kind = DAL_KEEP_ALL_HISTORY_QOS;
@@ -320,8 +320,9 @@ TEST(ConvertDataWriterQosFromDalToCyclonedds, QosConverter)
     ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToCyclonedds(&d_qos, c_qos);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    EXPECT_EQ(c_qos->durability.kind, DDS_DURABILITY_TRANSIENT_LOCAL);
+    EXPECT_EQ(c_qos->durability.kind, DDS_DURABILITY_VOLATILE);
 
+    // value defined by durability and history qos in cyclonedds.
     EXPECT_EQ(c_qos->durability_service.service_cleanup_delay / 1000000000, 111);
     EXPECT_EQ(c_qos->durability_service.service_cleanup_delay % 1000000000, 222);
     EXPECT_EQ(c_qos->durability_service.history.kind, DDS_HISTORY_KEEP_ALL);
