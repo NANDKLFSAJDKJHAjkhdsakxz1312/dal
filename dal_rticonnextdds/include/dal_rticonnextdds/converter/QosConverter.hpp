@@ -39,27 +39,27 @@ public:
     void operator=(const QosConverter&) = delete;
     static QosConverter* GetInstance();
 
-    dal_ret_t SetUnicastToRtiddsParticipantQos(dal_domain_participant_qos_t* h_qos,
+    dal_ret_t SetUnicastToRtiddsParticipantQos(dal_domain_participant_qos_t* d_qos,
                                                DDS_DomainParticipantQos* r_qos);
 
-    dal_ret_t SetMulticastToRtiddsParticipantQos(dal_domain_participant_qos_t* h_qos,
+    dal_ret_t SetMulticastToRtiddsParticipantQos(dal_domain_participant_qos_t* d_qos,
                                                  DDS_DomainParticipantQos* r_qos);
 
-    dal_ret_t ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* h_qos,
+    dal_ret_t ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* d_qos,
                                                    DDS_DomainParticipantQos* r_qos);
 
-    dal_ret_t ConvertPublisherQosFromDalToRtidds(dal_publisher_qos_t* h_qos,
+    dal_ret_t ConvertPublisherQosFromDalToRtidds(dal_publisher_qos_t* d_qos,
                                                  DDS_PublisherQos* r_qos);
 
-    dal_ret_t ConvertSubscriberQosFromDalToRtidds(dal_subscriber_qos_t* h_qos,
+    dal_ret_t ConvertSubscriberQosFromDalToRtidds(dal_subscriber_qos_t* d_qos,
                                                   DDS_SubscriberQos* r_qos);
 
-    dal_ret_t ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, DDS_TopicQos* r_qos);
+    dal_ret_t ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* d_qos, DDS_TopicQos* r_qos);
 
-    dal_ret_t ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t* h_qos,
+    dal_ret_t ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t* d_qos,
                                                   DDS_DataWriterQos* r_qos);
 
-    dal_ret_t ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t* h_qos,
+    dal_ret_t ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t* d_qos,
                                                   DDS_DataReaderQos* r_qos);
 };
 

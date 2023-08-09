@@ -28,83 +28,83 @@ SampleInfoConverter* SampleInfoConverter::GetInstance()
     return singleton_;
 }
 
-dal_ret_t SampleInfoConverter::ConvertSampleInfoFromFastddsToDal(dal_sample_info_t* h_sampleinfo,
+dal_ret_t SampleInfoConverter::ConvertSampleInfoFromFastddsToDal(dal_sample_info_t* d_sampleinfo,
                                                                  SampleInfo* f_sampleinfo)
 {
     // sample_state
     switch (f_sampleinfo->sample_state) {
         case eprosima::fastdds::dds::READ_SAMPLE_STATE:
-            h_sampleinfo->sample_state = DAL_READ_SAMPLE_STATE;
+            d_sampleinfo->sample_state = DAL_READ_SAMPLE_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_READ_SAMPLE_STATE:
-            h_sampleinfo->sample_state = DAL_NOT_READ_SAMPLE_STATE;
+            d_sampleinfo->sample_state = DAL_NOT_READ_SAMPLE_STATE;
             break;
     }
 
     // view_state;
     switch (f_sampleinfo->view_state) {
         case eprosima::fastdds::dds::NEW_VIEW_STATE:
-            h_sampleinfo->view_state = DAL_NEW_VIEW_STATE;
+            d_sampleinfo->view_state = DAL_NEW_VIEW_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_NEW_VIEW_STATE:
-            h_sampleinfo->view_state = DAL_NOT_NEW_VIEW_STATE;
+            d_sampleinfo->view_state = DAL_NOT_NEW_VIEW_STATE;
             break;
     }
 
     // instance_state;
     switch (f_sampleinfo->instance_state) {
         case eprosima::fastdds::dds::ALIVE_INSTANCE_STATE:
-            h_sampleinfo->instance_state = DAL_ALIVE_INSTANCE_STATE;
+            d_sampleinfo->instance_state = DAL_ALIVE_INSTANCE_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_ALIVE_DISPOSED_INSTANCE_STATE:
-            h_sampleinfo->instance_state = DAL_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
+            d_sampleinfo->instance_state = DAL_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
             break;
 
         case eprosima::fastdds::dds::NOT_ALIVE_NO_WRITERS_INSTANCE_STATE:
-            h_sampleinfo->instance_state = DAL_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
+            d_sampleinfo->instance_state = DAL_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
             break;
     }
 
     // source_timestamp;
-    h_sampleinfo->source_timestamp.sec = f_sampleinfo->source_timestamp.seconds();
-    h_sampleinfo->source_timestamp.nanosec = f_sampleinfo->source_timestamp.nanosec();
+    d_sampleinfo->source_timestamp.sec = f_sampleinfo->source_timestamp.seconds();
+    d_sampleinfo->source_timestamp.nanosec = f_sampleinfo->source_timestamp.nanosec();
 
     // instance_handle;
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToDal(
-        &f_sampleinfo->instance_handle, &h_sampleinfo->instance_handle);
+        &f_sampleinfo->instance_handle, &d_sampleinfo->instance_handle);
     // publication_handle;
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromFastddsToDal(
-        &f_sampleinfo->publication_handle, &h_sampleinfo->publication_handle);
+        &f_sampleinfo->publication_handle, &d_sampleinfo->publication_handle);
 
-    h_sampleinfo->disposed_generation_count = (int32_t)f_sampleinfo->disposed_generation_count;
-    h_sampleinfo->no_writers_generation_count = (int32_t)f_sampleinfo->no_writers_generation_count;
-    h_sampleinfo->sample_rank = (int32_t)f_sampleinfo->sample_rank;
-    h_sampleinfo->generation_rank = (int32_t)f_sampleinfo->generation_rank;
-    h_sampleinfo->absolute_generation_rank = (int32_t)f_sampleinfo->absolute_generation_rank;
+    d_sampleinfo->disposed_generation_count = (int32_t)f_sampleinfo->disposed_generation_count;
+    d_sampleinfo->no_writers_generation_count = (int32_t)f_sampleinfo->no_writers_generation_count;
+    d_sampleinfo->sample_rank = (int32_t)f_sampleinfo->sample_rank;
+    d_sampleinfo->generation_rank = (int32_t)f_sampleinfo->generation_rank;
+    d_sampleinfo->absolute_generation_rank = (int32_t)f_sampleinfo->absolute_generation_rank;
     if (f_sampleinfo->valid_data) {
-        h_sampleinfo->valid_data = 1;
+        d_sampleinfo->valid_data = 1;
     }
     else {
-        h_sampleinfo->valid_data = 0;
+        d_sampleinfo->valid_data = 0;
     }
 
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(
         &(f_sampleinfo->sample_identity.writer_guid()),
-        &(h_sampleinfo->sample_identity.writer_guid));
-    h_sampleinfo->sample_identity.sequence_number.high =
+        &(d_sampleinfo->sample_identity.writer_guid));
+    d_sampleinfo->sample_identity.sequence_number.high =
         f_sampleinfo->sample_identity.sequence_number().high;
-    h_sampleinfo->sample_identity.sequence_number.low =
+    d_sampleinfo->sample_identity.sequence_number.low =
         f_sampleinfo->sample_identity.sequence_number().low;
 
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(
         &(f_sampleinfo->related_sample_identity.writer_guid()),
-        &(h_sampleinfo->related_sample_identity.writer_guid));
-    h_sampleinfo->related_sample_identity.sequence_number.high =
+        &(d_sampleinfo->related_sample_identity.writer_guid));
+    d_sampleinfo->related_sample_identity.sequence_number.high =
         f_sampleinfo->related_sample_identity.sequence_number().high;
-    h_sampleinfo->related_sample_identity.sequence_number.low =
+    d_sampleinfo->related_sample_identity.sequence_number.low =
         f_sampleinfo->related_sample_identity.sequence_number().low;
 
     return DAL_RETCODE_OK;

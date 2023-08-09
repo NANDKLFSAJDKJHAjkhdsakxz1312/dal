@@ -68,6 +68,26 @@ target_link_libraries(cyclonedds_pubsub
     ddsc
     dl)
 
+add_executable(cyclonedds_pub
+    ${PROJECT_SOURCE_DIR}/cyclonedds_app/cyclonedds_pub.cpp
+)
+
+target_link_libraries(cyclonedds_pub
+    dal_typesupport_cyclonedds_depends
+    mj_interfaces__rosidl_typesupport_cpp
+    ddsc
+    dl)
+
+add_executable(cyclonedds_sub
+    ${PROJECT_SOURCE_DIR}/cyclonedds_app/cyclonedds_sub.cpp
+)
+
+target_link_libraries(cyclonedds_sub
+    dal_typesupport_cyclonedds_depends
+    mj_interfaces__rosidl_typesupport_cpp
+    ddsc
+    dl)
+
 # rticonnextdds
 if(CMAKE_EXTRA_SYSTEM MATCHES QNX)
     add_definitions(-DRTI_QNX)

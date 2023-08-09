@@ -22,24 +22,24 @@ uint32_t rti_monitor_timestamp()
     return millsec & 0xFFFFFFFF;
 }
 
-void rti_participant_monitor(DalDomainParticipantImpl* h_participant_impl)
+void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
 {
-    if (!(h_participant_impl && h_participant_impl->RtiddsDomainParticipant()))
+    if (!(d_participant_impl && d_participant_impl->RtiddsDomainParticipant()))
         return;
     uint32_t monitor_born_timestamp = rti_monitor_timestamp();
 
-    DDS_DomainParticipant* local_participant = h_participant_impl->RtiddsDomainParticipant();
-    dal_participant_monitor_callback monitor_callback = h_participant_impl->get_monitor_callback();
-    void* monitor_callback_data = h_participant_impl->get_monitor_callback_data();
+    DDS_DomainParticipant* local_participant = d_participant_impl->RtiddsDomainParticipant();
+    dal_participant_monitor_callback monitor_callback = d_participant_impl->get_monitor_callback();
+    void* monitor_callback_data = d_participant_impl->get_monitor_callback_data();
 
     std::set<rti_participant_guid_num_s> discoveried_part_list;
     std::set<rti_participant_guid_num_s> latest_discoveried_part_list;
     std::set<rti_participant_guid_num_s>::iterator it;
     rti_participant_discovery_info_s* discovery_info = nullptr;
     DDS_ReturnCode_t ret = DDS_RETCODE_ERROR;
-    dal_participant_monitor_info_s* h_info = new dal_participant_monitor_info_s;
+    dal_participant_monitor_info_s* d_info = new dal_participant_monitor_info_s;
 
-    while (h_participant_impl->get_participant_monitor_flag().load()) {
+    while (d_participant_impl->get_participant_monitor_flag().load()) {
         DDS_InstanceHandleSeq ins_seq;
         DDS_InstanceHandle_t ins_handle;
         rti_participant_guid_num_s guid_num;
@@ -58,17 +58,17 @@ void rti_participant_monitor(DalDomainParticipantImpl* h_participant_impl)
                     if (discoveried_part_list.count(guid_num) == 0) {
                         discoveried_part_list.insert(guid_num);
                         if (discovery_info->born_time > monitor_born_timestamp) {
-                            memcpy(h_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
-                            memcpy(h_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
+                            memcpy(d_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
+                            memcpy(d_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
 
-                            h_info->participant_name.length = 0;
-                            h_info->participant_name.str = nullptr;
-                            h_info->status = DAL_PARTICIPANT_ONLINE;
+                            d_info->participant_name.length = 0;
+                            d_info->participant_name.str = nullptr;
+                            d_info->status = DAL_PARTICIPANT_ONLINE;
 
-                            monitor_callback(h_info, monitor_callback_data);
-                            if (h_info->participant_name.str) {
-                                delete h_info->participant_name.str;
-                                h_info->participant_name.str = nullptr;
+                            monitor_callback(d_info, monitor_callback_data);
+                            if (d_info->participant_name.str) {
+                                delete d_info->participant_name.str;
+                                d_info->participant_name.str = nullptr;
                             }
                         }
                     }
@@ -83,14 +83,14 @@ void rti_participant_monitor(DalDomainParticipantImpl* h_participant_impl)
                     DDS_DomainParticipant_get_discovered_participant_data(
                         local_participant, &participant_data, &ins_handle);
 
-                    memcpy(h_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
-                    memcpy(h_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
+                    memcpy(d_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
+                    memcpy(d_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
 
-                    h_info->participant_name.length = 0;
-                    h_info->participant_name.str = nullptr;
-                    h_info->status = DAL_PARTICIPANT_OFFLINE_NORMALLY;
+                    d_info->participant_name.length = 0;
+                    d_info->participant_name.str = nullptr;
+                    d_info->status = DAL_PARTICIPANT_OFFLINE_NORMALLY;
 
-                    monitor_callback(h_info, monitor_callback_data);
+                    monitor_callback(d_info, monitor_callback_data);
                     it = discoveried_part_list.erase(it);
                 } else {
                     ++it;
@@ -100,5 +100,5 @@ void rti_participant_monitor(DalDomainParticipantImpl* h_participant_impl)
         }
         std::this_thread::sleep_for(10s);
     }
-    delete h_info;
+    delete d_info;
 }

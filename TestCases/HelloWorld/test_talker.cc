@@ -52,18 +52,18 @@ int main(int argc, char* argv[])
                                                              nullptr,
                                                              0);
 
-    dal_datawriter_qos_t* h_qos = create_default_datawriter_qos();
-    h_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
-    h_qos->history.kind = DAL_KEEP_LAST_HISTORY_QOS;
-    h_qos->history.depth = 10;
-    h_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
-    h_qos->reliability.max_blocking_time = {10, 0};
+    dal_datawriter_qos_t* d_qos = create_default_datawriter_qos();
+    d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
+    d_qos->history.depth = 10;
+    d_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    d_qos->reliability.max_blocking_time = {10, 0};
     
     // create data writer
     // dal_datawriter_t* writer = dal_publisher_create_datawriter(
     //     pub, topic, DAL_DATAWRITER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
     dal_datawriter_t* writer =
-        dal_publisher_create_datawriter(pub, topic, h_qos, NULL, DAL_ANY_STATUS);
+        dal_publisher_create_datawriter(pub, topic, d_qos, NULL, DAL_ANY_STATUS);
 
     int data_size = 1024;
     if (argc >= 2) {
@@ -88,7 +88,7 @@ int main(int argc, char* argv[])
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }
 
-    delete_datawriter_qos(h_qos);
+    delete_datawriter_qos(d_qos);
     dal_publisher_delete_datawriter(pub, writer);
     dal_domain_participant_delete_topic(part, topic);
     dal_delete_type_support(ts);

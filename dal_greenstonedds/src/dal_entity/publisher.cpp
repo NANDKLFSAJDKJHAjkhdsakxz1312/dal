@@ -69,9 +69,9 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
                                                          dal_publisher_listener_t* listener,
                                                          dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    dal_publisher_t* h_pub = dal_publisher_allocate();
-    if (!h_pub) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    dal_publisher_t* d_pub = dal_publisher_allocate();
+    if (!d_pub) {
         LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -81,18 +81,18 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
         g_qos = gs_conf.publisher_qos;
     }
 
-    h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToGsdds(qos, g_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToGsdds(qos, g_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
-        dal_publisher_free(h_pub);
+        dal_publisher_free(d_pub);
         return nullptr;
     }
 
     DDS::StatusMask g_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
-        dal_publisher_free(h_pub);
+        dal_publisher_free(d_pub);
         return nullptr;
     }
 
@@ -104,12 +104,12 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
     auto g_pub = g_participant->create_publisher(*g_qos, g_listener, g_mask);
     if (!g_pub) {
         LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
-        dal_publisher_free(h_pub);
+        dal_publisher_free(d_pub);
         return nullptr;
     }
 
-    h_pub->handle_ = new DalPublisherImpl(g_pub, g_listener);
-    return h_pub;
+    d_pub->handle_ = new DalPublisherImpl(g_pub, g_listener);
+    return d_pub;
 }
 
 dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* participant,
@@ -120,10 +120,10 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
     auto pub_impl = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
     auto g_pub = pub_impl->GsddsPublisher();
     auto g_ret = g_participant->delete_publisher(g_pub);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
-    if (DAL_RETCODE_OK != h_ret) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete pub_impl;
@@ -166,9 +166,9 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
                                                   dal_datawriter_listener_t* listener,
                                                   dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    dal_datawriter_t* h_writer = dal_datawriter_allocate();
-    if (!h_writer) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    dal_datawriter_t* d_writer = dal_datawriter_allocate();
+    if (!d_writer) {
         LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -178,15 +178,15 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
         g_qos = gs_conf.writer_qos;
     }
 
-    h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToGsdds(qos, g_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToGsdds(qos, g_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
         return nullptr;
     }
 
     DDS::StatusMask g_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datawriter statusmask failed." << LOG_ENDL;
         return nullptr;
     }
@@ -199,12 +199,12 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     auto g_writer = g_pub->create_datawriter(g_topic, *g_qos, g_listener, g_mask);
     if (!g_writer) {
         LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
-        dal_datawriter_free(h_writer);
+        dal_datawriter_free(d_writer);
         return nullptr;
     }
 
-    h_writer->handle_ = new DalDataWriterImpl(g_writer, g_listener);
-    return h_writer;
+    d_writer->handle_ = new DalDataWriterImpl(g_writer, g_listener);
+    return d_writer;
 }
 
 dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t* writer)
@@ -214,10 +214,10 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
     auto g_pub = reinterpret_cast<DalPublisherImpl*>(pub->handle_)->GsddsPublisher();
 
     auto g_ret = g_pub->delete_datawriter(g_writer);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
-    if (DAL_RETCODE_OK != h_ret) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete writer_impl;
@@ -230,10 +230,10 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
                                dal_instance_handle_t handle = DAL_HANDLE_NIL)
 {
     DDS::InstanceHandle_t g_handle;
-    dal_ret_t h_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToGsdds(
+    dal_ret_t d_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToGsdds(
         &handle, &g_handle);
-    if (DAL_RETCODE_OK != h_ret)
-        return h_ret;
+    if (DAL_RETCODE_OK != d_ret)
+        return d_ret;
 
     void* g_data;
     DataConverter::GetInstance()->ConvertDataFromDalToGsdds(data, &g_data);

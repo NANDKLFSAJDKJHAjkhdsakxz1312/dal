@@ -27,16 +27,16 @@ QosConverter* QosConverter::GetInstance()
     return singleton_;
 }
 
-dal_ret_t QosConverter::SetUnicastToRtiddsParticipantQos(dal_domain_participant_qos_t* h_qos,
+dal_ret_t QosConverter::SetUnicastToRtiddsParticipantQos(dal_domain_participant_qos_t* d_qos,
                                                          DDS_DomainParticipantQos* r_qos)
 {
-    if (h_qos == nullptr) {
+    if (d_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
-    auto seq = &h_qos->unicast_locator_seq;
+    auto seq = &d_qos->unicast_locator_seq;
 
-    if (h_qos->localhost_only == DAL_TRUE) {
+    if (d_qos->localhost_only == DAL_TRUE) {
         return DAL_RETCODE_OK;
     }
 
@@ -48,12 +48,12 @@ dal_ret_t QosConverter::SetUnicastToRtiddsParticipantQos(dal_domain_participant_
     DDS_TransportUnicastSettings_t* unicast_array =
         new DDS_TransportUnicastSettings_t[unicast_arr_length];
 
-    dal_locator_t* h_locator = (dal_locator_t*)calloc(sizeof(dal_locator_t), 1);
+    dal_locator_t* d_locator = (dal_locator_t*)calloc(sizeof(dal_locator_t), 1);
     for (int i = 0; i < unicast_locator_num; i++) {
-        memset(h_locator, 0, sizeof(dal_locator_t));
-        GET_ELEMENT_SEQUENCE(dal_locator_t, seq, i, h_locator);
-        auto ip_str = std::string((const char*)(h_locator->address),
-                                  GetStringLengthInByteArray(h_locator->address));
+        memset(d_locator, 0, sizeof(dal_locator_t));
+        GET_ELEMENT_SEQUENCE(dal_locator_t, seq, i, d_locator);
+        auto ip_str = std::string((const char*)(d_locator->address),
+                                  GetStringLengthInByteArray(d_locator->address));
         auto ips = Split(ip_str, '.');
         if (ips.size() != 4) {
             LOG_ERROR_WITH_LOCATION() << "unicast_locator invalid address: " << ip_str << LOG_ENDL;
@@ -62,7 +62,7 @@ dal_ret_t QosConverter::SetUnicastToRtiddsParticipantQos(dal_domain_participant_
         if (ip_str.compare("127.0.0.1") == 0) {
             continue;
         }
-        unicast_array->receive_port = h_locator->port;
+        unicast_array->receive_port = d_locator->port;
         const char* ip_arr[4];
         for (int i = 0; i < 4; i++) {
             ip_arr[i] = ips[i].c_str();
@@ -76,18 +76,18 @@ dal_ret_t QosConverter::SetUnicastToRtiddsParticipantQos(dal_domain_participant_
         &r_qos->default_unicast.value, unicast_array, unicast_arr_length);
 
     delete[] unicast_array;
-    free(h_locator);
+    free(d_locator);
     return DAL_RETCODE_OK;
 }
 
-dal_ret_t QosConverter::SetMulticastToRtiddsParticipantQos(dal_domain_participant_qos_t* h_qos,
+dal_ret_t QosConverter::SetMulticastToRtiddsParticipantQos(dal_domain_participant_qos_t* d_qos,
                                                            DDS_DomainParticipantQos* r_qos)
 {
-    if (h_qos == nullptr) {
+    if (d_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invaild params: " << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
-    auto seq = &h_qos->multicast_locator_seq;
+    auto seq = &d_qos->multicast_locator_seq;
 
     // only allow multicast used in spdp.
     uint32_t multicast_locator_num = SIZE_SEQUENCE(dal_locator_t, seq);
@@ -96,8 +96,8 @@ dal_ret_t QosConverter::SetMulticastToRtiddsParticipantQos(dal_domain_participan
         return DAL_RETCODE_OK;
     }
 
-    dal_locator_t* h_locator = (dal_locator_t*)calloc(sizeof(dal_locator_t), 1);
-    if (h_locator == nullptr) {
+    dal_locator_t* d_locator = (dal_locator_t*)calloc(sizeof(dal_locator_t), 1);
+    if (d_locator == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "calloc dal_locator_t failed: " << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
@@ -108,10 +108,10 @@ dal_ret_t QosConverter::SetMulticastToRtiddsParticipantQos(dal_domain_participan
     char* ipstr_arr[multicast_locator_num];
 
     for (int i = 0; i < multicast_locator_num; i++) {
-        memset(h_locator, 0, sizeof(dal_locator_t));
-        GET_ELEMENT_SEQUENCE(dal_locator_t, seq, i, h_locator);
-        std::string ip_str = std::string((const char*)(h_locator->address),
-                                         GetStringLengthInByteArray(h_locator->address));
+        memset(d_locator, 0, sizeof(dal_locator_t));
+        GET_ELEMENT_SEQUENCE(dal_locator_t, seq, i, d_locator);
+        std::string ip_str = std::string((const char*)(d_locator->address),
+                                         GetStringLengthInByteArray(d_locator->address));
         auto ips = Split(ip_str, '.');
         if (ips.size() != 4) {
             LOG_ERROR_WITH_LOCATION()
@@ -132,11 +132,11 @@ dal_ret_t QosConverter::SetMulticastToRtiddsParticipantQos(dal_domain_participan
     }
 
     delete[] multicast_array;
-    free(h_locator);
+    free(d_locator);
     return DAL_RETCODE_OK;
 }
 
-dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* h_qos,
+dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* d_qos,
                                                              DDS_DomainParticipantQos* r_qos)
 {
     if (r_qos == nullptr) {
@@ -164,7 +164,7 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_particip
     DDS::PropertyQosPolicyHelper::add_property(
         r_qos->property, "dds.builtin_type.octets.max_size", "2147483647", DDS::BOOLEAN_FALSE);
 
-    if (h_qos == DAL_PARTICIPANT_QOS_DEFAULT) {
+    if (d_qos == DAL_PARTICIPANT_QOS_DEFAULT) {
         return DAL_RETCODE_OK;
     }
 
@@ -173,13 +173,13 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_particip
         return DAL_RETCODE_OK;
     }
 
-    int seq_size = SIZE_SEQUENCE(octet, &h_qos->user_data.value);
+    int seq_size = SIZE_SEQUENCE(octet, &d_qos->user_data.value);
     if (0l != seq_size) {
         DDS_Octet* data_arr = new DDS_Octet[seq_size]();
         uint8_t val;
         for (int i = 0; i < seq_size; i++) {
             val = 0;
-            GET_ELEMENT_SEQUENCE(octet, &h_qos->user_data.value, i, &val);
+            GET_ELEMENT_SEQUENCE(octet, &d_qos->user_data.value, i, &val);
             memcpy(data_arr + i, &val, sizeof(uint8_t));
         }
         // bool ret = r_qos->user_data.value.from_array(data_arr, seq_size);
@@ -188,25 +188,25 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_particip
     }
 
     r_qos->entity_factory.autoenable_created_entities =
-        h_qos->entity_factory.autoenable_created_entities;
+        d_qos->entity_factory.autoenable_created_entities;
 
-    if (h_qos->participant_name) {
-        r_qos->participant_name.name = (char*)malloc(strlen(h_qos->participant_name) + 1);
+    if (d_qos->participant_name) {
+        r_qos->participant_name.name = (char*)malloc(strlen(d_qos->participant_name) + 1);
         memcpy(
-            r_qos->participant_name.name, h_qos->participant_name, strlen(h_qos->participant_name));
+            r_qos->participant_name.name, d_qos->participant_name, strlen(d_qos->participant_name));
     }
 
     return DAL_RETCODE_OK;
 }
 
-dal_ret_t QosConverter::ConvertPublisherQosFromDalToRtidds(dal_publisher_qos_t* h_qos,
+dal_ret_t QosConverter::ConvertPublisherQosFromDalToRtidds(dal_publisher_qos_t* d_qos,
                                                            DDS_PublisherQos* r_qos)
 {
     if (r_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
-    if (h_qos == DAL_PUBLISHER_QOS_DEFAULT) {
+    if (d_qos == DAL_PUBLISHER_QOS_DEFAULT) {
         return DAL_RETCODE_OK;
     }
 
@@ -215,7 +215,7 @@ dal_ret_t QosConverter::ConvertPublisherQosFromDalToRtidds(dal_publisher_qos_t* 
         return DAL_RETCODE_OK;
     }
 
-    switch (h_qos->presentation.access_scope) {
+    switch (d_qos->presentation.access_scope) {
         default:
         case DAL_INSTANCE_PRESENTATION_QOS:
             r_qos->presentation.access_scope = DDS_INSTANCE_PRESENTATION_QOS;
@@ -227,19 +227,19 @@ dal_ret_t QosConverter::ConvertPublisherQosFromDalToRtidds(dal_publisher_qos_t* 
             r_qos->presentation.access_scope = DDS_GROUP_PRESENTATION_QOS;
             break;
     }
-    r_qos->presentation.coherent_access = h_qos->presentation.coherent_access;
-    r_qos->presentation.ordered_access = h_qos->presentation.ordered_access;
+    r_qos->presentation.coherent_access = d_qos->presentation.coherent_access;
+    r_qos->presentation.ordered_access = d_qos->presentation.ordered_access;
 
     r_qos->entity_factory.autoenable_created_entities =
-        h_qos->entity_factory.autoenable_created_entities;
+        d_qos->entity_factory.autoenable_created_entities;
 
-    int seq_size = SIZE_SEQUENCE(octet, &h_qos->group_data.value);
+    int seq_size = SIZE_SEQUENCE(octet, &d_qos->group_data.value);
     if (0l != seq_size) {
         DDS_Octet* data_arr = new DDS_Octet[seq_size]();
         uint8_t val;
         for (int i = 0; i < seq_size; i++) {
             val = 0;
-            GET_ELEMENT_SEQUENCE(octet, &h_qos->group_data.value, i, &val);
+            GET_ELEMENT_SEQUENCE(octet, &d_qos->group_data.value, i, &val);
             memcpy(data_arr + i, &val, sizeof(uint8_t));
         }
         // r_qos->group_data.value.from_array(data_arr, seq_size);
@@ -247,25 +247,25 @@ dal_ret_t QosConverter::ConvertPublisherQosFromDalToRtidds(dal_publisher_qos_t* 
         delete[] data_arr;
     }
 
-    if (h_qos->partition.name.n > 0) {
-        // r_qos->partition.name.from_array((const char**)h_qos->partition.name.strs,
-        //                                  h_qos->partition.name.n);
+    if (d_qos->partition.name.n > 0) {
+        // r_qos->partition.name.from_array((const char**)d_qos->partition.name.strs,
+        //                                  d_qos->partition.name.n);
         DDS_StringSeq_from_array(&r_qos->partition.name,
-                                 (const char**)h_qos->partition.name.strs,
-                                 h_qos->partition.name.n);
+                                 (const char**)d_qos->partition.name.strs,
+                                 d_qos->partition.name.n);
     }
 
     return DAL_RETCODE_OK;
 }
 
-dal_ret_t QosConverter::ConvertSubscriberQosFromDalToRtidds(dal_subscriber_qos_t* h_qos,
+dal_ret_t QosConverter::ConvertSubscriberQosFromDalToRtidds(dal_subscriber_qos_t* d_qos,
                                                             DDS_SubscriberQos* r_qos)
 {
     if (r_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
-    if (h_qos == DAL_SUBSCRIBER_QOS_DEFAULT) {
+    if (d_qos == DAL_SUBSCRIBER_QOS_DEFAULT) {
         return DAL_RETCODE_OK;
     }
 
@@ -274,7 +274,7 @@ dal_ret_t QosConverter::ConvertSubscriberQosFromDalToRtidds(dal_subscriber_qos_t
         return DAL_RETCODE_OK;
     }
 
-    switch (h_qos->presentation.access_scope) {
+    switch (d_qos->presentation.access_scope) {
         default:
         case DAL_INSTANCE_PRESENTATION_QOS:
             r_qos->presentation.access_scope = DDS_INSTANCE_PRESENTATION_QOS;
@@ -286,19 +286,19 @@ dal_ret_t QosConverter::ConvertSubscriberQosFromDalToRtidds(dal_subscriber_qos_t
             r_qos->presentation.access_scope = DDS_GROUP_PRESENTATION_QOS;
             break;
     }
-    r_qos->presentation.coherent_access = h_qos->presentation.coherent_access;
-    r_qos->presentation.ordered_access = h_qos->presentation.ordered_access;
+    r_qos->presentation.coherent_access = d_qos->presentation.coherent_access;
+    r_qos->presentation.ordered_access = d_qos->presentation.ordered_access;
 
     r_qos->entity_factory.autoenable_created_entities =
-        h_qos->entity_factory.autoenable_created_entities;
+        d_qos->entity_factory.autoenable_created_entities;
 
-    int seq_size = SIZE_SEQUENCE(octet, &h_qos->group_data.value);
+    int seq_size = SIZE_SEQUENCE(octet, &d_qos->group_data.value);
     if (0l != seq_size) {
         DDS_Octet* data_arr = new DDS_Octet[seq_size]();
         uint8_t val;
         for (int i = 0; i < seq_size; i++) {
             val = 0;
-            GET_ELEMENT_SEQUENCE(octet, &h_qos->group_data.value, i, &val);
+            GET_ELEMENT_SEQUENCE(octet, &d_qos->group_data.value, i, &val);
             memcpy(data_arr + i, &val, sizeof(uint8_t));
         }
         // r_qos->group_data.value.from_array(data_arr, seq_size);
@@ -306,24 +306,24 @@ dal_ret_t QosConverter::ConvertSubscriberQosFromDalToRtidds(dal_subscriber_qos_t
         delete[] data_arr;
     }
 
-    if (h_qos->partition.name.n > 0) {
-        // r_qos->partition.name.from_array((const char**)h_qos->partition.name.strs,
-        //                                  h_qos->partition.name.n);
+    if (d_qos->partition.name.n > 0) {
+        // r_qos->partition.name.from_array((const char**)d_qos->partition.name.strs,
+        //                                  d_qos->partition.name.n);
         DDS_StringSeq_from_array(&r_qos->partition.name,
-                                 (const char**)h_qos->partition.name.strs,
-                                 h_qos->partition.name.n);
+                                 (const char**)d_qos->partition.name.strs,
+                                 d_qos->partition.name.n);
     }
 
     return DAL_RETCODE_OK;
 }
 
-dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, DDS_TopicQos* r_qos)
+dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* d_qos, DDS_TopicQos* r_qos)
 {
     if (r_qos == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
-    if (h_qos == DAL_TOPIC_QOS_DEFAULT) {
+    if (d_qos == DAL_TOPIC_QOS_DEFAULT) {
         return DAL_RETCODE_OK;
     }
 
@@ -332,13 +332,13 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, D
         return DAL_RETCODE_OK;
     }
 
-    int seq_size = SIZE_SEQUENCE(octet, &h_qos->topic_data.value);
+    int seq_size = SIZE_SEQUENCE(octet, &d_qos->topic_data.value);
     if (0l != seq_size) {
         DDS_Octet* data_arr = new DDS_Octet[seq_size]();
         uint8_t val;
         for (int i = 0; i < seq_size; i++) {
             val = 0;
-            GET_ELEMENT_SEQUENCE(octet, &h_qos->topic_data.value, i, &val);
+            GET_ELEMENT_SEQUENCE(octet, &d_qos->topic_data.value, i, &val);
             memcpy(data_arr + i, &val, sizeof(uint8_t));
         }
         // r_qos->topic_data.value.from_array(data_arr, seq_size);
@@ -346,7 +346,7 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, D
         delete[] data_arr;
     }
 
-    switch (h_qos->durability.kind) {
+    switch (d_qos->durability.kind) {
         default:
         case DAL_VOLATILE_DURABILITY_QOS:
             r_qos->durability.kind = DDS_VOLATILE_DURABILITY_QOS;
@@ -363,10 +363,10 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, D
     }
 
     r_qos->durability_service.service_cleanup_delay = {
-        (int32_t)h_qos->durability_service.service_cleanup_delay.sec,
-        (uint32_t)h_qos->durability_service.service_cleanup_delay.nanosec};
+        (int32_t)d_qos->durability_service.service_cleanup_delay.sec,
+        (uint32_t)d_qos->durability_service.service_cleanup_delay.nanosec};
 
-    switch (h_qos->durability_service.history_kind) {
+    switch (d_qos->durability_service.history_kind) {
         default:
         case DAL_KEEP_LAST_HISTORY_QOS:
             r_qos->durability_service.history_kind = DDS_KEEP_LAST_HISTORY_QOS;
@@ -375,19 +375,19 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, D
             r_qos->durability_service.history_kind = DDS_KEEP_ALL_HISTORY_QOS;
             break;
     }
-    r_qos->durability_service.history_depth = h_qos->durability_service.history_depth;
-    r_qos->durability_service.max_samples = h_qos->durability_service.max_samples;
-    r_qos->durability_service.max_instances = h_qos->durability_service.max_instances;
+    r_qos->durability_service.history_depth = d_qos->durability_service.history_depth;
+    r_qos->durability_service.max_samples = d_qos->durability_service.max_samples;
+    r_qos->durability_service.max_instances = d_qos->durability_service.max_instances;
     r_qos->durability_service.max_samples_per_instance =
-        h_qos->durability_service.max_samples_per_instance;
+        d_qos->durability_service.max_samples_per_instance;
 
-    r_qos->deadline.period = {(int32_t)h_qos->deadline.period.sec,
-                              (uint32_t)h_qos->deadline.period.nanosec};
+    r_qos->deadline.period = {(int32_t)d_qos->deadline.period.sec,
+                              (uint32_t)d_qos->deadline.period.nanosec};
 
-    r_qos->latency_budget.duration = {(int32_t)h_qos->latency_budget.duration.sec,
-                                      (uint32_t)h_qos->latency_budget.duration.nanosec};
+    r_qos->latency_budget.duration = {(int32_t)d_qos->latency_budget.duration.sec,
+                                      (uint32_t)d_qos->latency_budget.duration.nanosec};
 
-    switch (h_qos->liveliness.kind) {
+    switch (d_qos->liveliness.kind) {
         default:
         case DAL_AUTOMATIC_LIVELINESS_QOS:
             r_qos->liveliness.kind = DDS_AUTOMATIC_LIVELINESS_QOS;
@@ -400,10 +400,10 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, D
             break;
     }
 
-    r_qos->liveliness.lease_duration = {(int32_t)h_qos->liveliness.lease_duration.sec,
-                                        (uint32_t)h_qos->liveliness.lease_duration.nanosec};
+    r_qos->liveliness.lease_duration = {(int32_t)d_qos->liveliness.lease_duration.sec,
+                                        (uint32_t)d_qos->liveliness.lease_duration.nanosec};
 
-    switch (h_qos->reliability.kind) {
+    switch (d_qos->reliability.kind) {
         default:
         case DAL_BEST_EFFORT_RELIABILITY_QOS:
             r_qos->reliability.kind = DDS_BEST_EFFORT_RELIABILITY_QOS;
@@ -412,10 +412,10 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, D
             r_qos->reliability.kind = DDS_RELIABLE_RELIABILITY_QOS;
             break;
     }
-    r_qos->reliability.max_blocking_time = {(int32_t)h_qos->reliability.max_blocking_time.sec,
-                                            (uint32_t)h_qos->reliability.max_blocking_time.nanosec};
+    r_qos->reliability.max_blocking_time = {(int32_t)d_qos->reliability.max_blocking_time.sec,
+                                            (uint32_t)d_qos->reliability.max_blocking_time.nanosec};
 
-    switch (h_qos->destination_order.kind) {
+    switch (d_qos->destination_order.kind) {
         default:
         case DAL_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
             r_qos->destination_order.kind = DDS_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
@@ -425,7 +425,7 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, D
             break;
     }
 
-    switch (h_qos->history.kind) {
+    switch (d_qos->history.kind) {
         default:
         case DAL_KEEP_LAST_HISTORY_QOS:
             r_qos->history.kind = DDS_KEEP_LAST_HISTORY_QOS;
@@ -434,21 +434,21 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, D
             r_qos->history.kind = DDS_KEEP_ALL_HISTORY_QOS;
             break;
     }
-    r_qos->history.depth = h_qos->history.depth;
+    r_qos->history.depth = d_qos->history.depth;
 
-    r_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
+    r_qos->resource_limits.max_samples = d_qos->resource_limits.max_samples;
     r_qos->resource_limits.initial_samples = 1;
-    r_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
+    r_qos->resource_limits.max_instances = d_qos->resource_limits.max_instances;
     r_qos->resource_limits.initial_instances = 1;
     r_qos->resource_limits.max_samples_per_instance =
-        h_qos->resource_limits.max_samples_per_instance;
+        d_qos->resource_limits.max_samples_per_instance;
 
-    r_qos->transport_priority.value = h_qos->transport_priority.value;
+    r_qos->transport_priority.value = d_qos->transport_priority.value;
 
-    r_qos->lifespan.duration = {(int32_t)h_qos->lifespan.duration.sec,
-                                (uint32_t)h_qos->lifespan.duration.nanosec};
+    r_qos->lifespan.duration = {(int32_t)d_qos->lifespan.duration.sec,
+                                (uint32_t)d_qos->lifespan.duration.nanosec};
 
-    switch (h_qos->ownership.kind) {
+    switch (d_qos->ownership.kind) {
         default:
         case DAL_SHARED_OWNERSHIP_QOS:
             r_qos->ownership.kind = DDS_SHARED_OWNERSHIP_QOS;
@@ -461,7 +461,7 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* h_qos, D
     return DAL_RETCODE_OK;
 }
 
-dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t* h_qos,
+dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t* d_qos,
                                                             DDS_DataWriterQos* r_qos)
 {
     if (r_qos == nullptr) {
@@ -479,7 +479,7 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
         "12582912",
         DDS::BOOLEAN_FALSE);
 
-    if (h_qos == DAL_DATAWRITER_QOS_DEFAULT) {
+    if (d_qos == DAL_DATAWRITER_QOS_DEFAULT) {
         return DAL_RETCODE_OK;
     }
 
@@ -488,7 +488,7 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
         return DAL_RETCODE_OK;
     }
 
-    switch (h_qos->durability.kind) {
+    switch (d_qos->durability.kind) {
         default:
         case DAL_VOLATILE_DURABILITY_QOS:
             r_qos->durability.kind = DDS_VOLATILE_DURABILITY_QOS;
@@ -505,9 +505,9 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
     }
 
     r_qos->durability_service.service_cleanup_delay = {
-        (int32_t)h_qos->durability_service.service_cleanup_delay.sec,
-        (uint32_t)h_qos->durability_service.service_cleanup_delay.nanosec};
-    switch (h_qos->durability_service.history_kind) {
+        (int32_t)d_qos->durability_service.service_cleanup_delay.sec,
+        (uint32_t)d_qos->durability_service.service_cleanup_delay.nanosec};
+    switch (d_qos->durability_service.history_kind) {
         default:
         case DAL_KEEP_LAST_HISTORY_QOS:
             r_qos->durability_service.history_kind = DDS_KEEP_LAST_HISTORY_QOS;
@@ -517,19 +517,19 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
             break;
     }
 
-    r_qos->durability_service.history_depth = h_qos->durability_service.history_depth;
-    r_qos->durability_service.max_samples = h_qos->durability_service.max_samples;
-    r_qos->durability_service.max_instances = h_qos->durability_service.max_instances;
+    r_qos->durability_service.history_depth = d_qos->durability_service.history_depth;
+    r_qos->durability_service.max_samples = d_qos->durability_service.max_samples;
+    r_qos->durability_service.max_instances = d_qos->durability_service.max_instances;
     r_qos->durability_service.max_samples_per_instance =
-        h_qos->durability_service.max_samples_per_instance;
+        d_qos->durability_service.max_samples_per_instance;
 
-    r_qos->deadline.period = {(int32_t)h_qos->deadline.period.sec,
-                              (uint32_t)h_qos->deadline.period.nanosec};
+    r_qos->deadline.period = {(int32_t)d_qos->deadline.period.sec,
+                              (uint32_t)d_qos->deadline.period.nanosec};
 
-    r_qos->latency_budget.duration = {(int32_t)h_qos->latency_budget.duration.sec,
-                                      (uint32_t)h_qos->latency_budget.duration.nanosec};
+    r_qos->latency_budget.duration = {(int32_t)d_qos->latency_budget.duration.sec,
+                                      (uint32_t)d_qos->latency_budget.duration.nanosec};
 
-    switch (h_qos->liveliness.kind) {
+    switch (d_qos->liveliness.kind) {
         default:
         case DAL_AUTOMATIC_LIVELINESS_QOS:
             r_qos->liveliness.kind = DDS_AUTOMATIC_LIVELINESS_QOS;
@@ -542,10 +542,10 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
             break;
     }
 
-    r_qos->liveliness.lease_duration = {(int32_t)h_qos->liveliness.lease_duration.sec,
-                                        (uint32_t)h_qos->liveliness.lease_duration.nanosec};
+    r_qos->liveliness.lease_duration = {(int32_t)d_qos->liveliness.lease_duration.sec,
+                                        (uint32_t)d_qos->liveliness.lease_duration.nanosec};
 
-    switch (h_qos->reliability.kind) {
+    switch (d_qos->reliability.kind) {
         default:
         case DAL_RELIABLE_RELIABILITY_QOS:
             r_qos->reliability.kind = DDS_RELIABLE_RELIABILITY_QOS;
@@ -554,10 +554,10 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
             r_qos->reliability.kind = DDS_BEST_EFFORT_RELIABILITY_QOS;
             break;
     }
-    r_qos->reliability.max_blocking_time = {(int32_t)h_qos->reliability.max_blocking_time.sec,
-                                            (uint32_t)h_qos->reliability.max_blocking_time.nanosec};
+    r_qos->reliability.max_blocking_time = {(int32_t)d_qos->reliability.max_blocking_time.sec,
+                                            (uint32_t)d_qos->reliability.max_blocking_time.nanosec};
 
-    switch (h_qos->destination_order.kind) {
+    switch (d_qos->destination_order.kind) {
         default:
         case DAL_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
             r_qos->destination_order.kind = DDS_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
@@ -567,7 +567,7 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
             break;
     }
 
-    switch (h_qos->history.kind) {
+    switch (d_qos->history.kind) {
         default:
         case DAL_KEEP_LAST_HISTORY_QOS:
             r_qos->history.kind = DDS_KEEP_LAST_HISTORY_QOS;
@@ -576,27 +576,27 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
             r_qos->history.kind = DDS_KEEP_ALL_HISTORY_QOS;
             break;
     }
-    r_qos->history.depth = h_qos->history.depth;
+    r_qos->history.depth = d_qos->history.depth;
 
-    r_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
+    r_qos->resource_limits.max_samples = d_qos->resource_limits.max_samples;
     r_qos->resource_limits.initial_samples = 1;
-    r_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
+    r_qos->resource_limits.max_instances = d_qos->resource_limits.max_instances;
     r_qos->resource_limits.initial_instances = 1;
     r_qos->resource_limits.max_samples_per_instance =
-        h_qos->resource_limits.max_samples_per_instance;
+        d_qos->resource_limits.max_samples_per_instance;
 
-    r_qos->transport_priority.value = h_qos->transport_priority.value;
+    r_qos->transport_priority.value = d_qos->transport_priority.value;
 
-    r_qos->lifespan.duration = {(int32_t)h_qos->lifespan.duration.sec,
-                                (uint32_t)h_qos->lifespan.duration.nanosec};
+    r_qos->lifespan.duration = {(int32_t)d_qos->lifespan.duration.sec,
+                                (uint32_t)d_qos->lifespan.duration.nanosec};
 
-    int seq_size = SIZE_SEQUENCE(octet, &h_qos->user_data.value);
+    int seq_size = SIZE_SEQUENCE(octet, &d_qos->user_data.value);
     if (seq_size > 0) {
         DDS_Octet* data_arr = new DDS_Octet[seq_size]();
         uint8_t val;
         for (int i = 0; i < seq_size; i++) {
             val = 0;
-            GET_ELEMENT_SEQUENCE(octet, &h_qos->user_data.value, i, &val);
+            GET_ELEMENT_SEQUENCE(octet, &d_qos->user_data.value, i, &val);
             memcpy(data_arr + i, &val, sizeof(uint8_t));
         }
         // r_qos->user_data.value.from_array(data_arr, seq_size);
@@ -604,7 +604,7 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
         delete[] data_arr;
     }
 
-    switch (h_qos->ownership.kind) {
+    switch (d_qos->ownership.kind) {
         default:
         case DAL_SHARED_OWNERSHIP_QOS:
             r_qos->ownership.kind = DDS_SHARED_OWNERSHIP_QOS;
@@ -614,15 +614,15 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
             break;
     }
 
-    r_qos->ownership_strength.value = h_qos->ownership_strength.value;
+    r_qos->ownership_strength.value = d_qos->ownership_strength.value;
 
     r_qos->writer_data_lifecycle.autodispose_unregistered_instances =
-        h_qos->writer_data_lifecycle.autodispose_unregistered_instances;
+        d_qos->writer_data_lifecycle.autodispose_unregistered_instances;
 
     return DAL_RETCODE_OK;
 }
 
-dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t* h_qos,
+dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t* d_qos,
                                                             DDS_DataReaderQos* r_qos)
 {
     if (r_qos == nullptr) {
@@ -638,7 +638,7 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
         "12582912",
         DDS::BOOLEAN_FALSE);
 
-    if (h_qos == DAL_DATAREADER_QOS_DEFAULT) {
+    if (d_qos == DAL_DATAREADER_QOS_DEFAULT) {
         return DAL_RETCODE_OK;
     }
 
@@ -647,7 +647,7 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
         return DAL_RETCODE_OK;
     }
 
-    switch (h_qos->durability.kind) {
+    switch (d_qos->durability.kind) {
         default:
         case DAL_VOLATILE_DURABILITY_QOS:
             r_qos->durability.kind = DDS_VOLATILE_DURABILITY_QOS;
@@ -663,13 +663,13 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
             break;
     }
 
-    r_qos->deadline.period = {(int32_t)h_qos->deadline.period.sec,
-                              (uint32_t)h_qos->deadline.period.nanosec};
+    r_qos->deadline.period = {(int32_t)d_qos->deadline.period.sec,
+                              (uint32_t)d_qos->deadline.period.nanosec};
 
-    r_qos->latency_budget.duration = {(int32_t)h_qos->latency_budget.duration.sec,
-                                      (uint32_t)h_qos->latency_budget.duration.nanosec};
+    r_qos->latency_budget.duration = {(int32_t)d_qos->latency_budget.duration.sec,
+                                      (uint32_t)d_qos->latency_budget.duration.nanosec};
 
-    switch (h_qos->liveliness.kind) {
+    switch (d_qos->liveliness.kind) {
         default:
         case DAL_AUTOMATIC_LIVELINESS_QOS:
             r_qos->liveliness.kind = DDS_AUTOMATIC_LIVELINESS_QOS;
@@ -681,10 +681,10 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
             r_qos->liveliness.kind = DDS_MANUAL_BY_TOPIC_LIVELINESS_QOS;
             break;
     }
-    r_qos->liveliness.lease_duration = {(int32_t)h_qos->liveliness.lease_duration.sec,
-                                        (uint32_t)h_qos->liveliness.lease_duration.nanosec};
+    r_qos->liveliness.lease_duration = {(int32_t)d_qos->liveliness.lease_duration.sec,
+                                        (uint32_t)d_qos->liveliness.lease_duration.nanosec};
 
-    switch (h_qos->reliability.kind) {
+    switch (d_qos->reliability.kind) {
         default:
         case DAL_RELIABLE_RELIABILITY_QOS:
             r_qos->reliability.kind = DDS_RELIABLE_RELIABILITY_QOS;
@@ -693,10 +693,10 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
             r_qos->reliability.kind = DDS_BEST_EFFORT_RELIABILITY_QOS;
             break;
     }
-    r_qos->reliability.max_blocking_time = {(int32_t)h_qos->reliability.max_blocking_time.sec,
-                                            (uint32_t)h_qos->reliability.max_blocking_time.nanosec};
+    r_qos->reliability.max_blocking_time = {(int32_t)d_qos->reliability.max_blocking_time.sec,
+                                            (uint32_t)d_qos->reliability.max_blocking_time.nanosec};
 
-    switch (h_qos->destination_order.kind) {
+    switch (d_qos->destination_order.kind) {
         default:
         case DAL_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS:
             r_qos->destination_order.kind = DDS_BY_RECEPTION_TIMESTAMP_DESTINATIONORDER_QOS;
@@ -706,7 +706,7 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
             break;
     }
 
-    switch (h_qos->history.kind) {
+    switch (d_qos->history.kind) {
         default:
         case DAL_KEEP_LAST_HISTORY_QOS:
             r_qos->history.kind = DDS_KEEP_LAST_HISTORY_QOS;
@@ -715,22 +715,22 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
             r_qos->history.kind = DDS_KEEP_ALL_HISTORY_QOS;
             break;
     }
-    r_qos->history.depth = h_qos->history.depth;
+    r_qos->history.depth = d_qos->history.depth;
 
-    r_qos->resource_limits.max_samples = h_qos->resource_limits.max_samples;
+    r_qos->resource_limits.max_samples = d_qos->resource_limits.max_samples;
     r_qos->resource_limits.initial_samples = 1;
-    r_qos->resource_limits.max_instances = h_qos->resource_limits.max_instances;
+    r_qos->resource_limits.max_instances = d_qos->resource_limits.max_instances;
     r_qos->resource_limits.initial_instances = 1;
     r_qos->resource_limits.max_samples_per_instance =
-        h_qos->resource_limits.max_samples_per_instance;
+        d_qos->resource_limits.max_samples_per_instance;
 
-    int seq_size = SIZE_SEQUENCE(octet, &h_qos->user_data.value);
+    int seq_size = SIZE_SEQUENCE(octet, &d_qos->user_data.value);
     if (seq_size > 0) {
         DDS_Octet* data_arr = new DDS_Octet[seq_size]();
         uint8_t val;
         for (int i = 0; i < seq_size; i++) {
             val = 0;
-            GET_ELEMENT_SEQUENCE(octet, &h_qos->user_data.value, i, &val);
+            GET_ELEMENT_SEQUENCE(octet, &d_qos->user_data.value, i, &val);
             memcpy(data_arr + i, &val, sizeof(uint8_t));
         }
         // r_qos->user_data.value.from_array(data_arr, seq_size);
@@ -738,7 +738,7 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
         delete[] data_arr;
     }
 
-    switch (h_qos->ownership.kind) {
+    switch (d_qos->ownership.kind) {
         default:
         case DAL_SHARED_OWNERSHIP_QOS:
             r_qos->ownership.kind = DDS_SHARED_OWNERSHIP_QOS;
@@ -749,16 +749,16 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
     }
 
     r_qos->time_based_filter.minimum_separation = {
-        (int32_t)h_qos->time_based_filter.minimum_separation.sec,
-        (uint32_t)h_qos->time_based_filter.minimum_separation.nanosec};
+        (int32_t)d_qos->time_based_filter.minimum_separation.sec,
+        (uint32_t)d_qos->time_based_filter.minimum_separation.nanosec};
 
     r_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay = {
-        (int32_t)h_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay.sec,
-        (uint32_t)h_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay.nanosec};
+        (int32_t)d_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay.sec,
+        (uint32_t)d_qos->reader_data_lifecycle.autopurge_nowriter_samples_delay.nanosec};
 
     r_qos->reader_data_lifecycle.autopurge_disposed_samples_delay = {
-        (int32_t)h_qos->reader_data_lifecycle.autopurge_disposed_samples_delay.sec,
-        (uint32_t)h_qos->reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec};
+        (int32_t)d_qos->reader_data_lifecycle.autopurge_disposed_samples_delay.sec,
+        (uint32_t)d_qos->reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec};
 
     return DAL_RETCODE_OK;
 }

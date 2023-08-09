@@ -23,10 +23,10 @@ LocatorKindConverter* LocatorKindConverter::GetInstance()
     return singleton_;
 }
 
-DDS_Long LocatorKindConverter::ConvertLocatorkindFromDalToRtidds(dal_locator_kind_t h_kind)
+DDS_Long LocatorKindConverter::ConvertLocatorkindFromDalToRtidds(dal_locator_kind_t d_kind)
 {
     DDS_Long r_kind = DDS_LOCATOR_KIND_INVALID;
-    switch (h_kind) {
+    switch (d_kind) {
         case DAL_LOCATOR_KIND_UDPv4:
             r_kind = DDS_LOCATOR_KIND_UDPv4;
             break;

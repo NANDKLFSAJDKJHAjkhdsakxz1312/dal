@@ -77,7 +77,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
                                                         dal_domain_participant_listener_t* listener,
                                                         dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
+    dal_ret_t d_ret = DAL_RETCODE_OK;
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
     if (!participant) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
@@ -87,8 +87,8 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
 
     DDS_DomainParticipantQos* r_qos = new DDS_DomainParticipantQos();
     DDS_DomainParticipantFactory_get_default_participant_qos(factory, r_qos);
-    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToRtidds(qos, r_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToRtidds(qos, r_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         return nullptr;
@@ -98,8 +98,8 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
 
     DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         return nullptr;
@@ -152,10 +152,10 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
     DDS_DomainParticipant* r_participant =
         static_cast<DDS_DomainParticipant*>(participant_impl->RtiddsDomainParticipant());
-    dal_ret_t h_ret = delete_rtidds_participant(r_participant);
-    if (h_ret != DAL_RETCODE_OK) {
+    dal_ret_t d_ret = delete_rtidds_participant(r_participant);
+    if (d_ret != DAL_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete rtidds domain participant failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete participant_impl;
@@ -165,7 +165,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
-    dal_guid_t h_guid = {0};
+    dal_guid_t d_guid = {0};
     DDS_DomainParticipant* r_participant =
         (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
             ->RtiddsDomainParticipant();
@@ -173,8 +173,8 @@ dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant
     r_ins_handle = DDS_Entity_get_instance_handle(DDS_DomainParticipant_as_entity(r_participant));
     DDS_GUID_t r_guid;
     memcpy(r_guid.value, r_ins_handle.keyHash.value, DDS_GUID_LENGTH);
-    GuidConverter::GetInstance()->ConvertGuidFromRtiddsToDal(&r_guid, &h_guid);
-    return h_guid;
+    GuidConverter::GetInstance()->ConvertGuidFromRtiddsToDal(&r_guid, &d_guid);
+    return d_guid;
 }
 
 void dal_domain_participant_listener_set_participant_monitor_callback(

@@ -26,11 +26,11 @@ public:
     void operator=(const InstanceHandleConverter&) = delete;
     static InstanceHandleConverter* GetInstance();
 
-    dal_ret_t ConvertInstanceHandleFromDalToGsdds(dal_instance_handle_t* h_instance_handle,
+    dal_ret_t ConvertInstanceHandleFromDalToGsdds(dal_instance_handle_t* d_instance_handle,
                                                   DDS::InstanceHandle_t* g_instance_handle);
 
     dal_ret_t ConvertInstanceHandleFromGsddsToDal(DDS::InstanceHandle_t* g_instance_handle,
-                                                  dal_instance_handle_t* h_instance_handle);
+                                                  dal_instance_handle_t* d_instance_handle);
 };
 
 #endif  // _INSTANCE_HANDLE_CONVERTER_HPP_

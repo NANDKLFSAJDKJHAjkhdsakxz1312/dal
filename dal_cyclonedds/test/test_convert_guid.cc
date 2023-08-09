@@ -31,13 +31,13 @@ TEST(GuidConverter, ConvertGuidFromCycloneddsToDal)
     ddsi_guid_t c_guid_s;
     memcpy(&c_guid_s, &c_guid, sizeof(ddsi_guid_t));
     
-    dal_guid_t h_guid = dal_domain_participant_get_guid(participant);
+    dal_guid_t d_guid = dal_domain_participant_get_guid(participant);
     
-    auto ret = memcmp(c_guid_s.prefix.s, h_guid.guidprefix.value, GUIDPREFIX_SIZE);
+    auto ret = memcmp(c_guid_s.prefix.s, d_guid.guidprefix.value, GUIDPREFIX_SIZE);
     EXPECT_EQ(0, ret);
 
     uint8_t c_entityid_value[ENTITYID_SIZE];
     memcpy(c_entityid_value, (uint8_t*)&c_guid_s.entityid.u, ENTITYID_SIZE);
-    ret = memcmp(c_entityid_value, h_guid.entity_id.value, ENTITYID_SIZE);
+    ret = memcmp(c_entityid_value, d_guid.entity_id.value, ENTITYID_SIZE);
     EXPECT_EQ(0, ret);
 }

@@ -65,7 +65,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
                                                         dal_domain_participant_listener_t* listener,
                                                         dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
+    dal_ret_t d_ret = DAL_RETCODE_OK;
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
     if (!participant) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
@@ -88,8 +88,8 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
             LOG_ERROR_WITH_LOCATION() << "participant qos in xml are not effective.";
         }
     } else {
-        h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);
-        if (DAL_RETCODE_OK != h_ret) {
+        d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);
+        if (DAL_RETCODE_OK != d_ret) {
             LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
             dal_domain_participant_free(participant);
             return nullptr;
@@ -97,8 +97,8 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     }
 
     StatusMask f_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant statusmask failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         return nullptr;
@@ -127,10 +127,10 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     ReturnCode_t f_ret =
         DomainParticipantFactory::get_instance()->delete_participant(f_participant);
 
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
-    if (DAL_RETCODE_OK != h_ret) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete participant_impl;
@@ -140,12 +140,12 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
-    dal_guid_t h_guid = {0};
+    dal_guid_t d_guid = {0};
     auto f_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
                              ->FastddsDomainParticipant();
     auto f_guid = f_participant->guid();
-    GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(&f_guid, &h_guid);
-    return h_guid;
+    GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(&f_guid, &d_guid);
+    return d_guid;
 }
 
 void dal_domain_participant_listener_set_participant_monitor_callback(

@@ -23,7 +23,7 @@ StatusMaskConverter* StatusMaskConverter::GetInstance()
     return singleton_;
 }
 
-dal_ret_t StatusMaskConverter::ConvertStatusMaskFromDalToRtidds(dal_status_mask_t h_mask,
+dal_ret_t StatusMaskConverter::ConvertStatusMaskFromDalToRtidds(dal_status_mask_t d_mask,
                                                                 DDS_StatusMask* r_mask)
 {
     *r_mask = 0;
@@ -35,48 +35,48 @@ dal_ret_t StatusMaskConverter::ConvertStatusMaskFromDalToRtidds(dal_status_mask_
                             DDS_LIVELINESS_CHANGED_STATUS | DDS_REQUESTED_DEADLINE_MISSED_STATUS |
                             DDS_REQUESTED_INCOMPATIBLE_QOS_STATUS;
 
-    if (h_mask == DAL_ANY_STATUS) {
+    if (d_mask == DAL_ANY_STATUS) {
         *r_mask = dds_all_mask;
         return DAL_RETCODE_OK;
     }
 
-    if (h_mask & DAL_INCONSISTENT_TOPIC_STATUS) {
+    if (d_mask & DAL_INCONSISTENT_TOPIC_STATUS) {
         *r_mask |= DDS_INCONSISTENT_TOPIC_STATUS;
     }
-    if (h_mask & DAL_OFFERED_DEADLINE_MISSED_STATUS) {
+    if (d_mask & DAL_OFFERED_DEADLINE_MISSED_STATUS) {
         *r_mask |= DDS_OFFERED_DEADLINE_MISSED_STATUS;
     }
-    if (h_mask & DAL_REQUESTED_DEADLINE_MISSED_STATUS) {
+    if (d_mask & DAL_REQUESTED_DEADLINE_MISSED_STATUS) {
         *r_mask |= DDS_REQUESTED_DEADLINE_MISSED_STATUS;
     }
-    if (h_mask & DAL_OFFERED_INCOMPATIBLE_QOS_STATUS) {
+    if (d_mask & DAL_OFFERED_INCOMPATIBLE_QOS_STATUS) {
         *r_mask |= DDS_OFFERED_INCOMPATIBLE_QOS_STATUS;
     }
-    if (h_mask & DAL_REQUESTED_INCOMPATIBLE_QOS_STATUS) {
+    if (d_mask & DAL_REQUESTED_INCOMPATIBLE_QOS_STATUS) {
         *r_mask |= DDS_REQUESTED_INCOMPATIBLE_QOS_STATUS;
     }
-    if (h_mask & DAL_SAMPLE_LOST_STATUS) {
+    if (d_mask & DAL_SAMPLE_LOST_STATUS) {
         *r_mask |= DDS_SAMPLE_LOST_STATUS;
     }
-    if (h_mask & DAL_SAMPLE_REJECTED_STATUS) {
+    if (d_mask & DAL_SAMPLE_REJECTED_STATUS) {
         *r_mask |= DDS_SAMPLE_REJECTED_STATUS;
     }
-    if (h_mask & DAL_DATA_ON_READERS_STATUS) {
+    if (d_mask & DAL_DATA_ON_READERS_STATUS) {
         *r_mask |= DDS_DATA_ON_READERS_STATUS;
     }
-    if (h_mask & DAL_DATA_AVAILABLE_STATUS) {
+    if (d_mask & DAL_DATA_AVAILABLE_STATUS) {
         *r_mask |= DDS_DATA_AVAILABLE_STATUS;
     }
-    if (h_mask & DAL_LIVELINESS_LOST_STATUS) {
+    if (d_mask & DAL_LIVELINESS_LOST_STATUS) {
         *r_mask |= DDS_LIVELINESS_LOST_STATUS;
     }
-    if (h_mask & DAL_LIVELINESS_CHANGED_STATUS) {
+    if (d_mask & DAL_LIVELINESS_CHANGED_STATUS) {
         *r_mask |= DDS_LIVELINESS_CHANGED_STATUS;
     }
-    if (h_mask & DAL_PUBLICATION_MATCHED_STATUS) {
+    if (d_mask & DAL_PUBLICATION_MATCHED_STATUS) {
         *r_mask |= DDS_PUBLICATION_MATCHED_STATUS;
     }
-    if (h_mask & DAL_SUBSCRIPTION_MATCHED_STATUS) {
+    if (d_mask & DAL_SUBSCRIPTION_MATCHED_STATUS) {
         *r_mask |= DDS_SUBSCRIPTION_MATCHED_STATUS;
     }
 

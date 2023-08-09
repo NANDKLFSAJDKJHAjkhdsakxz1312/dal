@@ -27,7 +27,7 @@ public:
     void operator=(const StatusMaskConverter&) = delete;
     static StatusMaskConverter* GetInstance();
 
-    dal_ret_t ConvertStatusMaskFromDalToRtidds(dal_status_mask_t h_mask, DDS_StatusMask* r_mask);
+    dal_ret_t ConvertStatusMaskFromDalToRtidds(dal_status_mask_t d_mask, DDS_StatusMask* r_mask);
 };
 
 #endif  // _DAL_RTICONNEXTDDS_STATUSMASK_CONVERTER_HPP_

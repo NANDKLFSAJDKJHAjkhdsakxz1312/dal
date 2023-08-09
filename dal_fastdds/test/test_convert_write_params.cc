@@ -32,7 +32,7 @@ TEST(test_convert_guid_from_fastdds_to_dal, convert_write_params)
     memcpy(f_guid.entityId.value, uchs + 12, 4);
 
     WriteParams f_params;
-    dal_write_params_t h_params = {0};
+    dal_write_params_t d_params = {0};
     f_params.sample_identity().writer_guid(f_guid);
     f_params.sample_identity().sequence_number().high = 111222;
     f_params.sample_identity().sequence_number().low = 333444;
@@ -41,16 +41,16 @@ TEST(test_convert_guid_from_fastdds_to_dal, convert_write_params)
     f_params.related_sample_identity().sequence_number().high = 111222;
     f_params.related_sample_identity().sequence_number().low = 333444;
 
-    WriteParamsConverter::GetInstance()->ConvertWriteParamsFromFastddsToDal(&f_params, &h_params);
+    WriteParamsConverter::GetInstance()->ConvertWriteParamsFromFastddsToDal(&f_params, &d_params);
 
     EXPECT_EQ(0,
-              memcmp(h_params.sample_identity.writer_guid.guidprefix.value, uchs, GUIDPREFIX_SIZE));
+              memcmp(d_params.sample_identity.writer_guid.guidprefix.value, uchs, GUIDPREFIX_SIZE));
     EXPECT_EQ(0,
-              memcmp(h_params.sample_identity.writer_guid.entity_id.value,
+              memcmp(d_params.sample_identity.writer_guid.entity_id.value,
                      uchs + GUIDPREFIX_SIZE,
                      ENTITYID_SIZE));
-    EXPECT_EQ(h_params.sample_identity.sequence_number.high, 111222);
-    EXPECT_EQ(h_params.sample_identity.sequence_number.low, 333444);
+    EXPECT_EQ(d_params.sample_identity.sequence_number.high, 111222);
+    EXPECT_EQ(d_params.sample_identity.sequence_number.low, 333444);
 }
 
 TEST(test_convert_guid_from_dal_to_fastdds, convert_write_params)
@@ -60,16 +60,16 @@ TEST(test_convert_guid_from_dal_to_fastdds, convert_write_params)
         0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
         0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff};
     // clang-format on
-    dal_write_params_t h_params = {0};
+    dal_write_params_t d_params = {0};
     WriteParams f_params;
-    memcpy(h_params.sample_identity.writer_guid.guidprefix.value, uchs, GUIDPREFIX_SIZE);
-    memcpy(h_params.sample_identity.writer_guid.entity_id.value,
+    memcpy(d_params.sample_identity.writer_guid.guidprefix.value, uchs, GUIDPREFIX_SIZE);
+    memcpy(d_params.sample_identity.writer_guid.entity_id.value,
            uchs + GUIDPREFIX_SIZE,
            ENTITYID_SIZE);
-    h_params.sample_identity.sequence_number.high = 112233;
-    h_params.sample_identity.sequence_number.low = 445566;
+    d_params.sample_identity.sequence_number.high = 112233;
+    d_params.sample_identity.sequence_number.low = 445566;
 
-    WriteParamsConverter::GetInstance()->ConvertWriteParamsFromDalToFastdds(&h_params, &f_params);
+    WriteParamsConverter::GetInstance()->ConvertWriteParamsFromDalToFastdds(&d_params, &f_params);
 
     EXPECT_EQ(
         0,

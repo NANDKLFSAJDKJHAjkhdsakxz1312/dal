@@ -14,14 +14,14 @@
 
 TEST(test_convert_instance_handle_from_gsdds_to_dal, instance_handle_convert_default)
 {
-    dal_instance_handle_t h_ins;
+    dal_instance_handle_t d_ins;
     DDS::InstanceHandle_t f_ins;
-    h_ins.segment_0_ = 0x00112233;
-    h_ins.segment_1_ = 0x44556677;
-    h_ins.segment_2_ = 0x8899AABB;
-    h_ins.segment_3_ = 0xCCDDEEFF;
+    d_ins.segment_0_ = 0x00112233;
+    d_ins.segment_1_ = 0x44556677;
+    d_ins.segment_2_ = 0x8899AABB;
+    d_ins.segment_3_ = 0xCCDDEEFF;
     dal_ret_t ret =
-        InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToGsdds(&h_ins, &f_ins);
+        InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToGsdds(&d_ins, &f_ins);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     EXPECT_EQ(f_ins.value[0], 0x33);
     EXPECT_EQ(f_ins.value[1], 0x22);
@@ -43,7 +43,7 @@ TEST(test_convert_instance_handle_from_gsdds_to_dal, instance_handle_convert_def
 
 TEST(test_convert_instance_handle_from_dal_to_Gsdds, instance_handle_convert_default)
 {
-    dal_instance_handle_t h_ins;
+    dal_instance_handle_t d_ins;
     DDS::InstanceHandle_t f_ins;
     f_ins.value[0] = 0x33;
     f_ins.value[1] = 0x22;
@@ -62,10 +62,10 @@ TEST(test_convert_instance_handle_from_dal_to_Gsdds, instance_handle_convert_def
     f_ins.value[14] = 0xDD;
     f_ins.value[15] = 0xCC;
     dal_ret_t ret =
-        InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromGsddsToDal(&f_ins, &h_ins);
+        InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromGsddsToDal(&f_ins, &d_ins);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-    EXPECT_EQ(h_ins.segment_0_, 0x00112233);
-    EXPECT_EQ(h_ins.segment_1_, 0x44556677);
-    EXPECT_EQ(h_ins.segment_2_, 0x8899AABB);
-    EXPECT_EQ(h_ins.segment_3_, 0xCCDDEEFF);
+    EXPECT_EQ(d_ins.segment_0_, 0x00112233);
+    EXPECT_EQ(d_ins.segment_1_, 0x44556677);
+    EXPECT_EQ(d_ins.segment_2_, 0x8899AABB);
+    EXPECT_EQ(d_ins.segment_3_, 0xCCDDEEFF);
 }

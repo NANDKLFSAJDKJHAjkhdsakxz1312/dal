@@ -29,11 +29,11 @@ public:
     void operator=(const InstanceHandleConverter&) = delete;
     static InstanceHandleConverter* GetInstance();
 
-    dal_ret_t ConvertInstanceHandleFromDalToFastdds(dal_instance_handle_t* h_ins,
+    dal_ret_t ConvertInstanceHandleFromDalToFastdds(dal_instance_handle_t* d_ins,
                                                     InstanceHandle_t* f_ins);
 
     dal_ret_t ConvertInstanceHandleFromFastddsToDal(const InstanceHandle_t* f_ins,
-                                                    dal_instance_handle_t* h_ins);
+                                                    dal_instance_handle_t* d_ins);
 };
 
 #endif  // _DAL_FASTDDS_INSTANCE_HANDLE_CONVERTER_HPP_

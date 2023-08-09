@@ -72,8 +72,8 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
                                                            dal_status_mask_t mask)
 {
     dal_ret_t ret = DAL_RETCODE_OK;
-    dal_subscriber_t* h_sub = dal_subscriber_allocate();
-    if (!h_sub) {
+    dal_subscriber_t* d_sub = dal_subscriber_allocate();
+    if (!d_sub) {
         LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -83,7 +83,7 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
             ->RtiddsDomainParticipant();
     if (r_participant < 0) {
         LOG_ERROR() << "rtidds participant is invalid." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         return nullptr;
     }
 
@@ -92,7 +92,7 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToRtidds(qos, r_qos);
     if (DAL_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         return nullptr;
     }
 
@@ -100,7 +100,7 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
     if (DAL_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         return nullptr;
     }
 
@@ -113,13 +113,13 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     delete r_qos;
     if (!r_sub) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         return nullptr;
     }
 
-    h_sub->handle_ = new DalSubscriberImpl(r_sub, r_listener_impl);
+    d_sub->handle_ = new DalSubscriberImpl(r_sub, r_listener_impl);
 
-    return h_sub;
+    return d_sub;
 }
 
 dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
@@ -179,9 +179,9 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
                                                    dal_datareader_listener_t* listener,
                                                    dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    dal_datareader_t* h_reader = dal_datareader_allocate();
-    if (!h_reader) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    dal_datareader_t* d_reader = dal_datareader_allocate();
+    if (!d_reader) {
         LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -189,44 +189,44 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     DDS_Subscriber* r_sub = reinterpret_cast<DalSubscriberImpl*>(sub->handle_)->RtiddsSubscriber();
     if (!r_sub) {
         LOG_ERROR() << "rtidds participant is invalid." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
     if (!topic_desc || !topic_desc->handle_) {
         LOG_ERROR_WITH_LOCATION() << "topic description is nullptr." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
     if (!topic_desc->type_support_impl_) {
         LOG_ERROR_WITH_LOCATION() << "topic description type support is nullptr." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
-    h_reader->type_support_impl_ = topic_desc->type_support_impl_;
+    d_reader->type_support_impl_ = topic_desc->type_support_impl_;
 
     DDS_Topic* r_topic = reinterpret_cast<DalTopicImpl*>(topic_desc->handle_)->RtiddsTopic();
     if (r_topic < 0) {
         LOG_ERROR() << "rtidds topic is invalid." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
     DDS_DataReaderQos* r_qos = new DDS_DataReaderQos();
     DDS_Subscriber_get_default_datareader_qos(r_sub, r_qos);
-    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToRtidds(qos, r_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToRtidds(qos, r_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
     DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
@@ -240,14 +240,14 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     delete r_qos;
     if (!r_reader) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
-    EntityMappingManager::GetInstance()->AddDataReader(r_reader, h_reader);
-    h_reader->handle_ = new DalDataReaderImpl(r_reader, r_listener_impl);
+    EntityMappingManager::GetInstance()->AddDataReader(r_reader, d_reader);
+    d_reader->handle_ = new DalDataReaderImpl(r_reader, r_listener_impl);
 
-    return h_reader;
+    return d_reader;
 }
 
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
@@ -271,7 +271,7 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
 
 dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
                                           dal_data data,
-                                          dal_sample_info_t* h_sample_info)
+                                          dal_sample_info_t* d_sample_info)
 {
     if (!reader || !reader->handle_) {
         LOG_ERROR_WITH_LOCATION() << "datareader is nullptr." << LOG_ENDL;
@@ -329,7 +329,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
     }
 
     if (r_ret == DDS_RETCODE_OK && r_sampleInfo->valid_data) {
-        SampleInfoConverter::GetInstance()->ConvertSampleInfoFromRtiddsToDal(h_sample_info,
+        SampleInfoConverter::GetInstance()->ConvertSampleInfoFromRtiddsToDal(d_sample_info,
                                                                              r_sampleInfo);
         return DAL_RETCODE_OK;
     }
@@ -338,7 +338,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
 
 dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
                                           dal_data data,
-                                          dal_sample_info_t* h_sample_info)
+                                          dal_sample_info_t* d_sample_info)
 {
     if (!reader || !reader->handle_) {
         LOG_ERROR_WITH_LOCATION() << "datareader is nullptr." << LOG_ENDL;
@@ -396,7 +396,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
     }
 
     if (r_ret == DDS_RETCODE_OK && r_sampleInfo->valid_data) {
-        SampleInfoConverter::GetInstance()->ConvertSampleInfoFromRtiddsToDal(h_sample_info,
+        SampleInfoConverter::GetInstance()->ConvertSampleInfoFromRtiddsToDal(d_sample_info,
                                                                              r_sampleInfo);
         return DAL_RETCODE_OK;
     }
@@ -405,7 +405,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
 dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
 {
-    dal_guid_t h_guid = {0};
+    dal_guid_t d_guid = {0};
     DDS_GUID_t r_guid;
 
     DDS_DataReader* r_reader =
@@ -414,6 +414,6 @@ dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
         DDS_Entity_get_instance_handle(DDS_DomainParticipant_as_entity(r_reader));
 
     memcpy(r_guid.value, r_ins_handle.keyHash.value, DDS_GUID_LENGTH);
-    GuidConverter::GetInstance()->ConvertGuidFromRtiddsToDal(&r_guid, &h_guid);
-    return h_guid;
+    GuidConverter::GetInstance()->ConvertGuidFromRtiddsToDal(&r_guid, &d_guid);
+    return d_guid;
 }

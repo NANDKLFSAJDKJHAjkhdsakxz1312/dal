@@ -28,8 +28,8 @@ public:
     void operator=(const GuidConverter&) = delete;
     static GuidConverter* GetInstance();
 
-    void ConvertGuidFromFastddsToDal(const GUID_t* f_guid, dal_guid_t* h_guid);
-    void ConvertGuidFromDalToFastdds(dal_guid_t* h_guid, GUID_t* f_guid);
+    void ConvertGuidFromFastddsToDal(const GUID_t* f_guid, dal_guid_t* d_guid);
+    void ConvertGuidFromDalToFastdds(dal_guid_t* d_guid, GUID_t* f_guid);
 };
 
 #endif  // _DAL_FASTDDS_GUID_CONVERTER_HPP_

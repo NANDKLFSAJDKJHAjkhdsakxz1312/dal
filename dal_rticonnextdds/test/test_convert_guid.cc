@@ -33,11 +33,11 @@ TEST(ConvertGuidFromRtiddsToDal, GuidConverter)
     DDS_GUID_t r_guid;
     memcpy(r_guid.value, r_ins.keyHash.value, GUID_SIZE);
 
-    dal_guid_t h_guid = dal_domain_participant_get_guid(participant);
+    dal_guid_t d_guid = dal_domain_participant_get_guid(participant);
 
-    auto ret = memcmp(r_guid.value, h_guid.guidprefix.value, GUIDPREFIX_SIZE);
+    auto ret = memcmp(r_guid.value, d_guid.guidprefix.value, GUIDPREFIX_SIZE);
     EXPECT_EQ(0, ret);
 
-    ret = memcmp(r_guid.value + GUIDPREFIX_SIZE, h_guid.entity_id.value, ENTITYID_SIZE);
+    ret = memcmp(r_guid.value + GUIDPREFIX_SIZE, d_guid.entity_id.value, ENTITYID_SIZE);
     EXPECT_EQ(0, ret);
 }

@@ -35,22 +35,22 @@ public:
     void operator=(const QosConverter&) = delete;
     static QosConverter* GetInstance();
 
-    dal_ret_t SetUnicastToCycloneddsParticipantQos(dal_domain_participant_qos_t *h_qos, std::string &config_str);
+    dal_ret_t SetUnicastToCycloneddsParticipantQos(dal_domain_participant_qos_t *d_qos, std::string &config_str);
 
-    dal_ret_t SetMulticastToCycloneddsParticipantQos(dal_domain_participant_qos_t *h_qos, std::string &config_str);
+    dal_ret_t SetMulticastToCycloneddsParticipantQos(dal_domain_participant_qos_t *d_qos, std::string &config_str);
 
-    dal_ret_t ConvertParticipantQosFromDalToCyclonedds(dal_domain_participant_qos_t* h_qos,
+    dal_ret_t ConvertParticipantQosFromDalToCyclonedds(dal_domain_participant_qos_t* d_qos,
                                                     dds_qos_t* c_qos);
 
-    dal_ret_t ConvertPublisherQosFromDalToCyclonedds(dal_publisher_qos_t* h_qos, dds_qos_t* c_qos);
+    dal_ret_t ConvertPublisherQosFromDalToCyclonedds(dal_publisher_qos_t* d_qos, dds_qos_t* c_qos);
 
-    dal_ret_t ConvertSubscriberQosFromDalToCyclonedds(dal_subscriber_qos_t* h_qos, dds_qos_t* c_qos);
+    dal_ret_t ConvertSubscriberQosFromDalToCyclonedds(dal_subscriber_qos_t* d_qos, dds_qos_t* c_qos);
 
-    dal_ret_t ConvertTopicQosFromDalToCyclonedds(dal_topic_qos_t* h_qos, dds_qos_t* c_qos);
+    dal_ret_t ConvertTopicQosFromDalToCyclonedds(dal_topic_qos_t* d_qos, dds_qos_t* c_qos);
 
-    dal_ret_t ConvertDataWriterQosFromDalToCyclonedds(dal_datawriter_qos_t* h_qos, dds_qos_t* c_qos);
+    dal_ret_t ConvertDataWriterQosFromDalToCyclonedds(dal_datawriter_qos_t* d_qos, dds_qos_t* c_qos);
 
-    dal_ret_t ConvertDataReaderQosFromDalToCyclonedds(dal_datareader_qos_t* h_qos, dds_qos_t* c_qos);
+    dal_ret_t ConvertDataReaderQosFromDalToCyclonedds(dal_datareader_qos_t* d_qos, dds_qos_t* c_qos);
 };
 
 #endif  // _DAL_CYCLONEDDS_QOS_CONVERTER_HPP_

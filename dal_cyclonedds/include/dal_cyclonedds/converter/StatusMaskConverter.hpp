@@ -45,7 +45,7 @@ public:
     void operator=(const StatusMaskConverter&) = delete;
     static StatusMaskConverter* GetInstance();
 
-    void ConvertStatusMaskFromDalToCyclonedds(dal_status_mask_t h_mask, uint32_t* c_mask);
+    void ConvertStatusMaskFromDalToCyclonedds(dal_status_mask_t d_mask, uint32_t* c_mask);
     void FilterDomainParticipantStatusMask(uint32_t* c_mask);
     void FilterPublisherStatusMask(uint32_t* c_mask);
     void FilterSubscriberStatusMask(uint32_t* c_mask);

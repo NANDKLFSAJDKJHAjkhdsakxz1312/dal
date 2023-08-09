@@ -72,29 +72,29 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
                                                         dal_domain_participant_listener_t* listener,
                                                         dal_status_mask_t mask)
 {
-    dal_domain_participant_t* h_participant = dal_domain_participant_allocate();
-    if (h_participant == nullptr) {
+    dal_domain_participant_t* d_participant = dal_domain_participant_allocate();
+    if (d_participant == nullptr) {
         return nullptr;
     }
-    dal_ret_t h_ret = DAL_RETCODE_OK;
+    dal_ret_t d_ret = DAL_RETCODE_OK;
 
     GsParticipantQosPtr g_qos = std::make_shared<DomainParticipantQos>();
     if (gs_conf.participant_qos) {
         g_qos = gs_conf.participant_qos;
     }
 
-    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToGsdds(qos, g_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToGsdds(qos, g_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
-        dal_domain_participant_free(h_participant);
+        dal_domain_participant_free(d_participant);
         return nullptr;
     }
 
     StatusMask g_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant statusmask failed." << LOG_ENDL;
-        dal_domain_participant_free(h_participant);
+        dal_domain_participant_free(d_participant);
         return nullptr;
     }
 
@@ -108,12 +108,12 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         factory->create_participant(domain_id, *g_qos, nullptr, mask);
     if (!g_participant) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
-        dal_domain_participant_free(h_participant);
+        dal_domain_participant_free(d_participant);
         return nullptr;
     }
 
-    h_participant->handle_ = new DalDomainParticipantImpl(g_participant, g_listener);
-    return h_participant;
+    d_participant->handle_ = new DalDomainParticipantImpl(g_participant, g_listener);
+    return d_participant;
 }
 
 dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
@@ -133,11 +133,11 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
     uint32_t g_ret =
         dds::domain::DomainParticipantFactory::get_instance()->delete_participant(g_participant);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
 
-    if (DAL_RETCODE_OK != h_ret) {
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete participant_impl;

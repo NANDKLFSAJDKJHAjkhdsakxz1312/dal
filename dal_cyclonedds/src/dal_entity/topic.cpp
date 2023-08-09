@@ -180,9 +180,9 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
                                                  dal_topic_listener_t* listener,
                                                  dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    auto h_topic = dal_topic_allocate();
-    if (!h_topic) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    auto d_topic = dal_topic_allocate();
+    if (!d_topic) {
         LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -191,7 +191,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
                                      ->CycloneddsDomainParticipant();
     if (c_participant < 0) {
         LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
@@ -199,7 +199,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     auto sertype = TopicSertypeManager::GetInstance()->GetTopic(c_participant, type_name_str);
     if (!sertype) {
         LOG_ERROR_WITH_LOCATION() << "not registered type_name." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
@@ -211,10 +211,10 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     }
 
     dds_qos_t* c_qos = dds_create_qos();
-    h_ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToCyclonedds(qos, c_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToCyclonedds(qos, c_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         dds_delete_qos(c_qos);
         return nullptr;
     }
@@ -226,21 +226,21 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     dds_delete_qos(c_qos);
     if (c_topic < 0) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
-    h_topic->handle_ = new DalTopicImpl(c_topic, c_listener_impl);
+    d_topic->handle_ = new DalTopicImpl(c_topic, c_listener_impl);
 
     uint32_t c_mask = 0;
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToCyclonedds(mask, &c_mask);
     StatusMaskConverter::GetInstance()->FilterTopicStatusMask(&c_mask);
     if (dds_set_status_mask(c_topic, c_mask) != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "set topic status mask failed." << LOG_ENDL;
-        return h_topic;
+        return d_topic;
     }
 
-    return h_topic;
+    return d_topic;
 }
 
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
@@ -249,10 +249,10 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     dds_entity_t c_topic = topic_impl->CycloneddsTopic();
     dds_return_t c_ret = dds_delete(c_topic);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
-    if (h_ret != DAL_RETCODE_OK) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
+    if (d_ret != DAL_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
     delete topic_impl;
     dal_topic_free(topic);

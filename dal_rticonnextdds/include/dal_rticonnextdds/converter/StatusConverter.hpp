@@ -32,43 +32,43 @@ public:
 
     dal_ret_t
     ConvertInconsistentTopicStatusFromRtiddsToDal(const DDS_InconsistentTopicStatus* r_status,
-                                                   dal_inconsistent_topic_status_t* h_status);
+                                                   dal_inconsistent_topic_status_t* d_status);
 
     dal_ret_t ConvertSampleLostStatusFromRtiddsToDal(const DDS_SampleLostStatus* r_status,
-                                                      dal_sample_lost_status_t* h_status);
+                                                      dal_sample_lost_status_t* d_status);
 
     dal_ret_t ConvertSampleRejectedStatusFromRtiddsToDal(const DDS_SampleRejectedStatus* r_status,
-                                                          dal_sample_rejected_status_t* h_status);
+                                                          dal_sample_rejected_status_t* d_status);
 
     dal_ret_t ConvertLivelinessLostStatusFromRtiddsToDal(const DDS_LivelinessLostStatus* r_status,
-                                                          dal_liveliness_lost_status_t* h_status);
+                                                          dal_liveliness_lost_status_t* d_status);
 
     dal_ret_t
     ConvertLivelinessChangedStatusFromRtiddsToDal(const DDS_LivelinessChangedStatus* r_status,
-                                                   dal_liveliness_changed_status_t* h_status);
+                                                   dal_liveliness_changed_status_t* d_status);
 
     dal_ret_t ConvertOfferedDeadlineMissedStatusFromRtiddsToDal(
-        const DDS_OfferedDeadlineMissedStatus* r_status, dal_offered_deadline_missed_status_t* h_status);
+        const DDS_OfferedDeadlineMissedStatus* r_status, dal_offered_deadline_missed_status_t* d_status);
 
     dal_ret_t ConvertRequestedDeadlineMissedStatusFromRtiddsToDal(
         const DDS_RequestedDeadlineMissedStatus* r_status,
-        dal_requested_deadline_missed_status_t* h_status);
+        dal_requested_deadline_missed_status_t* d_status);
 
     dal_ret_t ConvertOfferedIncompatibleQosStatusFromRtiddsToDal(
         const DDS_OfferedIncompatibleQosStatus* r_status,
-        dal_offered_incompatible_qos_status_t* h_status);
+        dal_offered_incompatible_qos_status_t* d_status);
 
     dal_ret_t ConvertRequestedIncompatibleQosStatusFromRtiddsToDal(
         const DDS_RequestedIncompatibleQosStatus* r_status,
-        dal_requested_incompatible_qos_status_t* h_status);
+        dal_requested_incompatible_qos_status_t* d_status);
 
     dal_ret_t
     ConvertPublicationMatchedStatusFromRtiddsToDal(const DDS_PublicationMatchedStatus* r_status,
-                                                    dal_publication_matched_status_t* h_status);
+                                                    dal_publication_matched_status_t* d_status);
 
     dal_ret_t
     ConvertSubscriptionMatchedStatusFromRtiddsToDal(const DDS_SubscriptionMatchedStatus* r_status,
-                                                     dal_subscription_matched_status_t* h_status);
+                                                     dal_subscription_matched_status_t* d_status);
 };
 
 #endif  // _DAL_RTICONNEXTDDS_STATUS_CONVERTER_HPP_

@@ -23,11 +23,11 @@ LocatorKindConverter* LocatorKindConverter::GetInstance()
     return singleton_;
 }
 
-int32_t LocatorKindConverter::ConvertLocatorkindFromDalToFastdds(dal_locator_kind_t h_kind)
+int32_t LocatorKindConverter::ConvertLocatorkindFromDalToFastdds(dal_locator_kind_t d_kind)
 {
     int f_kind = LOCATOR_KIND_INVALID;
 
-    switch (h_kind) {
+    switch (d_kind) {
         case DAL_LOCATOR_KIND_UDPv4:
             f_kind = LOCATOR_KIND_UDPv4;
             break;

@@ -28,7 +28,7 @@ public:
     void operator=(const LocatorKindConverter&) = delete;
     static LocatorKindConverter* GetInstance();
 
-    DDS_Long ConvertLocatorkindFromDalToRtidds(dal_locator_kind_t h_kind);
+    DDS_Long ConvertLocatorkindFromDalToRtidds(dal_locator_kind_t d_kind);
 };
 
 #endif  // _DAL_RTICONNEXTDDS_DATA_CONVERTER_HPP_

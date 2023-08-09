@@ -54,18 +54,18 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void *arg)
 
     std::lock_guard<std::mutex> lkg(pm.mutex_);
 
-    dal_participant_monitor_info_t h_info;
-    h_info.participant_name.str = NULL;
-    h_info.participant_name.length = 0;
+    dal_participant_monitor_info_t d_info;
+    d_info.participant_name.str = NULL;
+    d_info.participant_name.length = 0;
 
-    memcpy((uint8_t*)&h_info.guid, builtin_msg->key.v, GUID_SIZE);
+    memcpy((uint8_t*)&d_info.guid, builtin_msg->key.v, GUID_SIZE);
 
     switch (builtin_infos.instance_state) {
     case DDS_IST_ALIVE:
-        h_info.status = DAL_PARTICIPANT_ONLINE;
+        d_info.status = DAL_PARTICIPANT_ONLINE;
         break;
     default:
-        h_info.status = DAL_PARTICIPANT_OFFLINE_ABNORMALLY;
+        d_info.status = DAL_PARTICIPANT_OFFLINE_ABNORMALLY;
         break;
     }
 
@@ -73,7 +73,7 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void *arg)
     size_t part_info_len = sizeof(participant_born_info_s);
     dds_qget_userdata(builtin_msg->qos, (void**)&part_info, &part_info_len);
 
-    if (h_info.status == DAL_PARTICIPANT_ONLINE) {
+    if (d_info.status == DAL_PARTICIPANT_ONLINE) {
         if (part_info->born_time_ < callback_info->reg_time_) {
             dds_free(part_info);
             dds_return_loan(reader, &builtin_samples, 1);
@@ -81,7 +81,7 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void *arg)
         }
     }
 
-    (callback_info->callback_)(&h_info, callback_info->data_);
+    (callback_info->callback_)(&d_info, callback_info->data_);
 
     dds_return_loan(reader, &builtin_samples, 1);
 

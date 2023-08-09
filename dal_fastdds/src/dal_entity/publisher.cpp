@@ -74,9 +74,9 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
                                                          dal_publisher_listener_t* listener,
                                                          dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    dal_publisher_t* h_pub = dal_publisher_allocate();
-    if (!h_pub) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    dal_publisher_t* d_pub = dal_publisher_allocate();
+    if (!d_pub) {
         LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -92,19 +92,19 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
             LOG_ERROR_WITH_LOCATION() << "publisher qos in xml are not effective.";
         }
     } else {
-        h_ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToFastdds(qos, &f_qos);
-        if (DAL_RETCODE_OK != h_ret) {
+        d_ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToFastdds(qos, &f_qos);
+        if (DAL_RETCODE_OK != d_ret) {
             LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
-            dal_publisher_free(h_pub);
+            dal_publisher_free(d_pub);
             return nullptr;
         }
     }
 
     StatusMask f_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
-        dal_publisher_free(h_pub);
+        dal_publisher_free(d_pub);
         return nullptr;
     }
 
@@ -114,12 +114,12 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
     auto f_pub = f_participant->create_publisher(f_qos, f_listener, f_mask);
     if (!f_pub) {
         LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
-        dal_publisher_free(h_pub);
+        dal_publisher_free(d_pub);
         return nullptr;
     }
 
-    h_pub->handle_ = new DalPublisherImpl(f_pub, f_listener);
-    return h_pub;
+    d_pub->handle_ = new DalPublisherImpl(f_pub, f_listener);
+    return d_pub;
 }
 
 dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* participant,
@@ -130,10 +130,10 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
     auto pub_impl = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
     auto f_pub = pub_impl->FastddsPublisher();
     ReturnCode_t f_ret = f_participant->delete_publisher(f_pub);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
-    if (DAL_RETCODE_OK != h_ret) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete pub_impl;
@@ -180,25 +180,25 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
                                                   dal_datawriter_listener_t* listener,
                                                   dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    dal_datawriter_t* h_writer = dal_datawriter_allocate();
-    if (!h_writer) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    dal_datawriter_t* d_writer = dal_datawriter_allocate();
+    if (!d_writer) {
         LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
     if (!topic || !topic->handle_) {
         LOG_ERROR_WITH_LOCATION() << "topic is nullptr." << LOG_ENDL;
-        dal_datawriter_free(h_writer);
+        dal_datawriter_free(d_writer);
         return nullptr;
     }
 
     if (!topic->type_support_impl_) {
         LOG_ERROR_WITH_LOCATION() << "topic type support is nullptr." << LOG_ENDL;
-        dal_datawriter_free(h_writer);
+        dal_datawriter_free(d_writer);
         return nullptr;
     }
-    h_writer->type_support_impl_ = topic->type_support_impl_;
+    d_writer->type_support_impl_ = topic->type_support_impl_;
 
     auto f_pub = reinterpret_cast<DalPublisherImpl*>(pub->handle_)->FastddsPublisher();
 
@@ -212,19 +212,19 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
                 << "load xml failed, datawriter qos in xml are not effective.";
         }
     } else {
-        h_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(qos, &f_qos);
-        if (DAL_RETCODE_OK != h_ret) {
+        d_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(qos, &f_qos);
+        if (DAL_RETCODE_OK != d_ret) {
             LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
-            dal_datawriter_free(h_writer);
+            dal_datawriter_free(d_writer);
             return nullptr;
         }
     }
 
     StatusMask f_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datawriter statusmask failed." << LOG_ENDL;
-        dal_datawriter_free(h_writer);
+        dal_datawriter_free(d_writer);
         return nullptr;
     }
 
@@ -235,12 +235,12 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
     if (!f_writer) {
         LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
-        dal_datawriter_free(h_writer);
+        dal_datawriter_free(d_writer);
         return nullptr;
     }
 
-    h_writer->handle_ = new DalDataWriterImpl(f_writer, f_listener);
-    return h_writer;
+    d_writer->handle_ = new DalDataWriterImpl(f_writer, f_listener);
+    return d_writer;
 }
 
 dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t* writer)
@@ -250,10 +250,10 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
     auto f_pub = reinterpret_cast<DalPublisherImpl*>(pub->handle_)->FastddsPublisher();
 
     ReturnCode_t f_ret = f_pub->delete_datawriter(f_writer);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
-    if (DAL_RETCODE_OK != h_ret) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete writer_impl;
@@ -267,10 +267,10 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
 {
     InstanceHandle_t f_handle;
     ReturnCode_t f_ret = DAL_RETCODE_OK;
-    dal_ret_t h_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToFastdds(
+    dal_ret_t d_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToFastdds(
         &handle, &f_handle);
-    if (DAL_RETCODE_OK != h_ret)
-        return h_ret;
+    if (DAL_RETCODE_OK != d_ret)
+        return d_ret;
 
     auto f_writer = reinterpret_cast<DalDataWriterImpl*>(writer->handle_)->FastddsDataWriter();
 
@@ -306,9 +306,9 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
 
 dal_guid_t dal_datawriter_get_guid(dal_datawriter_t* writer)
 {
-    dal_guid_t h_guid = {0};
+    dal_guid_t d_guid = {0};
     auto f_writer = reinterpret_cast<DalDataWriterImpl*>(writer->handle_)->FastddsDataWriter();
     auto f_guid = f_writer->guid();
-    GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(&f_guid, &h_guid);
-    return h_guid;
+    GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(&f_guid, &d_guid);
+    return d_guid;
 }

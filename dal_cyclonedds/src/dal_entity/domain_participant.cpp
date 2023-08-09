@@ -67,7 +67,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
                                                         dal_domain_participant_listener_t* listener,
                                                         dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
+    dal_ret_t d_ret = DAL_RETCODE_OK;
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
     if (!participant) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
@@ -103,8 +103,8 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     }
 
     dds_qos_t *c_qos = dds_create_qos();
-    h_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToCyclonedds(qos, c_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToCyclonedds(qos, c_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         dds_delete_qos(c_qos);
@@ -154,8 +154,8 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     participant->handle_ = participant_impl;
 
     if (monitor_callback != nullptr) {
-        dal_guid_t h_guid = {0};
-        h_guid = dal_domain_participant_get_guid(participant);
+        dal_guid_t d_guid = {0};
+        d_guid = dal_domain_participant_get_guid(participant);
 
         ParticipantMonitor& pm = ParticipantMonitor::GetInstance();
         void* mc_data = c_listener_impl->get_participant_monitor_callback_data();
@@ -178,15 +178,15 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     }
 
     c_ret = dds_delete(c_participant);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
-    if (DAL_RETCODE_OK != h_ret) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
-    if (DAL_RETCODE_OK != h_ret) {
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain from config failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     bool ret = DomainConfigMap::GetInstance()->DeleteDomainConfig(domain_id);
@@ -202,18 +202,18 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
-    dal_guid_t h_guid = {0};
+    dal_guid_t d_guid = {0};
     dds_entity_t c_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
                              ->CycloneddsDomainParticipant();
     dds_guid_t c_guid;
     if (dds_get_guid(c_participant, &c_guid) != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "get domain participant guid failed." << LOG_ENDL;
-        return h_guid;
+        return d_guid;
     }
     ddsi_guid_t c_guid_s;
     memcpy(&c_guid_s, &c_guid, sizeof(ddsi_guid_t));
-    GuidConverter::GetInstance()->ConvertGuidFromCycloneddsToDal(&c_guid_s, &h_guid);
-    return h_guid;
+    GuidConverter::GetInstance()->ConvertGuidFromCycloneddsToDal(&c_guid_s, &d_guid);
+    return d_guid;
 }
 
 void dal_domain_participant_listener_set_participant_monitor_callback(

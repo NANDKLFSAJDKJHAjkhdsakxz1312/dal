@@ -23,10 +23,10 @@ LocatorKindConverter* LocatorKindConverter::GetInstance()
     return singleton_;
 }
 
-int32_t LocatorKindConverter::ConvertLocatorkindFromDalToCyclonedds(dal_locator_kind_t h_kind)
+int32_t LocatorKindConverter::ConvertLocatorkindFromDalToCyclonedds(dal_locator_kind_t d_kind)
 {
     int32_t c_kind = NN_LOCATOR_KIND_INVALID;
-    switch (h_kind) {
+    switch (d_kind) {
         case DAL_LOCATOR_KIND_UDPv4:
             c_kind = NN_LOCATOR_KIND_UDPv4;
             break;

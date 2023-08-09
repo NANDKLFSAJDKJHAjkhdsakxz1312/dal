@@ -86,22 +86,22 @@ TEST(ConvertDataReaderQosFromDalToCyclonedds_default, QosConverter)
 TEST(ConvertParticipantQosFromDalToCyclonedds, QosConverter)
 {
     dal_ret_t ret;
-    dal_domain_participant_qos_t h_qos = {0};
+    dal_domain_participant_qos_t d_qos = {0};
     dds_qos_t *c_qos = dds_create_qos();
 
-    INIT_SEQUENCE(octet, &h_qos.user_data.value);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 11);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 22);
+    INIT_SEQUENCE(octet, &d_qos.user_data.value);
+    PUSH_BACK_SEQUENCE(octet, &d_qos.user_data.value, 11);
+    PUSH_BACK_SEQUENCE(octet, &d_qos.user_data.value, 22);
 
-    h_qos.entity_factory.autoenable_created_entities = DAL_TRUE;
-    h_qos.participant_name = "DefinedParticipant";
-    h_qos.localhost_only = DAL_TRUE;
+    d_qos.entity_factory.autoenable_created_entities = DAL_TRUE;
+    d_qos.participant_name = "DefinedParticipant";
+    d_qos.localhost_only = DAL_TRUE;
 
-    ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToCyclonedds(&h_qos, c_qos);
+    ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToCyclonedds(&d_qos, c_qos);
 
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-    uint8_t h_value[2] = {11, 22};
-    int result = memcmp(c_qos->user_data.value, (uint8_t *)h_value, c_qos->user_data.length);
+    uint8_t d_value[2] = {11, 22};
+    int result = memcmp(c_qos->user_data.value, (uint8_t *)d_value, c_qos->user_data.length);
     EXPECT_EQ(result, 0);
     EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, DAL_TRUE);
 
@@ -113,126 +113,126 @@ TEST(ConvertParticipantQosFromDalToCyclonedds, QosConverter)
 TEST(ConvertPublisherQosFromDalToCyclonedds, QosConverter)
 {
     dal_ret_t ret;
-    dal_publisher_qos_t *h_qos = create_default_publisher_qos();
+    dal_publisher_qos_t *d_qos = create_default_publisher_qos();
     dds_qos_t *c_qos = dds_create_qos();
 
-    h_qos->presentation.access_scope = DAL_TOPIC_PRESENTATION_QOS;
-    h_qos->presentation.coherent_access = DAL_TRUE;
-    h_qos->presentation.ordered_access = DAL_TRUE;
+    d_qos->presentation.access_scope = DAL_TOPIC_PRESENTATION_QOS;
+    d_qos->presentation.coherent_access = DAL_TRUE;
+    d_qos->presentation.ordered_access = DAL_TRUE;
 
     const char* c_partitions[] = {"Partition1", "Partition2"};
-    h_qos->partition.name = {2, (char**)c_partitions};
+    d_qos->partition.name = {2, (char**)c_partitions};
 
-    INIT_SEQUENCE(octet, &h_qos->group_data.value);
-    PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 11);
-    PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 22);
-    h_qos->entity_factory.autoenable_created_entities = DAL_TRUE;
+    INIT_SEQUENCE(octet, &d_qos->group_data.value);
+    PUSH_BACK_SEQUENCE(octet, &d_qos->group_data.value, 11);
+    PUSH_BACK_SEQUENCE(octet, &d_qos->group_data.value, 22);
+    d_qos->entity_factory.autoenable_created_entities = DAL_TRUE;
 
-    ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToCyclonedds(h_qos, c_qos);
+    ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToCyclonedds(d_qos, c_qos);
 
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     EXPECT_EQ(c_qos->presentation.access_scope, DDS_PRESENTATION_TOPIC);
     EXPECT_EQ(c_qos->presentation.coherent_access, DAL_TRUE);
     EXPECT_EQ(c_qos->presentation.ordered_access, DAL_TRUE);
 
-    uint8_t h_value[2] = {11, 22};
-    int result = memcmp(c_qos->group_data.value, (uint8_t *)h_value, c_qos->group_data.length);
+    uint8_t d_value[2] = {11, 22};
+    int result = memcmp(c_qos->group_data.value, (uint8_t *)d_value, c_qos->group_data.length);
     EXPECT_EQ(result, 0);
 
-    dal_stringseq_t h_str_seq_get;
-    dds_qget_partition(c_qos, &h_str_seq_get.n, &h_str_seq_get.strs);
-    EXPECT_EQ(0, strcmp(c_partitions[0], h_str_seq_get.strs[0]));
-    EXPECT_EQ(0, strcmp(c_partitions[1], h_str_seq_get.strs[1]));
+    dal_stringseq_t d_str_seq_get;
+    dds_qget_partition(c_qos, &d_str_seq_get.n, &d_str_seq_get.strs);
+    EXPECT_EQ(0, strcmp(c_partitions[0], d_str_seq_get.strs[0]));
+    EXPECT_EQ(0, strcmp(c_partitions[1], d_str_seq_get.strs[1]));
 
     EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, DAL_TRUE);
     dds_delete_qos(c_qos);
-    delete_publisher_qos(h_qos);
+    delete_publisher_qos(d_qos);
 }
 
 TEST(ConvertSubscriberQosFromDalToCyclonedds, QosConverter)
 {
     dal_ret_t ret;
-    dal_subscriber_qos_t *h_qos = create_default_subscriber_qos();
+    dal_subscriber_qos_t *d_qos = create_default_subscriber_qos();
 
     dds_qos_t *c_qos = dds_create_qos();
 
-    h_qos->presentation.access_scope = DAL_GROUP_PRESENTATION_QOS;
-    h_qos->presentation.coherent_access = DAL_TRUE;
-    h_qos->presentation.ordered_access = DAL_TRUE;
+    d_qos->presentation.access_scope = DAL_GROUP_PRESENTATION_QOS;
+    d_qos->presentation.coherent_access = DAL_TRUE;
+    d_qos->presentation.ordered_access = DAL_TRUE;
 
     const char* c_partitions[] = {"Partition1", "Partition2"};
-    h_qos->partition.name = {2, (char**)c_partitions};
+    d_qos->partition.name = {2, (char**)c_partitions};
 
-    INIT_SEQUENCE(octet, &h_qos->group_data.value);
-    PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 11);
-    PUSH_BACK_SEQUENCE(octet, &h_qos->group_data.value, 22);
-    h_qos->entity_factory.autoenable_created_entities = DAL_TRUE;
+    INIT_SEQUENCE(octet, &d_qos->group_data.value);
+    PUSH_BACK_SEQUENCE(octet, &d_qos->group_data.value, 11);
+    PUSH_BACK_SEQUENCE(octet, &d_qos->group_data.value, 22);
+    d_qos->entity_factory.autoenable_created_entities = DAL_TRUE;
 
-    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToCyclonedds(h_qos, c_qos);
+    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToCyclonedds(d_qos, c_qos);
 
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     EXPECT_EQ(c_qos->presentation.access_scope, DDS_PRESENTATION_GROUP);
     EXPECT_EQ(c_qos->presentation.coherent_access, DAL_TRUE);
     EXPECT_EQ(c_qos->presentation.ordered_access, DAL_TRUE);
 
-    uint8_t h_value[2] = {11, 22};
-    int result = memcmp(c_qos->group_data.value, (uint8_t *)h_value, c_qos->group_data.length);
+    uint8_t d_value[2] = {11, 22};
+    int result = memcmp(c_qos->group_data.value, (uint8_t *)d_value, c_qos->group_data.length);
     EXPECT_EQ(result, 0);
 
-    dal_stringseq_t h_str_seq_get;
-    dds_qget_partition(c_qos, &h_str_seq_get.n, &h_str_seq_get.strs);
-    EXPECT_EQ(0, strcmp(c_partitions[0], h_str_seq_get.strs[0]));
-    EXPECT_EQ(0, strcmp(c_partitions[1], h_str_seq_get.strs[1]));
+    dal_stringseq_t d_str_seq_get;
+    dds_qget_partition(c_qos, &d_str_seq_get.n, &d_str_seq_get.strs);
+    EXPECT_EQ(0, strcmp(c_partitions[0], d_str_seq_get.strs[0]));
+    EXPECT_EQ(0, strcmp(c_partitions[1], d_str_seq_get.strs[1]));
 
     EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, DAL_TRUE);
     dds_delete_qos(c_qos);
-    delete_subscriber_qos(h_qos);
+    delete_subscriber_qos(d_qos);
 }
 
 TEST(ConvertTopicQosFromDalToCyclonedds, QosConverter)
 {
     dal_ret_t ret;
-    dal_topic_qos_t h_qos;
+    dal_topic_qos_t d_qos;
     dds_qos_t *c_qos = dds_create_qos();
 
-    INIT_SEQUENCE(octet, &h_qos.topic_data.value);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.topic_data.value, 11);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.topic_data.value, 22);
-    h_qos.durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
-    h_qos.durability_service.service_cleanup_delay.sec = 111;
-    h_qos.durability_service.service_cleanup_delay.nanosec = 222;
-    h_qos.durability_service.history_kind = DAL_KEEP_ALL_HISTORY_QOS;
-    h_qos.durability_service.history_depth = 111;
-    h_qos.durability_service.max_samples = 222;
-    h_qos.durability_service.max_instances = 333;
-    h_qos.durability_service.max_samples_per_instance = 444;
-    h_qos.deadline.period.sec = 555;
-    h_qos.deadline.period.nanosec = 666;
-    h_qos.latency_budget.duration.sec = 777;
-    h_qos.latency_budget.duration.nanosec = 888;
-    h_qos.liveliness.kind = DAL_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS;
-    h_qos.liveliness.lease_duration.sec = 111;
-    h_qos.liveliness.lease_duration.nanosec = 222;
-    h_qos.reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
-    h_qos.reliability.max_blocking_time.sec = 333;
-    h_qos.reliability.max_blocking_time.nanosec = 444;
-    h_qos.destination_order.kind = DAL_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
-    h_qos.history.kind = DAL_KEEP_ALL_HISTORY_QOS;
-    h_qos.history.depth = 555;
-    h_qos.resource_limits.max_samples = 666;
-    h_qos.resource_limits.max_instances = 777;
-    h_qos.resource_limits.max_samples_per_instance = 888;
-    h_qos.transport_priority.value = 3;
-    h_qos.lifespan.duration.sec = 111;
-    h_qos.lifespan.duration.nanosec = 222;
-    h_qos.ownership.kind = DAL_EXCLUSIVE_OWNERSHIP_QOS;
+    INIT_SEQUENCE(octet, &d_qos.topic_data.value);
+    PUSH_BACK_SEQUENCE(octet, &d_qos.topic_data.value, 11);
+    PUSH_BACK_SEQUENCE(octet, &d_qos.topic_data.value, 22);
+    d_qos.durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    d_qos.durability_service.service_cleanup_delay.sec = 111;
+    d_qos.durability_service.service_cleanup_delay.nanosec = 222;
+    d_qos.durability_service.history_kind = DAL_KEEP_ALL_HISTORY_QOS;
+    d_qos.durability_service.history_depth = 111;
+    d_qos.durability_service.max_samples = 222;
+    d_qos.durability_service.max_instances = 333;
+    d_qos.durability_service.max_samples_per_instance = 444;
+    d_qos.deadline.period.sec = 555;
+    d_qos.deadline.period.nanosec = 666;
+    d_qos.latency_budget.duration.sec = 777;
+    d_qos.latency_budget.duration.nanosec = 888;
+    d_qos.liveliness.kind = DAL_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS;
+    d_qos.liveliness.lease_duration.sec = 111;
+    d_qos.liveliness.lease_duration.nanosec = 222;
+    d_qos.reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    d_qos.reliability.max_blocking_time.sec = 333;
+    d_qos.reliability.max_blocking_time.nanosec = 444;
+    d_qos.destination_order.kind = DAL_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
+    d_qos.history.kind = DAL_KEEP_ALL_HISTORY_QOS;
+    d_qos.history.depth = 555;
+    d_qos.resource_limits.max_samples = 666;
+    d_qos.resource_limits.max_instances = 777;
+    d_qos.resource_limits.max_samples_per_instance = 888;
+    d_qos.transport_priority.value = 3;
+    d_qos.lifespan.duration.sec = 111;
+    d_qos.lifespan.duration.nanosec = 222;
+    d_qos.ownership.kind = DAL_EXCLUSIVE_OWNERSHIP_QOS;
 
-    ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToCyclonedds(&h_qos, c_qos);
+    ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToCyclonedds(&d_qos, c_qos);
 
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    uint8_t h_value[2] = {11, 22};
-    int result = memcmp(c_qos->topic_data.value, (uint8_t *)h_value, c_qos->topic_data.length);
+    uint8_t d_value[2] = {11, 22};
+    int result = memcmp(c_qos->topic_data.value, (uint8_t *)d_value, c_qos->topic_data.length);
     EXPECT_EQ(result, 0);
 
     EXPECT_EQ(c_qos->durability.kind, DDS_DURABILITY_TRANSIENT_LOCAL);
@@ -280,44 +280,44 @@ TEST(ConvertTopicQosFromDalToCyclonedds, QosConverter)
 TEST(ConvertDataWriterQosFromDalToCyclonedds, QosConverter)
 {
     dal_ret_t ret;
-    dal_datawriter_qos_t h_qos;
+    dal_datawriter_qos_t d_qos;
     dds_qos_t *c_qos = dds_create_qos();
 
-    h_qos.durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
-    h_qos.durability_service.service_cleanup_delay.sec = 111;
-    h_qos.durability_service.service_cleanup_delay.nanosec = 222;
-    h_qos.durability_service.history_kind = DAL_KEEP_ALL_HISTORY_QOS;
-    h_qos.durability_service.history_depth = 111;
-    h_qos.durability_service.max_samples = 222;
-    h_qos.durability_service.max_instances = 333;
-    h_qos.durability_service.max_samples_per_instance = 444;
-    h_qos.deadline.period.sec = 555;
-    h_qos.deadline.period.nanosec = 666;
-    h_qos.latency_budget.duration.sec = 777;
-    h_qos.latency_budget.duration.nanosec = 888;
-    h_qos.liveliness.kind = DAL_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS;
-    h_qos.liveliness.lease_duration.sec = 111;
-    h_qos.liveliness.lease_duration.nanosec = 222;
-    h_qos.reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
-    h_qos.reliability.max_blocking_time.sec = 333;
-    h_qos.reliability.max_blocking_time.nanosec = 444;
-    h_qos.destination_order.kind = DAL_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
-    h_qos.history.kind = DAL_KEEP_ALL_HISTORY_QOS;
-    h_qos.history.depth = 555;
-    h_qos.resource_limits.max_samples = 666;
-    h_qos.resource_limits.max_instances = 777;
-    h_qos.resource_limits.max_samples_per_instance = 888;
-    h_qos.transport_priority.value = 3;
-    h_qos.lifespan.duration.sec = 111;
-    h_qos.lifespan.duration.nanosec = 222;
-    INIT_SEQUENCE(octet, &h_qos.user_data.value);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 11);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 22);
-    h_qos.ownership.kind = DAL_EXCLUSIVE_OWNERSHIP_QOS;
-    h_qos.ownership_strength.value = 4;
-    h_qos.writer_data_lifecycle.autodispose_unregistered_instances = 5;
+    d_qos.durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    d_qos.durability_service.service_cleanup_delay.sec = 111;
+    d_qos.durability_service.service_cleanup_delay.nanosec = 222;
+    d_qos.durability_service.history_kind = DAL_KEEP_ALL_HISTORY_QOS;
+    d_qos.durability_service.history_depth = 111;
+    d_qos.durability_service.max_samples = 222;
+    d_qos.durability_service.max_instances = 333;
+    d_qos.durability_service.max_samples_per_instance = 444;
+    d_qos.deadline.period.sec = 555;
+    d_qos.deadline.period.nanosec = 666;
+    d_qos.latency_budget.duration.sec = 777;
+    d_qos.latency_budget.duration.nanosec = 888;
+    d_qos.liveliness.kind = DAL_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS;
+    d_qos.liveliness.lease_duration.sec = 111;
+    d_qos.liveliness.lease_duration.nanosec = 222;
+    d_qos.reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    d_qos.reliability.max_blocking_time.sec = 333;
+    d_qos.reliability.max_blocking_time.nanosec = 444;
+    d_qos.destination_order.kind = DAL_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
+    d_qos.history.kind = DAL_KEEP_ALL_HISTORY_QOS;
+    d_qos.history.depth = 555;
+    d_qos.resource_limits.max_samples = 666;
+    d_qos.resource_limits.max_instances = 777;
+    d_qos.resource_limits.max_samples_per_instance = 888;
+    d_qos.transport_priority.value = 3;
+    d_qos.lifespan.duration.sec = 111;
+    d_qos.lifespan.duration.nanosec = 222;
+    INIT_SEQUENCE(octet, &d_qos.user_data.value);
+    PUSH_BACK_SEQUENCE(octet, &d_qos.user_data.value, 11);
+    PUSH_BACK_SEQUENCE(octet, &d_qos.user_data.value, 22);
+    d_qos.ownership.kind = DAL_EXCLUSIVE_OWNERSHIP_QOS;
+    d_qos.ownership_strength.value = 4;
+    d_qos.writer_data_lifecycle.autodispose_unregistered_instances = 5;
 
-    ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToCyclonedds(&h_qos, c_qos);
+    ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToCyclonedds(&d_qos, c_qos);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
     EXPECT_EQ(c_qos->durability.kind, DDS_DURABILITY_TRANSIENT_LOCAL);
@@ -353,8 +353,8 @@ TEST(ConvertDataWriterQosFromDalToCyclonedds, QosConverter)
 
     EXPECT_EQ(c_qos->lifespan.duration, uint64_t(111) * 1000000000 + 222);
 
-    uint8_t h_value[2] = {11, 22};
-    int result = memcmp(c_qos->user_data.value, (uint8_t *)h_value, c_qos->user_data.length);
+    uint8_t d_value[2] = {11, 22};
+    int result = memcmp(c_qos->user_data.value, (uint8_t *)d_value, c_qos->user_data.length);
     EXPECT_EQ(result, 0);
 
     EXPECT_EQ(c_qos->ownership.kind, DDS_OWNERSHIP_EXCLUSIVE);
@@ -367,38 +367,38 @@ TEST(ConvertDataWriterQosFromDalToCyclonedds, QosConverter)
 TEST(ConvertDataReaderQosFromDalToCyclonedds, QosConverter)
 {
     dal_ret_t ret;
-    dal_datareader_qos_t h_qos;
+    dal_datareader_qos_t d_qos;
     dds_qos_t *c_qos = dds_create_qos();
 
-    h_qos.durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
-    h_qos.deadline.period.sec = 555;
-    h_qos.deadline.period.nanosec = 666;
-    h_qos.latency_budget.duration.sec = 777;
-    h_qos.latency_budget.duration.nanosec = 888;
-    h_qos.liveliness.kind = DAL_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS;
-    h_qos.liveliness.lease_duration.sec = 111;
-    h_qos.liveliness.lease_duration.nanosec = 222;
-    h_qos.reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
-    h_qos.reliability.max_blocking_time.sec = 333;
-    h_qos.reliability.max_blocking_time.nanosec = 444;
-    h_qos.destination_order.kind = DAL_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
-    h_qos.history.kind = DAL_KEEP_ALL_HISTORY_QOS;
-    h_qos.history.depth = 555;
-    h_qos.resource_limits.max_samples = 666;
-    h_qos.resource_limits.max_instances = 777;
-    h_qos.resource_limits.max_samples_per_instance = 888;
-    INIT_SEQUENCE(octet, &h_qos.user_data.value);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 11);
-    PUSH_BACK_SEQUENCE(octet, &h_qos.user_data.value, 22);
-    h_qos.ownership.kind = DAL_EXCLUSIVE_OWNERSHIP_QOS;
-    h_qos.time_based_filter.minimum_separation.sec = 11;
-    h_qos.time_based_filter.minimum_separation.nanosec = 22;
-    h_qos.reader_data_lifecycle.autopurge_nowriter_samples_delay.sec = 33;
-    h_qos.reader_data_lifecycle.autopurge_nowriter_samples_delay.nanosec = 44;
-    h_qos.reader_data_lifecycle.autopurge_disposed_samples_delay.sec = 55;
-    h_qos.reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec = 66;
+    d_qos.durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    d_qos.deadline.period.sec = 555;
+    d_qos.deadline.period.nanosec = 666;
+    d_qos.latency_budget.duration.sec = 777;
+    d_qos.latency_budget.duration.nanosec = 888;
+    d_qos.liveliness.kind = DAL_MANUAL_BY_PARTICIPANT_LIVELINESS_QOS;
+    d_qos.liveliness.lease_duration.sec = 111;
+    d_qos.liveliness.lease_duration.nanosec = 222;
+    d_qos.reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    d_qos.reliability.max_blocking_time.sec = 333;
+    d_qos.reliability.max_blocking_time.nanosec = 444;
+    d_qos.destination_order.kind = DAL_BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS;
+    d_qos.history.kind = DAL_KEEP_ALL_HISTORY_QOS;
+    d_qos.history.depth = 555;
+    d_qos.resource_limits.max_samples = 666;
+    d_qos.resource_limits.max_instances = 777;
+    d_qos.resource_limits.max_samples_per_instance = 888;
+    INIT_SEQUENCE(octet, &d_qos.user_data.value);
+    PUSH_BACK_SEQUENCE(octet, &d_qos.user_data.value, 11);
+    PUSH_BACK_SEQUENCE(octet, &d_qos.user_data.value, 22);
+    d_qos.ownership.kind = DAL_EXCLUSIVE_OWNERSHIP_QOS;
+    d_qos.time_based_filter.minimum_separation.sec = 11;
+    d_qos.time_based_filter.minimum_separation.nanosec = 22;
+    d_qos.reader_data_lifecycle.autopurge_nowriter_samples_delay.sec = 33;
+    d_qos.reader_data_lifecycle.autopurge_nowriter_samples_delay.nanosec = 44;
+    d_qos.reader_data_lifecycle.autopurge_disposed_samples_delay.sec = 55;
+    d_qos.reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec = 66;
 
-    ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToCyclonedds(&h_qos, c_qos);
+    ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToCyclonedds(&d_qos, c_qos);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
     EXPECT_EQ(c_qos->durability.kind, DDS_DURABILITY_TRANSIENT_LOCAL);
@@ -422,8 +422,8 @@ TEST(ConvertDataReaderQosFromDalToCyclonedds, QosConverter)
     EXPECT_EQ(c_qos->resource_limits.max_instances, 777);
     EXPECT_EQ(c_qos->resource_limits.max_samples_per_instance, 888);
 
-    uint8_t h_value[2] = {11, 22};
-    int result = memcmp(c_qos->user_data.value, (uint8_t *)h_value, c_qos->user_data.length);
+    uint8_t d_value[2] = {11, 22};
+    int result = memcmp(c_qos->user_data.value, (uint8_t *)d_value, c_qos->user_data.length);
     EXPECT_EQ(result, 0);
 
     EXPECT_EQ(c_qos->ownership.kind, DDS_OWNERSHIP_EXCLUSIVE);
@@ -439,15 +439,15 @@ TEST(ConvertPartitionQos, QosConverter)
 {
     int i;
     const char* c_partitions[] = {"Partition1", "Partition2"};
-    dal_stringseq_t h_str_seq = {2, (char**)c_partitions};
+    dal_stringseq_t d_str_seq = {2, (char**)c_partitions};
     dds_qos_t *c_qos = dds_create_qos();
-    dds_qset_partition(c_qos, h_str_seq.n, (const char**)h_str_seq.strs);
+    dds_qset_partition(c_qos, d_str_seq.n, (const char**)d_str_seq.strs);
 
-    dal_stringseq_t h_str_seq_get;
-    dds_qget_partition(c_qos, &h_str_seq_get.n, &h_str_seq_get.strs);
+    dal_stringseq_t d_str_seq_get;
+    dds_qget_partition(c_qos, &d_str_seq_get.n, &d_str_seq_get.strs);
 
-    EXPECT_EQ(0, strcmp(c_partitions[0], h_str_seq_get.strs[0]));
-    EXPECT_EQ(0, strcmp(c_partitions[1], h_str_seq_get.strs[1]));
+    EXPECT_EQ(0, strcmp(c_partitions[0], d_str_seq_get.strs[0]));
+    EXPECT_EQ(0, strcmp(c_partitions[1], d_str_seq_get.strs[1]));
 
     dds_delete_qos(c_qos);
 }

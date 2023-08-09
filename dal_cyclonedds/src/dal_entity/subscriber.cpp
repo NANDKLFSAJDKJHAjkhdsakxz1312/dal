@@ -66,8 +66,8 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
                                                            dal_status_mask_t mask)
 {
     dal_ret_t ret = DAL_RETCODE_OK;
-    dal_subscriber_t* h_sub = dal_subscriber_allocate();
-    if (!h_sub) {
+    dal_subscriber_t* d_sub = dal_subscriber_allocate();
+    if (!d_sub) {
         LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -83,7 +83,7 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
                                      ->CycloneddsDomainParticipant();
     if (c_participant < 0) {
         LOG_ERROR() << "cyclone participant is invalid." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         return nullptr;
     }
 
@@ -91,7 +91,7 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToCyclonedds(qos, c_qos);
     if (DAL_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         dds_delete_qos(c_qos);
         return nullptr;
     }
@@ -100,21 +100,21 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     dds_delete_qos(c_qos);
     if (c_sub < 0) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         return nullptr;
     }
 
-    h_sub->handle_ = new DalSubscriberImpl(c_sub, c_listener_impl);
+    d_sub->handle_ = new DalSubscriberImpl(c_sub, c_listener_impl);
 
     uint32_t c_mask = 0;
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToCyclonedds(mask, &c_mask);
     StatusMaskConverter::GetInstance()->FilterSubscriberStatusMask(&c_mask);
     if (dds_set_status_mask(c_sub, c_mask) != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "set subscriber status mask failed." << LOG_ENDL;
-        return h_sub;
+        return d_sub;
     }
 
-    return h_sub;
+    return d_sub;
 }
 
 dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
@@ -123,10 +123,10 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
     auto sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
     dds_entity_t c_sub = sub_impl->CycloneddsSubscriber();
     dds_return_t c_ret = dds_delete(c_sub);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
-    if (h_ret != DAL_RETCODE_OK) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
+    if (d_ret != DAL_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete sub_impl;
@@ -173,9 +173,9 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
                                                    dal_datareader_listener_t* listener,
                                                    dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    dal_datareader_t* h_reader = dal_datareader_allocate();
-    if (!h_reader) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    dal_datareader_t* d_reader = dal_datareader_allocate();
+    if (!d_reader) {
         LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -183,7 +183,7 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     dds_entity_t c_sub = reinterpret_cast<DalSubscriberImpl*>(sub->handle_)->CycloneddsSubscriber();
     if (c_sub < 0) {
         LOG_ERROR() << "cyclone participant is invalid." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
@@ -197,15 +197,15 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     dds_entity_t c_topic = reinterpret_cast<DalTopicImpl*>(topic_desc->handle_)->CycloneddsTopic();
     if (c_topic < 0) {
         LOG_ERROR() << "cyclone topic is invalid." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
     dds_qos_t* c_qos = dds_create_qos();
-    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToCyclonedds(qos, c_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToCyclonedds(qos, c_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         dds_delete_qos(c_qos);
         return nullptr;
     }
@@ -214,21 +214,21 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     dds_delete_qos(c_qos);
     if (c_reader < 0) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
-    h_reader->handle_ = new DalDataReaderImpl(c_reader, c_listener_impl);
+    d_reader->handle_ = new DalDataReaderImpl(c_reader, c_listener_impl);
 
     uint32_t c_mask = 0;
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToCyclonedds(mask, &c_mask);
     StatusMaskConverter::GetInstance()->FilterDataReaderStatusMask(&c_mask);
     if (dds_set_status_mask(c_reader, c_mask) != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "set datareader status mask failed." << LOG_ENDL;
-        return h_reader;
+        return d_reader;
     }
 
-    return h_reader;
+    return d_reader;
 }
 
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
@@ -236,10 +236,10 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
     auto reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
     dds_entity_t c_reader = reader_impl->CycloneddsDataReader();
     dds_return_t c_ret = dds_delete(c_reader);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
-    if (h_ret != DAL_RETCODE_OK) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
+    if (d_ret != DAL_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << c_ret << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete reader_impl;
@@ -249,7 +249,7 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
 
 dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
                                           dal_data data,
-                                          dal_sample_info_t* h_sample_info)
+                                          dal_sample_info_t* d_sample_info)
 {
     const int MAX_SAMPLES = 1;
     dds_sample_info_t c_sample_info;
@@ -257,7 +257,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
         reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
 
     int c_ret = dds_read(c_reader, &data, &c_sample_info, 1, 1);
-    SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToDal(h_sample_info,
+    SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToDal(d_sample_info,
                                                                              &c_sample_info);
     if (c_ret == 0) {
         return DAL_RETCODE_NO_DATA;
@@ -270,7 +270,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
 
 dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
                                           dal_data data,
-                                          dal_sample_info_t* h_sample_info)
+                                          dal_sample_info_t* d_sample_info)
 {
     const int MAX_SAMPLES = 1;
     dds_sample_info_t c_sample_info;
@@ -278,7 +278,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
         reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
 
     int c_ret = dds_take(c_reader, &data, &c_sample_info, 1, 1);
-    SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToDal(h_sample_info,
+    SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToDal(d_sample_info,
                                                                              &c_sample_info);
     if (c_ret == 0) {
         return DAL_RETCODE_NO_DATA;
@@ -291,16 +291,16 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
 dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
 {
-    dal_guid_t h_guid = {0};
+    dal_guid_t d_guid = {0};
     dds_entity_t c_reader =
         reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
     dds_guid_t c_guid;
     if (dds_get_guid(c_reader, &c_guid) != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "get gudi by entity failed." << LOG_ENDL;
-        return h_guid;
+        return d_guid;
     }
     ddsi_guid_t c_guid_s;
     memcpy(&c_guid_s, &c_guid, sizeof(dds_guid_t));
-    GuidConverter::GetInstance()->ConvertGuidFromCycloneddsToDal(&c_guid_s, &h_guid);
-    return h_guid;
+    GuidConverter::GetInstance()->ConvertGuidFromCycloneddsToDal(&c_guid_s, &d_guid);
+    return d_guid;
 }

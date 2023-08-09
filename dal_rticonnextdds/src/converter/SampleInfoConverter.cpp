@@ -25,71 +25,71 @@ SampleInfoConverter* SampleInfoConverter::GetInstance()
     return singleton_;
 }
 
-dal_ret_t SampleInfoConverter::ConvertSampleInfoFromRtiddsToDal(dal_sample_info_t* h_sampleinfo,
+dal_ret_t SampleInfoConverter::ConvertSampleInfoFromRtiddsToDal(dal_sample_info_t* d_sampleinfo,
                                                                  DDS_SampleInfo* r_sampleinfo)
 {
     switch (r_sampleinfo->sample_state) {
         case DDS_READ_SAMPLE_STATE:
-            h_sampleinfo->sample_state = DAL_READ_SAMPLE_STATE;
+            d_sampleinfo->sample_state = DAL_READ_SAMPLE_STATE;
             break;
 
         case DDS_NOT_READ_SAMPLE_STATE:
-            h_sampleinfo->sample_state = DAL_NOT_READ_SAMPLE_STATE;
+            d_sampleinfo->sample_state = DAL_NOT_READ_SAMPLE_STATE;
             break;
     }
 
     switch (r_sampleinfo->view_state) {
         case DDS_NEW_VIEW_STATE:
-            h_sampleinfo->view_state = DAL_NEW_VIEW_STATE;
+            d_sampleinfo->view_state = DAL_NEW_VIEW_STATE;
             break;
 
         case DDS_NOT_NEW_VIEW_STATE:
-            h_sampleinfo->view_state = DAL_NOT_NEW_VIEW_STATE;
+            d_sampleinfo->view_state = DAL_NOT_NEW_VIEW_STATE;
             break;
     }
 
     switch (r_sampleinfo->instance_state) {
         case DDS_ALIVE_INSTANCE_STATE:
-            h_sampleinfo->instance_state = DAL_ALIVE_INSTANCE_STATE;
+            d_sampleinfo->instance_state = DAL_ALIVE_INSTANCE_STATE;
             break;
 
         case DDS_NOT_ALIVE_DISPOSED_INSTANCE_STATE:
-            h_sampleinfo->instance_state = DAL_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
+            d_sampleinfo->instance_state = DAL_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
             break;
 
         case DDS_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE:
-            h_sampleinfo->instance_state = DAL_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
+            d_sampleinfo->instance_state = DAL_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
             break;
     }
 
-    h_sampleinfo->source_timestamp = {
+    d_sampleinfo->source_timestamp = {
         r_sampleinfo->source_timestamp.sec, 
         r_sampleinfo->source_timestamp.nanosec
     };
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromRtiddsToDal(
-        &r_sampleinfo->instance_handle, &h_sampleinfo->instance_handle);
+        &r_sampleinfo->instance_handle, &d_sampleinfo->instance_handle);
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromRtiddsToDal(
-        &r_sampleinfo->publication_handle, &h_sampleinfo->publication_handle);
+        &r_sampleinfo->publication_handle, &d_sampleinfo->publication_handle);
 
-    h_sampleinfo->disposed_generation_count = (int32_t)r_sampleinfo->disposed_generation_count;
-    h_sampleinfo->no_writers_generation_count = (int32_t)r_sampleinfo->no_writers_generation_count;
-    h_sampleinfo->sample_rank = (int32_t)r_sampleinfo->sample_rank;
-    h_sampleinfo->generation_rank = (int32_t)r_sampleinfo->generation_rank;
-    h_sampleinfo->absolute_generation_rank = (int32_t)r_sampleinfo->absolute_generation_rank;
+    d_sampleinfo->disposed_generation_count = (int32_t)r_sampleinfo->disposed_generation_count;
+    d_sampleinfo->no_writers_generation_count = (int32_t)r_sampleinfo->no_writers_generation_count;
+    d_sampleinfo->sample_rank = (int32_t)r_sampleinfo->sample_rank;
+    d_sampleinfo->generation_rank = (int32_t)r_sampleinfo->generation_rank;
+    d_sampleinfo->absolute_generation_rank = (int32_t)r_sampleinfo->absolute_generation_rank;
     if (r_sampleinfo->valid_data) {
-        h_sampleinfo->valid_data = 1;
+        d_sampleinfo->valid_data = 1;
     }
     else {
-        h_sampleinfo->valid_data = 0;
+        d_sampleinfo->valid_data = 0;
     }
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromRtiddsToDal(
-        &r_sampleinfo->instance_handle, &h_sampleinfo->instance_handle);
+        &r_sampleinfo->instance_handle, &d_sampleinfo->instance_handle);
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromRtiddsToDal(
-        &r_sampleinfo->publication_handle, &h_sampleinfo->publication_handle);
+        &r_sampleinfo->publication_handle, &d_sampleinfo->publication_handle);
 
     return DAL_RETCODE_OK;
 }

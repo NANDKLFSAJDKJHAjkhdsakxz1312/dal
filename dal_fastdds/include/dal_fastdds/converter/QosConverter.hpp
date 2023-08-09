@@ -47,18 +47,18 @@ public:
     void operator=(const QosConverter&) = delete;
     static QosConverter* GetInstance();
 
-    dal_ret_t ConvertParticipantQosFromDalToFastdds(dal_domain_participant_qos_t* h_qos,
+    dal_ret_t ConvertParticipantQosFromDalToFastdds(dal_domain_participant_qos_t* d_qos,
                                                     DomainParticipantQos* f_qos);
 
-    dal_ret_t ConvertPublisherQosFromDalToFastdds(dal_publisher_qos_t* h_qos, PublisherQos* f_qos);
+    dal_ret_t ConvertPublisherQosFromDalToFastdds(dal_publisher_qos_t* d_qos, PublisherQos* f_qos);
 
-    dal_ret_t ConvertSubscriberQosFromDalToFastdds(dal_subscriber_qos_t* h_qos, SubscriberQos* f_qos);
+    dal_ret_t ConvertSubscriberQosFromDalToFastdds(dal_subscriber_qos_t* d_qos, SubscriberQos* f_qos);
 
-    dal_ret_t ConvertTopicQosFromDalToFastdds(dal_topic_qos_t* h_qos, TopicQos* f_qos);
+    dal_ret_t ConvertTopicQosFromDalToFastdds(dal_topic_qos_t* d_qos, TopicQos* f_qos);
 
-    dal_ret_t ConvertDataWriterQosFromDalToFastdds(dal_datawriter_qos_t* h_qos, DataWriterQos* f_qos);
+    dal_ret_t ConvertDataWriterQosFromDalToFastdds(dal_datawriter_qos_t* d_qos, DataWriterQos* f_qos);
 
-    dal_ret_t ConvertDataReaderQosFromDalToFastdds(dal_datareader_qos_t* h_qos, DataReaderQos* f_qos);
+    dal_ret_t ConvertDataReaderQosFromDalToFastdds(dal_datareader_qos_t* d_qos, DataReaderQos* f_qos);
 };
 
 #endif  // _DAL_FASTDDS_QOS_CONVERTER_HPP_

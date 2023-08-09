@@ -68,9 +68,9 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
                                                            dal_subscriber_listener_t* listener,
                                                            dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    dal_subscriber_t* h_sub = dal_subscriber_allocate();
-    if (!h_sub) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    dal_subscriber_t* d_sub = dal_subscriber_allocate();
+    if (!d_sub) {
         LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -80,18 +80,18 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
         g_qos = gs_conf.subscriber_qos;
     }
 
-    h_ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToGsdds(qos, g_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToGsdds(qos, g_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         return nullptr;
     }
 
     DDS::StatusMask g_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert subscriber statusmask failed." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         return nullptr;
     }
 
@@ -103,12 +103,12 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     auto g_sub = g_participant->create_subscriber(*g_qos, g_listener, g_mask);
     if (!g_sub) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
-        dal_subscriber_free(h_sub);
+        dal_subscriber_free(d_sub);
         return nullptr;
     }
 
-    h_sub->handle_ = new DalSubscriberImpl(g_sub, g_listener);
-    return h_sub;
+    d_sub->handle_ = new DalSubscriberImpl(g_sub, g_listener);
+    return d_sub;
 }
 
 dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
@@ -119,10 +119,10 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
     auto sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
     auto g_sub = sub_impl->GsddsSubscriber();
     auto g_ret = g_participant->delete_subscriber(g_sub);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
-    if (DAL_RETCODE_OK != h_ret) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete sub_impl;
@@ -165,9 +165,9 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
                                                    dal_datareader_listener_t* listener,
                                                    dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    dal_datareader_t* h_reader = dal_datareader_allocate();
-    if (!h_reader) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    dal_datareader_t* d_reader = dal_datareader_allocate();
+    if (!d_reader) {
         LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -177,18 +177,18 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
         g_qos = gs_conf.reader_qos;
     }
 
-    h_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToGsdds(qos, g_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToGsdds(qos, g_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
     DDS::StatusMask g_mask;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert datareader statusmask failed." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
@@ -200,12 +200,12 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     auto g_reader = g_sub->create_datareader(g_topic, *g_qos, g_listener, g_mask);
     if (!g_reader) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
-        dal_datareader_free(h_reader);
+        dal_datareader_free(d_reader);
         return nullptr;
     }
 
-    h_reader->handle_ = new DalDataReaderImpl(g_reader, g_listener);
-    return h_reader;
+    d_reader->handle_ = new DalDataReaderImpl(g_reader, g_listener);
+    return d_reader;
 }
 
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
@@ -215,10 +215,10 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
     auto g_sub = reinterpret_cast<DalSubscriberImpl*>(sub->handle_)->GsddsSubscriber();
 
     auto g_ret = g_sub->delete_datareader(g_reader);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
-    if (DAL_RETCODE_OK != h_ret) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete reader_impl;

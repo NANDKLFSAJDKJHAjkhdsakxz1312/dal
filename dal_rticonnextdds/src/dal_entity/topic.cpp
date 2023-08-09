@@ -155,9 +155,9 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
                                                  dal_topic_listener_t* listener,
                                                  dal_status_mask_t mask)
 {
-    dal_ret_t h_ret = DAL_RETCODE_OK;
-    auto h_topic = dal_topic_allocate();
-    if (!h_topic) {
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+    auto d_topic = dal_topic_allocate();
+    if (!d_topic) {
         LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -165,34 +165,34 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     auto tsImpl = MsgLibLoader::typeSupportMap_[type_name];
     if (!tsImpl) {
         LOG_ERROR_WITH_LOCATION() << "type support is null." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
-    h_topic->type_support_impl_ = tsImpl;
+    d_topic->type_support_impl_ = tsImpl;
 
     DDS_DomainParticipant* r_participant =
         (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
             ->RtiddsDomainParticipant();
     if (!r_participant) {
         LOG_ERROR_WITH_LOCATION() << "rtidds participant is invalid." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
     DDS_TopicQos* r_qos = new DDS_TopicQos();
     DDS_DomainParticipant_get_default_topic_qos(r_participant, r_qos);
-    h_ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToRtidds(qos, r_qos);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToRtidds(qos, r_qos);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
     DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
-    h_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
-    if (DAL_RETCODE_OK != h_ret) {
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
@@ -210,13 +210,13 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     delete r_qos;
     if (!r_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
-    h_topic->handle_ = new DalTopicImpl(r_topic, r_listener_impl);
+    d_topic->handle_ = new DalTopicImpl(r_topic, r_listener_impl);
 
-    return h_topic;
+    return d_topic;
 }
 
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,

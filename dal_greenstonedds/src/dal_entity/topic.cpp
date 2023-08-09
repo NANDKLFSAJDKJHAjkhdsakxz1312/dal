@@ -121,8 +121,8 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     }
 
     dal_ret_t ret = DAL_RETCODE_OK;
-    dal_topic_t* h_topic = dal_topic_allocate();
-    if (!h_topic) {
+    dal_topic_t* d_topic = dal_topic_allocate();
+    if (!d_topic) {
         LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -135,7 +135,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToGsdds(qos, g_qos);
     if (DAL_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
@@ -143,7 +143,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToGsdds(mask, &g_mask);
     if (DAL_RETCODE_OK != ret) {
         LOG_ERROR_WITH_LOCATION() << "convert qos statusmask failed." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
@@ -157,12 +157,12 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
         std::string(topic_name), std::string(type_name), *g_qos, nullptr, AllStatusMask);
     if (!g_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
-        dal_topic_free(h_topic);
+        dal_topic_free(d_topic);
         return nullptr;
     }
 
-    h_topic->handle_ = new DalTopicImpl(g_topic, g_listener);
-    return h_topic;
+    d_topic->handle_ = new DalTopicImpl(g_topic, g_listener);
+    return d_topic;
 }
 
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
@@ -173,10 +173,10 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     auto g_topic = topic_impl->GsddsTopic();
     auto g_ret = g_participant->delete_topic(g_topic);
-    dal_ret_t h_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
-    if (DAL_RETCODE_OK != h_ret) {
+    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromGsddsToDal(g_ret);
+    if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
-        return h_ret;
+        return d_ret;
     }
 
     delete topic_impl;

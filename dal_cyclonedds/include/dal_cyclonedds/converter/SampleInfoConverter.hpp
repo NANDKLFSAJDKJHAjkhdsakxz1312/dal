@@ -27,7 +27,7 @@ public:
     void operator=(const SampleInfoConverter&) = delete;
     static SampleInfoConverter* GetInstance();
 
-    dal_ret_t ConvertSampleInfoFromCycloneddsToDal(dal_sample_info_t* h_sampleinfo, dds_sample_info_t* c_sampleinfo);
+    dal_ret_t ConvertSampleInfoFromCycloneddsToDal(dal_sample_info_t* d_sampleinfo, dds_sample_info_t* c_sampleinfo);
 };
 
 #endif  // _DAL_CYCLONEDDS_SAMPLE_INFO_CONVERTER_HPP_

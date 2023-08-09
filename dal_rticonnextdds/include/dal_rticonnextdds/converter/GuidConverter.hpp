@@ -27,8 +27,8 @@ public:
     void operator=(const GuidConverter&) = delete;
     static GuidConverter* GetInstance();
 
-    void ConvertGuidFromRtiddsToDal(const DDS_GUID_t* r_guid, dal_guid_t* h_guid);
-    void ConvertGuidFromDalToRtidds(dal_guid_t* h_guid, DDS_GUID_t* r_guid);
+    void ConvertGuidFromRtiddsToDal(const DDS_GUID_t* r_guid, dal_guid_t* d_guid);
+    void ConvertGuidFromDalToRtidds(dal_guid_t* d_guid, DDS_GUID_t* r_guid);
 };
 
 #endif  // _DAL_RTICONNEXTDDS_GUID_CONVERTER_HPP_

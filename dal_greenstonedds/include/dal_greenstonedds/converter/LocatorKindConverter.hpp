@@ -26,7 +26,7 @@ public:
     void operator=(const LocatorKindConverter&) = delete;
     static LocatorKindConverter* GetInstance();
 
-    int32_t ConvertLocatorkindFromDalToFastdds(dal_locator_kind_t h_kind);
+    int32_t ConvertLocatorkindFromDalToFastdds(dal_locator_kind_t d_kind);
 };
 
 #endif  // _DAL_GREENSTONEDDS_DATA_CONVERTER_HPP_

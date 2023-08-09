@@ -23,9 +23,9 @@ StatusMaskConverter* StatusMaskConverter::GetInstance()
     return singleton_;
 }
 
-dal_ret_t StatusMaskConverter::ConvertStatusMaskFromDalToFastdds(dal_status_mask_t h_mask,
+dal_ret_t StatusMaskConverter::ConvertStatusMaskFromDalToFastdds(dal_status_mask_t d_mask,
                                                                  StatusMask* f_mask)
 {
-    (*f_mask) = StatusMask(h_mask);
+    (*f_mask) = StatusMask(d_mask);
     return DAL_RETCODE_OK;
 }

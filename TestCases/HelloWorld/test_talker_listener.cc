@@ -69,17 +69,17 @@ int talker(dal_domain_participant_t* part, dal_topic_t* topic)
     //                                                          nullptr,
     //                                                          0);
 
-    dal_datawriter_qos_t *h_qos = create_default_datawriter_qos();
-    // h_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
-    // h_qos->history.kind = DAL_KEEP_LAST_HISTORY_QOS;
-    // h_qos->history.depth = 10;
-    // h_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
-    // h_qos->reliability.max_blocking_time = {10, 0};
+    dal_datawriter_qos_t *d_qos = create_default_datawriter_qos();
+    // d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    // d_qos->history.kind = DAL_KEEP_LAST_HISTORY_QOS;
+    // d_qos->history.depth = 10;
+    // d_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    // d_qos->reliability.max_blocking_time = {10, 0};
     // create data writer
     // dal_datawriter_t* writer = dal_publisher_create_datawriter(
     //     pub, topic, DAL_DATAWRITER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
     dal_datawriter_t* writer = dal_publisher_create_datawriter(
-        pub, topic, h_qos, NULL, DAL_ANY_STATUS);
+        pub, topic, d_qos, NULL, DAL_ANY_STATUS);
 
     int data_size = 10;
     double speed = 1;
@@ -97,7 +97,7 @@ int talker(dal_domain_participant_t* part, dal_topic_t* topic)
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }
 
-    // delete_datawriter_qos(h_qos);
+    // delete_datawriter_qos(d_qos);
     // dal_publisher_delete_datawriter(pub, writer);
     // dal_domain_participant_delete_topic(part, topic);
     // dal_delete_type_support(ts);
@@ -134,20 +134,20 @@ int listener(dal_domain_participant_t* part, dal_topic_t* topic)
     dal_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callback;
     dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);
-    dal_datareader_qos_t *h_qos = create_default_datareader_qos();
-    // h_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
-    // h_qos->history.kind = DAL_KEEP_LAST_HISTORY_QOS;
-    // h_qos->history.depth = 10;
-    // h_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
-    // h_qos->reliability.max_blocking_time = {10, 0};
+    dal_datareader_qos_t *d_qos = create_default_datareader_qos();
+    // d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    // d_qos->history.kind = DAL_KEEP_LAST_HISTORY_QOS;
+    // d_qos->history.depth = 10;
+    // d_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    // d_qos->reliability.max_blocking_time = {10, 0};
     // dal_datareader_t* reader = dal_subscriber_create_datareader(
     //     sub, topic, DAL_DATAREADER_QOS_DEFAULT, reader_listener, DAL_ANY_STATUS);
     dal_datareader_t* reader = dal_subscriber_create_datareader(
-        sub, topic, h_qos, reader_listener, DAL_ANY_STATUS);
+        sub, topic, d_qos, reader_listener, DAL_ANY_STATUS);
     // while (true) {
     //     sleep(1);
     // }
-    // delete_datareader_qos(h_qos);
+    // delete_datareader_qos(d_qos);
     // dal_subscriber_delete_datareader(sub, reader);
     // dal_delete_datareader_listener(reader_listener);
     // dal_domain_participant_delete_topic(part, topic);

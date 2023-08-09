@@ -28,11 +28,11 @@ public:
     void operator=(const InstanceHandleConverter&) = delete;
     static InstanceHandleConverter* GetInstance();
 
-    dal_ret_t ConvertInstanceHandleFromDalToRtidds(dal_instance_handle_t* h_ins,
+    dal_ret_t ConvertInstanceHandleFromDalToRtidds(dal_instance_handle_t* d_ins,
                                                     DDS_InstanceHandle_t* r_ins);
 
     dal_ret_t ConvertInstanceHandleFromRtiddsToDal(const DDS_InstanceHandle_t* r_ins,
-                                                    dal_instance_handle_t* h_ins);
+                                                    dal_instance_handle_t* d_ins);
 };
 
 #endif  // _DAL_RTICONNEXTDDS_INSTANCE_HANDLE_CONVERTER_HPP_

@@ -23,14 +23,14 @@ GuidConverter* GuidConverter::GetInstance()
     return singleton_;
 }
 
-void GuidConverter::ConvertGuidFromFastddsToDal(const GUID_t* f_guid, dal_guid_t* h_guid)
+void GuidConverter::ConvertGuidFromFastddsToDal(const GUID_t* f_guid, dal_guid_t* d_guid)
 {
-    memcpy(h_guid->guidprefix.value, f_guid->guidPrefix.value, GUIDPREFIX_SIZE);
-    memcpy(h_guid->entity_id.value, f_guid->entityId.value, ENTITYID_SIZE);
+    memcpy(d_guid->guidprefix.value, f_guid->guidPrefix.value, GUIDPREFIX_SIZE);
+    memcpy(d_guid->entity_id.value, f_guid->entityId.value, ENTITYID_SIZE);
 }
 
-void GuidConverter::ConvertGuidFromDalToFastdds(dal_guid_t* h_guid, GUID_t* f_guid)
+void GuidConverter::ConvertGuidFromDalToFastdds(dal_guid_t* d_guid, GUID_t* f_guid)
 {
-    memcpy(f_guid->guidPrefix.value, h_guid->guidprefix.value, GUIDPREFIX_SIZE);
-    memcpy(f_guid->entityId.value, h_guid->entity_id.value, ENTITYID_SIZE);
+    memcpy(f_guid->guidPrefix.value, d_guid->guidprefix.value, GUIDPREFIX_SIZE);
+    memcpy(f_guid->entityId.value, d_guid->entity_id.value, ENTITYID_SIZE);
 }

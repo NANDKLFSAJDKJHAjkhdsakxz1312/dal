@@ -47,6 +47,6 @@ struct rti_participant_discovery_info_s {
 
 uint32_t rti_monitor_timestamp();
 
-void rti_participant_monitor(DalDomainParticipantImpl *h_participant_impl);
+void rti_participant_monitor(DalDomainParticipantImpl *d_participant_impl);
 
 #endif  // _DAL_RTI_PARTICIPANT_MONITOR_HPP_

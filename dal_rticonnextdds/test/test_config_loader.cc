@@ -73,17 +73,17 @@ TEST(config_loader_code_takes_effect, config_loader)
                                                              NULL,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_qos_t* h_writer_qos = create_default_datawriter_qos();
-    EXPECT_EQ(h_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
-    EXPECT_EQ(h_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
+    dal_datawriter_qos_t* d_writer_qos = create_default_datawriter_qos();
+    EXPECT_EQ(d_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(d_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
 
-    h_writer_qos->durability.kind = DAL_TRANSIENT_DURABILITY_QOS;
-    h_writer_qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS;
-    h_writer_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
-    h_writer_qos->liveliness.kind = DAL_MANUAL_BY_TOPIC_LIVELINESS_QOS;
+    d_writer_qos->durability.kind = DAL_TRANSIENT_DURABILITY_QOS;
+    d_writer_qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS;
+    d_writer_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
+    d_writer_qos->liveliness.kind = DAL_MANUAL_BY_TOPIC_LIVELINESS_QOS;
 
     dal_datawriter_t* writer =
-        dal_publisher_create_datawriter(pub, topic, h_writer_qos, NULL, DAL_ANY_STATUS);
+        dal_publisher_create_datawriter(pub, topic, d_writer_qos, NULL, DAL_ANY_STATUS);
     EXPECT_NE(writer->handle_, nullptr);
 
     auto writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
@@ -156,15 +156,15 @@ TEST(config_loader_api_takes_effect, config_loader)
                                                              NULL,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_qos_t* h_writer_qos = create_default_datawriter_qos();
-    EXPECT_EQ(h_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
-    EXPECT_EQ(h_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
+    dal_datawriter_qos_t* d_writer_qos = create_default_datawriter_qos();
+    EXPECT_EQ(d_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(d_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
 
-    h_writer_qos->durability.kind = DAL_TRANSIENT_DURABILITY_QOS;
-    h_writer_qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS;
+    d_writer_qos->durability.kind = DAL_TRANSIENT_DURABILITY_QOS;
+    d_writer_qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS;
 
     dal_datawriter_t* writer =
-        dal_publisher_create_datawriter(pub, topic, h_writer_qos, NULL, DAL_ANY_STATUS);
+        dal_publisher_create_datawriter(pub, topic, d_writer_qos, NULL, DAL_ANY_STATUS);
     EXPECT_NE(writer->handle_, nullptr);
 
     auto writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
@@ -206,15 +206,15 @@ TEST(config_loader_env_takes_effect, config_loader)
                                                              NULL,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_qos_t* h_writer_qos = create_default_datawriter_qos();
-    EXPECT_EQ(h_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
-    EXPECT_EQ(h_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
+    dal_datawriter_qos_t* d_writer_qos = create_default_datawriter_qos();
+    EXPECT_EQ(d_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
+    EXPECT_EQ(d_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
 
-    h_writer_qos->durability.kind = DAL_TRANSIENT_DURABILITY_QOS;
-    h_writer_qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS;
+    d_writer_qos->durability.kind = DAL_TRANSIENT_DURABILITY_QOS;
+    d_writer_qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS;
 
     dal_datawriter_t* writer =
-        dal_publisher_create_datawriter(pub, topic, h_writer_qos, NULL, DAL_ANY_STATUS);
+        dal_publisher_create_datawriter(pub, topic, d_writer_qos, NULL, DAL_ANY_STATUS);
     EXPECT_NE(writer->handle_, nullptr);
 
     auto writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);

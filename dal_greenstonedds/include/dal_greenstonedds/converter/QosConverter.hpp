@@ -45,10 +45,10 @@ typedef std::shared_ptr<dds::topic::TopicQos> GsTopicQosPtr;
 class QosConverter
 {
 private:
-    dal_ret_t SetUnicastLocatorsToGsddsParticipantQos(dal_domain_participant_qos_t* h_qos,
+    dal_ret_t SetUnicastLocatorsToGsddsParticipantQos(dal_domain_participant_qos_t* d_qos,
                                                       GsParticipantQosPtr& g_qos);
 
-    dal_ret_t SetMulticastLocatorsToGsddsParticipantQos(dal_domain_participant_qos_t* h_qos,
+    dal_ret_t SetMulticastLocatorsToGsddsParticipantQos(dal_domain_participant_qos_t* d_qos,
                                                         GsParticipantQosPtr& g_qos);
 
 protected:
@@ -60,20 +60,20 @@ public:
     void operator=(const QosConverter&) = delete;
     static QosConverter* GetInstance();
 
-    dal_ret_t ConvertParticipantQosFromDalToGsdds(dal_domain_participant_qos_t* h_qos,
+    dal_ret_t ConvertParticipantQosFromDalToGsdds(dal_domain_participant_qos_t* d_qos,
                                                   GsParticipantQosPtr& g_qos);
 
-    dal_ret_t ConvertPublisherQosFromDalToGsdds(dal_publisher_qos_t* h_qos,
+    dal_ret_t ConvertPublisherQosFromDalToGsdds(dal_publisher_qos_t* d_qos,
                                                 GsPublisherQosPtr& g_qos);
 
-    dal_ret_t ConvertSubscriberQosFromDalToGsdds(dal_subscriber_qos_t* h_qos,
+    dal_ret_t ConvertSubscriberQosFromDalToGsdds(dal_subscriber_qos_t* d_qos,
                                                  GsSubscriberQosPtr& g_qos);
 
-    dal_ret_t ConvertTopicQosFromDalToGsdds(dal_topic_qos_t* h_qos, GsTopicQosPtr& g_qos);
+    dal_ret_t ConvertTopicQosFromDalToGsdds(dal_topic_qos_t* d_qos, GsTopicQosPtr& g_qos);
 
-    dal_ret_t ConvertDataWriterQosFromDalToGsdds(dal_datawriter_qos_t* h_qos, GsWriterQosPtr& g_qos);
+    dal_ret_t ConvertDataWriterQosFromDalToGsdds(dal_datawriter_qos_t* d_qos, GsWriterQosPtr& g_qos);
 
-    dal_ret_t ConvertDataReaderQosFromDalToGsdds(dal_datareader_qos_t* h_qos, GsReaderQosPtr& g_qos);
+    dal_ret_t ConvertDataReaderQosFromDalToGsdds(dal_datareader_qos_t* d_qos, GsReaderQosPtr& g_qos);
 };
 
 #endif  // _DAL_GSDDS_QOS_CONVERTER_HPP_

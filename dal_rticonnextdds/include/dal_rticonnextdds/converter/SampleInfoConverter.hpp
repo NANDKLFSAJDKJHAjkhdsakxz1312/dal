@@ -29,7 +29,7 @@ public:
     void operator=(const SampleInfoConverter&) = delete;
     static SampleInfoConverter* GetInstance();
 
-    dal_ret_t ConvertSampleInfoFromRtiddsToDal(dal_sample_info_t* h_sampleinfo, DDS_SampleInfo* r_sampleinfo);
+    dal_ret_t ConvertSampleInfoFromRtiddsToDal(dal_sample_info_t* d_sampleinfo, DDS_SampleInfo* r_sampleinfo);
 };
 
 #endif  // _DAL_RTICONNEXTDDS_SAMPLE_INFO_CONVERTER_HPP_

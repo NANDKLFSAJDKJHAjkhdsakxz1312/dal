@@ -24,25 +24,25 @@ static void Debug(uint8_t *buf, int len)
 
 TEST(test_convert_instance_handle_from_rtidds_to_dal, instance_handle_convert)
 {
-    dal_instance_handle_t h_ins;
+    dal_instance_handle_t d_ins;
     DDS_InstanceHandle_t r_ins;
-    h_ins.segment_0_ = 0x00112233;
-    h_ins.segment_1_ = 0x44556677;
-    h_ins.segment_2_ = 0;
-    h_ins.segment_3_ = 0;
+    d_ins.segment_0_ = 0x00112233;
+    d_ins.segment_1_ = 0x44556677;
+    d_ins.segment_2_ = 0;
+    d_ins.segment_3_ = 0;
     dal_ret_t ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToRtidds(
-        &h_ins, &r_ins);
+        &d_ins, &r_ins);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     
     Debug(r_ins.keyHash.value, RTI_INSTANCE_HANDLE_LEN);
-    Debug((uint8_t*)&h_ins, RTI_INSTANCE_HANDLE_LEN);
-    int dif = memcmp(r_ins.keyHash.value, &h_ins, RTI_INSTANCE_HANDLE_LEN);
+    Debug((uint8_t*)&d_ins, RTI_INSTANCE_HANDLE_LEN);
+    int dif = memcmp(r_ins.keyHash.value, &d_ins, RTI_INSTANCE_HANDLE_LEN);
     EXPECT_EQ(dif, 0);
 }
 
 TEST(test_convert_instance_handle_from_dal_to_rtidds, instance_handle_convert)
 {
-    dal_instance_handle_t h_ins;
+    dal_instance_handle_t d_ins;
     DDS_InstanceHandle_t r_ins;
 
     uint32_t value_1 = 0x00112233;
@@ -52,14 +52,14 @@ TEST(test_convert_instance_handle_from_dal_to_rtidds, instance_handle_convert)
     memcpy(r_ins.keyHash.value + 4, &value_2, 4);
 
     dal_ret_t ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromRtiddsToDal(
-        &r_ins, &h_ins);
+        &r_ins, &d_ins);
 
     Debug(r_ins.keyHash.value, RTI_INSTANCE_HANDLE_LEN);
-    Debug((uint8_t*)&h_ins, RTI_INSTANCE_HANDLE_LEN);
+    Debug((uint8_t*)&d_ins, RTI_INSTANCE_HANDLE_LEN);
 
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-    EXPECT_EQ(h_ins.segment_0_, 0x00112233);
-    EXPECT_EQ(h_ins.segment_1_, 0x44556677);
-    EXPECT_EQ(h_ins.segment_2_, 0);
-    EXPECT_EQ(h_ins.segment_3_, 0);
+    EXPECT_EQ(d_ins.segment_0_, 0x00112233);
+    EXPECT_EQ(d_ins.segment_1_, 0x44556677);
+    EXPECT_EQ(d_ins.segment_2_, 0);
+    EXPECT_EQ(d_ins.segment_3_, 0);
 }

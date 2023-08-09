@@ -27,74 +27,74 @@ SampleInfoConverter* SampleInfoConverter::GetInstance()
     return singleton_;
 }
 
-dal_ret_t SampleInfoConverter::ConvertSampleInfoFromCycloneddsToDal(dal_sample_info_t* h_sampleinfo,
+dal_ret_t SampleInfoConverter::ConvertSampleInfoFromCycloneddsToDal(dal_sample_info_t* d_sampleinfo,
                                                                     dds_sample_info_t* c_sampleinfo)
 {
     // sample_state
     switch (c_sampleinfo->sample_state) {
         case DDS_SST_READ:
-            h_sampleinfo->sample_state = DAL_READ_SAMPLE_STATE;
+            d_sampleinfo->sample_state = DAL_READ_SAMPLE_STATE;
             break;
 
         case DDS_SST_NOT_READ:
-            h_sampleinfo->sample_state = DAL_NOT_READ_SAMPLE_STATE;
+            d_sampleinfo->sample_state = DAL_NOT_READ_SAMPLE_STATE;
             break;
     }
 
     // view_state;
     switch (c_sampleinfo->view_state) {
         case DDS_VST_NEW:
-            h_sampleinfo->view_state = DAL_NEW_VIEW_STATE;
+            d_sampleinfo->view_state = DAL_NEW_VIEW_STATE;
             break;
 
         case DDS_VST_OLD:
-            h_sampleinfo->view_state = DAL_NOT_NEW_VIEW_STATE;
+            d_sampleinfo->view_state = DAL_NOT_NEW_VIEW_STATE;
             break;
     }
 
     // instance_state;
     switch (c_sampleinfo->instance_state) {
         case DDS_IST_ALIVE:
-            h_sampleinfo->instance_state = DAL_ALIVE_INSTANCE_STATE;
+            d_sampleinfo->instance_state = DAL_ALIVE_INSTANCE_STATE;
             break;
 
         case DDS_IST_NOT_ALIVE_DISPOSED:
-            h_sampleinfo->instance_state = DAL_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
+            d_sampleinfo->instance_state = DAL_NOT_ALIVE_DISPOSED_INSTANCE_STATE;
             break;
 
         case DDS_IST_NOT_ALIVE_NO_WRITERS:
-            h_sampleinfo->instance_state = DAL_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
+            d_sampleinfo->instance_state = DAL_NOT_ALIVE_NO_WRITERS_INSTANCE_STATE;
             break;
     }
 
     // source_timestamp;
-    h_sampleinfo->source_timestamp.sec = c_sampleinfo->source_timestamp / NANSEC_FACTOR;
-    h_sampleinfo->source_timestamp.nanosec = c_sampleinfo->source_timestamp % NANSEC_FACTOR;
+    d_sampleinfo->source_timestamp.sec = c_sampleinfo->source_timestamp / NANSEC_FACTOR;
+    d_sampleinfo->source_timestamp.nanosec = c_sampleinfo->source_timestamp % NANSEC_FACTOR;
 
     // instance_handle;
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromCycloneddsToDal(
-        &c_sampleinfo->instance_handle, &h_sampleinfo->instance_handle);
+        &c_sampleinfo->instance_handle, &d_sampleinfo->instance_handle);
     // publication_handle;
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromCycloneddsToDal(
-        &c_sampleinfo->publication_handle, &h_sampleinfo->publication_handle);
+        &c_sampleinfo->publication_handle, &d_sampleinfo->publication_handle);
 
-    h_sampleinfo->disposed_generation_count = (int32_t)c_sampleinfo->disposed_generation_count;
-    h_sampleinfo->no_writers_generation_count = (int32_t)c_sampleinfo->no_writers_generation_count;
-    h_sampleinfo->sample_rank = (int32_t)c_sampleinfo->sample_rank;
-    h_sampleinfo->generation_rank = (int32_t)c_sampleinfo->generation_rank;
-    h_sampleinfo->absolute_generation_rank = (int32_t)c_sampleinfo->absolute_generation_rank;
+    d_sampleinfo->disposed_generation_count = (int32_t)c_sampleinfo->disposed_generation_count;
+    d_sampleinfo->no_writers_generation_count = (int32_t)c_sampleinfo->no_writers_generation_count;
+    d_sampleinfo->sample_rank = (int32_t)c_sampleinfo->sample_rank;
+    d_sampleinfo->generation_rank = (int32_t)c_sampleinfo->generation_rank;
+    d_sampleinfo->absolute_generation_rank = (int32_t)c_sampleinfo->absolute_generation_rank;
     if (c_sampleinfo->valid_data) {
-        h_sampleinfo->valid_data = 1;
+        d_sampleinfo->valid_data = 1;
     }
     else {
-        h_sampleinfo->valid_data = 0;
+        d_sampleinfo->valid_data = 0;
     }
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromCycloneddsToDal(
-        &c_sampleinfo->instance_handle, &h_sampleinfo->instance_handle);
+        &c_sampleinfo->instance_handle, &d_sampleinfo->instance_handle);
 
     InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromCycloneddsToDal(
-        &c_sampleinfo->publication_handle, &h_sampleinfo->publication_handle);
+        &c_sampleinfo->publication_handle, &d_sampleinfo->publication_handle);
 
     return DAL_RETCODE_OK;
 }
