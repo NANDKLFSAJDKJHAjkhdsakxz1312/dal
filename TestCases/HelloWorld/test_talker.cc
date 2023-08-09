@@ -75,7 +75,9 @@ int main(int argc, char* argv[])
 
     my_package::msg::AllType msg;
     msg.str = "AllType";
-    // msg.unbound_u8_arr = std::vector<uint8_t>(data_size, 8);
+    msg.unbound_u8_arr = std::vector<uint8_t>(data_size, 8);
+    msg.under.name = "AllTypeUnder";
+    msg.under.un_int_arr = std::vector<int32_t>(1, 8);
 
     while (true) {
         auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
