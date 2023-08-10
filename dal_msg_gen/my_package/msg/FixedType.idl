@@ -1,8 +1,0 @@
-module my_package {
-  module msg {
-    struct FixedType {
-      boolean bo;
-      octet by;
-    };
-  };
-};
