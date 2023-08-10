@@ -16,7 +16,7 @@
 #include "dal_cyclonedds/converter/QosConverter.hpp"
 #include "mj_interfaces/msg/mjtype.hpp"
 
-TEST(domain_participant, pub_create_and_delete)
+TEST(pub_create_and_delete, test_publisher)
 {
     dal_ret_t ret;
     dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
@@ -50,7 +50,30 @@ TEST(domain_participant, pub_create_and_delete)
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 }
 
-TEST(domain_participant, datawriter_create_and_delete)
+TEST(delete_wrong_pub, test_publisher)
+{
+    dal_ret_t ret;
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_domain_participant_t* participant_2 =
+        dal_create_domain_participant(21, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_publisher_t* pub = dal_domain_participant_create_publisher(
+        participant, DAL_PUBLISHER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    EXPECT_NE(pub->handle_, nullptr);
+
+    ret = dal_domain_participant_delete_publisher(participant_2, pub);
+    EXPECT_EQ(ret, DAL_RETCODE_BAD_PARAMETER);
+
+    ret = dal_domain_participant_delete_publisher(participant, pub);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_delete_domain_participant(participant);
+    dal_delete_domain_participant(participant_2);
+}
+
+TEST(datawriter_create_and_delete, test_publisher)
 {
     dal_ret_t ret;
 

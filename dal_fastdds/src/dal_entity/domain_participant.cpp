@@ -12,7 +12,6 @@
 #include <iostream>
 #include "dal/allocator.h"
 #include "dal/error_handling.h"
-#include "dal/domain_participant.h"
 #include "dal/config_loader.h"
 #include "dal_fastdds/converter/StatusConverter.hpp"
 #include "dal_fastdds/converter/StatusMaskConverter.hpp"
@@ -20,8 +19,8 @@
 #include "dal_fastdds/converter/RetTypeConverter.hpp"
 #include "dal_fastdds/converter/GuidConverter.hpp"
 #include "dal_fastdds/listener_impl/DomainParticipantListenerImpl.hpp"
-#include "dal_fastdds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "dal_fastdds/utils/log.hpp"
+#include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
 
@@ -56,6 +55,8 @@ dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_domain_participant_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -66,6 +67,13 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
                                                         dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    if (domain_id > DAL_DOMAIN_ID_MAX) {
+        LOG_ERROR_WITH_LOCATION()
+            << "domain_id is invalid, a number between 0 and 160 is recommended" << LOG_ENDL;
+        return nullptr;
+    }
+
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
     if (!participant) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
@@ -121,9 +129,12 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
 
 dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 {
-    DalDomainParticipantImpl* participant_impl =
-        reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
-    DomainParticipant* f_participant = participant_impl->FastddsDomainParticipant();
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     ReturnCode_t f_ret =
         DomainParticipantFactory::get_instance()->delete_participant(f_participant);
 
@@ -133,7 +144,11 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
         return d_ret;
     }
 
+    DalDomainParticipantImpl* participant_impl =
+        reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
     delete participant_impl;
+    participant_impl = nullptr;
+
     dal_domain_participant_free(participant);
     return DAL_RETCODE_OK;
 }
@@ -141,8 +156,12 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
     dal_guid_t d_guid = {0};
-    auto f_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
-                             ->FastddsDomainParticipant();
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return d_guid;
+    }
+
     auto f_guid = f_participant->guid();
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(&f_guid, &d_guid);
     return d_guid;
@@ -160,13 +179,11 @@ void dal_domain_participant_listener_set_participant_monitor_callback(
 
 dal_ret_t dal_domain_participant_delete_contained_entities(dal_domain_participant_t* participant)
 {
-    if (!participant)
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
-
-    auto f_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
-                             ->FastddsDomainParticipant();
-    if (!f_participant)
-        return DAL_RETCODE_BAD_PARAMETER;
+    }
 
     ReturnCode_t f_ret = f_participant->delete_contained_entities();
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);

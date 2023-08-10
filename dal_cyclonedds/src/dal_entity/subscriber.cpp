@@ -10,7 +10,6 @@
 */
 
 #include "dal/allocator.h"
-#include "dal/subscriber.h"
 #include "dal/config_loader.h"
 #include "dal_cyclonedds/converter/StatusConverter.hpp"
 #include "dal_cyclonedds/converter/StatusMaskConverter.hpp"
@@ -19,13 +18,10 @@
 #include "dal_cyclonedds/converter/RetTypeConverter.hpp"
 #include "dal_cyclonedds/converter/SampleInfoConverter.hpp"
 #include "dal_cyclonedds/converter/GuidConverter.hpp"
-#include "dal_cyclonedds/entity_impl/DalDomainParticipantImpl.hpp"
-#include "dal_cyclonedds/entity_impl/DalSubscriberImpl.hpp"
-#include "dal_cyclonedds/entity_impl/DalDataReaderImpl.hpp"
-#include "dal_cyclonedds/entity_impl/DalTopicImpl.hpp"
 #include "dal_cyclonedds/listener_impl/SubscriberListenerImpl.hpp"
 #include "dal_cyclonedds/listener_impl/DataReaderListenerImpl.hpp"
 #include "dal_cyclonedds/utils/log.hpp"
+#include "dal_cyclonedds/utils/EntityGetter.hpp"
 
 // SUBSCRIBER
 dal_subscriber_listener_t*
@@ -56,6 +52,8 @@ dal_ret_t dal_delete_subscriber_listener(dal_subscriber_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_subscriber_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -66,6 +64,13 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
                                                            dal_status_mask_t mask)
 {
     dal_ret_t ret = DAL_RETCODE_OK;
+
+    dds_entity_t c_participant = get_cyclone_domain_participant(participant);
+    if (c_participant <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     dal_subscriber_t* d_sub = dal_subscriber_allocate();
     if (!d_sub) {
         LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
@@ -77,14 +82,6 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     dds_listener_t* c_listener = NULL;
     if (c_listener_impl != nullptr) {
         c_listener = c_listener_impl->CycloneDDSListener();
-    }
-
-    dds_entity_t c_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
-                                     ->CycloneddsDomainParticipant();
-    if (c_participant < 0) {
-        LOG_ERROR() << "cyclone participant is invalid." << LOG_ENDL;
-        dal_subscriber_free(d_sub);
-        return nullptr;
     }
 
     dds_qos_t* c_qos = dds_create_qos();
@@ -120,8 +117,23 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
 dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
                                                    dal_subscriber_t* sub)
 {
-    auto sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
-    dds_entity_t c_sub = sub_impl->CycloneddsSubscriber();
+    dds_entity_t c_participant = get_cyclone_domain_participant(participant);
+    if (c_participant <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    dds_entity_t c_sub = get_cyclone_subscriber(sub);
+    if (c_sub <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone subscriber failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (c_participant != dds_get_parent(c_sub)) {
+        LOG_ERROR_WITH_LOCATION() << "subscriber is not belong to participant." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     dds_return_t c_ret = dds_delete(c_sub);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
     if (d_ret != DAL_RETCODE_OK) {
@@ -129,7 +141,10 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
         return d_ret;
     }
 
+    auto sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
     delete sub_impl;
+    sub_impl = nullptr;
+
     dal_subscriber_free(sub);
     return DAL_RETCODE_OK;
 }
@@ -163,6 +178,8 @@ dal_ret_t dal_delete_datareader_listener(dal_datareader_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_datareader_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -174,16 +191,22 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
                                                    dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
-    dal_datareader_t* d_reader = dal_datareader_allocate();
-    if (!d_reader) {
-        LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
+
+    dds_entity_t c_sub = get_cyclone_subscriber(sub);
+    if (c_sub <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone subscriber failed." << LOG_ENDL;
         return nullptr;
     }
 
-    dds_entity_t c_sub = reinterpret_cast<DalSubscriberImpl*>(sub->handle_)->CycloneddsSubscriber();
-    if (c_sub < 0) {
-        LOG_ERROR() << "cyclone participant is invalid." << LOG_ENDL;
-        dal_datareader_free(d_reader);
+    dds_entity_t c_topic = get_cyclone_topic_desc(topic_desc);
+    if (c_topic <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone topic description failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_datareader_t* d_reader = dal_datareader_allocate();
+    if (!d_reader) {
+        LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
@@ -192,13 +215,6 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     dds_listener_t* c_listener = NULL;
     if (c_listener_impl != nullptr) {
         c_listener = c_listener_impl->CycloneDDSListener();
-    }
-
-    dds_entity_t c_topic = reinterpret_cast<DalTopicImpl*>(topic_desc->handle_)->CycloneddsTopic();
-    if (c_topic < 0) {
-        LOG_ERROR() << "cyclone topic is invalid." << LOG_ENDL;
-        dal_datareader_free(d_reader);
-        return nullptr;
     }
 
     dds_qos_t* c_qos = dds_create_qos();
@@ -233,8 +249,23 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
 
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
 {
-    auto reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
-    dds_entity_t c_reader = reader_impl->CycloneddsDataReader();
+    dds_entity_t c_sub = get_cyclone_subscriber(sub);
+    if (c_sub <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone subscriber failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    dds_entity_t c_reader = get_cyclone_datareader(reader);
+    if (c_reader <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone datareader failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (c_sub != dds_get_parent(c_reader)) {
+        LOG_ERROR_WITH_LOCATION() << "datareader is not belong to subscriber." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     dds_return_t c_ret = dds_delete(c_reader);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
     if (d_ret != DAL_RETCODE_OK) {
@@ -242,7 +273,10 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
         return d_ret;
     }
 
+    auto reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
     delete reader_impl;
+    reader_impl = nullptr;
+
     dal_datareader_free(reader);
     return DAL_RETCODE_OK;
 }

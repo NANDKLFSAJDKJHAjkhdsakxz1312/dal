@@ -23,6 +23,8 @@ extern "C" {
 #include "dal/string_sequence.h"
 #include "dal/participant_monitor.h"
 
+#define DAL_DOMAIN_ID_MAX 160
+
 #ifndef _DAL_BASE_TYPE_
 typedef struct dal_time_s dal_time_t;
 typedef struct dal_duration_s dal_duration_t;

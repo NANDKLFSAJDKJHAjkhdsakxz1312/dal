@@ -19,13 +19,10 @@
 #include "dal_fastdds/converter/RetTypeConverter.hpp"
 #include "dal_fastdds/converter/SampleInfoConverter.hpp"
 #include "dal_fastdds/converter/GuidConverter.hpp"
-#include "dal_fastdds/entity_impl/DalDomainParticipantImpl.hpp"
-#include "dal_fastdds/entity_impl/DalSubscriberImpl.hpp"
-#include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
-#include "dal_fastdds/entity_impl/DalTopicImpl.hpp"
 #include "dal_fastdds/listener_impl/SubscriberListenerImpl.hpp"
 #include "dal_fastdds/listener_impl/DataReaderListenerImpl.hpp"
 #include "dal_fastdds/utils/log.hpp"
+#include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 
@@ -65,6 +62,8 @@ dal_ret_t dal_delete_subscriber_listener(dal_subscriber_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_subscriber_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -75,14 +74,18 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
                                                            dal_status_mask_t mask)
 {
     dal_ret_t ret = DAL_RETCODE_OK;
+
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     dal_subscriber_t* d_sub = dal_subscriber_allocate();
     if (!d_sub) {
         LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
         return nullptr;
     }
-
-    auto f_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
-                             ->FastddsDomainParticipant();
 
     SubscriberQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
@@ -126,10 +129,18 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
 dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
                                                    dal_subscriber_t* sub)
 {
-    auto f_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
-                             ->FastddsDomainParticipant();
-    auto sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
-    auto f_sub = sub_impl->FastddsSubscriber();
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    Subscriber* f_sub = get_fastdds_subscriber(sub);
+    if (!f_sub) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds subscriber failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     ReturnCode_t f_ret = f_participant->delete_subscriber(f_sub);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
@@ -137,7 +148,10 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
         return d_ret;
     }
 
+    DalSubscriberImpl* sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
     delete sub_impl;
+    sub_impl = nullptr;
+
     dal_subscriber_free(sub);
     return DAL_RETCODE_OK;
 }
@@ -171,6 +185,8 @@ dal_ret_t dal_delete_datareader_listener(dal_datareader_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_datareader_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -182,15 +198,22 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
                                                    dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
-    dal_datareader_t* d_reader = dal_datareader_allocate();
-    if (!d_reader) {
-        LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
+
+    Subscriber* f_sub = get_fastdds_subscriber(sub);
+    if (!f_sub) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds subscriber failed." << LOG_ENDL;
         return nullptr;
     }
 
-    if (!topic_desc || !topic_desc->handle_) {
-        LOG_ERROR_WITH_LOCATION() << "topic description is nullptr." << LOG_ENDL;
-        dal_datareader_free(d_reader);
+    auto f_topic = get_fastdds_topic_desc(topic_desc);
+    if (!f_topic) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds topic description failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_datareader_t* d_reader = dal_datareader_allocate();
+    if (!d_reader) {
+        LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
@@ -200,8 +223,6 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
         return nullptr;
     }
     d_reader->type_support_impl_ = topic_desc->type_support_impl_;
-
-    auto f_sub = reinterpret_cast<DalSubscriberImpl*>(sub->handle_)->FastddsSubscriber();
 
     DataReaderQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
@@ -233,7 +254,6 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     DataReaderListenerImpl* f_listener =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_topic = reinterpret_cast<DalTopicImpl*>(topic_desc->handle_)->FastddsTopic();
     auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
     if (!f_reader) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
@@ -248,9 +268,17 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
 
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
 {
-    auto reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
-    auto f_reader = reader_impl->FastddsDataReader();
-    auto f_sub = reinterpret_cast<DalSubscriberImpl*>(sub->handle_)->FastddsSubscriber();
+    Subscriber* f_sub = get_fastdds_subscriber(sub);
+    if (!f_sub) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds subscriber failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    DataReader* f_reader = get_fastdds_datareader(reader);
+    if (!f_reader) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
 
     ReturnCode_t f_ret = f_sub->delete_datareader(f_reader);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
@@ -261,7 +289,10 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
 
     EntityMappingManager::GetInstance()->RemoveDataReader(f_reader);
 
+    DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
     delete reader_impl;
+    reader_impl = nullptr;
+
     dal_datareader_free(reader);
     return DAL_RETCODE_OK;
 }
@@ -270,7 +301,11 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
                                           dal_data data,
                                           dal_sample_info_t* d_sample_info)
 {
-    auto f_reader = reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->FastddsDataReader();
+    DataReader* f_reader = get_fastdds_datareader(reader);
+    if (!f_reader) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
 
     rmw_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
@@ -292,7 +327,11 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
                                           dal_data data,
                                           dal_sample_info_t* d_sample_info)
 {
-    auto f_reader = reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->FastddsDataReader();
+    DataReader* f_reader = get_fastdds_datareader(reader);
+    if (!f_reader) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
 
     rmw_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
@@ -313,7 +352,12 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
 {
     dal_guid_t d_guid = {0};
-    auto f_reader = reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->FastddsDataReader();
+    DataReader* f_reader = get_fastdds_datareader(reader);
+    if (!f_reader) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
+        return d_guid;
+    }
+
     auto f_guid = f_reader->guid();
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(&f_guid, &d_guid);
     return d_guid;

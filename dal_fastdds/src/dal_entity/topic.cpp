@@ -18,9 +18,8 @@
 #include "dal_fastdds/converter/QosConverter.hpp"
 #include "dal_fastdds/converter/RetTypeConverter.hpp"
 #include "dal_fastdds/listener_impl/TopicListenerImpl.hpp"
-#include "dal_fastdds/entity_impl/DalTopicImpl.hpp"
-#include "dal_fastdds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "dal_fastdds/utils/log.hpp"
+#include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 
 #include "dal_utils/StrHelper.hpp"
@@ -101,15 +100,21 @@ dal_ret_t dal_type_support_register_type(dal_type_support_t* ts,
                                          dal_domain_participant_t* participant,
                                          const char* type_name)
 {
-    if (ts == nullptr || participant == nullptr)
+    if (ts == nullptr) {
+        LOG_ERROR() << "TypeSupport is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
+    }
 
     if (type_name == nullptr || strlen(type_name) == 0)
         return DAL_RETCODE_BAD_PARAMETER;
 
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     auto type_support = reinterpret_cast<TypeSupport*>(ts->handle_);
-    auto f_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
-                             ->FastddsDomainParticipant();
     auto f_ret = type_support->register_type(f_participant);
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
 }
@@ -135,6 +140,8 @@ dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
     }
 
     delete f_listener_impl;
+    f_listener_impl = nullptr;
+
     dal_topic_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -147,6 +154,18 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
                                                  dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    if (!topic_name || !type_name) {
+        LOG_ERROR_WITH_LOCATION() << "topic or type name is invalid parameter." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     auto d_topic = dal_topic_allocate();
     if (!d_topic) {
         LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
@@ -159,9 +178,6 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
         return nullptr;
     }
     d_topic->type_support_impl_ = ts_impl;
-
-    auto f_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
-                             ->FastddsDomainParticipant();
 
     TopicQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
@@ -202,10 +218,23 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
                                               dal_topic_t* topic)
 {
-    auto f_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
-                             ->FastddsDomainParticipant();
-    auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
-    auto f_topic = topic_impl->FastddsTopic();
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    Topic* f_topic = get_fastdds_topic(topic);
+    if (!f_topic) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds topic failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (!f_participant || !f_topic) {
+        LOG_ERROR_WITH_LOCATION() << "fastdds topic or participant is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     auto f_ret = f_participant->delete_topic(f_topic);
     auto d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
@@ -213,7 +242,10 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
         return d_ret;
     }
 
+    auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;
+    topic_impl = nullptr;
+
     dal_topic_free(topic);
     return DAL_RETCODE_OK;
 }

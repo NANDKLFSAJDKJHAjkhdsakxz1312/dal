@@ -11,16 +11,14 @@
 
 #include <unordered_map>
 #include "dal/allocator.h"
-#include "dal/topic.h"
 #include "dal_rticonnextdds/utils/ReferenceCount.hpp"
 #include "dal_rticonnextdds/converter/StatusConverter.hpp"
 #include "dal_rticonnextdds/converter/StatusMaskConverter.hpp"
 #include "dal_rticonnextdds/converter/QosConverter.hpp"
 #include "dal_rticonnextdds/converter/RetTypeConverter.hpp"
 #include "dal_rticonnextdds/listener_impl/TopicListenerImpl.hpp"
-#include "dal_rticonnextdds/entity_impl/DalTopicImpl.hpp"
-#include "dal_rticonnextdds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "dal_rticonnextdds/utils/log.hpp"
+#include "dal_rticonnextdds/utils/EntityGetter.hpp"
 #include "dal_rticonnextdds/type_support/RtiTypeSupportImpl.hpp"
 #include "dal_utils/StrHelper.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
@@ -97,18 +95,20 @@ dal_ret_t dal_type_support_register_type(dal_type_support_t* ts,
                                          dal_domain_participant_t* participant,
                                          const char* type_name)
 {
-    if (!ts || !ts->handle_ || !participant)
+    if (!ts || !ts->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "TypeSupport is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
+    }
 
-    if (!type_name || strlen(type_name) == 0)
+    if (!type_name || strlen(type_name) == 0) {
+        LOG_ERROR_WITH_LOCATION() << "Type name is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
+    }
 
-    DDS_DomainParticipant* r_participant =
-        reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
-            ->RtiddsDomainParticipant();
+    DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
     if (!r_participant) {
-        LOG_ERROR() << "DomainParticipant is null." << LOG_ENDL;
-        return DAL_RETCODE_ERROR;
+        LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
     }
 
     RtiTypeSupportImpl* tsImpl = reinterpret_cast<RtiTypeSupportImpl*>(ts->handle_);
@@ -143,6 +143,8 @@ dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
     }
 
     delete r_listener_impl;
+    r_listener_impl = nullptr;
+
     dal_topic_listener_free(listener);
 
     return DAL_RETCODE_OK;
@@ -156,28 +158,31 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
                                                  dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
-    auto d_topic = dal_topic_allocate();
-    if (!d_topic) {
-        LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
+
+    if (!topic_name || !type_name) {
+        LOG_ERROR_WITH_LOCATION() << "topic or type name is invalid parameter." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     auto tsImpl = MsgLibLoader::typeSupportMap_[type_name];
     if (!tsImpl) {
         LOG_ERROR_WITH_LOCATION() << "type support is null." << LOG_ENDL;
-        dal_topic_free(d_topic);
         return nullptr;
     }
-    d_topic->type_support_impl_ = tsImpl;
 
-    DDS_DomainParticipant* r_participant =
-        (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
-            ->RtiddsDomainParticipant();
-    if (!r_participant) {
-        LOG_ERROR_WITH_LOCATION() << "rtidds participant is invalid." << LOG_ENDL;
-        dal_topic_free(d_topic);
+    auto d_topic = dal_topic_allocate();
+    if (!d_topic) {
+        LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
+
+    d_topic->type_support_impl_ = tsImpl;
 
     DDS_TopicQos* r_qos = new DDS_TopicQos();
     DDS_DomainParticipant_get_default_topic_qos(r_participant, r_qos);
@@ -222,17 +227,28 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
                                               dal_topic_t* topic)
 {
-    auto participant_impl = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
-    auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
+    DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
 
-    DDS_ReturnCode_t ret = DDS_DomainParticipant_delete_topic(
-        participant_impl->RtiddsDomainParticipant(), topic_impl->RtiddsTopic());
+    DDS_Topic* r_topic = get_rtidds_topic(topic);
+    if (!r_topic) {
+        LOG_ERROR_WITH_LOCATION() << "rtidds topic is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    DDS_ReturnCode_t ret = DDS_DomainParticipant_delete_topic(r_participant, r_topic);
     if (ret != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
 
+    auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;
+    topic_impl = nullptr; 
+
     dal_topic_free(topic);
     return DAL_RETCODE_OK;
 }

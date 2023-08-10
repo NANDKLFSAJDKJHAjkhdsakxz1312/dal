@@ -10,7 +10,6 @@
 */
 
 #include "dal/allocator.h"
-#include "dal/publisher.h"
 #include "dal/config_loader.h"
 #include "dal_cyclonedds/converter/StatusConverter.hpp"
 #include "dal_cyclonedds/converter/StatusMaskConverter.hpp"
@@ -18,13 +17,10 @@
 #include "dal_cyclonedds/converter/RetTypeConverter.hpp"
 #include "dal_cyclonedds/converter/InstanceHandleConverter.hpp"
 #include "dal_cyclonedds/converter/GuidConverter.hpp"
-#include "dal_cyclonedds/entity_impl/DalDomainParticipantImpl.hpp"
-#include "dal_cyclonedds/entity_impl/DalPublisherImpl.hpp"
-#include "dal_cyclonedds/entity_impl/DalDataWriterImpl.hpp"
-#include "dal_cyclonedds/entity_impl/DalTopicImpl.hpp"
 #include "dal_cyclonedds/listener_impl/PublisherListenerImpl.hpp"
 #include "dal_cyclonedds/listener_impl/DataWriterListenerImpl.hpp"
 #include "dal_cyclonedds/utils/log.hpp"
+#include "dal_cyclonedds/utils/EntityGetter.hpp"
 
 const dal_instance_handle_t DAL_HANDLE_NIL = {0, 0, 0, 0};
 
@@ -57,6 +53,8 @@ dal_ret_t dal_delete_publisher_listener(dal_publisher_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_publisher_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -67,17 +65,15 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
                                                          dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
-    dal_publisher_t* d_pub = dal_publisher_allocate();
-    if (!d_pub) {
-        LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
+    dds_entity_t c_participant = get_cyclone_domain_participant(participant);
+    if (c_participant <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone domain participant failed." << LOG_ENDL;
         return nullptr;
     }
 
-    dds_entity_t c_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
-                                     ->CycloneddsDomainParticipant();
-    if (c_participant < 0) {
-        LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
-        dal_publisher_free(d_pub);
+    dal_publisher_t* d_pub = dal_publisher_allocate();
+    if (!d_pub) {
+        LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
@@ -121,8 +117,23 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
 dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* participant,
                                                   dal_publisher_t* pub)
 {
-    auto pub_impl = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
-    dds_entity_t c_pub = pub_impl->CycloneddsPublisher();
+    dds_entity_t c_participant = get_cyclone_domain_participant(participant);
+    if (c_participant <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    dds_entity_t c_pub = get_cyclone_publisher(pub);
+    if (c_pub <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone publisher failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (c_participant != dds_get_parent(c_pub)) {
+        LOG_ERROR_WITH_LOCATION() << "publisher is not belong to participant." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     dds_return_t c_ret = dds_delete(c_pub);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
     if (d_ret != DAL_RETCODE_OK) {
@@ -130,7 +141,10 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
         return d_ret;
     }
 
+    auto pub_impl = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
     delete pub_impl;
+    pub_impl = nullptr;
+
     dal_publisher_free(pub);
     return DAL_RETCODE_OK;
 }
@@ -164,6 +178,8 @@ dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_datawriter_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -175,22 +191,22 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
                                                   dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    dds_entity_t c_pub = get_cyclone_publisher(pub);
+    if (c_pub <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone publisher failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dds_entity_t c_topic = get_cyclone_topic(topic);
+    if (c_topic <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone topic failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     dal_datawriter_t* d_writer = dal_datawriter_allocate();
     if (!d_writer) {
         LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
-        return nullptr;
-    }
-
-    if (!topic || !topic->handle_) {
-        LOG_ERROR_WITH_LOCATION() << "topic is nullptr." << LOG_ENDL;
-        dal_datawriter_free(d_writer);
-        return nullptr;
-    }
-
-    dds_entity_t c_pub = reinterpret_cast<DalPublisherImpl*>(pub->handle_)->CycloneddsPublisher();
-    if (c_pub < 0) {
-        LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
-        dal_datawriter_free(d_writer);
         return nullptr;
     }
 
@@ -199,13 +215,6 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     dds_listener_t* c_listener = NULL;
     if (c_listener_impl != nullptr) {
         c_listener = c_listener_impl->CycloneDDSListener();
-    }
-
-    dds_entity_t c_topic = reinterpret_cast<DalTopicImpl*>(topic->handle_)->CycloneddsTopic();
-    if (c_topic < 0) {
-        LOG_ERROR_WITH_LOCATION() << "cyclone topic is invalid." << LOG_ENDL;
-        dal_datawriter_free(d_writer);
-        return nullptr;
     }
 
     dds_qos_t* c_qos = dds_create_qos();
@@ -240,8 +249,23 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
 
 dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t* writer)
 {
-    auto writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
-    dds_entity_t c_writer = writer_impl->CycloneddsDataWriter();
+    dds_entity_t c_pub = get_cyclone_publisher(pub);
+    if (c_pub <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone publisher failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    dds_entity_t c_writer = get_cyclone_datawriter(writer);
+    if (c_writer <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone datawriter failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (c_pub != dds_get_parent(c_writer)) {
+        LOG_ERROR_WITH_LOCATION() << "datawriter is not belong to publisher." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     dds_return_t c_ret = dds_delete(c_writer);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
     if (d_ret != DAL_RETCODE_OK) {
@@ -249,7 +273,10 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
         return d_ret;
     }
 
+    auto writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
     delete writer_impl;
+    writer_impl = nullptr;
+
     dal_datawriter_free(writer);
     return DAL_RETCODE_OK;
 }

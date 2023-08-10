@@ -14,7 +14,6 @@
 #include <gnu/lib-names.h>
 #include "dal/allocator.h"
 #include "dal/error_handling.h"
-#include "dal/domain_participant.h"
 #include "dal/config_loader.h"
 #include "dal_cyclonedds/converter/StatusConverter.hpp"
 #include "dal_cyclonedds/converter/StatusMaskConverter.hpp"
@@ -22,10 +21,10 @@
 #include "dal_cyclonedds/converter/RetTypeConverter.hpp"
 #include "dal_cyclonedds/converter/GuidConverter.hpp"
 #include "dal_cyclonedds/listener_impl/DomainParticipantListenerImpl.hpp"
-#include "dal_cyclonedds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "dal_cyclonedds/utils/log.hpp"
 #include "dal_cyclonedds/utils/ParticipantMonitor.hpp"
 #include "dal_cyclonedds/utils/DomainConfigMap.hpp"
+#include "dal_cyclonedds/utils/EntityGetter.hpp"
 #include "dds/ddsrt/environ.h"
 #include "dds/ddsrt/expand_vars.h"
 #include "dds/ddsrt/heap.h"
@@ -58,6 +57,8 @@ dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_domain_participant_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -68,6 +69,13 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
                                                         dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    if (domain_id > DAL_DOMAIN_ID_MAX) {
+        LOG_ERROR_WITH_LOCATION()
+            << "domain_id is invalid, a number between 0 and 160 is recommended" << LOG_ENDL;
+        return nullptr;
+    }
+
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
     if (!participant) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
@@ -85,13 +93,13 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         domain_from_conf = DomainConfigMap::GetInstance()->GetDomainConfig(domain_id);
         if (domain_from_conf == -1) {
             if (!multicast_conf.empty() || !unicast_conf.empty()) {
-                char *domain_config = NULL;
-                domain_config = ddsrt_expand_envvars((multicast_conf + unicast_conf).c_str(), domain_id);
+                char* domain_config = NULL;
+                domain_config =
+                    ddsrt_expand_envvars((multicast_conf + unicast_conf).c_str(), domain_id);
                 domain_from_conf = dds_create_domain(domain_id, domain_config);
                 ddsrt_free(domain_config);
-            }
-            else {
-                const char *domain_config = NULL;
+            } else {
+                const char* domain_config = NULL;
                 ddsrt_getenv("CYCLONEDDS_URI", &domain_config);
                 domain_from_conf = dds_create_domain(domain_id, domain_config);
             }
@@ -102,7 +110,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         LOG_ERROR_WITH_LOCATION() << "load domain configuration xml string failed.";
     }
 
-    dds_qos_t *c_qos = dds_create_qos();
+    dds_qos_t* c_qos = dds_create_qos();
     d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToCyclonedds(qos, c_qos);
     if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
@@ -114,7 +122,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     DomainParticipantListenerImpl* c_listener_impl =
         listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
 
-    dds_listener_t *c_listener = NULL;
+    dds_listener_t* c_listener = NULL;
     if (c_listener_impl != nullptr) {
         c_listener = c_listener_impl->CycloneDDSListener();
     }
@@ -132,8 +140,9 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     dds_qset_userdata(c_qos, &participant_born_info, sizeof(participant_born_info_s));
 
     dds_entity_t c_participant = -1;
-    // TODO: if listener of participant-monitor's reader is enabled, outer participant's listener need be NULL.
-    // issue for CycloneDDS : [https://github.com/eclipse-cyclonedds/cyclonedds/issues/1706]
+    // TODO: if listener of participant-monitor's reader is enabled, outer participant's listener
+    // need be NULL. issue for CycloneDDS :
+    // [https://github.com/eclipse-cyclonedds/cyclonedds/issues/1706]
     c_participant = dds_create_participant(domain_id, c_qos, c_listener);
     dds_delete_qos(c_qos);
 
@@ -147,7 +156,8 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         return nullptr;
     }
 
-    DalDomainParticipantImpl *participant_impl = new DalDomainParticipantImpl(c_participant, c_listener_impl);
+    DalDomainParticipantImpl* participant_impl =
+        new DalDomainParticipantImpl(c_participant, c_listener_impl);
     if (domain_from_conf > 0) {
         participant_impl->SetDomainFromConf(domain_from_conf);
     }
@@ -166,11 +176,13 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
 
 dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 {
-    DalDomainParticipantImpl* participant_impl =
-        reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
+    dds_entity_t c_participant = get_cyclone_domain_participant(participant);
+    if (c_participant <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "participant invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
 
     dds_domainid_t domain_id;
-    dds_entity_t c_participant = participant_impl->CycloneddsDomainParticipant();
     dds_return_t c_ret = dds_get_domainid(c_participant, &domain_id);
     if (DDS_RETCODE_OK != c_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
@@ -195,7 +207,11 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
         return DAL_RETCODE_ERROR;
     }
 
+    DalDomainParticipantImpl* participant_impl =
+        reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
     delete participant_impl;
+    participant_impl = nullptr;
+    
     dal_domain_participant_free(participant);
     return DAL_RETCODE_OK;
 }
@@ -204,7 +220,7 @@ dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant
 {
     dal_guid_t d_guid = {0};
     dds_entity_t c_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
-                             ->CycloneddsDomainParticipant();
+                                     ->CycloneddsDomainParticipant();
     dds_guid_t c_guid;
     if (dds_get_guid(c_participant, &c_guid) != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "get domain participant guid failed." << LOG_ENDL;

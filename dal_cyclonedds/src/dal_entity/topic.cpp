@@ -11,17 +11,15 @@
 
 #include <unordered_map>
 #include "dal/allocator.h"
-#include "dal/topic.h"
 #include "dal_cyclonedds/utils/ReferenceCount.hpp"
 #include "dal_cyclonedds/converter/StatusConverter.hpp"
 #include "dal_cyclonedds/converter/StatusMaskConverter.hpp"
 #include "dal_cyclonedds/converter/QosConverter.hpp"
 #include "dal_cyclonedds/converter/RetTypeConverter.hpp"
 #include "dal_cyclonedds/listener_impl/TopicListenerImpl.hpp"
-#include "dal_cyclonedds/entity_impl/DalTopicImpl.hpp"
-#include "dal_cyclonedds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "dal_cyclonedds/utils/log.hpp"
 #include "dal_cyclonedds/utils/TopicSertypeManager.hpp"
+#include "dal_cyclonedds/utils/EntityGetter.hpp"
 
 #include "dal_utils/StrHelper.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
@@ -47,8 +45,7 @@ static bool is_type_self_contained(const rosidl_message_type_support_t* type_sup
             static_cast<const rosidl_typesupport_introspection_cpp::MessageMembers*>(ts->data);
         MessageTypeSupport_cpp mts(members);
         return mts.is_type_self_contained();
-    }
-    else {
+    } else {
         ts = get_message_typesupport_handle(type_supports,
                                             rosidl_typesupport_introspection_c__identifier);
         if (ts != nullptr) {  // C typesupport
@@ -56,8 +53,7 @@ static bool is_type_self_contained(const rosidl_message_type_support_t* type_sup
                 static_cast<const rosidl_typesupport_introspection_c__MessageMembers*>(ts->data);
             MessageTypeSupport_c mts(members);
             return mts.is_type_self_contained();
-        }
-        else {
+        } else {
             RMW_SET_ERROR_MSG("Non supported type-supported");
             return false;
         }
@@ -168,6 +164,8 @@ dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
     }
 
     delete c_listener_impl;
+    c_listener_impl = nullptr;
+
     dal_topic_listener_free(listener);
 
     return DAL_RETCODE_OK;
@@ -181,17 +179,15 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
                                                  dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
-    auto d_topic = dal_topic_allocate();
-    if (!d_topic) {
-        LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
+
+    if (!topic_name || !type_name) {
+        LOG_ERROR_WITH_LOCATION() << "topic or type name is invalid parameter." << LOG_ENDL;
         return nullptr;
     }
 
-    dds_entity_t c_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
-                                     ->CycloneddsDomainParticipant();
+    dds_entity_t c_participant = get_cyclone_domain_participant(participant);
     if (c_participant < 0) {
         LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
-        dal_topic_free(d_topic);
         return nullptr;
     }
 
@@ -199,7 +195,12 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     auto sertype = TopicSertypeManager::GetInstance()->GetTopic(c_participant, type_name_str);
     if (!sertype) {
         LOG_ERROR_WITH_LOCATION() << "not registered type_name." << LOG_ENDL;
-        dal_topic_free(d_topic);
+        return nullptr;
+    }
+
+    auto d_topic = dal_topic_allocate();
+    if (!d_topic) {
+        LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
@@ -246,15 +247,34 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
                                               dal_topic_t* topic)
 {
-    auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
-    dds_entity_t c_topic = topic_impl->CycloneddsTopic();
+    dds_entity_t c_participant = get_cyclone_domain_participant(participant);
+    if (c_participant <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    dds_entity_t c_topic = get_cyclone_topic(topic);
+    if (c_topic <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "cyclone topic is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (c_participant != dds_get_parent(c_topic)) {
+        LOG_ERROR_WITH_LOCATION() << "topic is not belong to participant." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     dds_return_t c_ret = dds_delete(c_topic);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
     if (d_ret != DAL_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
         return d_ret;
     }
+
+    auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;
+    topic_impl = nullptr;
+
     dal_topic_free(topic);
     return DAL_RETCODE_OK;
 }

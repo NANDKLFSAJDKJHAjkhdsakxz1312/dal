@@ -16,7 +16,6 @@
 #include "ndds/dds_c/dds_c_infrastructure_impl.h"
 #include "dal/allocator.h"
 #include "dal/error_handling.h"
-#include "dal/domain_participant.h"
 #include "dal/config_loader.h"
 #include "dal_rticonnextdds/converter/StatusConverter.hpp"
 #include "dal_rticonnextdds/converter/StatusMaskConverter.hpp"
@@ -24,8 +23,8 @@
 #include "dal_rticonnextdds/converter/RetTypeConverter.hpp"
 #include "dal_rticonnextdds/converter/GuidConverter.hpp"
 #include "dal_rticonnextdds/listener_impl/DomainParticipantListenerImpl.hpp"
-#include "dal_rticonnextdds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "dal_rticonnextdds/utils/log.hpp"
+#include "dal_rticonnextdds/utils/EntityGetter.hpp"
 #include "dal_rticonnextdds/utils/ParticipantMonitor.hpp"
 
 static dal_ret_t delete_rtidds_participant(DDS_DomainParticipant* r_participant)
@@ -68,6 +67,8 @@ dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_domain_participant_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -78,11 +79,19 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
                                                         dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    if (domain_id > DAL_DOMAIN_ID_MAX) {
+        LOG_ERROR_WITH_LOCATION()
+            << "domain_id is invalid, a number between 0 and 160 is recommended" << LOG_ENDL;
+        return nullptr;
+    }
+
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
     if (!participant) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
         return nullptr;
     }
+
     DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
 
     DDS_DomainParticipantQos* r_qos = new DDS_DomainParticipantQos();
@@ -143,15 +152,18 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
 
 dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 {
+    DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     DalDomainParticipantImpl* participant_impl =
         reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
-
     if (participant_impl->get_participant_monitor_flag().load()) {
         participant_impl->disable_participant_monitor();
     }
 
-    DDS_DomainParticipant* r_participant =
-        static_cast<DDS_DomainParticipant*>(participant_impl->RtiddsDomainParticipant());
     dal_ret_t d_ret = delete_rtidds_participant(r_participant);
     if (d_ret != DAL_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete rtidds domain participant failed." << LOG_ENDL;
@@ -159,6 +171,8 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     }
 
     delete participant_impl;
+    participant_impl = nullptr;
+
     dal_domain_participant_free(participant);
     return DAL_RETCODE_OK;
 }
@@ -166,10 +180,13 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
     dal_guid_t d_guid = {0};
-    DDS_DomainParticipant* r_participant =
-        (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
-            ->RtiddsDomainParticipant();
     DDS_InstanceHandle_t r_ins_handle;
+    DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
+        return d_guid;
+    }
+
     r_ins_handle = DDS_Entity_get_instance_handle(DDS_DomainParticipant_as_entity(r_participant));
     DDS_GUID_t r_guid;
     memcpy(r_guid.value, r_ins_handle.keyHash.value, DDS_GUID_LENGTH);

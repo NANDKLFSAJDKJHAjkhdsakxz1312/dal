@@ -19,13 +19,10 @@
 #include "dal_fastdds/converter/InstanceHandleConverter.hpp"
 #include "dal_fastdds/converter/GuidConverter.hpp"
 #include "dal_fastdds/converter/WriteParamsConverter.hpp"
-#include "dal_fastdds/entity_impl/DalDomainParticipantImpl.hpp"
-#include "dal_fastdds/entity_impl/DalPublisherImpl.hpp"
-#include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
-#include "dal_fastdds/entity_impl/DalTopicImpl.hpp"
 #include "dal_fastdds/listener_impl/PublisherListenerImpl.hpp"
 #include "dal_fastdds/listener_impl/DataWriterListenerImpl.hpp"
 #include "dal_fastdds/utils/log.hpp"
+#include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 
 #include "rmw_fastrtps_shared_cpp/TypeSupport.hpp"
@@ -65,6 +62,8 @@ dal_ret_t dal_delete_publisher_listener(dal_publisher_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_publisher_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -75,13 +74,18 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
                                                          dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     dal_publisher_t* d_pub = dal_publisher_allocate();
     if (!d_pub) {
         LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
         return nullptr;
     }
-    auto f_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
-                             ->FastddsDomainParticipant();
 
     PublisherQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
@@ -125,10 +129,18 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
 dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* participant,
                                                   dal_publisher_t* pub)
 {
-    auto f_participant = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
-                             ->FastddsDomainParticipant();
-    auto pub_impl = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
-    auto f_pub = pub_impl->FastddsPublisher();
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    Publisher* f_pub = get_fastdds_publisher(pub);
+    if (!f_pub) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     ReturnCode_t f_ret = f_participant->delete_publisher(f_pub);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
@@ -136,7 +148,10 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
         return d_ret;
     }
 
+    DalPublisherImpl* pub_impl = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
     delete pub_impl;
+    pub_impl = nullptr;
+
     dal_publisher_free(pub);
     return DAL_RETCODE_OK;
 }
@@ -170,6 +185,8 @@ dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
+
     dal_datawriter_listener_free(listener);
     return DAL_RETCODE_OK;
 }
@@ -181,15 +198,27 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
                                                   dal_status_mask_t mask)
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
-    dal_datawriter_t* d_writer = dal_datawriter_allocate();
-    if (!d_writer) {
-        LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
+
+    if (!pub || !pub->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "publisher is nullptr." << LOG_ENDL;
         return nullptr;
     }
 
-    if (!topic || !topic->handle_) {
-        LOG_ERROR_WITH_LOCATION() << "topic is nullptr." << LOG_ENDL;
-        dal_datawriter_free(d_writer);
+    Publisher* f_pub = get_fastdds_publisher(pub);
+    if (!f_pub) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    Topic* f_topic = get_fastdds_topic(topic);
+    if (!f_topic) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds topic failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_datawriter_t* d_writer = dal_datawriter_allocate();
+    if (!d_writer) {
+        LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
@@ -199,8 +228,6 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
         return nullptr;
     }
     d_writer->type_support_impl_ = topic->type_support_impl_;
-
-    auto f_pub = reinterpret_cast<DalPublisherImpl*>(pub->handle_)->FastddsPublisher();
 
     DataWriterQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
@@ -233,7 +260,6 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     DataWriterListenerImpl* f_listener =
         listener ? reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_topic = reinterpret_cast<DalTopicImpl*>(topic->handle_)->FastddsTopic();
     auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
     if (!f_writer) {
         LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
@@ -247,9 +273,17 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
 
 dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t* writer)
 {
-    auto writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
-    auto f_writer = writer_impl->FastddsDataWriter();
-    auto f_pub = reinterpret_cast<DalPublisherImpl*>(pub->handle_)->FastddsPublisher();
+    Publisher* f_pub = get_fastdds_publisher(pub);
+    if (!f_pub) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    DataWriter* f_writer = get_fastdds_datawriter(writer);
+    if (!f_writer) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
 
     ReturnCode_t f_ret = f_pub->delete_datawriter(f_writer);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
@@ -258,7 +292,10 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
         return d_ret;
     }
 
+    DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
     delete writer_impl;
+    writer_impl = nullptr;
+
     dal_datawriter_free(writer);
     return DAL_RETCODE_OK;
 }
@@ -269,12 +306,17 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
 {
     InstanceHandle_t f_handle;
     ReturnCode_t f_ret = DAL_RETCODE_OK;
+
+    DataWriter* f_writer = get_fastdds_datawriter(writer);
+    if (!f_writer) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     dal_ret_t d_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToFastdds(
         &handle, &f_handle);
     if (DAL_RETCODE_OK != d_ret)
         return d_ret;
-
-    auto f_writer = reinterpret_cast<DalDataWriterImpl*>(writer->handle_)->FastddsDataWriter();
 
     rmw_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
@@ -291,8 +333,12 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
 {
     WriteParams f_params;
     ReturnCode_t f_ret = DAL_RETCODE_OK;
-    auto f_writer = reinterpret_cast<DalDataWriterImpl*>(writer->handle_)->FastddsDataWriter();
 
+    DataWriter* f_writer = get_fastdds_datawriter(writer);
+    if (!f_writer) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
     WriteParamsConverter::GetInstance()->ConvertWriteParamsFromDalToFastdds(write_params,
                                                                             &f_params);
     rmw_fastrtps_shared_cpp::SerializedData sdata;
@@ -309,7 +355,12 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
 dal_guid_t dal_datawriter_get_guid(dal_datawriter_t* writer)
 {
     dal_guid_t d_guid = {0};
-    auto f_writer = reinterpret_cast<DalDataWriterImpl*>(writer->handle_)->FastddsDataWriter();
+    DataWriter* f_writer = get_fastdds_datawriter(writer);
+    if (!f_writer) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
+        return d_guid;
+    }
+
     auto f_guid = f_writer->guid();
     GuidConverter::GetInstance()->ConvertGuidFromFastddsToDal(&f_guid, &d_guid);
     return d_guid;
