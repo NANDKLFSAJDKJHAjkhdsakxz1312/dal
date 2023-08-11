@@ -13,29 +13,52 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <iostream>
+#include <algorithm>
 #include "dal/domain_participant.h"
 #include "dal/topic.h"
 #include "dal/publisher.h"
 #include "dal/subscriber.h"
+#include "dal/identifier.h"
+
+inline bool icasecompare(const std::string& a, const std::string& b)
+{
+    if (a.length() == b.length()) {
+        return std::equal(
+            a.begin(), a.end(), b.begin(), [](char a, char b) { return tolower(a) == tolower(b); });
+    } else {
+        return false;
+    }
+}
 
 inline std::string get_plugin_path()
 {
-    const char* root_dir = getenv("DAL_IMPLEMENTATION");
-    std::string path;
-    if (root_dir == nullptr || std::string(root_dir).empty()) {
-        path = "./libdal_fastdds.so";
-    }
-    else {
-        path = root_dir;
+    // get dds implementation
+    std::string ddsImpl = "fastdds";
+    const char* env = getenv("DDS_IMPLEMENTATION");
+    if (env == nullptr || std::string(env).empty()) {
+        ddsImpl = "fastdds";
+    } else {
+        for (int i = 0; i < sizeof(dal_dds_impls) / sizeof(dal_dds_impls[0]); i++) {
+            if (icasecompare(env, dal_dds_impls[i])) {
+                ddsImpl = dal_dds_impls[i];
+                std::transform(ddsImpl.begin(), ddsImpl.end(), ddsImpl.begin(), tolower);
+                break;
+            }
+        }
     }
 
-    if (access(path.c_str(), F_OK) != -1) {
-        return path;
+    // search dal impl lib in current dir.
+    std::string ddsImplPath = "./libdal_" + ddsImpl + ".so";
+    if (access(ddsImplPath.c_str(), F_OK) != -1) {
+        std::cout << "[dal dds impl source]: " << ddsImplPath << std::endl;
+        return ddsImplPath;
     }
 
-    path = "/usr/lib/libdal_fastdds.so";
-    if (access(path.c_str(), F_OK) != -1) {
-        return path;
+    // search dal impl lib in /usr/lib.
+    ddsImplPath = "/usr/lib/libdal_" + ddsImpl + ".so";
+    if (access(ddsImplPath.c_str(), F_OK) != -1) {
+        std::cout << "[dal dds impl source]: " << ddsImplPath << std::endl;
+        return ddsImplPath;
     }
 
     std::cerr << "ERROR: dal impl plugin path is invalid." << std::endl;
@@ -252,7 +275,8 @@ COMM_FUNCTION_ARG_1(dal_create_datareader_listener,
 
 COMM_FUNCTION_ARG_1(dal_delete_datareader_listener, dal_datareader_listener_t*, dal_ret_t)
 
-COMM_FUNCTION_ARG_3(dal_datawriter_write, dal_datawriter_t*, dal_data, dal_instance_handle_t, dal_ret_t)
+COMM_FUNCTION_ARG_3(
+    dal_datawriter_write, dal_datawriter_t*, dal_data, dal_instance_handle_t, dal_ret_t)
 
 COMM_FUNCTION_ARG_1(dal_create_type_support, void*, dal_type_support_t*)
 

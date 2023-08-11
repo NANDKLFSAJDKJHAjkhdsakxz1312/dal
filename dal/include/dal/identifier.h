@@ -23,6 +23,8 @@ extern "C" {
 
 const char* dal_get_identifier();
 
+extern const char* dal_dds_impls[3];
+
 #ifdef __cplusplus
 }
 #endif

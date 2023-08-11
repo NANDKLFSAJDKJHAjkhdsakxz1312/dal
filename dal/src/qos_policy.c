@@ -16,7 +16,7 @@ static const dal_duration_t duration_zero = {0, 0};
 static const dal_duration_t duration_100ms = {0, 100000000};
 static const dal_duration_t duration_infinite = {DAL_INFINITE_SECONDS, DAL_INFINITE_NANOSECONDS};
 
-dal_domain_participant_qos_t* create_default_participant_qos()
+dal_domain_participant_qos_t* dal_create_default_participant_qos()
 {
     dal_domain_participant_qos_t* qos = dal_domain_participant_qos_allocate();
     INIT_SEQUENCE(octet, &qos->user_data.value);
@@ -28,7 +28,7 @@ dal_domain_participant_qos_t* create_default_participant_qos()
     return qos;
 }
 
-void delete_participant_qos(dal_domain_participant_qos_t* qos)
+void dal_delete_participant_qos(dal_domain_participant_qos_t* qos)
 {
     if (NULL == qos)
         return;
@@ -38,7 +38,7 @@ void delete_participant_qos(dal_domain_participant_qos_t* qos)
     dal_domain_participant_qos_free(qos);
 }
 
-dal_topic_qos_t* create_default_topic_qos()
+dal_topic_qos_t* dal_create_default_topic_qos()
 {
     dal_topic_qos_t* qos = dal_topic_qos_allocate();
     INIT_SEQUENCE(octet, &(qos->topic_data.value));
@@ -75,7 +75,7 @@ dal_topic_qos_t* create_default_topic_qos()
     return qos;
 }
 
-void delete_topic_qos(dal_topic_qos_t* qos)
+void dal_delete_topic_qos(dal_topic_qos_t* qos)
 {
     if (NULL == qos)
         return;
@@ -83,7 +83,7 @@ void delete_topic_qos(dal_topic_qos_t* qos)
     dal_topic_qos_free(qos);
 }
 
-dal_publisher_qos_t* create_default_publisher_qos()
+dal_publisher_qos_t* dal_create_default_publisher_qos()
 {
     dal_publisher_qos_t* qos = dal_publisher_qos_allocate();
     qos->presentation.access_scope = DAL_INSTANCE_PRESENTATION_QOS;
@@ -99,7 +99,7 @@ dal_publisher_qos_t* create_default_publisher_qos()
     return qos;
 }
 
-void delete_publisher_qos(dal_publisher_qos_t* qos)
+void dal_delete_publisher_qos(dal_publisher_qos_t* qos)
 {
     if (NULL == qos)
         return;
@@ -108,7 +108,7 @@ void delete_publisher_qos(dal_publisher_qos_t* qos)
     dal_publisher_qos_free(qos);
 }
 
-dal_subscriber_qos_t* create_default_subscriber_qos()
+dal_subscriber_qos_t* dal_create_default_subscriber_qos()
 {
     dal_subscriber_qos_t* qos = dal_subscriber_qos_allocate();
     qos->presentation.access_scope = DAL_INSTANCE_PRESENTATION_QOS;
@@ -124,7 +124,7 @@ dal_subscriber_qos_t* create_default_subscriber_qos()
     return qos;
 }
 
-void delete_subscriber_qos(dal_subscriber_qos_t* qos)
+void dal_delete_subscriber_qos(dal_subscriber_qos_t* qos)
 {
     if (NULL == qos)
         return;
@@ -133,7 +133,7 @@ void delete_subscriber_qos(dal_subscriber_qos_t* qos)
     dal_subscriber_qos_free(qos);
 }
 
-dal_datawriter_qos_t* create_default_datawriter_qos()
+dal_datawriter_qos_t* dal_create_default_datawriter_qos()
 {
     dal_datawriter_qos_t* qos = dal_datawriter_qos_allocate();
     qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
@@ -178,7 +178,7 @@ dal_datawriter_qos_t* create_default_datawriter_qos()
     return qos;
 }
 
-void delete_datawriter_qos(dal_datawriter_qos_t* qos)
+void dal_delete_datawriter_qos(dal_datawriter_qos_t* qos)
 {
     if (NULL == qos)
         return;
@@ -186,7 +186,7 @@ void delete_datawriter_qos(dal_datawriter_qos_t* qos)
     dal_datawriter_qos_free(qos);
 }
 
-dal_datareader_qos_t* create_default_datareader_qos()
+dal_datareader_qos_t* dal_create_default_datareader_qos()
 {
     dal_datareader_qos_t* qos = dal_datareader_qos_allocate();
     qos->durability.kind = DAL_VOLATILE_DURABILITY_QOS;
@@ -219,7 +219,7 @@ dal_datareader_qos_t* create_default_datareader_qos()
     return qos;
 }
 
-void delete_datareader_qos(dal_datareader_qos_t* qos)
+void dal_delete_datareader_qos(dal_datareader_qos_t* qos)
 {
     if (NULL == qos)
         return;

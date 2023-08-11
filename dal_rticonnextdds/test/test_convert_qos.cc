@@ -100,7 +100,7 @@ TEST(ConvertParticipantQosFromDalToRtidds, QosConverter)
 TEST(ConvertPublisherQosFromDalToRtidds, QosConverter)
 {
     dal_ret_t ret;
-    dal_publisher_qos_t *d_qos = create_default_publisher_qos();
+    dal_publisher_qos_t *d_qos = dal_create_default_publisher_qos();
     DDS_PublisherQos r_qos;
 
     d_qos->presentation.access_scope = DAL_TOPIC_PRESENTATION_QOS;
@@ -127,7 +127,7 @@ TEST(ConvertPublisherQosFromDalToRtidds, QosConverter)
     EXPECT_EQ(result, 0);
 
     EXPECT_EQ(r_qos.entity_factory.autoenable_created_entities, DAL_TRUE);
-    delete_publisher_qos(d_qos);
+    dal_delete_publisher_qos(d_qos);
 }
 
 TEST(ConvertSubscriberQosFromDalToRtidds, QosConverter)

@@ -73,7 +73,7 @@ TEST(config_loader_code_takes_effect, config_loader)
                                                              NULL,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_qos_t* d_writer_qos = create_default_datawriter_qos();
+    dal_datawriter_qos_t* d_writer_qos = dal_create_default_datawriter_qos();
     EXPECT_EQ(d_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
     EXPECT_EQ(d_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
 
@@ -156,7 +156,7 @@ TEST(config_loader_api_takes_effect, config_loader)
                                                              NULL,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_qos_t* d_writer_qos = create_default_datawriter_qos();
+    dal_datawriter_qos_t* d_writer_qos = dal_create_default_datawriter_qos();
     EXPECT_EQ(d_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
     EXPECT_EQ(d_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
 
@@ -206,7 +206,7 @@ TEST(config_loader_env_takes_effect, config_loader)
                                                              NULL,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_qos_t* d_writer_qos = create_default_datawriter_qos();
+    dal_datawriter_qos_t* d_writer_qos = dal_create_default_datawriter_qos();
     EXPECT_EQ(d_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
     EXPECT_EQ(d_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
 

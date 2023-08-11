@@ -11,6 +11,7 @@ add_library(dal SHARED
     src/comm_function.cpp
     src/allocator.c
     src/utils.c
+    src/identifier.c
     src/string_sequence.c
     src/qos_policy.c)
 

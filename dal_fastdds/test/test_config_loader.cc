@@ -134,7 +134,7 @@ TEST(config_loader_flow_controller_check, test_config_loader)
     ret = dal_load_config_from_path("fastdds_profiles.xml", nullptr);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    dal_domain_participant_qos_t* d_qos = create_default_participant_qos();
+    dal_domain_participant_qos_t* d_qos = dal_create_default_participant_qos();
     DomainParticipantQos participantQos;
 
     auto converter = QosConverter::GetInstance();
@@ -192,7 +192,7 @@ TEST(config_loader_api_takes_effect, test_config_loader)
                                                              NULL,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_qos_t* d_writer_qos = create_default_datawriter_qos();
+    dal_datawriter_qos_t* d_writer_qos = dal_create_default_datawriter_qos();
     EXPECT_EQ(d_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
     EXPECT_EQ(d_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
 
@@ -238,7 +238,7 @@ TEST(config_loader_env_takes_effect, test_config_loader)
                                                              NULL,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_qos_t* d_writer_qos = create_default_datawriter_qos();
+    dal_datawriter_qos_t* d_writer_qos = dal_create_default_datawriter_qos();
     EXPECT_EQ(d_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
     EXPECT_EQ(d_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
 
@@ -284,7 +284,7 @@ TEST(config_loader_code_takes_effect, test_config_loader)
                                                              NULL,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_qos_t* d_writer_qos = create_default_datawriter_qos();
+    dal_datawriter_qos_t* d_writer_qos = dal_create_default_datawriter_qos();
     EXPECT_EQ(d_writer_qos->durability.kind, DAL_TRANSIENT_LOCAL_DURABILITY_QOS);
     EXPECT_EQ(d_writer_qos->reliability.kind, DAL_RELIABLE_RELIABILITY_QOS);
 

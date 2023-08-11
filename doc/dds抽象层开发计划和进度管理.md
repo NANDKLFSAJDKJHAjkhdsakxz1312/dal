@@ -960,7 +960,7 @@ cyclone对接cyberRT问题
 
 4. hmw_cyclone的Qos中，如果writer/reader的qos_present启用了user_data，会导致talker启动时段错误（暂不解决，规避）
 
-   1. participant用create_default_participant_qos或HMW_DEFAULT_DOMAIN_PARTICIPANT_QOS，均复现
+   1. participant用dal_create_default_participant_qos或HMW_DEFAULT_DOMAIN_PARTICIPANT_QOS，均复现
 
    2. manager中writer/reader使用HMW_DEFAULT_XXX_QOS，不复现；使用create_default_xxx_qos，复现
 

@@ -22,11 +22,12 @@
 #include "my_package/msg/all_type.hpp"
 
 std::unordered_map<std::string, const char*> conf_file_path_map = {
-    {DAL_FASTDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/fastdds_profiles.xml"},
+    {DAL_FASTDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/dal_fastdds_profiles.xml"},
     {DAL_GREENSTONEDDS_IDENTIFIER,
      "/usr/bin/dal/TestCases/Helloworld/conf/greenstonedds_config.json"},
-    {DAL_CYCLONEDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/cyclonedds_config.xml"},
-    {DAL_RTICONNEXTDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/USER_QOS_PROFILES.xml"}};
+    {DAL_CYCLONEDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/dal_cyclonedds_config.xml"},
+    {DAL_RTICONNEXTDDS_IDENTIFIER,
+     "/usr/bin/dal/TestCases/Helloworld/conf/DAL_RTI_USER_QOS_PROFILES.xml"}};
 
 int main(int argc, char* argv[])
 {
@@ -52,7 +53,7 @@ int main(int argc, char* argv[])
                                                              nullptr,
                                                              0);
 
-    dal_datawriter_qos_t* d_qos = create_default_datawriter_qos();
+    dal_datawriter_qos_t* d_qos = dal_create_default_datawriter_qos();
     d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
     d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
     d_qos->history.depth = 10;
@@ -81,14 +82,13 @@ int main(int argc, char* argv[])
 
     while (true) {
         auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
-        std::cout << "[talker]: send msg, i16: " << msg.i16
-                  << ", str:" << msg.str << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size()
-                  << std::endl;
+        std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str:" << msg.str
+                  << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
         msg.i16 += 1;
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }
 
-    delete_datawriter_qos(d_qos);
+    dal_delete_datawriter_qos(d_qos);
     dal_publisher_delete_datawriter(pub, writer);
     dal_domain_participant_delete_topic(part, topic);
     dal_delete_type_support(ts);

@@ -307,23 +307,23 @@ typedef struct dal_subscriber_qos_t
     dal_entity_factory_qos_policy_t entity_factory;
 } dal_subscriber_qos_t;
 
-dal_domain_participant_qos_t* create_default_participant_qos();
-void delete_participant_qos(dal_domain_participant_qos_t* qos);
+dal_domain_participant_qos_t* dal_create_default_participant_qos();
+void dal_delete_participant_qos(dal_domain_participant_qos_t* qos);
 
-dal_topic_qos_t* create_default_topic_qos();
-void delete_topic_qos(dal_topic_qos_t* qos);
+dal_topic_qos_t* dal_create_default_topic_qos();
+void dal_delete_topic_qos(dal_topic_qos_t* qos);
 
-dal_publisher_qos_t* create_default_publisher_qos();
-void delete_publisher_qos(dal_publisher_qos_t* qos);
+dal_publisher_qos_t* dal_create_default_publisher_qos();
+void dal_delete_publisher_qos(dal_publisher_qos_t* qos);
 
-dal_subscriber_qos_t* create_default_subscriber_qos();
-void delete_subscriber_qos(dal_subscriber_qos_t* qos);
+dal_subscriber_qos_t* dal_create_default_subscriber_qos();
+void dal_delete_subscriber_qos(dal_subscriber_qos_t* qos);
 
-dal_datawriter_qos_t* create_default_datawriter_qos();
-void delete_datawriter_qos(dal_datawriter_qos_t* qos);
+dal_datawriter_qos_t* dal_create_default_datawriter_qos();
+void dal_delete_datawriter_qos(dal_datawriter_qos_t* qos);
 
-dal_datareader_qos_t* create_default_datareader_qos();
-void delete_datareader_qos(dal_datareader_qos_t* qos);
+dal_datareader_qos_t* dal_create_default_datareader_qos();
+void dal_delete_datareader_qos(dal_datareader_qos_t* qos);
 
 #define DAL_PARTICIPANT_QOS_DEFAULT (dal_domain_participant_qos_t*)NULL
 #define DAL_TOPIC_QOS_DEFAULT (dal_topic_qos_t*)NULL

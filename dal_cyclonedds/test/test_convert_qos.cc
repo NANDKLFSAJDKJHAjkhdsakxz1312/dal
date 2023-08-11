@@ -113,7 +113,7 @@ TEST(ConvertParticipantQosFromDalToCyclonedds, QosConverter)
 TEST(ConvertPublisherQosFromDalToCyclonedds, QosConverter)
 {
     dal_ret_t ret;
-    dal_publisher_qos_t *d_qos = create_default_publisher_qos();
+    dal_publisher_qos_t *d_qos = dal_create_default_publisher_qos();
     dds_qos_t *c_qos = dds_create_qos();
 
     d_qos->presentation.access_scope = DAL_TOPIC_PRESENTATION_QOS;
@@ -146,13 +146,13 @@ TEST(ConvertPublisherQosFromDalToCyclonedds, QosConverter)
 
     EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, DAL_TRUE);
     dds_delete_qos(c_qos);
-    delete_publisher_qos(d_qos);
+    dal_delete_publisher_qos(d_qos);
 }
 
 TEST(ConvertSubscriberQosFromDalToCyclonedds, QosConverter)
 {
     dal_ret_t ret;
-    dal_subscriber_qos_t *d_qos = create_default_subscriber_qos();
+    dal_subscriber_qos_t *d_qos = dal_create_default_subscriber_qos();
 
     dds_qos_t *c_qos = dds_create_qos();
 
@@ -186,7 +186,7 @@ TEST(ConvertSubscriberQosFromDalToCyclonedds, QosConverter)
 
     EXPECT_EQ(c_qos->entity_factory.autoenable_created_entities, DAL_TRUE);
     dds_delete_qos(c_qos);
-    delete_subscriber_qos(d_qos);
+    dal_delete_subscriber_qos(d_qos);
 }
 
 TEST(ConvertTopicQosFromDalToCyclonedds, QosConverter)

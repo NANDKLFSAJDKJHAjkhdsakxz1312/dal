@@ -101,7 +101,6 @@ module my_package {
     };
   };
 };
-
 ```
 
 
@@ -240,7 +239,7 @@ int main(int argc, char* argv[])
                                                              0);
 
     // 通过create_default_datawriter_qos获取默认的datawriter的QoS策略对象，自行设置
-    dal_datawriter_qos_t* d_qos = create_default_datawriter_qos();
+    dal_datawriter_qos_t* d_qos = dal_create_default_datawriter_qos();
     d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
     d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
     d_qos->history.depth = 10;
@@ -279,7 +278,7 @@ int main(int argc, char* argv[])
     }
 
     // 按照“先创建，后删除”的顺序，删除创建的entity
-    delete_datawriter_qos(d_qos);
+    dal_delete_datawriter_qos(d_qos);
     dal_publisher_delete_datawriter(pub, writer);
     dal_domain_participant_delete_topic(part, topic);
     dal_delete_type_support(ts);
@@ -314,7 +313,7 @@ reader_callbacks.on_data_available = &on_data_available_callback;
 dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);
 
 // 获取一个datareader的默认QoS策略，可自行设置
-dal_datareader_qos_t* d_qos = create_default_datareader_qos();
+dal_datareader_qos_t* d_qos = dal_create_default_datareader_qos();
 d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
 d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
 d_qos->history.depth = 10;
@@ -361,9 +360,39 @@ dal支持使用DDS原生的配置文件，其中
 
    https://cyclonedds.io/docs/cyclonedds/latest/config/config_file_reference.html#configuration-reference
 
+### QoS配置方式
+
+dal支持3种配置QoS的方式（仅限fastdds和rticonnextdds。cyclonedds只支持通过代码配置QoS）：
+
+1. [api mode] 通过dal_load_config_from_path函数，指定配置文件路径
+2. [env mode] 通过环境变量DAL_CONFIG_PATH，指定配置文件方式
+3. [code mode] 代码中设置QoS策略对象，传入创建entity的函数，设置QoS
+
+优先级为1 > 2 > 3。如果优先级高的方式生效，则优先级较低的方式就不会生效。
+
+### 推荐使用方式
+
+推荐在代码中设置QoS策略，以保证在使用不同DDS实现的情况下的QoS策略的统一性。如果需要临时修改QoS，则可编写配置文件，通过环境变量或者api的方式进行加载。
+
+### 配置文件模板
+
+在dal的TestCases用例中，针对每种支持的DDS，提供了可使用的配置文件，用户可在此基础上进行修改后进行使用。路径位于：`${dal项目路径}/TestCases/HelloWorld/conf`。
+
+注意：用户不应修改配置文件中各个entity（如participant，datawriter等）标签中的profile_name，只需修改标签内的QoS策略即可：
+
+fastdds配置文件：
+
+![image-20230811142542777](./doc/images/fastdds_xml.png)
+
+rticonnextdds配置文件：
+
+![image-20230811142855606](./doc/images/rti_xml.png)
+
 
 
 ## 注意事项
+
+TODO
 
 
 
@@ -384,8 +413,6 @@ dal支持使用DDS原生的配置文件，其中
    ```shell
    pip3 install lark
    ```
-
-3. 
 
 
 
