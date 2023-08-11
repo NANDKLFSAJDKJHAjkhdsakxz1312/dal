@@ -200,7 +200,7 @@ python3 main.py ${dir}/my_package
 
 ![image-20230810175454462](./doc/images/testcase.png)
 
-### test_talker
+### talker
 
 测试程序使用方式：
 
@@ -289,7 +289,7 @@ int main(int argc, char* argv[])
 
 
 
-### test_listener
+### listener
 
 测试程序使用方式：
 
@@ -343,6 +343,37 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
     }
 }
 ```
+
+
+
+## 切换DDS实现
+
+### 切换方式
+
+通过环境变量`DDS_IMPLEMENTATION`指定dds实现，目前支持3种实现。如果不指定，或者指定了非法值，将会使用默认实现fastdds。
+
+- fastdds（默认）
+- cyclonedds
+- rticonnextdds
+
+示例：
+
+1. 运行程序的同时指定环境变量（仅本次程序运行阶段有效）
+
+   ```shell
+   DDS_IMPLEMENTATION=cyclonedds ./dal_testcase_listener
+   ```
+
+2. 在终端级别指定环境变量（终端关闭后失效）
+
+   ```shell
+   export DDS_IMPLEMENTATION=cyclonedds
+   ./dal_testcase_listener
+   ```
+
+### 优先级
+
+当前目录下的dal实现层共享库 > /usr/lib/dal实现层共享库。比如用户如果指定`DDS_IMPLEMENTATION=cyclonedds`，且在`/userdata/user`下执行`dal_testcase_listener`程序，则有限会查找`/userdata/user`是否存在`libdal_cyclonedds.so`共享库，没有的话再去查找`/usr/lib`下是否有此共享库。如果都没找到，进程将会直接结束。
 
 
 
