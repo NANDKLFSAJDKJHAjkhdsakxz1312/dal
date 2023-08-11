@@ -448,3 +448,5 @@ TODO
 
 
 ## 接口文档
+
+http://bstcd.stuffs.biz/auto-platform/bst-autoplatform/documents/blob/jia.ma/zh-hans/BST-platform-SDK-API-reference-manual/dal.md
