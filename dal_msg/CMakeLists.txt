@@ -60,6 +60,7 @@ target_include_directories(dal_typesupport_cyclonedds_depends PUBLIC
 )
 
 # rticonnextdds
+if(${BUILD_RTIDDS})
 if(CMAKE_EXTRA_SYSTEM MATCHES QNX)
     add_definitions(-DRTI_QNX)
 else()
@@ -103,3 +104,4 @@ target_link_libraries(dal_typesupport_rticonnextdds_depends
     nddscore
     nddsc
     dl)
+endif()

@@ -89,6 +89,7 @@ target_link_libraries(cyclonedds_sub
     dl)
 
 # rticonnextdds
+if(${BUILD_RTIDDS})
 if(CMAKE_EXTRA_SYSTEM MATCHES QNX)
     add_definitions(-DRTI_QNX)
 else()
@@ -103,3 +104,4 @@ target_link_libraries(rticonnextdds_pubsub
     dal_typesupport_rticonnextdds_depends
     mj_interfaces__rosidl_typesupport_cpp
     fastcdr)
+endif()
