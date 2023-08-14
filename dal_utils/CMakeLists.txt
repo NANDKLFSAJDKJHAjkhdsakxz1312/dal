@@ -17,3 +17,6 @@ target_link_libraries(dal_utils
 )
 
 add_subdirectory(test)
+
+install(TARGETS dal_utils
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})

@@ -105,3 +105,11 @@ target_link_libraries(dal_typesupport_rticonnextdds_depends
     nddsc
     dl)
 endif()
+
+if(${BUILD_RTIDDS})
+install(TARGETS dal_typesupport_fastdds_depends dal_typesupport_cyclonedds_depends dal_typesupport_rticonnextdds_depends
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+else()
+install(TARGETS dal_typesupport_fastdds_depends dal_typesupport_cyclonedds_depends
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+endif()
