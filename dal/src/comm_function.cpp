@@ -34,7 +34,7 @@ inline std::string get_plugin_path()
 {
     // get dds implementation
     std::string ddsImpl = "fastdds";
-    const char* env = getenv("DDS_IMPLEMENTATION");
+    const char* env = getenv("DAL_IMPLEMENTATION");
     if (env == nullptr || std::string(env).empty()) {
         ddsImpl = "fastdds";
     } else {

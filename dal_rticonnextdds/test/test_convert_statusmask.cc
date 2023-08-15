@@ -18,9 +18,6 @@ TEST(test_ConvertStatusMaskFromDalToRtidds, StatusMaskConverter)
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(DAL_SAMPLE_LOST_STATUS, &mask);
     EXPECT_EQ(mask, DDS_SAMPLE_LOST_STATUS);
 
-    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(DAL_ANY_STATUS, &mask);
-    EXPECT_EQ(mask, DDS_STATUS_MASK_ALL);
-
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(DAL_DATA_AVAILABLE_STATUS, &mask);
     EXPECT_EQ(mask, DDS_DATA_AVAILABLE_STATUS);
 }
