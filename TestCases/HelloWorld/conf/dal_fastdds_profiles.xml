@@ -2,8 +2,18 @@
 <dds>
     <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
         <participant profile_name="participant_profile">
-            
+            <rtps>
+            </rtps>
         </participant>
+
+        <publisher profile_name="publisher_profile">
+        </publisher>
+
+        <subscriber profile_name="subscriber_profile">
+        </subscriber>
+
+        <topic profile_name="topic_profile">
+        </topic>
 
         <data_writer profile_name="datawriter_profile">
             <topic>
