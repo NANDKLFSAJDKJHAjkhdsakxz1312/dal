@@ -275,6 +275,24 @@ COMM_FUNCTION_ARG_1(dal_create_datareader_listener,
 
 COMM_FUNCTION_ARG_1(dal_delete_datareader_listener, dal_datareader_listener_t*, dal_ret_t)
 
+COMM_FUNCTION_ARG_1(dal_create_subscriber_listener,
+                    dal_subscriber_listener_callbacks_t,
+                    dal_subscriber_listener_t*)
+
+COMM_FUNCTION_ARG_1(dal_delete_subscriber_listener, dal_subscriber_listener_t*, dal_ret_t)
+
+COMM_FUNCTION_ARG_1(dal_create_publisher_listener,
+                    dal_publisher_listener_callbacks_t,
+                    dal_publisher_listener_t*)
+
+COMM_FUNCTION_ARG_1(dal_delete_publisher_listener, dal_publisher_listener_t*, dal_ret_t)
+
+COMM_FUNCTION_ARG_1(dal_create_topic_listener,
+                    dal_topic_listener_callbacks_t,
+                    dal_topic_listener_t*)
+
+COMM_FUNCTION_ARG_1(dal_delete_topic_listener, dal_topic_listener_t*, dal_ret_t)
+
 COMM_FUNCTION_ARG_3(
     dal_datawriter_write, dal_datawriter_t*, dal_data, dal_instance_handle_t, dal_ret_t)
 
