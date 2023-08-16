@@ -440,7 +440,7 @@ TODO
    使用pip安装`em`模块：
 
    ```shell
-   pip3 install pyem
+   pip3 install empy
    ```
 
 2. 使用代码生成python脚本时，找不到`lark`模块
