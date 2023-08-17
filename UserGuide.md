@@ -377,6 +377,75 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 
 
 
+### 安装rticonnextdds
+
+由于rti connextdds需要安装后使用，并且需要licence才能使用共享库，本章节将介绍使用方法。
+
+#### 安装程序
+
+下载rti connextdds 6.1.1安装程序：
+
+
+
+运行安装程序：
+
+```
+./rti_connext_dds-6.1.1-lm-x64Linux4gcc7.3.0.run
+```
+
+![image-20230816181707988](./doc/images/rti_install_01.png)
+
+选择安装路径：
+
+![image-20230816181727922](./doc/images/rti_install_02.png)
+
+![image-20230816181903643](./doc/images/rti_install_03.png)
+
+安装完成后，安装路径中的目录结构如图
+
+![image-20230816181935397](/home/majia/bst_repo/hmw/hmw/doc/images/rti_install_04.png)
+
+#### licence申请
+
+在购买正式版之前，用户可以申请使用版licence。申请步骤为：
+
+https://www.rti.com/products
+
+![image-20230817094013426](./doc/images/rti_01.png)
+
+填写此表单，就会将licence发到邮箱里：
+
+![image-20230817094146592](./doc/images/rti_02.drawio)
+
+#### sdk中使用
+
+在sdk中主要用于编译依赖了rti connextdds的应用程序。如果编译过程中依赖了rtidds的共享库或者头文件，都需要执行下列步骤。
+
+1. 运行rti的脚本
+
+无需将头文件和共享库拷贝到sdk中，只需要在source了sdk的environment-setup-aarch64-bst-linux脚本之后，再source rti的脚本：
+
+```shell
+source ~/rti_connext_dds-6.1.1/resource/scripts/rtisetenv_armv8Linux4gcc7.3.0.zsh
+```
+
+2. 编译
+3. 将licence拷贝到应用程序同级目录，即可使用
+
+
+
+#### A1000上使用
+
+在A1000中主要用于运行依赖了rti connextdds的应用程序。
+
+1. 将下列3个共享库拷贝到A1000的/usr/lib下，或者应用程序同级目录下
+   1. ${rti安装路径}/lib/x64Linux4gcc7.3.0/libnddsc.so
+   2. ${rti安装路径}/lib/x64Linux4gcc7.3.0/libnddscpp.so
+   3. ${rti安装路径}/lib/x64Linux4gcc7.3.0/libnddscore.so
+2. 将licence拷贝到应用程序同级目录，即可使用
+
+
+
 ## 配置文件
 
 dal支持使用DDS原生的配置文件，其中
