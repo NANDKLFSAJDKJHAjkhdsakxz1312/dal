@@ -92,6 +92,22 @@ TEST(test_domain_participant_with_topic, domain_participant_impl)
     dal_delete_type_support(ts);
 }
 
+TEST(invalid_domainid, test_domain_participant)
+{
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(-1, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    EXPECT_EQ(participant, nullptr);
+}
+
+TEST(delete_participant_twice, test_domain_participant)
+{
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    dal_delete_domain_participant(participant);
+    dal_ret_t ret = dal_delete_domain_participant(participant);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+}
+
 /*
 void monitor_callback(dal_participant_monitor_info_t* monitor_info, void* data)
 {

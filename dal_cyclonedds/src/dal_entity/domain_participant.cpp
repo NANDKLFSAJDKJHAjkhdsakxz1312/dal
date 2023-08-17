@@ -57,9 +57,9 @@ dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener
     }
 
     delete listener_impl;
-    listener_impl = nullptr;
-
     dal_domain_participant_listener_free(listener);
+    reinterpret_cast<dal_domain_participant_listener_t*>(listener)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 
@@ -70,7 +70,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
-    if (domain_id > DAL_DOMAIN_ID_MAX) {
+    if (domain_id < 0 || domain_id > DAL_DOMAIN_ID_MAX) {
         LOG_ERROR_WITH_LOCATION()
             << "domain_id is invalid, a number between 0 and 160 is recommended" << LOG_ENDL;
         return nullptr;
@@ -210,9 +210,9 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     DalDomainParticipantImpl* participant_impl =
         reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
     delete participant_impl;
-    participant_impl = nullptr;
-    
     dal_domain_participant_free(participant);
+    reinterpret_cast<dal_domain_participant_t*>(participant)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 

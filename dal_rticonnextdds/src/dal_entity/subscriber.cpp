@@ -58,9 +58,9 @@ dal_ret_t dal_delete_subscriber_listener(dal_subscriber_listener_t* listener)
     }
 
     delete listener_impl;
-    listener_impl = nullptr;
-
     dal_subscriber_listener_free(listener);
+    reinterpret_cast<dal_subscriber_listener_t*>(listener)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 
@@ -141,9 +141,9 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
 
     auto sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
     delete sub_impl;
-    sub_impl = nullptr;
-
     dal_subscriber_free(sub);
+    reinterpret_cast<dal_subscriber_t*>(sub)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 
@@ -176,9 +176,9 @@ dal_ret_t dal_delete_datareader_listener(dal_datareader_listener_t* listener)
     }
 
     delete listener_impl;
-    listener_impl = nullptr;
-
     dal_datareader_listener_free(listener);
+    reinterpret_cast<dal_datareader_listener_t*>(listener)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 
@@ -300,9 +300,9 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
 
     auto reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
     delete reader_impl;
-    reader_impl = nullptr;
-
     dal_datareader_free(reader);
+    reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 

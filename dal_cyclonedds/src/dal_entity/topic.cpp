@@ -164,9 +164,8 @@ dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
     }
 
     delete c_listener_impl;
-    c_listener_impl = nullptr;
-
     dal_topic_listener_free(listener);
+    reinterpret_cast<dal_topic_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -273,8 +272,8 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
 
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;
-    topic_impl = nullptr;
-
     dal_topic_free(topic);
+    reinterpret_cast<dal_topic_t*>(topic)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
