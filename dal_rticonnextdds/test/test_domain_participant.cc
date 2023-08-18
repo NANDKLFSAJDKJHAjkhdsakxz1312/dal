@@ -21,7 +21,7 @@
 #include "dal_rticonnextdds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "mj_interfaces/msg/mjtype.hpp"
 
-TEST(test_domain_participant, domain_participant_impl)
+TEST(domain_participant_impl, test_domain_participant)
 {
     dal_ret_t ret;
     dal_domain_participant_listener_callbacks_t callbacks = {0};
@@ -41,7 +41,16 @@ TEST(test_domain_participant, domain_participant_impl)
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 }
 
-TEST(test_domain_participant_with_topic, domain_participant_impl)
+TEST(test_domain_participant_with_created_default_qos, test_domain_participant)
+{
+    dal_domain_participant_qos_t* qos = dal_create_default_participant_qos();
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, qos, NULL, DAL_ANY_STATUS);
+    EXPECT_NE(participant, nullptr);
+    EXPECT_NE(participant->handle_, nullptr);
+}
+
+TEST(test_domain_participant_with_topic, test_domain_participant)
 {
     dal_ret_t ret;
     dal_domain_participant_listener_callbacks_t participant_callbacks = {0};

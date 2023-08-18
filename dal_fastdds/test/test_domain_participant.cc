@@ -40,6 +40,15 @@ TEST(domain_participant_create_and_delete, test_domain_participant)
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 }
 
+TEST(test_domain_participant_with_created_default_qos, test_domain_participant)
+{
+    dal_domain_participant_qos_t* qos = dal_create_default_participant_qos();
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, qos, NULL, DAL_ANY_STATUS);
+    EXPECT_NE(participant, nullptr);
+    EXPECT_NE(participant->handle_, nullptr);
+}
+
 TEST(topic_create_and_delete, test_domain_participant)
 {
     dal_ret_t ret;
