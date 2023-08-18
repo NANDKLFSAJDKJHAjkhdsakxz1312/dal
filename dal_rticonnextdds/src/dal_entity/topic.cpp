@@ -68,10 +68,10 @@ dal_type_support_t* dal_create_type_support(void* type_support)
     return ts;
 }
 
-void dal_delete_type_support(dal_type_support_t* ts)
+dal_ret_t dal_delete_type_support(dal_type_support_t* ts)
 {
     if (ts == nullptr || ts->handle_ == nullptr)
-        return;
+        return DAL_RETCODE_BAD_PARAMETER;
 
     RtiTypeSupportImpl* tsImpl = reinterpret_cast<RtiTypeSupportImpl*>(ts->handle_);
     if (tsImpl->cxtMsgTs_) {
@@ -80,6 +80,8 @@ void dal_delete_type_support(dal_type_support_t* ts)
     }
     dal_strfree(ts->type_name_);
     dal_type_support_free(ts);
+    reinterpret_cast<dal_type_support_t*>(ts)->handle_ = nullptr;
+    return DAL_RETCODE_OK;
 }
 
 const char* dal_type_support_get_type_name(dal_type_support_t* ts)

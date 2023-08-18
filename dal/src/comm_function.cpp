@@ -318,7 +318,7 @@ COMM_FUNCTION_ARG_3(
     dal_datawriter_write_with_params, dal_datawriter_t*, dal_data, dal_write_params_t*, dal_ret_t)
 
 COMM_FUNCTION_ARG_1(dal_type_support_get_type_name, dal_type_support_t*, const char*)
-COMM_FUNCTION_ARG_1(dal_delete_type_support, dal_type_support_t*, void)
+COMM_FUNCTION_ARG_1(dal_delete_type_support, dal_type_support_t*, dal_ret_t)
 COMM_FUNCTION_ARG_1(dal_domain_participant_delete_contained_entities,
                     dal_domain_participant_t*,
                     dal_ret_t)

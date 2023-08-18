@@ -37,7 +37,7 @@ dal_ret_t dal_type_support_register_type(dal_type_support_t* ts,
                                          const char* type_name);
 
 dal_type_support_t* dal_create_type_support(void* type);
-void dal_delete_type_support(dal_type_support_t* ts);
+dal_ret_t dal_delete_type_support(dal_type_support_t* ts);
 const char* dal_type_support_get_type_name(dal_type_support_t* ts);
 
 // TOPIC

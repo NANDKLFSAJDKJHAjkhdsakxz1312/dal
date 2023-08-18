@@ -141,3 +141,80 @@ TEST(datawriter_create_and_delete, test_publisher)
 
     dal_delete_domain_participant_listener(participant_listener);
 }
+
+
+TEST(datawriter_and_delete_twice, test_publisher)
+{
+    dal_ret_t ret;
+
+    dal_domain_participant_t* participant = dal_create_domain_participant(
+        20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_publisher_listener_callbacks_t pub_callbacks = {0};
+
+    dal_publisher_listener_t* pub_listener = dal_create_publisher_listener(pub_callbacks);
+
+    dal_publisher_t* pub = dal_domain_participant_create_publisher(
+        participant, DAL_PUBLISHER_QOS_DEFAULT, pub_listener, DAL_ANY_STATUS);
+
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+
+    const char* type_name = dal_type_support_get_type_name(ts);
+    ret = dal_type_support_register_type(ts, participant, type_name);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_topic_listener_callbacks_t topic_callbacks = {0};
+
+    dal_topic_listener_t* topic_listener = dal_create_topic_listener(topic_callbacks);
+
+    dal_topic_t* topic = dal_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             type_name,
+                                                             DAL_TOPIC_QOS_DEFAULT,
+                                                             topic_listener,
+                                                             DAL_ANY_STATUS);
+
+    dal_datawriter_listener_callbacks_t writer_callbacks = {0};
+
+    dal_datawriter_listener_t* writer_listener = dal_create_datawriter_listener(writer_callbacks);
+
+    dal_datawriter_t* writer = dal_publisher_create_datawriter(
+        pub, topic, DAL_DATAWRITER_QOS_DEFAULT, writer_listener, DAL_ANY_STATUS);
+    EXPECT_NE(writer->handle_, nullptr);
+
+    ret = dal_delete_datawriter_listener(writer_listener);
+    EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
+
+    ret = dal_publisher_delete_datawriter(pub, writer);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    ret = dal_publisher_delete_datawriter(pub, writer);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    ret = dal_delete_datawriter_listener(writer_listener);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    ret = dal_delete_datawriter_listener(writer_listener);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    dal_domain_participant_delete_topic(participant, topic);
+
+    dal_delete_topic_listener(topic_listener);
+
+    dal_delete_type_support(ts);
+
+    ret = dal_domain_participant_delete_publisher(participant, pub);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    ret = dal_domain_participant_delete_publisher(participant, pub);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    ret = dal_delete_publisher_listener(pub_listener);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    ret = dal_delete_publisher_listener(pub_listener);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    dal_delete_domain_participant(participant);
+}
