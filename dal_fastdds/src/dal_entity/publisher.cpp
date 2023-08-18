@@ -339,6 +339,11 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
         LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
+    if (!write_params) {
+        LOG_ERROR_WITH_LOCATION() << "write params is nullptr." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     WriteParamsConverter::GetInstance()->ConvertWriteParamsFromDalToFastdds(write_params,
                                                                             &f_params);
     rmw_fastrtps_shared_cpp::SerializedData sdata;
