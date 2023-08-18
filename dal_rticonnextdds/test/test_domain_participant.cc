@@ -76,16 +76,14 @@ TEST(test_domain_participant_with_topic, domain_participant_impl)
 
     ret = dal_delete_topic_listener(topic_listener);
     EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
-
     ret = dal_domain_participant_delete_topic(participant, topic);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-
+    ret = dal_domain_participant_delete_topic(participant, topic);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
     ret = dal_delete_topic_listener(topic_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-
     ret = dal_delete_domain_participant(participant);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-
     ret = dal_delete_domain_participant_listener(participant_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 

@@ -69,6 +69,8 @@ TEST(topic_create_and_delete, test_domain_participant)
     EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
     ret = dal_domain_participant_delete_topic(participant, topic);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
+    ret = dal_domain_participant_delete_topic(participant, topic);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
     ret = dal_delete_topic_listener(topic_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     dal_delete_type_support(ts);
