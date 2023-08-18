@@ -172,14 +172,19 @@ dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant
     return d_guid;
 }
 
-void dal_domain_participant_listener_set_participant_monitor_callback(
+dal_ret_t dal_domain_participant_listener_set_participant_monitor_callback(
     dal_domain_participant_listener_t* listener,
     dal_participant_monitor_callback callback,
     void* callback_data)
 {
+    if (!listener || !listener->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
     auto listener_impl = reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
     listener_impl->set_participant_monitor_callback(callback);
     listener_impl->set_participant_monitor_callback_data(callback_data);
+    return DAL_RETCODE_OK;
 }
 
 dal_ret_t dal_domain_participant_delete_contained_entities(dal_domain_participant_t* participant)

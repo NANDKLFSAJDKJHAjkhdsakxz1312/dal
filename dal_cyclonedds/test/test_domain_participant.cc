@@ -175,8 +175,13 @@ TEST(participant_monitor, test_domain_participant)
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
 
-    dal_domain_participant_listener_set_participant_monitor_callback(
+    ret = dal_domain_participant_listener_set_participant_monitor_callback(
+        NULL, monitor_callback, &domainID);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    ret = dal_domain_participant_listener_set_participant_monitor_callback(
         participant_listener, monitor_callback, &domainID);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
 
     dal_domain_participant_t* participant = dal_create_domain_participant(
         domainID, DAL_PARTICIPANT_QOS_DEFAULT, participant_listener, DAL_ANY_STATUS);

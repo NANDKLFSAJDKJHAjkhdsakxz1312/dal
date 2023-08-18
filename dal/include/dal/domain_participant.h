@@ -240,7 +240,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant);
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant);
 
-void dal_domain_participant_listener_set_participant_monitor_callback(
+dal_ret_t dal_domain_participant_listener_set_participant_monitor_callback(
     dal_domain_participant_listener_t* listener,
     dal_participant_monitor_callback callback,
     void* callback_data);

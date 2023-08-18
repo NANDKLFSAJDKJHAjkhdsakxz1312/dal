@@ -256,7 +256,7 @@ COMM_FUNCTION_ARG_3(dal_domain_participant_listener_set_participant_monitor_call
                     dal_domain_participant_listener_t*,
                     dal_participant_monitor_callback,
                     void*,
-                    void)
+                    dal_ret_t)
 
 COMM_FUNCTION_ARG_1(dal_create_domain_participant_listener,
                     dal_domain_participant_listener_callbacks_t,
