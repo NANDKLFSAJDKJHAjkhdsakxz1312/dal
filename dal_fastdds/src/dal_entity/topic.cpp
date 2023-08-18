@@ -165,7 +165,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
-    if (!topic_name || !type_name) {
+    if (!topic_name || !type_name || strlen(topic_name) == 0 || strlen(type_name) == 0) {
         LOG_ERROR_WITH_LOCATION() << "topic or type name is invalid parameter." << LOG_ENDL;
         return nullptr;
     }

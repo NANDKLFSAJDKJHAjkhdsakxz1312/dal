@@ -92,6 +92,31 @@ TEST(test_domain_participant_with_topic, test_domain_participant)
     dal_delete_type_support(ts);
 }
 
+TEST(create_topic_with_wrong_para, test_domain_participant)
+{
+    dal_ret_t ret;
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    EXPECT_NE(participant, nullptr);
+
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    EXPECT_NE(ts, nullptr);
+
+    const char* type_name = dal_type_support_get_type_name(ts);
+    ret = dal_type_support_register_type(ts, participant, type_name);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_topic_t* topic = dal_domain_participant_create_topic(
+        participant, "", "", DAL_TOPIC_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    EXPECT_EQ(topic, nullptr);
+
+    ret = dal_delete_domain_participant(participant);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_delete_type_support(ts);
+}
+
 TEST(delete_topic_twice, test_domain_participant)
 {
     dal_ret_t ret;
