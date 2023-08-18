@@ -46,6 +46,11 @@ dal_create_domain_participant_listener(dal_domain_participant_listener_callbacks
 
 dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener_t* listener)
 {
+    if (!listener || !listener->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     DomainParticipantListenerImpl* listener_impl =
         reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
     if (listener_impl->ref_count_.Get() > 0) {

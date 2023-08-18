@@ -53,6 +53,11 @@ dal_create_publisher_listener(dal_publisher_listener_callbacks_t callbacks)
 
 dal_ret_t dal_delete_publisher_listener(dal_publisher_listener_t* listener)
 {
+    if (!listener || !listener->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     PublisherListenerImpl* listener_impl =
         reinterpret_cast<PublisherListenerImpl*>(listener->handle_);
     if (listener_impl->ref_count_.Get() > 0) {
@@ -176,6 +181,11 @@ dal_create_datawriter_listener(dal_datawriter_listener_callbacks_t callbacks)
 
 dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
 {
+    if (!listener || !listener->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     DataWriterListenerImpl* listener_impl =
         reinterpret_cast<DataWriterListenerImpl*>(listener->handle_);
     if (listener_impl->ref_count_.Get() > 0) {

@@ -41,7 +41,7 @@ TEST(domain_participant_impl, test_domain_participant)
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 }
 
-TEST(domain_participant_impl, test_domain_participant_with_topic)
+TEST(test_domain_participant_with_topic, test_domain_participant)
 {
     dal_ret_t ret;
     dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
@@ -92,7 +92,26 @@ TEST(domain_participant_impl, test_domain_participant_with_topic)
     dal_delete_type_support(ts);
 }
 
-TEST(delete_type_support, test_domain_participant_with_topic)
+TEST(delete_listener, test_domain_participant)
+{
+    dal_ret_t ret;
+    dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
+
+    dal_domain_participant_listener_t* participant_listener =
+        dal_create_domain_participant_listener(participant_callbacks);
+    EXPECT_NE(participant_listener, nullptr);
+
+    ret = dal_delete_domain_participant_listener(participant_listener);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    ret = dal_delete_domain_participant_listener(participant_listener);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    ret = dal_delete_domain_participant_listener(NULL);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+}
+
+TEST(delete_type_support, test_domain_participant)
 {
     dal_ret_t ret;
     dal_type_support_t* ts =
@@ -144,7 +163,7 @@ void monitor_callback(dal_participant_monitor_info_t* monitor_info, void* data)
     std::cout << ", participant_name: " << participant_name << std::endl;
 }
 
-TEST(participant_monitor, test_run_monitor)
+TEST(participant_monitor, test_domain_participant)
 {
     dal_ret_t ret;
     dal_guid_t participant_guid = {0};

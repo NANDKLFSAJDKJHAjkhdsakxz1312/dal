@@ -138,6 +138,11 @@ dal_topic_listener_t* dal_create_topic_listener(dal_topic_listener_callbacks_t c
 
 dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
 {
+    if (!listener || !listener->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     auto r_listener_impl = reinterpret_cast<TopicListenerImpl*>(listener->handle_);
     if (r_listener_impl->ref_count_.Get() > 0) {
         LOG_ERROR() << "can't delete topic listener because it's entity still exist." << LOG_ENDL;

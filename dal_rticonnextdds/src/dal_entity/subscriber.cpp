@@ -49,6 +49,11 @@ dal_create_subscriber_listener(dal_subscriber_listener_callbacks_t callbacks)
 
 dal_ret_t dal_delete_subscriber_listener(dal_subscriber_listener_t* listener)
 {
+    if (!listener || !listener->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     SubscriberListenerImpl* listener_impl =
         reinterpret_cast<SubscriberListenerImpl*>(listener->handle_);
     if (listener_impl->ref_count_.Get() > 0) {
@@ -167,6 +172,11 @@ dal_create_datareader_listener(dal_datareader_listener_callbacks_t callbacks)
 
 dal_ret_t dal_delete_datareader_listener(dal_datareader_listener_t* listener)
 {
+    if (!listener || !listener->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     DataReaderListenerImpl* listener_impl =
         reinterpret_cast<DataReaderListenerImpl*>(listener->handle_);
     if (listener_impl->ref_count_.Get() > 0) {
