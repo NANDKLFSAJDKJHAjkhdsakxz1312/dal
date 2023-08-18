@@ -31,7 +31,7 @@ static void SetTopicQosPresent(dds_qos_t* qos)
 
 static void SetPubSubQosPresent(dds_qos_t* qos)
 {
-    qos->present |= QP_PRESENTATION | QP_GROUP_DATA;
+    qos->present |= QP_PRESENTATION;
 }
 
 static void SetDataWriterQosPresent(dds_qos_t* qos)
@@ -266,6 +266,7 @@ dal_ret_t QosConverter::ConvertPublisherQosFromDalToCyclonedds(dal_publisher_qos
             GET_ELEMENT_SEQUENCE(octet, &d_qos->group_data.value, i, &val);
             memcpy(c_qos->group_data.value + i, &val, sizeof(uint8_t));
         }
+        c_qos->present |= QP_GROUP_DATA;
     }
 
     if (d_qos->partition.name.n > 0 && d_qos->partition.name.strs) {
@@ -316,6 +317,7 @@ dal_ret_t QosConverter::ConvertSubscriberQosFromDalToCyclonedds(dal_subscriber_q
             GET_ELEMENT_SEQUENCE(octet, &d_qos->group_data.value, i, &val);
             memcpy(c_qos->group_data.value + i, &val, sizeof(uint8_t));
         }
+        c_qos->present |= QP_GROUP_DATA;
     }
 
     if (d_qos->partition.name.n > 0 && d_qos->partition.name.strs) {

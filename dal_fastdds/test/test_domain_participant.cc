@@ -40,13 +40,43 @@ TEST(domain_participant_create_and_delete, test_domain_participant)
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 }
 
-TEST(test_domain_participant_with_created_default_qos, test_domain_participant)
+TEST(test_created_entity_with_created_default_qos, test_domain_participant)
 {
-    dal_domain_participant_qos_t* qos = dal_create_default_participant_qos();
+    dal_ret_t ret;
+    dal_domain_participant_qos_t* part_qos = dal_create_default_participant_qos();
     dal_domain_participant_t* participant =
-        dal_create_domain_participant(20, qos, NULL, DAL_ANY_STATUS);
+        dal_create_domain_participant(20, part_qos, NULL, DAL_ANY_STATUS);
     EXPECT_NE(participant, nullptr);
     EXPECT_NE(participant->handle_, nullptr);
+
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    ret = dal_type_support_register_type(ts, participant, dal_type_support_get_type_name(ts));
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_topic_listener_callbacks_t topic_callbacks = {0};
+    dal_topic_listener_t* topic_listener = dal_create_topic_listener(topic_callbacks);
+    dal_topic_qos_t* topic_qos = dal_create_default_topic_qos();
+    dal_topic_t* topic = dal_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             dal_type_support_get_type_name(ts),
+                                                             topic_qos,
+                                                             topic_listener,
+                                                             DAL_ANY_STATUS);
+    EXPECT_NE(topic, nullptr);
+    EXPECT_NE(topic->handle_, nullptr);
+
+    ret = dal_domain_participant_delete_topic(participant, topic);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_delete_topic_qos(topic_qos);
+
+    ret = dal_delete_topic_listener(topic_listener);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_delete_type_support(ts);
+    dal_delete_domain_participant(participant);
+    dal_delete_participant_qos(part_qos);
 }
 
 TEST(topic_create_and_delete, test_domain_participant)
