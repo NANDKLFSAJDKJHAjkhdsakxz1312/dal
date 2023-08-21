@@ -266,3 +266,20 @@ TEST(datawriter_and_delete_twice, test_publisher)
 
     dal_delete_domain_participant(participant);
 }
+
+TEST(delete_participant_when_pub_exists, test_publisher)
+{
+    dal_ret_t ret;
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_publisher_t* pub = dal_domain_participant_create_publisher(
+        participant, DAL_PUBLISHER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    ret = dal_delete_domain_participant(participant);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    dal_domain_participant_delete_publisher(participant, pub);
+    ret = dal_delete_domain_participant(participant);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+}

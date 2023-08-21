@@ -15,16 +15,19 @@
 #include "dal/allocator.h"
 #include "dal/error_handling.h"
 #include "dal/config_loader.h"
+
 #include "dal_cyclonedds/converter/StatusConverter.hpp"
 #include "dal_cyclonedds/converter/StatusMaskConverter.hpp"
 #include "dal_cyclonedds/converter/QosConverter.hpp"
 #include "dal_cyclonedds/converter/RetTypeConverter.hpp"
 #include "dal_cyclonedds/converter/GuidConverter.hpp"
 #include "dal_cyclonedds/listener_impl/DomainParticipantListenerImpl.hpp"
-#include "dal_cyclonedds/utils/log.hpp"
-#include "dal_cyclonedds/utils/ParticipantMonitor.hpp"
 #include "dal_cyclonedds/utils/DomainConfigMap.hpp"
+#include "dal_cyclonedds/utils/TopicSertypeManager.hpp"
+#include "dal_cyclonedds/utils/ParticipantMonitor.hpp"
+#include "dal_cyclonedds/utils/log.hpp"
 #include "dal_cyclonedds/utils/EntityGetter.hpp"
+
 #include "dds/ddsrt/environ.h"
 #include "dds/ddsrt/expand_vars.h"
 #include "dds/ddsrt/heap.h"
@@ -181,6 +184,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
 
 dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 {
+    dds_return_t c_ret;
     dds_entity_t c_participant = get_cyclone_domain_participant(participant);
     if (c_participant <= 0) {
         LOG_ERROR_WITH_LOCATION() << "participant invalid." << LOG_ENDL;
@@ -188,11 +192,24 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     }
 
     dds_domainid_t domain_id;
-    dds_return_t c_ret = dds_get_domainid(c_participant, &domain_id);
+    c_ret = dds_get_domainid(c_participant, &domain_id);
     if (DDS_RETCODE_OK != c_ret) {
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
+
+    const int MAX_CHILDREN_NUM = 100;
+    dds_entity_t* children = (dds_entity_t*)malloc(sizeof(dds_entity_t) * MAX_CHILDREN_NUM);
+    c_ret = dds_get_children(c_participant, children, MAX_CHILDREN_NUM);
+    for (int i = 0; i < c_ret; i++) {
+        dds_entity_t entity = children[i];
+        if (TopicSertypeManager::GetInstance()->IsUndeletedTopic(c_participant, entity))
+            continue;
+        LOG_ERROR_WITH_LOCATION() << "children still exists, delete participant fail." << LOG_ENDL;
+        free(children);
+        return DAL_RETCODE_PRECONDITION_NOT_MET;
+    }
+    free(children);
 
     c_ret = dds_delete(c_participant);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);

@@ -104,11 +104,11 @@ TEST(pub_and_writer_created_with_created_default_qos, test_publisher)
     dal_publisher_qos_t* pub_qos = dal_create_default_publisher_qos();
     dal_datawriter_qos_t* writer_qos = dal_create_default_datawriter_qos();
 
-    dal_domain_participant_t* participant = dal_create_domain_participant(
-        20, part_qos, NULL, DAL_ANY_STATUS);
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, part_qos, NULL, DAL_ANY_STATUS);
 
-    dal_publisher_t* pub = dal_domain_participant_create_publisher(
-        participant, pub_qos, NULL, DAL_ANY_STATUS);
+    dal_publisher_t* pub =
+        dal_domain_participant_create_publisher(participant, pub_qos, NULL, DAL_ANY_STATUS);
     EXPECT_NE(pub, nullptr);
     EXPECT_NE(pub->handle_, nullptr);
 
@@ -119,15 +119,11 @@ TEST(pub_and_writer_created_with_created_default_qos, test_publisher)
     ret = dal_type_support_register_type(ts, participant, type_name);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    dal_topic_t* topic = dal_domain_participant_create_topic(participant,
-                                                             "HelloWorldTopic",
-                                                             type_name,
-                                                             DAL_TOPIC_QOS_DEFAULT,
-                                                             NULL,
-                                                             DAL_ANY_STATUS);
+    dal_topic_t* topic = dal_domain_participant_create_topic(
+        participant, "HelloWorldTopic", type_name, DAL_TOPIC_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
 
-    dal_datawriter_t* writer = dal_publisher_create_datawriter(
-        pub, topic, writer_qos, NULL, DAL_ANY_STATUS);
+    dal_datawriter_t* writer =
+        dal_publisher_create_datawriter(pub, topic, writer_qos, NULL, DAL_ANY_STATUS);
     EXPECT_NE(writer, nullptr);
     EXPECT_NE(writer->handle_, nullptr);
 
@@ -182,4 +178,21 @@ TEST(invalid_write_params, test_publisher)
     dal_delete_type_support(ts);
     dal_domain_participant_delete_publisher(participant, pub);
     dal_delete_domain_participant(participant);
+}
+
+TEST(delete_participant_when_pub_exists, test_publisher)
+{
+    dal_ret_t ret;
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_publisher_t* pub = dal_domain_participant_create_publisher(
+        participant, DAL_PUBLISHER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    ret = dal_delete_domain_participant(participant);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    dal_domain_participant_delete_publisher(participant, pub);
+    ret = dal_delete_domain_participant(participant);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
 }

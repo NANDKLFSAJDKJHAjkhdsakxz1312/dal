@@ -295,7 +295,10 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
     // }
 
     // after dds_delete(topic), sertype will be modified, and sertype cannot be used to create topic
-    // again. so we don't delete cyclone's topic but only delete dal's topic.
+    // again. so we don't delete cyclone's topic but only delete dal's topic, and we add this
+    // cyclone's topic to undeleted_topic_map.
+    TopicSertypeManager::GetInstance()->AddUndeletedTopic(c_participant, c_topic);
+
     // sertype_rmw* sertype2 = TopicSertypeManager::GetInstance()->GetTopicSerType(c_participant,
     // type_name);
 

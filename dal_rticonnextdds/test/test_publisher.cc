@@ -165,3 +165,20 @@ TEST(pub_and_writer_created_with_created_default_qos, test_publisher)
     dal_delete_publisher_qos(pub_qos);
     dal_delete_datawriter_qos(writer_qos);
 }
+
+TEST(delete_participant_when_pub_exists, test_publisher)
+{
+    dal_ret_t ret;
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_publisher_t* pub = dal_domain_participant_create_publisher(
+        participant, DAL_PUBLISHER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    ret = dal_delete_domain_participant(participant);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    dal_domain_participant_delete_publisher(participant, pub);
+    ret = dal_delete_domain_participant(participant);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+}

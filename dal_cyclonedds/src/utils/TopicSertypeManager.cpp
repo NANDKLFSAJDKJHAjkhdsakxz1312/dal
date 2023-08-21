@@ -24,8 +24,8 @@ TopicSertypeManager* TopicSertypeManager::GetInstance()
 }
 
 void TopicSertypeManager::AddTopicSerType(const dds_entity_t& participant,
-                                   const std::string& type_name,
-                                   struct sertype_rmw* descriptor_ptr)
+                                          const std::string& type_name,
+                                          struct sertype_rmw* descriptor_ptr)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     if (sertype_map_.find(participant) == sertype_map_.end()) {
@@ -34,7 +34,8 @@ void TopicSertypeManager::AddTopicSerType(const dds_entity_t& participant,
     sertype_map_[participant][type_name] = descriptor_ptr;
 }
 
-void TopicSertypeManager::RemoveTopicSerType(const dds_entity_t& participant, const std::string& type_name)
+void TopicSertypeManager::RemoveTopicSerType(const dds_entity_t& participant,
+                                             const std::string& type_name)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     if (sertype_map_.find(participant) != sertype_map_.end()) {
@@ -53,7 +54,7 @@ void TopicSertypeManager::RemoveTopicSerTypeByTypeName(const std::string& type_n
 }
 
 struct sertype_rmw* TopicSertypeManager::GetTopicSerType(const dds_entity_t& participant,
-                                                  const std::string& type_name)
+                                                         const std::string& type_name)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     if (sertype_map_.find(participant) != sertype_map_.end()) {
@@ -74,7 +75,7 @@ void TopicSertypeManager::RemoveParticipant(const dds_entity_t& participant)
 }
 
 void TopicSertypeManager::AddTopicName(const dds_entity_t& participant,
-                                              const std::string& topic_name)
+                                       const std::string& topic_name)
 {
     topic_map_[participant].insert(topic_name);
 }
@@ -90,7 +91,7 @@ bool TopicSertypeManager::IsTopicNameExist(const dds_entity_t& participant,
 }
 
 void TopicSertypeManager::RemoveTopicName(const dds_entity_t& participant,
-                                                 const std::string& topic_name)
+                                          const std::string& topic_name)
 {
     auto it = topic_map_.find(participant);
     if (it != topic_map_.end()) {
@@ -126,4 +127,29 @@ std::string TopicSertypeManager::GetTypeName(const dds_entity_t& topic)
         return std::get<1>(it->second);
     }
     return "";
+}
+
+void TopicSertypeManager::AddUndeletedTopic(const dds_entity_t& participant,
+                                            const dds_entity_t& topic)
+{
+    undeleted_topic_map_[participant].insert(topic);
+}
+
+void TopicSertypeManager::RemoveUndeletedTopic(const dds_entity_t& participant,
+                                               const dds_entity_t& topic)
+{
+    auto it = undeleted_topic_map_.find(participant);
+    if (it != undeleted_topic_map_.end()) {
+        it->second.erase(topic);
+    }
+}
+
+bool TopicSertypeManager::IsUndeletedTopic(const dds_entity_t& participant,
+                                           const dds_entity_t& topic)
+{
+    auto it = undeleted_topic_map_.find(participant);
+    if (it != undeleted_topic_map_.end()) {
+        return it->second.count(topic) > 0;
+    }
+    return false;
 }

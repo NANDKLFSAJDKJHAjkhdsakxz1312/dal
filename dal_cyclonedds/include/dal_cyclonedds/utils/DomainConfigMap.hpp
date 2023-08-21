@@ -9,8 +9,8 @@
  maximum extent possible under the law.
 */
 
-#ifndef _DAL_CYCLONEDDS_TOPIC_DESCRIPTOR_MANAGER_HPP_
-#define _DAL_CYCLONEDDS_TOPIC_DESCRIPTOR_MANAGER_HPP_
+#ifndef _DAL_CYCLONEDDS_DMIAN_CONF_MAP_HPP_
+#define _DAL_CYCLONEDDS_DMIAN_CONF_MAP_HPP_
 
 #include <mutex>
 #include <string>
@@ -37,4 +37,4 @@ private:
     std::mutex mutex_;
 };
 
-#endif  // _DAL_CYCLONEDDS_TOPIC_DESCRIPTOR_MANAGER_HPP_
+#endif  // _DAL_CYCLONEDDS_DMIAN_CONF_MAP_HPP_
