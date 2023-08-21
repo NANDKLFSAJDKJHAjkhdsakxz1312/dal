@@ -323,3 +323,10 @@ TEST(delete_pub_when_writer_exists, test_publisher)
     dal_domain_participant_delete_publisher(participant, pub);
     dal_delete_domain_participant(participant);
 }
+
+TEST(write_but_datawriter_is_null, test_publisher)
+{
+    int data = 1;
+    dal_ret_t ret = dal_datawriter_write(NULL, &data, {0});
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+}

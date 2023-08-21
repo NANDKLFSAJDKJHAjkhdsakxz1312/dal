@@ -307,13 +307,20 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
                                dal_instance_handle_t handle = DAL_HANDLE_NIL)
 {
     dds_instance_handle_t c_handle;
+
+    dds_entity_t c_writer = get_cyclone_datawriter(writer);
+    if (c_writer <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone datawriter failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     dal_ret_t d_ret =
         InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToCyclonedds(&handle,
                                                                                          &c_handle);
     if (DAL_RETCODE_OK != d_ret)
         return d_ret;
 
-    dds_entity_t c_writer =
+    c_writer =
         reinterpret_cast<DalDataWriterImpl*>(writer->handle_)->CycloneddsDataWriter();
     if (DDS_RETCODE_OK != dds_write(c_writer, data)) {
         return DAL_RETCODE_ERROR;
