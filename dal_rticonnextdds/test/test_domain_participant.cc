@@ -325,3 +325,9 @@ TEST(create_topic_with_same_topic_name, test_domain_participant)
     dal_delete_type_support(ts);
     dal_delete_domain_participant(participant);
 }
+
+TEST(delete_null_typesupport, test_domain_participant)
+{
+    dal_ret_t ret = dal_delete_type_support(NULL);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+}

@@ -129,27 +129,36 @@ std::string TopicSertypeManager::GetTypeName(const dds_entity_t& topic)
     return "";
 }
 
-void TopicSertypeManager::AddUndeletedTopic(const dds_entity_t& participant,
-                                            const dds_entity_t& topic)
+void TopicSertypeManager::AddEntityToParticipant(const dds_entity_t& participant,
+                                                 const dds_entity_t& entity)
 {
-    undeleted_topic_map_[participant].insert(topic);
+    participant_entities_map_[participant].insert(entity);
 }
 
-void TopicSertypeManager::RemoveUndeletedTopic(const dds_entity_t& participant,
-                                               const dds_entity_t& topic)
+void TopicSertypeManager::RemoveEntityFromParticipant(const dds_entity_t& participant,
+                                                      const dds_entity_t& entity)
 {
-    auto it = undeleted_topic_map_.find(participant);
-    if (it != undeleted_topic_map_.end()) {
-        it->second.erase(topic);
+        auto it = participant_entities_map_.find(participant);
+    if (it != participant_entities_map_.end()) {
+        it->second.erase(entity);
     }
 }
 
-bool TopicSertypeManager::IsUndeletedTopic(const dds_entity_t& participant,
-                                           const dds_entity_t& topic)
+bool TopicSertypeManager::IsParticipantEntity(const dds_entity_t& participant,
+                                              const dds_entity_t& entity)
 {
-    auto it = undeleted_topic_map_.find(participant);
-    if (it != undeleted_topic_map_.end()) {
-        return it->second.count(topic) > 0;
+    auto it = participant_entities_map_.find(participant);
+    if (it != participant_entities_map_.end()) {
+        return it->second.count(entity) > 0;
     }
     return false;
+}
+
+bool TopicSertypeManager::IsParticipantNoEntity(const dds_entity_t& participant)
+{
+    auto it = participant_entities_map_.find(participant);
+    if (it != participant_entities_map_.end()) {
+        return it->second.empty();
+    }
+    return true;
 }

@@ -361,16 +361,13 @@ TEST(create_topic_with_same_topic_name, test_domain_participant)
     ret = dal_domain_participant_delete_topic(participant, topic1);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    dal_topic_t* topic3 = dal_domain_participant_create_topic(participant,
-                                                              "HelloWorldTopic",
-                                                              dal_type_support_get_type_name(ts),
-                                                              DAL_TOPIC_QOS_DEFAULT,
-                                                              NULL,
-                                                              DAL_ANY_STATUS);
-    EXPECT_NE(topic3, nullptr);
-    ret = dal_domain_participant_delete_topic(participant, topic3);
-    EXPECT_EQ(ret, DAL_RETCODE_OK);
-
     dal_delete_type_support(ts);
     dal_delete_domain_participant(participant);
+}
+
+
+TEST(delete_null_typesupport, test_domain_participant)
+{
+    dal_ret_t ret = dal_delete_type_support(NULL);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
 }

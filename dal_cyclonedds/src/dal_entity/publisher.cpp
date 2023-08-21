@@ -21,6 +21,7 @@
 #include "dal_cyclonedds/listener_impl/DataWriterListenerImpl.hpp"
 #include "dal_cyclonedds/utils/log.hpp"
 #include "dal_cyclonedds/utils/EntityGetter.hpp"
+#include "dal_cyclonedds/utils/TopicSertypeManager.hpp"
 
 const dal_instance_handle_t DAL_HANDLE_NIL = {0, 0, 0, 0};
 
@@ -116,6 +117,8 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
         return d_pub;
     }
 
+    TopicSertypeManager::GetInstance()->AddEntityToParticipant(c_participant, c_pub);
+
     return d_pub;
 }
 
@@ -161,6 +164,8 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
     delete pub_impl;
     dal_publisher_free(pub);
     reinterpret_cast<dal_publisher_t*>(pub)->handle_ = nullptr;
+
+    TopicSertypeManager::GetInstance()->RemoveEntityFromParticipant(c_participant, c_pub);
 
     return DAL_RETCODE_OK;
 }

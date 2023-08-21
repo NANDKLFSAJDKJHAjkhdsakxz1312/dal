@@ -22,6 +22,7 @@
 #include "dal_cyclonedds/listener_impl/DataReaderListenerImpl.hpp"
 #include "dal_cyclonedds/utils/log.hpp"
 #include "dal_cyclonedds/utils/EntityGetter.hpp"
+#include "dal_cyclonedds/utils/TopicSertypeManager.hpp"
 
 // SUBSCRIBER
 dal_subscriber_listener_t*
@@ -116,6 +117,8 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
         return d_sub;
     }
 
+    TopicSertypeManager::GetInstance()->AddEntityToParticipant(c_participant, c_sub);
+
     return d_sub;
 }
 
@@ -161,6 +164,8 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
     delete sub_impl;
     dal_subscriber_free(sub);
     reinterpret_cast<dal_subscriber_t*>(sub)->handle_ = nullptr;
+
+    TopicSertypeManager::GetInstance()->RemoveEntityFromParticipant(c_participant, c_sub);
 
     return DAL_RETCODE_OK;
 }

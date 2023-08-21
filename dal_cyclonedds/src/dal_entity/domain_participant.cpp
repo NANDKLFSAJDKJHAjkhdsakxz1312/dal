@@ -198,18 +198,11 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
         return DAL_RETCODE_ERROR;
     }
 
-    const int MAX_CHILDREN_NUM = 100;
-    dds_entity_t* children = (dds_entity_t*)malloc(sizeof(dds_entity_t) * MAX_CHILDREN_NUM);
-    c_ret = dds_get_children(c_participant, children, MAX_CHILDREN_NUM);
-    for (int i = 0; i < c_ret; i++) {
-        dds_entity_t entity = children[i];
-        if (TopicSertypeManager::GetInstance()->IsUndeletedTopic(c_participant, entity))
-            continue;
-        LOG_ERROR_WITH_LOCATION() << "children still exists, delete participant fail." << LOG_ENDL;
-        free(children);
+    if (!TopicSertypeManager::GetInstance()->IsParticipantNoEntity(c_participant)) {
+        LOG_ERROR_WITH_LOCATION()
+            << "delete domain participant failed, because it still has entities." << LOG_ENDL;
         return DAL_RETCODE_PRECONDITION_NOT_MET;
     }
-    free(children);
 
     c_ret = dds_delete(c_participant);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);

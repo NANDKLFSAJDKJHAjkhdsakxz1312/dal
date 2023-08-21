@@ -53,9 +53,10 @@ public:
     std::string GetTypeName(const dds_entity_t& topic);
 
     // undeleted topic
-    void AddUndeletedTopic(const dds_entity_t& participant, const dds_entity_t& topic);
-    void RemoveUndeletedTopic(const dds_entity_t& participant, const dds_entity_t& topic);
-    bool IsUndeletedTopic(const dds_entity_t& participant, const dds_entity_t& topic);
+    void AddEntityToParticipant(const dds_entity_t& participant, const dds_entity_t& entity);
+    void RemoveEntityFromParticipant(const dds_entity_t& participant, const dds_entity_t& entity);
+    bool IsParticipantEntity(const dds_entity_t& participant, const dds_entity_t& entity);
+    bool IsParticipantNoEntity(const dds_entity_t& participant);
 
 private:
     // key: participant, value: <key: type_name, value: sertype>
@@ -68,8 +69,8 @@ private:
     // key: topic, value: <key: topic_name, value: type_name>
     std::unordered_map<dds_entity_t, std::tuple<std::string, std::string>> topic_info_map_;
 
-    // key: participant, value: set<topic>
-    std::unordered_map<dds_entity_t, std::unordered_set<dds_entity_t>> undeleted_topic_map_;
+    // key: participant, value: set<entity(pub/sub/topic)>
+    std::unordered_map<dds_entity_t, std::unordered_set<dds_entity_t>> participant_entities_map_;
 
     std::mutex mutex_;
 };
