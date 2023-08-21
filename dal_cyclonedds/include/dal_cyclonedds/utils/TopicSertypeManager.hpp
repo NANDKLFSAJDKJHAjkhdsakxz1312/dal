@@ -15,6 +15,7 @@
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include "dds/dds.h"
 
 class TopicSertypeManager
@@ -28,15 +29,33 @@ public:
     void operator=(const TopicSertypeManager&) = delete;
     static TopicSertypeManager* GetInstance();
 
-    void AddTopic(const dds_entity_t& participant, const std::string& type_name,
-                             struct sertype_rmw* sertype);
-    void RemoveTopic(const dds_entity_t& participant, const std::string& type_name);
-    void RemoveTopicByTypeName(const std::string& type_name);
-    struct sertype_rmw* GetTopic(const dds_entity_t& participant, const std::string& type_name);
+    // sertype CRUD
+    void AddTopicSerType(const dds_entity_t& participant,
+                  const std::string& type_name,
+                  struct sertype_rmw* sertype);
+    void RemoveTopicSerType(const dds_entity_t& participant, const std::string& type_name);
+    void RemoveTopicSerTypeByTypeName(const std::string& type_name);
+    struct sertype_rmw* GetTopicSerType(const dds_entity_t& participant, const std::string& type_name);
     void RemoveParticipant(const dds_entity_t& participant);
 
+    // topic_name CRUD
+    void AddTopicName(const dds_entity_t& participant, const std::string& topic_name);
+    bool IsTopicNameExist(const dds_entity_t& participant, const std::string& topic_name);
+    void RemoveTopicName(const dds_entity_t& participant, const std::string& topic_name);
+
+    // 
+    void AddTopicInfo(const dds_entity_t& topic,
+                      const std::string& topic_name,
+                      const std::string& type_name);
+    void DeleteTopicInfo(const dds_entity_t& topic);
+    std::string GetTopicName(const dds_entity_t& topic);
+    std::string GetTypeName(const dds_entity_t& topic);
+
 private:
-    std::unordered_map<dds_entity_t, std::unordered_map<std::string, struct sertype_rmw*>> map_;
+    std::unordered_map<dds_entity_t, std::unordered_map<std::string, struct sertype_rmw*>>
+        sertype_map_;
+    std::unordered_map<dds_entity_t, std::unordered_set<std::string>> topic_map_;
+    std::unordered_map<dds_entity_t, std::tuple<std::string, std::string>> topic_info_map_;
     std::mutex mutex_;
 };
 

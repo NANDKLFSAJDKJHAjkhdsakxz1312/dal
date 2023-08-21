@@ -281,3 +281,47 @@ DAL_ANY_STATUS);
 }
 
 */
+
+
+TEST(create_topic_with_same_topic_name, test_domain_participant)
+{
+    dal_ret_t ret;
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+    ret = dal_type_support_register_type(ts, participant, dal_type_support_get_type_name(ts));
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_topic_t* topic1 = dal_domain_participant_create_topic(participant,
+                                                              "HelloWorldTopic",
+                                                              dal_type_support_get_type_name(ts),
+                                                              DAL_TOPIC_QOS_DEFAULT,
+                                                              NULL,
+                                                              DAL_ANY_STATUS);
+    EXPECT_NE(topic1, nullptr);
+    dal_topic_t* topic2 = dal_domain_participant_create_topic(participant,
+                                                              "HelloWorldTopic",
+                                                              dal_type_support_get_type_name(ts),
+                                                              DAL_TOPIC_QOS_DEFAULT,
+                                                              NULL,
+                                                              DAL_ANY_STATUS);
+    EXPECT_EQ(topic2, nullptr);
+
+    ret = dal_domain_participant_delete_topic(participant, topic1);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_topic_t* topic3 = dal_domain_participant_create_topic(participant,
+                                                              "HelloWorldTopic",
+                                                              dal_type_support_get_type_name(ts),
+                                                              DAL_TOPIC_QOS_DEFAULT,
+                                                              NULL,
+                                                              DAL_ANY_STATUS);
+    EXPECT_NE(topic3, nullptr);
+    ret = dal_domain_participant_delete_topic(participant, topic3);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_delete_type_support(ts);
+    dal_delete_domain_participant(participant);
+}

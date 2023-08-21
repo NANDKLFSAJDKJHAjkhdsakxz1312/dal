@@ -116,7 +116,7 @@ dal_ret_t dal_delete_type_support(dal_type_support_t* ts)
     if (ts == nullptr || ts->handle_ == nullptr)
         return DAL_RETCODE_BAD_PARAMETER;
 
-    TopicSertypeManager::GetInstance()->RemoveTopicByTypeName(ts->type_name_);
+    TopicSertypeManager::GetInstance()->RemoveTopicSerTypeByTypeName(ts->type_name_);
     dal_type_support_free(ts);
     reinterpret_cast<dal_type_support_t*>(ts)->handle_ = nullptr;
     return DAL_RETCODE_OK;
@@ -141,7 +141,7 @@ dal_ret_t dal_type_support_register_type(dal_type_support_t* ts,
     struct sertype_rmw* sertype = reinterpret_cast<struct sertype_rmw*>(ts->handle_);
     dds_entity_t c_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
                                      ->CycloneddsDomainParticipant();
-    TopicSertypeManager::GetInstance()->AddTopic(c_participant, type_name_str, sertype);
+    TopicSertypeManager::GetInstance()->AddTopicSerType(c_participant, type_name_str, sertype);
     return DAL_RETCODE_OK;
 }
 
@@ -198,9 +198,16 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     }
 
     std::string type_name_str = std::string(type_name);
-    auto sertype = TopicSertypeManager::GetInstance()->GetTopic(c_participant, type_name_str);
+    auto sertype =
+        TopicSertypeManager::GetInstance()->GetTopicSerType(c_participant, type_name_str);
     if (!sertype) {
         LOG_ERROR_WITH_LOCATION() << "not registered type_name." << LOG_ENDL;
+        return nullptr;
+    }
+
+    std::string topic_name_str = std::string(topic_name);
+    if (TopicSertypeManager::GetInstance()->IsTopicNameExist(c_participant, topic_name_str)) {
+        LOG_ERROR_WITH_LOCATION() << "topic name already exist." << LOG_ENDL;
         return nullptr;
     }
 
@@ -247,12 +254,16 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
         return d_topic;
     }
 
+    TopicSertypeManager::GetInstance()->AddTopicName(c_participant, topic_name_str);
+    TopicSertypeManager::GetInstance()->AddTopicInfo(c_topic, topic_name, type_name);
+
     return d_topic;
 }
 
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
                                               dal_topic_t* topic)
 {
+    dds_return_t c_ret;
     dds_entity_t c_participant = get_cyclone_domain_participant(participant);
     if (c_participant <= 0) {
         LOG_ERROR_WITH_LOCATION() << "cyclone participant is invalid." << LOG_ENDL;
@@ -270,17 +281,31 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    dds_return_t c_ret = dds_delete(c_topic);
-    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
-    if (d_ret != DAL_RETCODE_OK) {
-        LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
-        return d_ret;
-    }
+    std::string topic_name = TopicSertypeManager::GetInstance()->GetTopicName(c_topic);
+    std::string type_name = TopicSertypeManager::GetInstance()->GetTypeName(c_topic);
+
+    // sertype_rmw* sertype1 = TopicSertypeManager::GetInstance()->GetTopicSerType(c_participant,
+    // type_name);
+
+    // c_ret = dds_delete(c_topic);
+    // dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
+    // if (d_ret != DAL_RETCODE_OK) {
+    //     LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
+    //     return d_ret;
+    // }
+
+    // after dds_delete(topic), sertype will be modified, and sertype cannot be used to create topic
+    // again. so we don't delete cyclone's topic but only delete dal's topic.
+    // sertype_rmw* sertype2 = TopicSertypeManager::GetInstance()->GetTopicSerType(c_participant,
+    // type_name);
 
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;
     dal_topic_free(topic);
     reinterpret_cast<dal_topic_t*>(topic)->handle_ = nullptr;
+
+    TopicSertypeManager::GetInstance()->RemoveTopicName(c_participant, topic_name);
+    TopicSertypeManager::GetInstance()->DeleteTopicInfo(c_topic);
 
     return DAL_RETCODE_OK;
 }
