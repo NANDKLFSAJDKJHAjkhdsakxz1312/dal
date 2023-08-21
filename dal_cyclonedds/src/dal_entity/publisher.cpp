@@ -122,6 +122,7 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
 dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* participant,
                                                   dal_publisher_t* pub)
 {
+    dds_return_t c_ret;
     dds_entity_t c_participant = get_cyclone_domain_participant(participant);
     if (c_participant <= 0) {
         LOG_ERROR_WITH_LOCATION() << "get cyclone domain participant failed." << LOG_ENDL;
@@ -139,7 +140,17 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    dds_return_t c_ret = dds_delete(c_pub);
+    const int MAX_CHILDREN_NUM = 100;
+    dds_entity_t* children = (dds_entity_t*)malloc(sizeof(dds_entity_t) * MAX_CHILDREN_NUM);
+    c_ret = dds_get_children(c_pub, children, MAX_CHILDREN_NUM);
+    if (c_ret > 0) {
+        LOG_ERROR_WITH_LOCATION() << "publisher still has children." << LOG_ENDL;
+        free(children);
+        return DAL_RETCODE_PRECONDITION_NOT_MET;
+    }
+    free(children);
+
+    c_ret = dds_delete(c_pub);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
     if (d_ret != DAL_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;

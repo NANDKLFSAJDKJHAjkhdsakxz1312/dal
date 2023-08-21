@@ -122,6 +122,7 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
 dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
                                                    dal_subscriber_t* sub)
 {
+    dds_return_t c_ret;
     dds_entity_t c_participant = get_cyclone_domain_participant(participant);
     if (c_participant <= 0) {
         LOG_ERROR_WITH_LOCATION() << "get cyclone domain participant failed." << LOG_ENDL;
@@ -139,7 +140,17 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    dds_return_t c_ret = dds_delete(c_sub);
+    const int MAX_CHILDREN_NUM = 100;
+    dds_entity_t* children = (dds_entity_t*)malloc(sizeof(dds_entity_t) * MAX_CHILDREN_NUM);
+    c_ret = dds_get_children(c_sub, children, MAX_CHILDREN_NUM);
+    if (c_ret > 0) {
+        LOG_ERROR_WITH_LOCATION() << "subscriber still has children." << LOG_ENDL;
+        free(children);
+        return DAL_RETCODE_PRECONDITION_NOT_MET;
+    }
+    free(children);
+
+    c_ret = dds_delete(c_sub);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
     if (d_ret != DAL_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
@@ -259,6 +270,7 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
 
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
 {
+    dds_return_t c_ret;
     dds_entity_t c_sub = get_cyclone_subscriber(sub);
     if (c_sub <= 0) {
         LOG_ERROR_WITH_LOCATION() << "get cyclone subscriber failed." << LOG_ENDL;
@@ -276,7 +288,7 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    dds_return_t c_ret = dds_delete(c_reader);
+    c_ret = dds_delete(c_reader);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(c_ret);
     if (d_ret != DAL_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << c_ret << LOG_ENDL;

@@ -283,3 +283,43 @@ TEST(delete_participant_when_pub_exists, test_publisher)
     ret = dal_delete_domain_participant(participant);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 }
+
+TEST(delete_pub_when_writer_exists, test_publisher)
+{
+    dal_ret_t ret;
+    dal_domain_participant_t* participant = dal_create_domain_participant(
+        20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_publisher_t* pub = dal_domain_participant_create_publisher(
+        participant, DAL_PUBLISHER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
+
+    const char* type_name = dal_type_support_get_type_name(ts);
+    ret = dal_type_support_register_type(ts, participant, type_name);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_topic_t* topic = dal_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             type_name,
+                                                             DAL_TOPIC_QOS_DEFAULT,
+                                                             NULL,
+                                                             DAL_ANY_STATUS);
+
+    dal_datawriter_t* writer = dal_publisher_create_datawriter(
+        pub, topic, DAL_DATAWRITER_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
+    EXPECT_NE(writer->handle_, nullptr);
+
+    ret = dal_domain_participant_delete_publisher(participant, pub);
+    EXPECT_NE(ret, DAL_RETCODE_OK);
+
+    ret = dal_publisher_delete_datawriter(pub, writer);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_domain_participant_delete_topic(participant, topic);
+    dal_delete_type_support(ts);
+
+    dal_domain_participant_delete_publisher(participant, pub);
+    dal_delete_domain_participant(participant);
+}
