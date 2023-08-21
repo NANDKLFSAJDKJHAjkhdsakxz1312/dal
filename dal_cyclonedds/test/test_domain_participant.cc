@@ -371,3 +371,14 @@ TEST(delete_null_typesupport, test_domain_participant)
     dal_ret_t ret = dal_delete_type_support(NULL);
     EXPECT_NE(ret, DAL_RETCODE_OK);
 }
+
+TEST(create_and_delete_listener, test_domain_participant)
+{
+    dal_ret_t ret;
+    dal_domain_participant_listener_callbacks_t callbacks = {0};
+    dal_domain_participant_listener_t* listener = dal_create_domain_participant_listener(callbacks);
+    EXPECT_NE(listener, nullptr);
+
+    ret = dal_delete_domain_participant_listener(listener);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+}
