@@ -171,6 +171,20 @@ static struct PluginHandle
             func_handle)(arg1, arg2, arg3, arg4, arg5, arg6);                                      \
     }
 
+#define COMM_FUNCTION_ARG_7(func, type1, type2, type3, type4, type5, type6, type7, return_type)    \
+    return_type func(                                                                              \
+        type1 arg1, type2 arg2, type3 arg3, type4 arg4, type5 arg5, type6 arg6, type7 arg7)        \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(type1, type2, type3, type4, type5, type6, type7)>( \
+            func_handle)(arg1, arg2, arg3, arg4, arg5, arg6, arg7);                                \
+    }
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -189,6 +203,14 @@ COMM_FUNCTION_ARG_4(dal_create_domain_participant,
                     dal_status_mask_t,
                     dal_domain_participant_t*)
 
+COMM_FUNCTION_ARG_5(dal_create_domain_participant_with_profile,
+                    dal_domain_id,
+                    dal_domain_participant_qos_t*,
+                    const char*,
+                    dal_domain_participant_listener_t*,
+                    dal_status_mask_t,
+                    dal_domain_participant_t*)
+
 COMM_FUNCTION_ARG_1(dal_delete_domain_participant, dal_domain_participant_t*, dal_ret_t)
 
 COMM_FUNCTION_ARG_6(dal_domain_participant_create_topic,
@@ -196,6 +218,16 @@ COMM_FUNCTION_ARG_6(dal_domain_participant_create_topic,
                     const char*,
                     const char*,
                     dal_topic_qos_t*,
+                    dal_topic_listener_t*,
+                    dal_status_mask_t,
+                    dal_topic_t*)
+
+COMM_FUNCTION_ARG_7(dal_domain_participant_create_topic_with_profile,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    dal_topic_qos_t*,
+                    const char*,
                     dal_topic_listener_t*,
                     dal_status_mask_t,
                     dal_topic_t*)
@@ -212,6 +244,14 @@ COMM_FUNCTION_ARG_4(dal_domain_participant_create_publisher,
                     dal_status_mask_t,
                     dal_publisher_t*)
 
+COMM_FUNCTION_ARG_5(dal_domain_participant_create_publisher_with_profile,
+                    dal_domain_participant_t*,
+                    dal_publisher_qos_t*,
+                    const char*,
+                    dal_publisher_listener_t*,
+                    dal_status_mask_t,
+                    dal_publisher_t*)
+
 COMM_FUNCTION_ARG_2(dal_domain_participant_delete_publisher,
                     dal_domain_participant_t*,
                     dal_publisher_t*,
@@ -220,6 +260,14 @@ COMM_FUNCTION_ARG_2(dal_domain_participant_delete_publisher,
 COMM_FUNCTION_ARG_4(dal_domain_participant_create_subscriber,
                     dal_domain_participant_t*,
                     dal_subscriber_qos_t*,
+                    dal_subscriber_listener_t*,
+                    dal_status_mask_t,
+                    dal_subscriber_t*)
+
+COMM_FUNCTION_ARG_5(dal_domain_participant_create_subscriber_with_profile,
+                    dal_domain_participant_t*,
+                    dal_subscriber_qos_t*,
+                    const char*,
                     dal_subscriber_listener_t*,
                     dal_status_mask_t,
                     dal_subscriber_t*)
@@ -237,12 +285,30 @@ COMM_FUNCTION_ARG_5(dal_publisher_create_datawriter,
                     dal_status_mask_t,
                     dal_datawriter_t*)
 
+COMM_FUNCTION_ARG_6(dal_publisher_create_datawriter_with_profile,
+                    dal_publisher_t*,
+                    dal_topic_t*,
+                    dal_datawriter_qos_t*,
+                    const char*,
+                    dal_datawriter_listener_t*,
+                    dal_status_mask_t,
+                    dal_datawriter_t*)
+
 COMM_FUNCTION_ARG_2(dal_publisher_delete_datawriter, dal_publisher_t*, dal_datawriter_t*, dal_ret_t)
 
 COMM_FUNCTION_ARG_5(dal_subscriber_create_datareader,
                     dal_subscriber_t*,
                     dal_topic_description_t*,
                     dal_datareader_qos_t*,
+                    dal_datareader_listener_t*,
+                    dal_status_mask_t,
+                    dal_datareader_t*)
+
+COMM_FUNCTION_ARG_6(dal_subscriber_create_datareader_with_profile,
+                    dal_subscriber_t*,
+                    dal_topic_description_t*,
+                    dal_datareader_qos_t*,
+                    const char*,
                     dal_datareader_listener_t*,
                     dal_status_mask_t,
                     dal_datareader_t*)
