@@ -263,6 +263,18 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     return d_topic;
 }
 
+dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_participant_t* participant,
+                                                              const char* topic_name,
+                                                              const char* type_name,
+                                                              dal_topic_qos_t* qos,
+                                                              const char* profile_name,
+                                                              dal_topic_listener_t* listener,
+                                                              dal_status_mask_t mask)
+{
+    return dal_domain_participant_create_topic(
+        participant, topic_name, type_name, qos, listener, mask);
+}
+
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
                                               dal_topic_t* topic)
 {

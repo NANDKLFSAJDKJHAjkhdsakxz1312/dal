@@ -110,6 +110,13 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
                                                          dal_publisher_listener_t* listener,
                                                          dal_status_mask_t mask);
 
+dal_publisher_t*
+dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* participant,
+                                                     dal_publisher_qos_t* qos,
+                                                     const char* profile_name,
+                                                     dal_publisher_listener_t* listener,
+                                                     dal_status_mask_t mask);
+
 dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* participant,
                                                   dal_publisher_t* pub);
 
@@ -117,6 +124,13 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
                                                            dal_subscriber_qos_t* qos,
                                                            dal_subscriber_listener_t* sub_listener,
                                                            dal_status_mask_t mask);
+
+dal_subscriber_t*
+dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* participant,
+                                                      dal_subscriber_qos_t* qos,
+                                                      const char* profile_name,
+                                                      dal_subscriber_listener_t* sub_listener,
+                                                      dal_status_mask_t mask);
 
 dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
                                                    dal_subscriber_t* sub);
@@ -129,6 +143,14 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
                                                  dal_topic_qos_t* qos,
                                                  dal_topic_listener_t* listener,
                                                  dal_status_mask_t mask);
+
+dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_participant_t* participant,
+                                                              const char* topic_name,
+                                                              const char* type_name,
+                                                              dal_topic_qos_t* qos,
+                                                              const char* profile_name,
+                                                              dal_topic_listener_t* listener,
+                                                              dal_status_mask_t mask);
 
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
                                               dal_topic_t* topic);
@@ -153,10 +175,10 @@ dal_domain_participant_delete_contentfilteredtopic(dal_domain_participant_t* par
                                                    dal_content_filtered_topic contentfilteredtopic);
 
 dal_multi_topic dal_domain_participant_create_multitopic(dal_domain_participant_t* participant,
-                                                    const char* name,
-                                                    const char* type_name,
-                                                    const char* subscription_expression,
-                                                    dal_stringseq_t* expression_parameters);
+                                                         const char* name,
+                                                         const char* type_name,
+                                                         const char* subscription_expression,
+                                                         dal_stringseq_t* expression_parameters);
 
 dal_ret_t dal_domain_participant_delete_multitopic(dal_domain_participant_t* participant,
                                                    dal_multi_topic multitopic);
@@ -235,6 +257,13 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
                                                         dal_domain_participant_qos_t* qos,
                                                         dal_domain_participant_listener_t* listener,
                                                         dal_status_mask_t mask);
+
+dal_domain_participant_t*
+dal_create_domain_participant_with_profile(dal_domain_id domain_id,
+                                           dal_domain_participant_qos_t* qos,
+                                           const char* profile_name,
+                                           dal_domain_participant_listener_t* listener,
+                                           dal_status_mask_t mask);
 
 dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant);
 

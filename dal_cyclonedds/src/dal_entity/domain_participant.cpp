@@ -182,6 +182,15 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     return participant;
 }
 
+dal_domain_participant_t*
+dal_create_domain_participant_with_profile(dal_domain_id domain_id,
+                                           dal_domain_participant_qos_t* qos,
+                                           const char* profile_name,
+                                           dal_domain_participant_listener_t* listener,
+                                           dal_status_mask_t mask)
+{
+    return dal_create_domain_participant(domain_id, qos, listener, mask);
+}
 dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 {
     dds_return_t c_ret;

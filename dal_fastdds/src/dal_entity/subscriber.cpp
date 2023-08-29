@@ -93,12 +93,70 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     }
 
     SubscriberQos f_qos;
+    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToFastdds(qos, &f_qos);
+    if (DAL_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
+        dal_subscriber_free(d_sub);
+        return nullptr;
+    }
+
+    StatusMask f_mask;
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert subscriber statusmask failed." << LOG_ENDL;
+        dal_subscriber_free(d_sub);
+        return nullptr;
+    }
+
+    SubscriberListenerImpl* f_listener =
+        listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
+
+    auto f_sub = f_participant->create_subscriber(f_qos, f_listener, f_mask);
+    if (!f_sub) {
+        LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
+        dal_subscriber_free(d_sub);
+        return nullptr;
+    }
+
+    d_sub->handle_ = new DalSubscriberImpl(f_sub, f_listener);
+    return d_sub;
+}
+
+dal_subscriber_t*
+dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* participant,
+                                                      dal_subscriber_qos_t* qos,
+                                                      const char* profile_name,
+                                                      dal_subscriber_listener_t* listener,
+                                                      dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_domain_participant_create_subscriber(participant, qos, listener, mask);
+    }
+
+    dal_ret_t ret = DAL_RETCODE_OK;
+
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_subscriber_t* d_sub = dal_subscriber_allocate();
+    if (!d_sub) {
+        LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    SubscriberQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
-            f_participant->get_subscriber_qos_from_profile("subscriber_profile", f_qos);
+            f_participant->get_subscriber_qos_from_profile(profile_name, f_qos);
         }
         catch (...) {
-            LOG_ERROR_WITH_LOCATION() << "subscriber qos in xml are not effective.";
+            LOG_ERROR_WITH_LOCATION()
+                << "subscriber qos profile[" << profile_name << "] in xml are not effective.";
+            dal_subscriber_free(d_sub);
+            return nullptr;
         }
     } else {
         ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToFastdds(qos, &f_qos);
@@ -235,12 +293,86 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     d_reader->type_support_impl_ = topic_desc->type_support_impl_;
 
     DataReaderQos f_qos;
+    d_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToFastdds(qos, &f_qos);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
+        dal_datareader_free(d_reader);
+        return nullptr;
+    }
+    f_qos.endpoint().history_memory_policy =
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+
+    StatusMask f_mask;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader statusmask failed." << LOG_ENDL;
+        dal_datareader_free(d_reader);
+        return nullptr;
+    }
+
+    DataReaderListenerImpl* f_listener =
+        listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
+
+    auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
+    if (!f_reader) {
+        LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
+        dal_datareader_free(d_reader);
+        return nullptr;
+    }
+
+    EntityMappingManager::GetInstance()->AddDataReader(f_reader, d_reader);
+    d_reader->handle_ = new DalDataReaderImpl(f_reader, f_listener);
+    return d_reader;
+}
+
+dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t* sub,
+                                                                dal_topic_description_t* topic_desc,
+                                                                dal_datareader_qos_t* qos,
+                                                                const char* profile_name,
+                                                                dal_datareader_listener_t* listener,
+                                                                dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_subscriber_create_datareader(sub, topic_desc, qos, listener, mask);
+    }
+
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    Subscriber* f_sub = get_fastdds_subscriber(sub);
+    if (!f_sub) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds subscriber failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    auto f_topic = get_fastdds_topic_desc(topic_desc);
+    if (!f_topic) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds topic description failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_datareader_t* d_reader = dal_datareader_allocate();
+    if (!d_reader) {
+        LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    if (!topic_desc->type_support_impl_) {
+        LOG_ERROR_WITH_LOCATION() << "topic description type support is nullptr." << LOG_ENDL;
+        dal_datareader_free(d_reader);
+        return nullptr;
+    }
+    d_reader->type_support_impl_ = topic_desc->type_support_impl_;
+
+    DataReaderQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
-            f_sub->get_datareader_qos_from_profile("datareader_profile", f_qos);
+            f_sub->get_datareader_qos_from_profile(profile_name, f_qos);
         }
         catch (...) {
-            LOG_ERROR_WITH_LOCATION() << "datareader qos in xml are not effective.";
+            LOG_ERROR_WITH_LOCATION()
+                << "datareader qos profile[" << profile_name << "] in xml are not effective.";
+            dal_datareader_free(d_reader);
+            return nullptr;
         }
     } else {
         d_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToFastdds(qos, &f_qos);

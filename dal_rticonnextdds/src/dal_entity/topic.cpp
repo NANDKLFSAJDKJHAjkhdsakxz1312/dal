@@ -230,6 +230,90 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     return d_topic;
 }
 
+dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_participant_t* participant,
+                                                              const char* topic_name,
+                                                              const char* type_name,
+                                                              dal_topic_qos_t* qos,
+                                                              const char* profile_name,
+                                                              dal_topic_listener_t* listener,
+                                                              dal_status_mask_t mask)
+
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_domain_participant_create_topic(
+            participant, topic_name, type_name, qos, listener, mask);
+    }
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    if (!topic_name || !type_name || strlen(topic_name) == 0 || strlen(type_name) == 0) {
+        LOG_ERROR_WITH_LOCATION() << "topic or type name is invalid parameter." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    auto tsImpl = MsgLibLoader::typeSupportMap_[type_name];
+    if (!tsImpl) {
+        LOG_ERROR_WITH_LOCATION() << "type support is null." << LOG_ENDL;
+        return nullptr;
+    }
+
+    auto d_topic = dal_topic_allocate();
+    if (!d_topic) {
+        LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    d_topic->type_support_impl_ = tsImpl;
+
+    DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+    DDS_TopicQos* r_qos = new DDS_TopicQos();
+    DDS_ReturnCode_t r_ret = DDS_DomainParticipantFactory_get_topic_qos_from_profile(
+        factory, r_qos, "dal_rticonnext_qos_profile_lib", profile_name);
+    if (r_ret != DDS_RETCODE_OK) {
+        d_ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToRtidds(qos, r_qos);
+        if (DAL_RETCODE_OK != d_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
+            dal_topic_free(d_topic);
+            return nullptr;
+        }
+    }
+
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
+        dal_topic_free(d_topic);
+        return nullptr;
+    }
+
+    TopicListenerImpl* r_listener_impl =
+        listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
+
+    DDS_Topic* r_topic =
+        DDS_DomainParticipant_create_topic(r_participant,
+                                           topic_name,
+                                           type_name,
+                                           r_qos,
+                                           r_listener_impl ? r_listener_impl->getListener() : NULL,
+                                           r_mask);
+
+    delete r_qos;
+    if (!r_topic) {
+        LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
+        dal_topic_free(d_topic);
+        return nullptr;
+    }
+
+    d_topic->handle_ = new DalTopicImpl(r_topic, r_listener_impl);
+
+    return d_topic;
+}
+
 dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* participant,
                                               dal_topic_t* topic)
 {

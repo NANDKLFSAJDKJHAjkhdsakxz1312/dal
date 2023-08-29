@@ -122,6 +122,16 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     return d_sub;
 }
 
+dal_subscriber_t*
+dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* participant,
+                                                      dal_subscriber_qos_t* qos,
+                                                      const char* profile_name,
+                                                      dal_subscriber_listener_t* listener,
+                                                      dal_status_mask_t mask)
+{
+    return dal_domain_participant_create_subscriber(participant, qos, listener, mask);
+}
+
 dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
                                                    dal_subscriber_t* sub)
 {
@@ -271,6 +281,16 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     }
 
     return d_reader;
+}
+
+dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t* sub,
+                                                                dal_topic_description_t* topic_desc,
+                                                                dal_datareader_qos_t* qos,
+                                                                const char* profile_name,
+                                                                dal_datareader_listener_t* listener,
+                                                                dal_status_mask_t mask)
+{
+    return dal_subscriber_create_datareader(sub, topic_desc, qos, listener, mask);
 }
 
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)

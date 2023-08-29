@@ -93,12 +93,70 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
     }
 
     PublisherQos f_qos;
+    d_ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToFastdds(qos, &f_qos);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
+        dal_publisher_free(d_pub);
+        return nullptr;
+    }
+
+    StatusMask f_mask;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
+        dal_publisher_free(d_pub);
+        return nullptr;
+    }
+
+    PublisherListenerImpl* f_listener =
+        listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
+
+    auto f_pub = f_participant->create_publisher(f_qos, f_listener, f_mask);
+    if (!f_pub) {
+        LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
+        dal_publisher_free(d_pub);
+        return nullptr;
+    }
+
+    d_pub->handle_ = new DalPublisherImpl(f_pub, f_listener);
+    return d_pub;
+}
+
+dal_publisher_t*
+dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* participant,
+                                                     dal_publisher_qos_t* qos,
+                                                     const char* profile_name,
+                                                     dal_publisher_listener_t* listener,
+                                                     dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_domain_participant_create_publisher(participant, qos, listener, mask);
+    }
+
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_publisher_t* d_pub = dal_publisher_allocate();
+    if (!d_pub) {
+        LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    PublisherQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
-            f_participant->get_publisher_qos_from_profile("publisher_profile", f_qos);
+            f_participant->get_publisher_qos_from_profile(profile_name, f_qos);
         }
         catch (...) {
-            LOG_ERROR_WITH_LOCATION() << "publisher qos in xml are not effective.";
+            LOG_ERROR_WITH_LOCATION()
+                << "publisher qos profile [" << profile_name << "] in xml are not effective.";
+            dal_publisher_free(d_pub);
+            return nullptr;
         }
     } else {
         d_ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToFastdds(qos, &f_qos);
@@ -240,13 +298,91 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     d_writer->type_support_impl_ = topic->type_support_impl_;
 
     DataWriterQos f_qos;
+    d_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(qos, &f_qos);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
+        dal_datawriter_free(d_writer);
+        return nullptr;
+    }
+
+    f_qos.endpoint().history_memory_policy =
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+
+    StatusMask f_mask;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datawriter statusmask failed." << LOG_ENDL;
+        dal_datawriter_free(d_writer);
+        return nullptr;
+    }
+
+    DataWriterListenerImpl* f_listener =
+        listener ? reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) : nullptr;
+
+    auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
+    if (!f_writer) {
+        LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
+        dal_datawriter_free(d_writer);
+        return nullptr;
+    }
+
+    d_writer->handle_ = new DalDataWriterImpl(f_writer, f_listener);
+    return d_writer;
+}
+
+dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* pub,
+                                                               dal_topic_t* topic,
+                                                               dal_datawriter_qos_t* qos,
+                                                               const char* profile_name,
+                                                               dal_datawriter_listener_t* listener,
+                                                               dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_publisher_create_datawriter(pub, topic, qos, listener, mask);
+    }
+
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    if (!pub || !pub->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "publisher is nullptr." << LOG_ENDL;
+        return nullptr;
+    }
+
+    Publisher* f_pub = get_fastdds_publisher(pub);
+    if (!f_pub) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    Topic* f_topic = get_fastdds_topic(topic);
+    if (!f_topic) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds topic failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_datawriter_t* d_writer = dal_datawriter_allocate();
+    if (!d_writer) {
+        LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    if (!topic->type_support_impl_) {
+        LOG_ERROR_WITH_LOCATION() << "topic type support is nullptr." << LOG_ENDL;
+        dal_datawriter_free(d_writer);
+        return nullptr;
+    }
+    d_writer->type_support_impl_ = topic->type_support_impl_;
+
+    DataWriterQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
-            f_pub->get_datawriter_qos_from_profile("datawriter_profile", f_qos);
+            f_pub->get_datawriter_qos_from_profile(profile_name, f_qos);
         }
         catch (...) {
-            LOG_ERROR_WITH_LOCATION()
-                << "load xml failed, datawriter qos in xml are not effective.";
+            LOG_ERROR_WITH_LOCATION() << "load xml failed, datawriter qos profile[" << profile_name
+                                      << "] in xml are not effective.";
+            dal_datawriter_free(d_writer);
+            return nullptr;
         }
     } else {
         d_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(qos, &f_qos);

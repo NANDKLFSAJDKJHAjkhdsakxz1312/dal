@@ -85,6 +85,62 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         return nullptr;
     }
 
+    DomainParticipantQos f_qos;
+    d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
+        dal_domain_participant_free(participant);
+        return nullptr;
+    }
+
+    StatusMask f_mask;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert domain participant statusmask failed." << LOG_ENDL;
+        dal_domain_participant_free(participant);
+        return nullptr;
+    }
+
+    DomainParticipantListenerImpl* f_listener =
+        listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
+
+    DomainParticipant* f_participant = DomainParticipantFactory::get_instance()->create_participant(
+        domain_id, f_qos, f_listener, f_mask);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
+        dal_domain_participant_free(participant);
+        return nullptr;
+    }
+
+    participant->handle_ = new DalDomainParticipantImpl(f_participant, f_listener);
+    return participant;
+}
+
+dal_domain_participant_t*
+dal_create_domain_participant_with_profile(dal_domain_id domain_id,
+                                           dal_domain_participant_qos_t* qos,
+                                           const char* profile_name,
+                                           dal_domain_participant_listener_t* listener,
+                                           dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_create_domain_participant(domain_id, qos, listener, mask);
+    }
+
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    if (domain_id < 0 || domain_id > DAL_DOMAIN_ID_MAX) {
+        LOG_ERROR_WITH_LOCATION()
+            << "domain_id is invalid, a number between 0 and 160 is recommended" << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_domain_participant_t* participant = dal_domain_participant_allocate();
+    if (!participant) {
+        LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     // if user doesn't call api to load config file, we will try to load config file by env.
     if (ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_API &&
         ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_ENV) {
@@ -94,11 +150,14 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     DomainParticipantQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
-            DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(
-                "participant_profile", f_qos);
+            DomainParticipantFactory::get_instance()->get_participant_qos_from_profile(profile_name,
+                                                                                       f_qos);
         }
         catch (...) {
-            LOG_ERROR_WITH_LOCATION() << "participant qos in xml are not effective.";
+            LOG_ERROR_WITH_LOCATION()
+                << "participant qos profile[" << profile_name << "] in xml are not effective.";
+            dal_domain_participant_free(participant);
+            return nullptr;
         }
     } else {
         d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);

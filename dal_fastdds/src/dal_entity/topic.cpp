@@ -185,6 +185,76 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     auto ts_impl = MsgLibLoader::typeSupportMap_[type_name];
     if (!ts_impl) {
         LOG_ERROR_WITH_LOCATION() << "type support not created." << LOG_ENDL;
+        dal_topic_free(d_topic);
+        return nullptr;
+    }
+    d_topic->type_support_impl_ = ts_impl;
+
+    TopicQos f_qos;
+    d_ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToFastdds(qos, &f_qos);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
+        dal_topic_free(d_topic);
+        return nullptr;
+    }
+
+    StatusMask f_mask;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert qos statusmask failed." << LOG_ENDL;
+        dal_topic_free(d_topic);
+        return nullptr;
+    }
+
+    auto f_listener = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
+
+    auto f_topic = f_participant->create_topic(topic_name, type_name, f_qos, f_listener, f_mask);
+    if (!f_topic) {
+        LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
+        dal_topic_free(d_topic);
+        return nullptr;
+    }
+
+    d_topic->handle_ = new DalTopicImpl(f_topic, f_listener);
+    return d_topic;
+}
+
+dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_participant_t* participant,
+                                                              const char* topic_name,
+                                                              const char* type_name,
+                                                              dal_topic_qos_t* qos,
+                                                              const char* profile_name,
+                                                              dal_topic_listener_t* listener,
+                                                              dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_domain_participant_create_topic(
+            participant, topic_name, type_name, qos, listener, mask);
+    }
+
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    if (!topic_name || !type_name || strlen(topic_name) == 0 || strlen(type_name) == 0) {
+        LOG_ERROR_WITH_LOCATION() << "topic or type name is invalid parameter." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    auto d_topic = dal_topic_allocate();
+    if (!d_topic) {
+        LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    auto ts_impl = MsgLibLoader::typeSupportMap_[type_name];
+    if (!ts_impl) {
+        LOG_ERROR_WITH_LOCATION() << "type support not created." << LOG_ENDL;
+        dal_topic_free(d_topic);
         return nullptr;
     }
     d_topic->type_support_impl_ = ts_impl;
@@ -192,15 +262,19 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     TopicQos f_qos;
     if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
         try {
-            f_participant->get_topic_qos_from_profile("topic_profile", f_qos);
+            f_participant->get_topic_qos_from_profile(profile_name, f_qos);
         }
         catch (...) {
-            LOG_ERROR_WITH_LOCATION() << "topic qos in xml are not effective.";
+            LOG_ERROR_WITH_LOCATION()
+                << "topic qos profile[" << profile_name << "] in xml are not effective.";
+            dal_topic_free(d_topic);
+            return nullptr;
         }
     } else {
         d_ret = QosConverter::GetInstance()->ConvertTopicQosFromDalToFastdds(qos, &f_qos);
         if (DAL_RETCODE_OK != d_ret) {
             LOG_ERROR_WITH_LOCATION() << "convert topic qos failed." << LOG_ENDL;
+            dal_topic_free(d_topic);
             return nullptr;
         }
     }
@@ -209,6 +283,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
     if (DAL_RETCODE_OK != d_ret) {
         LOG_ERROR_WITH_LOCATION() << "convert qos statusmask failed." << LOG_ENDL;
+        dal_topic_free(d_topic);
         return nullptr;
     }
 

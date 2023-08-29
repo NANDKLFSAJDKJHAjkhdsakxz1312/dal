@@ -98,7 +98,6 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     }
 
     DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
-
     DDS_DomainParticipantQos* r_qos = new DDS_DomainParticipantQos();
     DDS_DomainParticipantFactory_get_default_participant_qos(factory, r_qos);
     d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToRtidds(qos, r_qos);
@@ -106,6 +105,91 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         return nullptr;
+    }
+
+    DomainParticipantListenerImpl* r_listener_impl =
+        listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
+
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
+        dal_domain_participant_free(participant);
+        return nullptr;
+    }
+
+    rti_participant_discovery_info_s participant_info;
+    participant_info.born_time = rti_monitor_timestamp();
+    participant_info.meta = 1;
+    DDS_OctetSeq_from_array(&r_qos->user_data.value,
+                            (DDS_Octet*)&participant_info,
+                            sizeof(rti_participant_discovery_info_s));
+
+    DDS_DomainParticipant* r_participant = DDS_DomainParticipantFactory_create_participant(
+        factory, domain_id, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
+
+    delete r_qos;
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
+        dal_domain_participant_free(participant);
+        return nullptr;
+    }
+
+    DalDomainParticipantImpl* participant_impl =
+        new DalDomainParticipantImpl(r_participant, r_listener_impl);
+    if (!participant_impl) {
+        LOG_ERROR_WITH_LOCATION() << "create domain_participant_impl failed." << LOG_ENDL;
+        dal_domain_participant_free(participant);
+        delete_rtidds_participant(r_participant);
+        return nullptr;
+    }
+
+    if (r_listener_impl != nullptr && r_listener_impl->is_participant_monitor_callback_set()) {
+        participant_impl->enable_participant_monitor();
+        std::thread th(rti_participant_monitor, participant_impl);
+        participant_impl->set_participant_monitor(th);
+    }
+
+    participant->handle_ = participant_impl;
+    return participant;
+}
+
+dal_domain_participant_t*
+dal_create_domain_participant_with_profile(dal_domain_id domain_id,
+                                           dal_domain_participant_qos_t* qos,
+                                           const char* profile_name,
+                                           dal_domain_participant_listener_t* listener,
+                                           dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_create_domain_participant(domain_id, qos, listener, mask);
+    }
+
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    if (domain_id < 0 || domain_id > DAL_DOMAIN_ID_MAX) {
+        LOG_ERROR_WITH_LOCATION()
+            << "domain_id is invalid, a number between 0 and 160 is recommended" << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_domain_participant_t* participant = dal_domain_participant_allocate();
+    if (!participant) {
+        LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+    DDS_DomainParticipantQos* r_qos = new DDS_DomainParticipantQos();
+    DDS_ReturnCode_t r_ret = DDS_DomainParticipantFactory_get_participant_qos_from_profile(
+        factory, r_qos, "dal_rticonnext_qos_profile_lib", profile_name);
+    if (r_ret != DDS_RETCODE_OK) {
+        d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToRtidds(qos, r_qos);
+        if (DAL_RETCODE_OK != d_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
+            dal_domain_participant_free(participant);
+            return nullptr;
+        }
     }
 
     DomainParticipantListenerImpl* r_listener_impl =

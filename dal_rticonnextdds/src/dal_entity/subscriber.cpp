@@ -123,6 +123,70 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     return d_sub;
 }
 
+dal_subscriber_t*
+dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* participant,
+                                                      dal_subscriber_qos_t* qos,
+                                                      const char* profile_name,
+                                                      dal_subscriber_listener_t* listener,
+                                                      dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_domain_participant_create_subscriber(participant, qos, listener, mask);
+    }
+
+    dal_ret_t ret = DAL_RETCODE_OK;
+
+    DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_subscriber_t* d_sub = dal_subscriber_allocate();
+    if (!d_sub) {
+        LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+    DDS_SubscriberQos* r_qos = new DDS_SubscriberQos();
+    DDS_ReturnCode_t r_ret = DDS_DomainParticipantFactory_get_subscriber_qos_from_profile(
+        factory, r_qos, "dal_rticonnext_qos_profile_lib", profile_name);
+    if (r_ret != DDS_RETCODE_OK) {
+        ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToRtidds(qos, r_qos);
+        if (DAL_RETCODE_OK != ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
+            dal_subscriber_free(d_sub);
+            return nullptr;
+        }
+    }
+
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
+    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
+    if (DAL_RETCODE_OK != ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
+        dal_subscriber_free(d_sub);
+        return nullptr;
+    }
+
+    SubscriberListenerImpl* r_listener_impl =
+        listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
+
+    DDS_Subscriber* r_sub = DDS_DomainParticipant_create_subscriber(
+        r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
+
+    delete r_qos;
+    if (!r_sub) {
+        LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
+        dal_subscriber_free(d_sub);
+        return nullptr;
+    }
+
+    d_sub->handle_ = new DalSubscriberImpl(r_sub, r_listener_impl);
+
+    return d_sub;
+}
+
 dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* participant,
                                                    dal_subscriber_t* sub)
 {
@@ -241,6 +305,102 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
         dal_datareader_free(d_reader);
         return nullptr;
     }
+    // if type is unbound set property to force allocation of samples from heap
+    const RtiTypeSupportImpl* tsImpl =
+        reinterpret_cast<const RtiTypeSupportImpl*>(d_reader->type_support_impl_);
+    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    if (ts->unbounded()) {
+        DDS_PropertyQosPolicyHelper_add_property(
+            &r_qos->property,
+            "dds.data_reader.history.memory_manager.fast_pool.pool_buffer_max_size",
+            "0",
+            DDS_BOOLEAN_FALSE);
+    }
+    // optimize when sending large data
+    const int LARGE_DATA_SER_SIZE = 1048576;
+    if (ts->type_serialized_size_max() >= LARGE_DATA_SER_SIZE) {
+        optimize_datareader_qos_for_large_data(r_qos);
+    }
+
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
+        dal_datareader_free(d_reader);
+        return nullptr;
+    }
+
+    DataReaderListenerImpl* r_listener_impl =
+        listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
+
+    DDS_TopicDescription* topicDesc = DDS_Topic_as_topicdescription(r_topic);
+    DDS_DataReader* r_reader = DDS_Subscriber_create_datareader(
+        r_sub, topicDesc, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
+
+    delete r_qos;
+    if (!r_reader) {
+        LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
+        dal_datareader_free(d_reader);
+        return nullptr;
+    }
+
+    EntityMappingManager::GetInstance()->AddDataReader(r_reader, d_reader);
+    d_reader->handle_ = new DalDataReaderImpl(r_reader, r_listener_impl);
+
+    return d_reader;
+}
+
+dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t* sub,
+                                                                dal_topic_description_t* topic_desc,
+                                                                dal_datareader_qos_t* qos,
+                                                                const char* profile_name,
+                                                                dal_datareader_listener_t* listener,
+                                                                dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_subscriber_create_datareader(sub, topic_desc, qos, listener, mask);
+    }
+
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    DDS_Subscriber* r_sub = get_rtidds_subscriber(sub);
+    if (!r_sub) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds subscriber failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DDS_Topic* r_topic = get_rtidds_topic_desc(topic_desc);
+    if (!r_topic) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds topic failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    if (!topic_desc->type_support_impl_) {
+        LOG_ERROR_WITH_LOCATION() << "topic description type support is nullptr." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_datareader_t* d_reader = dal_datareader_allocate();
+    if (!d_reader) {
+        LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    d_reader->type_support_impl_ = topic_desc->type_support_impl_;
+
+    DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+    DDS_DataReaderQos* r_qos = new DDS_DataReaderQos();
+    DDS_ReturnCode_t r_ret = DDS_DomainParticipantFactory_get_datareader_qos_from_profile(
+        factory, r_qos, "dal_rticonnext_qos_profile_lib", profile_name);
+    if (r_ret != DDS_RETCODE_OK) {
+        d_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToRtidds(qos, r_qos);
+        if (DAL_RETCODE_OK != d_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
+            dal_datareader_free(d_reader);
+            return nullptr;
+        }
+    }
+
     // if type is unbound set property to force allocation of samples from heap
     const RtiTypeSupportImpl* tsImpl =
         reinterpret_cast<const RtiTypeSupportImpl*>(d_reader->type_support_impl_);

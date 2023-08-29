@@ -97,6 +97,12 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
                                                   dal_datawriter_qos_t* qos,
                                                   dal_datawriter_listener_t* listener,
                                                   dal_status_mask_t mask);
+dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* pub,
+                                                               dal_topic_t* topic,
+                                                               dal_datawriter_qos_t* qos,
+                                                               const char* profile_name,
+                                                               dal_datawriter_listener_t* listener,
+                                                               dal_status_mask_t mask);
 dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t* writer);
 dal_datawriter_t* dal_publisher_lookup_datawriter(dal_publisher_t* pub, const char* topic_name);
 
@@ -135,8 +141,9 @@ dal_ret_t dal_datawriter_unregister_instance_w_timestamp(dal_datawriter_t* write
                                                          dal_data instance_data,
                                                          dal_instance_handle_t handle,
                                                          dal_time_t* source_timestamp);
-dal_ret_t
-dal_datawriter_write(dal_datawriter_t* writer, dal_data instance_data, dal_instance_handle_t handle);
+dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
+                               dal_data instance_data,
+                               dal_instance_handle_t handle);
 // only used in fastdds
 dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
                                            dal_data data,
@@ -155,7 +162,8 @@ dal_ret_t dal_datawriter_dispose_w_timestamp(dal_datawriter_t* writer,
 dal_ret_t dal_datawriter_get_key_value(dal_datawriter_t* writer,
                                        dal_data key_holder,
                                        dal_instance_handle_t handle);
-dal_instance_handle_t dal_datawriter_lookup_instance(dal_datawriter_t* writer, dal_data instance_data);
+dal_instance_handle_t dal_datawriter_lookup_instance(dal_datawriter_t* writer,
+                                                     dal_data instance_data);
 dal_ret_t dal_datawriter_set_qos(dal_datawriter_t* writer, dal_datawriter_qos_t qos);
 dal_ret_t dal_datawriter_get_qos(dal_datawriter_t* writer, dal_datawriter_qos_t* qos);
 dal_ret_t dal_datawriter_set_listener(dal_datawriter_t* writer,

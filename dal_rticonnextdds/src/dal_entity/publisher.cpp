@@ -119,6 +119,70 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
     return d_pub;
 }
 
+dal_publisher_t*
+dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* participant,
+                                                     dal_publisher_qos_t* qos,
+                                                     const char* profile_name,
+                                                     dal_publisher_listener_t* listener,
+                                                     dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_domain_participant_create_publisher(participant, qos, listener, mask);
+    }
+
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_publisher_t* d_pub = dal_publisher_allocate();
+    if (!d_pub) {
+        LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+    DDS_PublisherQos* r_qos = new DDS_PublisherQos();
+    DDS_ReturnCode_t r_ret = DDS_DomainParticipantFactory_get_publisher_qos_from_profile(
+        factory, r_qos, "dal_rticonnext_qos_profile_lib", profile_name);
+    if (r_ret != DDS_RETCODE_OK) {
+        d_ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToRtidds(qos, r_qos);
+        if (DAL_RETCODE_OK != d_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
+            dal_publisher_free(d_pub);
+            return nullptr;
+        }
+    }
+
+    DDS_StatusMask c_mask = DDS_STATUS_MASK_NONE;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &c_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert ststu mask failed." << LOG_ENDL;
+        dal_publisher_free(d_pub);
+        return nullptr;
+    }
+
+    PublisherListenerImpl* r_listener_impl =
+        listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
+
+    DDS_Publisher* r_pub = DDS_DomainParticipant_create_publisher(
+        r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, c_mask);
+
+    delete r_qos;
+    if (!r_pub) {
+        LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
+        dal_publisher_free(d_pub);
+        return nullptr;
+    }
+
+    d_pub->handle_ = new DalPublisherImpl(r_pub, r_listener_impl);
+
+    return d_pub;
+}
+
 dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* participant,
                                                   dal_publisher_t* pub)
 {
@@ -251,6 +315,102 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
         LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
         dal_datawriter_free(d_writer);
         return nullptr;
+    }
+
+    // for async
+    r_qos->publish_mode.kind = DDS_ASYNCHRONOUS_PUBLISH_MODE_QOS;
+
+    // if type is unbound set property to force allocation of samples from heap
+    const RtiTypeSupportImpl* tsImpl =
+        reinterpret_cast<const RtiTypeSupportImpl*>(d_writer->type_support_impl_);
+    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    if (ts->unbounded()) {
+        DDS_PropertyQosPolicyHelper_add_property(
+            &r_qos->property,
+            "dds.data_writer.history.memory_manager.fast_pool.pool_buffer_max_size",
+            "0",
+            DDS_BOOLEAN_FALSE);
+    }
+    // optimize when sending large data
+    const int LARGE_DATA_SER_SIZE = 1048576;
+    if (ts->type_serialized_size_max() >= LARGE_DATA_SER_SIZE) {
+        optimize_datawriter_qos_for_large_data(r_qos);
+    }
+
+    DataWriterListenerImpl* r_listener_impl =
+        listener ? reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) : nullptr;
+
+    DDS_StatusMask r_mask = DDS_STATUS_MASK_NONE;
+    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToRtidds(mask, &r_mask);
+    if (DAL_RETCODE_OK != d_ret) {
+        LOG_ERROR_WITH_LOCATION() << "convert status mask failed." << LOG_ENDL;
+        dal_datawriter_free(d_writer);
+        return nullptr;
+    }
+
+    DDS_DataWriter* r_writer = DDS_Publisher_create_datawriter(
+        r_pub, r_topic, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
+    delete r_qos;
+    if (!r_writer) {
+        LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
+        dal_datawriter_free(d_writer);
+        return nullptr;
+    }
+
+    d_writer->handle_ = new DalDataWriterImpl(r_writer, r_listener_impl);
+
+    return d_writer;
+}
+
+dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* pub,
+                                                               dal_topic_t* topic,
+                                                               dal_datawriter_qos_t* qos,
+                                                               const char* profile_name,
+                                                               dal_datawriter_listener_t* listener,
+                                                               dal_status_mask_t mask)
+{
+    if (!profile_name || strlen(profile_name) == 0) {
+        return dal_publisher_create_datawriter(pub, topic, qos, listener, mask);
+    }
+
+    dal_ret_t d_ret = DAL_RETCODE_OK;
+
+    DDS_Publisher* r_pub = get_rtidds_publisher(pub);
+    if (!r_pub) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds publisher failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DDS_Topic* r_topic = get_rtidds_topic(topic);
+    if (!r_topic) {
+        LOG_ERROR_WITH_LOCATION() << "rtidds topic is invalid." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_datawriter_t* d_writer = dal_datawriter_allocate();
+    if (!d_writer) {
+        LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    if (!topic->type_support_impl_) {
+        LOG_ERROR_WITH_LOCATION() << "topic type support is invalid." << LOG_ENDL;
+        dal_datawriter_free(d_writer);
+        return nullptr;
+    }
+    d_writer->type_support_impl_ = topic->type_support_impl_;
+
+    DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
+    DDS_DataWriterQos* r_qos = new DDS_DataWriterQos();
+    DDS_ReturnCode_t r_ret = DDS_DomainParticipantFactory_get_datawriter_qos_from_profile(
+        factory, r_qos, "dal_rticonnext_qos_profile_lib", profile_name);
+    if (r_ret != DDS_RETCODE_OK) {
+        d_ret = QosConverter::GetInstance()->ConvertDataWriterQosFromDalToRtidds(qos, r_qos);
+        if (DAL_RETCODE_OK != d_ret) {
+            LOG_ERROR_WITH_LOCATION() << "convert datawriter qos failed." << LOG_ENDL;
+            dal_datawriter_free(d_writer);
+            return nullptr;
+        }
     }
 
     // for async
