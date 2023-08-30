@@ -235,9 +235,12 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     }
 
     ddsi_sertype* p = (ddsi_sertype*)sertype;
-
     dds_entity_t c_topic =
         dds_create_topic_sertype(c_participant, topic_name, &p, c_qos, c_listener, nullptr);
+
+    TopicSertypeManager::GetInstance()->AddTopicSerType(
+        c_participant, type_name_str, (sertype_rmw*)p);
+
     dds_delete_qos(c_qos);
     if (c_topic < 0) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
