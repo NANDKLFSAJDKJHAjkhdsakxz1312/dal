@@ -26,9 +26,9 @@ void DataReaderListenerImpl::on_sample_lost(DataReader* reader, const SampleLost
     if (callbacks_.on_sample_lost == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_sample_lost - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "DataReader on_sample_lost - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     };
     dal_sample_lost_status_t dal_status;
@@ -43,9 +43,9 @@ void DataReaderListenerImpl::on_data_available(DataReader* reader)
     if (callbacks_.on_data_available == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_data_available - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "DataReader on_data_available - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -59,9 +59,9 @@ void DataReaderListenerImpl::on_sample_rejected(DataReader* reader,
     if (callbacks_.on_sample_rejected == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_sample_rejected - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "DataReader on_sample_rejected - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -79,9 +79,9 @@ void DataReaderListenerImpl::on_liveliness_changed(DataReader* reader,
     if (callbacks_.on_liveliness_changed == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_liveliness_changed - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "DataReader on_liveliness_changed - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -100,9 +100,9 @@ void DataReaderListenerImpl::on_requested_deadline_missed(DataReader* reader,
     if (callbacks_.on_requested_deadline_missed == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_requested_deadline_missed - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "DataReader on_requested_deadline_missed - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -120,9 +120,9 @@ void DataReaderListenerImpl::on_requested_incompatible_qos(
     if (callbacks_.on_requested_incompatible_qos == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_requested_deadline_missed - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "DataReader on_requested_deadline_missed - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -140,9 +140,9 @@ void DataReaderListenerImpl::on_subscription_matched(DataReader* reader,
     if (callbacks_.on_subscription_matched == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_subscription_matched - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "DataReader on_subscription_matched - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
     

@@ -22,6 +22,7 @@
 #include "dal_rticonnextdds/utils/log.hpp"
 #include "dal_rticonnextdds/utils/EntityGetter.hpp"
 #include "dal_rticonnextdds/type_support/RtiTypeSupportImpl.hpp"
+#include "dal_rticonnextdds/utils/EntityMappingManager.hpp"
 
 const dal_instance_handle_t DAL_HANDLE_NIL = {0, 0, 0, 0};
 
@@ -114,8 +115,8 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
         return nullptr;
     }
 
+    EntityMappingAddPublisher(r_pub, d_pub);
     d_pub->handle_ = new DalPublisherImpl(r_pub, r_listener_impl);
-
     return d_pub;
 }
 
@@ -178,8 +179,8 @@ dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* p
         return nullptr;
     }
 
+    EntityMappingAddPublisher(r_pub, d_pub);
     d_pub->handle_ = new DalPublisherImpl(r_pub, r_listener_impl);
-
     return d_pub;
 }
 
@@ -203,6 +204,8 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
+
+    EntityMappingRemovePublisher(r_pub);
 
     DalPublisherImpl* pub_impl = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
     delete pub_impl;
@@ -357,8 +360,8 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
         return nullptr;
     }
 
+    EntityMappingAddDataWriter(r_writer, d_writer);
     d_writer->handle_ = new DalDataWriterImpl(r_writer, r_listener_impl);
-
     return d_writer;
 }
 
@@ -453,8 +456,8 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
         return nullptr;
     }
 
+    EntityMappingAddDataWriter(r_writer, d_writer);
     d_writer->handle_ = new DalDataWriterImpl(r_writer, r_listener_impl);
-
     return d_writer;
 }
 
@@ -477,6 +480,8 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
         LOG_ERROR_WITH_LOCATION() << "delete datawriter failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
+
+    EntityMappingRemoveDataWriter(r_writer);
 
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
     delete writer_impl;

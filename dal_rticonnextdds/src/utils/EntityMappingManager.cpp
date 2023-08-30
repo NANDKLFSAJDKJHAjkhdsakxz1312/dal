@@ -11,26 +11,26 @@
 
 #include "dal_rticonnextdds/utils/EntityMappingManager.hpp"
 
-EntityMappingManager* EntityMappingManager::GetInstance() {
-    static EntityMappingManager instance;
-    return &instance;
-}
-void EntityMappingManager::AddDataReader(DDS_DataReader* key, dal_datareader_t* value) {
+void EntityMappingAddDataReader(DDS_DataReader* key, dal_datareader_t* value)
+{
     std::lock_guard<std::mutex> lock(datareaderMtx);
     datareaderMap[key] = value;
 }
 
-void EntityMappingManager::RemoveDataReader(DDS_DataReader* key) {
+void EntityMappingRemoveDataReader(DDS_DataReader* key)
+{
     std::lock_guard<std::mutex> lock(datareaderMtx);
     datareaderMap.erase(key);
 }
 
-void EntityMappingManager::UpdateDataReader(DDS_DataReader* key, dal_datareader_t* value) {
+void EntityMappingUpdateDataReader(DDS_DataReader* key, dal_datareader_t* value)
+{
     std::lock_guard<std::mutex> lock(datareaderMtx);
     datareaderMap[key] = value;
 }
 
-dal_datareader_t* EntityMappingManager::GetDataReader(DDS_DataReader* key) {
+dal_datareader_t* EntityMappingGetDataReader(DDS_DataReader* key)
+{
     std::lock_guard<std::mutex> lock(datareaderMtx);
     auto it = datareaderMap.find(key);
     if (it != datareaderMap.end()) {
@@ -39,22 +39,26 @@ dal_datareader_t* EntityMappingManager::GetDataReader(DDS_DataReader* key) {
     return nullptr;
 }
 
-void EntityMappingManager::AddDataWriter(DDS_DataWriter* key, dal_datawriter_t* value) {
+void EntityMappingAddDataWriter(DDS_DataWriter* key, dal_datawriter_t* value)
+{
     std::lock_guard<std::mutex> lock(datawriterMtx);
     datawriterMap[key] = value;
 }
 
-void EntityMappingManager::RemoveDataWriter(DDS_DataWriter* key) {
+void EntityMappingRemoveDataWriter(DDS_DataWriter* key)
+{
     std::lock_guard<std::mutex> lock(datawriterMtx);
     datawriterMap.erase(key);
 }
 
-void EntityMappingManager::UpdateDataWriter(DDS_DataWriter* key, dal_datawriter_t* value) {
+void EntityMappingUpdateDataWriter(DDS_DataWriter* key, dal_datawriter_t* value)
+{
     std::lock_guard<std::mutex> lock(datawriterMtx);
     datawriterMap[key] = value;
 }
 
-dal_datawriter_t* EntityMappingManager::GetDataWriter(DDS_DataWriter* key) {
+dal_datawriter_t* EntityMappingGetDataWriter(DDS_DataWriter* key)
+{
     std::lock_guard<std::mutex> lock(datawriterMtx);
     auto it = datawriterMap.find(key);
     if (it != datawriterMap.end()) {
@@ -63,22 +67,26 @@ dal_datawriter_t* EntityMappingManager::GetDataWriter(DDS_DataWriter* key) {
     return nullptr;
 }
 
-void EntityMappingManager::AddPublisher(DDS_Publisher* key, dal_publisher_t* value) {
+void EntityMappingAddPublisher(DDS_Publisher* key, dal_publisher_t* value)
+{
     std::lock_guard<std::mutex> lock(publisherMtx);
     publisherMap[key] = value;
 }
 
-void EntityMappingManager::RemovePublisher(DDS_Publisher* key) {
+void EntityMappingRemovePublisher(DDS_Publisher* key)
+{
     std::lock_guard<std::mutex> lock(publisherMtx);
     publisherMap.erase(key);
 }
 
-void EntityMappingManager::UpdatePublisher(DDS_Publisher* key, dal_publisher_t* value) {
+void EntityMappingUpdatePublisher(DDS_Publisher* key, dal_publisher_t* value)
+{
     std::lock_guard<std::mutex> lock(publisherMtx);
     publisherMap[key] = value;
 }
 
-dal_publisher_t* EntityMappingManager::GetPublisher(DDS_Publisher* key) {
+dal_publisher_t* EntityMappingGetPublisher(DDS_Publisher* key)
+{
     std::lock_guard<std::mutex> lock(publisherMtx);
     auto it = publisherMap.find(key);
     if (it != publisherMap.end()) {
@@ -87,22 +95,26 @@ dal_publisher_t* EntityMappingManager::GetPublisher(DDS_Publisher* key) {
     return nullptr;
 }
 
-void EntityMappingManager::AddSubscriber(DDS_Subscriber* key, dal_subscriber_t* value) {
+void EntityMappingAddSubscriber(DDS_Subscriber* key, dal_subscriber_t* value)
+{
     std::lock_guard<std::mutex> lock(subscriberMtx);
     subscriberMap[key] = value;
 }
 
-void EntityMappingManager::RemoveSubscriber(DDS_Subscriber* key) {
+void EntityMappingRemoveSubscriber(DDS_Subscriber* key)
+{
     std::lock_guard<std::mutex> lock(subscriberMtx);
     subscriberMap.erase(key);
 }
 
-void EntityMappingManager::UpdateSubscriber(DDS_Subscriber* key, dal_subscriber_t* value) {
+void EntityMappingUpdateSubscriber(DDS_Subscriber* key, dal_subscriber_t* value)
+{
     std::lock_guard<std::mutex> lock(subscriberMtx);
     subscriberMap[key] = value;
 }
 
-dal_subscriber_t* EntityMappingManager::GetSubscriber(DDS_Subscriber* key) {
+dal_subscriber_t* EntityMappingGetSubscriber(DDS_Subscriber* key)
+{
     std::lock_guard<std::mutex> lock(subscriberMtx);
     auto it = subscriberMap.find(key);
     if (it != subscriberMap.end()) {
@@ -111,22 +123,26 @@ dal_subscriber_t* EntityMappingManager::GetSubscriber(DDS_Subscriber* key) {
     return nullptr;
 }
 
-void EntityMappingManager::AddTopic(DDS_Topic* key, dal_topic_t* value) {
+void EntityMappingAddTopic(DDS_Topic* key, dal_topic_t* value)
+{
     std::lock_guard<std::mutex> lock(topicMtx);
     topicMap[key] = value;
 }
 
-void EntityMappingManager::RemoveTopic(DDS_Topic* key) {
+void EntityMappingRemoveTopic(DDS_Topic* key)
+{
     std::lock_guard<std::mutex> lock(topicMtx);
     topicMap.erase(key);
 }
 
-void EntityMappingManager::UpdateTopic(DDS_Topic* key, dal_topic_t* value) {
+void EntityMappingUpdateTopic(DDS_Topic* key, dal_topic_t* value)
+{
     std::lock_guard<std::mutex> lock(topicMtx);
     topicMap[key] = value;
 }
 
-dal_topic_t* EntityMappingManager::GetTopic(DDS_Topic* key) {
+dal_topic_t* EntityMappingGetTopic(DDS_Topic* key)
+{
     std::lock_guard<std::mutex> lock(topicMtx);
     auto it = topicMap.find(key);
     if (it != topicMap.end()) {
@@ -135,22 +151,28 @@ dal_topic_t* EntityMappingManager::GetTopic(DDS_Topic* key) {
     return nullptr;
 }
 
-void EntityMappingManager::AddDomainParticipant(DDS_DomainParticipant* key, dal_domain_participant_t* value) {
+void EntityMappingAddDomainParticipant(DDS_DomainParticipant* key,
+                                                dal_domain_participant_t* value)
+{
     std::lock_guard<std::mutex> lock(domainParticipantMtx);
     domainParticipantMap[key] = value;
 }
 
-void EntityMappingManager::RemoveDomainParticipant(DDS_DomainParticipant* key) {
+void EntityMappingRemoveDomainParticipant(DDS_DomainParticipant* key)
+{
     std::lock_guard<std::mutex> lock(domainParticipantMtx);
     domainParticipantMap.erase(key);
 }
 
-void EntityMappingManager::UpdateDomainParticipant(DDS_DomainParticipant* key, dal_domain_participant_t* value) {
+void EntityMappingUpdateDomainParticipant(DDS_DomainParticipant* key,
+                                                   dal_domain_participant_t* value)
+{
     std::lock_guard<std::mutex> lock(domainParticipantMtx);
     domainParticipantMap[key] = value;
 }
 
-dal_domain_participant_t* EntityMappingManager::GetDomainParticipant(DDS_DomainParticipant* key) {
+dal_domain_participant_t* EntityMappingUpdateGetDomainParticipant(DDS_DomainParticipant* key)
+{
     std::lock_guard<std::mutex> lock(domainParticipantMtx);
     auto it = domainParticipantMap.find(key);
     if (it != domainParticipantMap.end()) {

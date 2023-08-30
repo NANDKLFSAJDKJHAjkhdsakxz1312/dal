@@ -136,6 +136,99 @@ dal_ret_t QosConverter::SetMulticastToRtiddsParticipantQos(dal_domain_participan
     return DAL_RETCODE_OK;
 }
 
+void QosConverter::CreateFlowController(DDS_DomainParticipant* r_participant)
+{
+    // Configures a FlowController of 838 Mbps (~ 100 MB/sec)
+    DDS_FlowControllerProperty_t fc_property_838Mbps = DDS_FLOW_CONTROLLER_PROPERTY_DEFAULT;
+    fc_property_838Mbps.scheduling_policy = DDS_RR_FLOW_CONTROLLER_SCHED_POLICY;
+    fc_property_838Mbps.token_bucket.max_tokens = 128;
+    fc_property_838Mbps.token_bucket.tokens_added_per_period = 128;
+    fc_property_838Mbps.token_bucket.bytes_per_token = 8192;
+    fc_property_838Mbps.token_bucket.period.sec = 0;
+    fc_property_838Mbps.token_bucket.period.nanosec = 10000000;
+
+    DDS_FlowController* fc_838Mbps = DDS_DomainParticipant_create_flowcontroller(
+        r_participant, "RTIDDS_FlowController_838Mbps", &fc_property_838Mbps);
+    if (!fc_838Mbps) {
+        LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
+    }
+
+    // Configures a FlowController of 628 Mbps (~ 75 MB/sec)
+    DDS_FlowControllerProperty_t fc_property_628Mbps = DDS_FLOW_CONTROLLER_PROPERTY_DEFAULT;
+    fc_property_628Mbps.scheduling_policy = DDS_RR_FLOW_CONTROLLER_SCHED_POLICY;
+    fc_property_628Mbps.token_bucket.max_tokens = 96;
+    fc_property_628Mbps.token_bucket.tokens_added_per_period = 96;
+    fc_property_628Mbps.token_bucket.bytes_per_token = 8192;
+    fc_property_628Mbps.token_bucket.period.sec = 0;
+    fc_property_628Mbps.token_bucket.period.nanosec = 10000000;
+
+    DDS_FlowController* fc_628Mbps = DDS_DomainParticipant_create_flowcontroller(
+        r_participant, "RTIDDS_FlowController_628Mbps", &fc_property_628Mbps);
+    if (!fc_628Mbps) {
+        LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
+    }
+
+    // Configures a FlowController of 420 Mbps (~ 50 MB/sec)
+    DDS_FlowControllerProperty_t fc_property_420Mbps = DDS_FLOW_CONTROLLER_PROPERTY_DEFAULT;
+    fc_property_420Mbps.scheduling_policy = DDS_RR_FLOW_CONTROLLER_SCHED_POLICY;
+    fc_property_420Mbps.token_bucket.max_tokens = 64;
+    fc_property_420Mbps.token_bucket.tokens_added_per_period = 64;
+    fc_property_420Mbps.token_bucket.bytes_per_token = 8192;
+    fc_property_420Mbps.token_bucket.period.sec = 0;
+    fc_property_420Mbps.token_bucket.period.nanosec = 10000000;
+
+    DDS_FlowController* fc_420Mbps = DDS_DomainParticipant_create_flowcontroller(
+        r_participant, "RTIDDS_FlowController_420Mbps", &fc_property_420Mbps);
+    if (!fc_420Mbps) {
+        LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
+    }
+
+    // Configures a FlowController of 209 Mbps (~ 25 MB/sec)
+    DDS_FlowControllerProperty_t fc_property_209Mbps = DDS_FLOW_CONTROLLER_PROPERTY_DEFAULT;
+    fc_property_209Mbps.scheduling_policy = DDS_RR_FLOW_CONTROLLER_SCHED_POLICY;
+    fc_property_209Mbps.token_bucket.max_tokens = 32;
+    fc_property_209Mbps.token_bucket.tokens_added_per_period = 32;
+    fc_property_209Mbps.token_bucket.bytes_per_token = 8192;
+    fc_property_209Mbps.token_bucket.period.sec = 0;
+    fc_property_209Mbps.token_bucket.period.nanosec = 10000000;
+
+    DDS_FlowController* fc_209Mbps = DDS_DomainParticipant_create_flowcontroller(
+        r_participant, "RTIDDS_FlowController_209Mbps", &fc_property_209Mbps);
+    if (!fc_209Mbps) {
+        LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
+    }
+
+    // Configures a FlowController of 100 Mbps (~ 12.5 MB/sec)
+    DDS_FlowControllerProperty_t fc_property_100Mbps = DDS_FLOW_CONTROLLER_PROPERTY_DEFAULT;
+    fc_property_100Mbps.scheduling_policy = DDS_RR_FLOW_CONTROLLER_SCHED_POLICY;
+    fc_property_100Mbps.token_bucket.max_tokens = 16;
+    fc_property_100Mbps.token_bucket.tokens_added_per_period = 16;
+    fc_property_100Mbps.token_bucket.bytes_per_token = 8192;
+    fc_property_100Mbps.token_bucket.period.sec = 0;
+    fc_property_100Mbps.token_bucket.period.nanosec = 10000000;
+
+    DDS_FlowController* fc_100Mbps = DDS_DomainParticipant_create_flowcontroller(
+        r_participant, "RTIDDS_FlowController_100Mbps", &fc_property_100Mbps);
+    if (!fc_100Mbps) {
+        LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
+    }
+
+    // Configures a FlowController of 52 Mbps (~ 6.25 MB/sec)
+    DDS_FlowControllerProperty_t fc_property_52Mbps = DDS_FLOW_CONTROLLER_PROPERTY_DEFAULT;
+    fc_property_52Mbps.scheduling_policy = DDS_RR_FLOW_CONTROLLER_SCHED_POLICY;
+    fc_property_52Mbps.token_bucket.max_tokens = 8;
+    fc_property_52Mbps.token_bucket.tokens_added_per_period = 8;
+    fc_property_52Mbps.token_bucket.bytes_per_token = 8192;
+    fc_property_52Mbps.token_bucket.period.sec = 0;
+    fc_property_52Mbps.token_bucket.period.nanosec = 10000000;
+
+    DDS_FlowController* fc_52Mbps = DDS_DomainParticipant_create_flowcontroller(
+        r_participant, "RTIDDS_FlowController_52Mbps", &fc_property_52Mbps);
+    if (!fc_52Mbps) {
+        LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
+    }
+}
+
 dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* d_qos,
                                                              DDS_DomainParticipantQos* r_qos)
 {

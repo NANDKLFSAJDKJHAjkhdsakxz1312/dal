@@ -107,9 +107,9 @@ void SubscriberListenerImpl::on_data_on_readers(void* listener_data, DDS_Subscri
     if (callbacks->on_data_on_readers == nullptr)
         return;
 
-    dal_subscriber_t* dal_sub = EntityMappingManager::GetInstance()->GetSubscriber(sub);
+    dal_subscriber_t* dal_sub = EntityMappingGetSubscriber(sub);
     if (!dal_sub) {
-        LOG_ERROR() << "Subscriber on_data_on_readers - GetSubscriber failed." << LOG_ENDL;
+        LOG_ERROR() << "Subscriber on_data_on_readers - EntityMappingGetSubscriber failed." << LOG_ENDL;
         return;
     }
 
@@ -126,9 +126,9 @@ void SubscriberListenerImpl::on_sample_lost(void* listener_data,
     if (callbacks->on_sample_lost == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_sample_lost - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "Subscriber on_sample_lost - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -146,9 +146,9 @@ void SubscriberListenerImpl::on_data_available(void* listener_data, DDS_DataRead
     if (callbacks->on_data_available == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_data_available - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "Subscriber on_data_available - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -165,9 +165,9 @@ void SubscriberListenerImpl::on_sample_rejected(void* listener_data,
     if (callbacks->on_sample_rejected == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_sample_rejected - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "Subscriber on_sample_rejected - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -187,9 +187,9 @@ void SubscriberListenerImpl::on_liveliness_changed(void* listener_data,
     if (callbacks->on_liveliness_changed == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_liveliness_changed - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "Subscriber on_liveliness_changed - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -209,9 +209,9 @@ void SubscriberListenerImpl::on_requested_deadline_missed(
     if (callbacks->on_requested_deadline_missed == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_requested_deadline_missed - GetDataReader failed."
+        LOG_ERROR() << "Subscriber on_requested_deadline_missed - EntityMappingGetDataReader failed."
                     << LOG_ENDL;
         return;
     }
@@ -232,9 +232,9 @@ void SubscriberListenerImpl::on_requested_incompatible_qos(
     if (callbacks->on_requested_incompatible_qos == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_requested_incompatible_qos - GetDataReader failed."
+        LOG_ERROR() << "Subscriber on_requested_incompatible_qos - EntityMappingGetDataReader failed."
                     << LOG_ENDL;
         return;
     }
@@ -256,9 +256,9 @@ void SubscriberListenerImpl::on_subscription_matched(void* listener_data,
     if (callbacks->on_subscription_matched == nullptr)
         return;
 
-    dal_datareader_t* dal_reader = EntityMappingManager::GetInstance()->GetDataReader(reader);
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_subscription_matched - GetDataReader failed." << LOG_ENDL;
+        LOG_ERROR() << "Subscriber on_subscription_matched - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 

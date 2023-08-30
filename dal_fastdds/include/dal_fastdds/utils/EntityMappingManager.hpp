@@ -15,59 +15,48 @@
 
 using namespace eprosima::fastdds::dds;
 
-class EntityMappingManager {
-public:
-    static EntityMappingManager* GetInstance();
+static std::unordered_map<DataReader*, dal_datareader_t*> datareaderMap;
+static std::unordered_map<DataWriter*, dal_datawriter_t*> datawriterMap;
+static std::unordered_map<Publisher*, dal_publisher_t*> publisherMap;
+static std::unordered_map<Subscriber*, dal_subscriber_t*> subscriberMap;
+static std::unordered_map<Topic*, dal_topic_t*> topicMap;
+static std::unordered_map<DomainParticipant*, dal_domain_participant_t*> domainParticipantMap;
 
-    void AddDataReader(DataReader* key, dal_datareader_t* value);
-    void RemoveDataReader(DataReader* key);
-    void UpdateDataReader(DataReader* key, dal_datareader_t* value);
-    dal_datareader_t* GetDataReader(DataReader* key);
-    
-    void AddDataWriter(DataWriter* key, dal_datawriter_t* value);
-    void RemoveDataWriter(DataWriter* key);
-    void UpdateDataWriter(DataWriter* key, dal_datawriter_t* value);
-    dal_datawriter_t* GetDataWriter(DataWriter* key);
+static std::mutex datareaderMtx;
+static std::mutex datawriterMtx;
+static std::mutex publisherMtx;
+static std::mutex subscriberMtx;
+static std::mutex topicMtx;
+static std::mutex domainParticipantMtx;
 
-    void AddPublisher(Publisher* key, dal_publisher_t* value);
-    void RemovePublisher(Publisher* key);
-    void UpdatePublisher(Publisher* key, dal_publisher_t* value);
-    dal_publisher_t* GetPublisher(Publisher* key);
+void EntityMappingAddDataReader(DataReader* key, dal_datareader_t* value);
+void EntityMappingRemoveDataReader(DataReader* key);
+void EntityMappingUpdateDataReader(DataReader* key, dal_datareader_t* value);
+dal_datareader_t* EntityMappingGetDataReader(DataReader* key);
 
-    void AddSubscriber(Subscriber* key, dal_subscriber_t* value);
-    void RemoveSubscriber(Subscriber* key);
-    void UpdateSubscriber(Subscriber* key, dal_subscriber_t* value);
-    dal_subscriber_t* GetSubscriber(Subscriber* key);
+void EntityMappingAddDataWriter(DataWriter* key, dal_datawriter_t* value);
+void EntityMappingRemoveDataWriter(DataWriter* key);
+void EntityMappingUpdateDataWriter(DataWriter* key, dal_datawriter_t* value);
+dal_datawriter_t* EntityMappingGetDataWriter(DataWriter* key);
 
-    void AddTopic(Topic* key, dal_topic_t* value);
-    void RemoveTopic(Topic* key);
-    void UpdateTopic(Topic* key, dal_topic_t* value);
-    dal_topic_t* GetTopic(Topic* key);
+void EntityMappingAddPublisher(Publisher* key, dal_publisher_t* value);
+void EntityMappingRemovePublisher(Publisher* key);
+void EntityMappingUpdatePublisher(Publisher* key, dal_publisher_t* value);
+dal_publisher_t* EntityMappingGetPublisher(Publisher* key);
 
-    void AddDomainParticipant(DomainParticipant* key, dal_domain_participant_t* value);
-    void RemoveDomainParticipant(DomainParticipant* key);
-    void UpdateDomainParticipant(DomainParticipant* key, dal_domain_participant_t* value);
-    dal_domain_participant_t* GetDomainParticipant(DomainParticipant* key);
+void EntityMappingAddSubscriber(Subscriber* key, dal_subscriber_t* value);
+void EntityMappingRemoveSubscriber(Subscriber* key);
+void EntityMappingUpdateSubscriber(Subscriber* key, dal_subscriber_t* value);
+dal_subscriber_t* EntityMappingGetSubscriber(Subscriber* key);
 
-private:
-    EntityMappingManager() = default;
-    ~EntityMappingManager() = default;
-    EntityMappingManager(const EntityMappingManager&) = delete;
-    EntityMappingManager& operator=(const EntityMappingManager&) = delete;
+void EntityMappingAddTopic(Topic* key, dal_topic_t* value);
+void EntityMappingRemoveTopic(Topic* key);
+void EntityMappingUpdateTopic(Topic* key, dal_topic_t* value);
+dal_topic_t* EntityMappingGetTopic(Topic* key);
 
-    std::unordered_map<DataReader*, dal_datareader_t*> datareaderMap;
-    std::unordered_map<DataWriter*, dal_datawriter_t*> datawriterMap;
-    std::unordered_map<Publisher*, dal_publisher_t*> publisherMap;
-    std::unordered_map<Subscriber*, dal_subscriber_t*> subscriberMap;
-    std::unordered_map<Topic*, dal_topic_t*> topicMap;
-    std::unordered_map<DomainParticipant*, dal_domain_participant_t*> domainParticipantMap;
+void EntityMappingAddDomainParticipant(DomainParticipant* key, dal_domain_participant_t* value);
+void EntityMappingRemoveDomainParticipant(DomainParticipant* key);
+void EntityMappingUpdateDomainParticipant(DomainParticipant* key, dal_domain_participant_t* value);
+dal_domain_participant_t* EntityMappingUpdateGetDomainParticipant(DomainParticipant* key);
 
-    std::mutex datareaderMtx;
-    std::mutex datawriterMtx;
-    std::mutex publisherMtx;
-    std::mutex subscriberMtx;
-    std::mutex topicMtx;
-    std::mutex domainParticipantMtx;
-};
-
-#endif // _DAL_FASTDDS_ENTITY_MAPPING_MANAGER_HPP_
+#endif  // _DAL_FASTDDS_ENTITY_MAPPING_MANAGER_HPP_

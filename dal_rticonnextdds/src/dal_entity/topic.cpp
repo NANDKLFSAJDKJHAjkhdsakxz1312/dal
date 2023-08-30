@@ -20,6 +20,7 @@
 #include "dal_rticonnextdds/utils/log.hpp"
 #include "dal_rticonnextdds/utils/EntityGetter.hpp"
 #include "dal_rticonnextdds/type_support/RtiTypeSupportImpl.hpp"
+#include "dal_rticonnextdds/utils/EntityMappingManager.hpp"
 #include "dal_utils/StrHelper.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
 
@@ -225,8 +226,8 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
         return nullptr;
     }
 
+    EntityMappingAddTopic(r_topic, d_topic);
     d_topic->handle_ = new DalTopicImpl(r_topic, r_listener_impl);
-
     return d_topic;
 }
 
@@ -309,8 +310,8 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
         return nullptr;
     }
 
+    EntityMappingAddTopic(r_topic, d_topic);
     d_topic->handle_ = new DalTopicImpl(r_topic, r_listener_impl);
-
     return d_topic;
 }
 
@@ -334,6 +335,8 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
         LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
+
+    EntityMappingRemoveTopic(r_topic);
 
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;

@@ -53,9 +53,9 @@ void TopicListenerImpl::on_inconsistent_topic(void* listener_data,
     if (callbacks->on_inconsistent_topic == nullptr)
         return;
 
-    dal_topic_t* dal_topic = EntityMappingManager::GetInstance()->GetTopic(topic);
+    dal_topic_t* dal_topic = EntityMappingGetTopic(topic);
     if (!dal_topic) {
-        LOG_ERROR() << "Topic on_inconsistent_topic - GetTopic failed." << LOG_ENDL;
+        LOG_ERROR() << "Topic on_inconsistent_topic - EntityMappingGetTopic failed." << LOG_ENDL;
         return;
     }
 

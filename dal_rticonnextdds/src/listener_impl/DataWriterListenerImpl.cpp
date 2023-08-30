@@ -77,9 +77,9 @@ void DataWriterListenerImpl::on_liveliness_lost(void* listener_data,
     if (callbacks->on_liveliness_lost == nullptr)
         return;
 
-    dal_datawriter_t* dal_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DataWriter on_liveliness_lost - GetDataWriter failed." << LOG_ENDL;
+        LOG_ERROR() << "DataWriter on_liveliness_lost - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 
@@ -98,9 +98,9 @@ void DataWriterListenerImpl::on_offered_deadline_missed(
     if (callbacks->on_offered_deadline_missed == nullptr)
         return;
 
-    dal_datawriter_t* dal_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DataWriter on_offered_deadline_missed - GetDataWriter failed." << LOG_ENDL;
+        LOG_ERROR() << "DataWriter on_offered_deadline_missed - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 
@@ -120,9 +120,9 @@ void DataWriterListenerImpl::on_offered_incompatible_qos(
     if (callbacks->on_offered_incompatible_qos == nullptr)
         return;
 
-    dal_datawriter_t* dal_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DataWriter on_offered_incompatible_qos - GetDataWriter failed." << LOG_ENDL;
+        LOG_ERROR() << "DataWriter on_offered_incompatible_qos - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 
@@ -143,9 +143,9 @@ void DataWriterListenerImpl::on_publication_matched(void* listener_data,
     if (callbacks->on_publication_matched == nullptr)
         return;
 
-    dal_datawriter_t* dal_writer = EntityMappingManager::GetInstance()->GetDataWriter(writer);
+    dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DataWriter on_offered_incompatible_qos - GetDataWriter failed." << LOG_ENDL;
+        LOG_ERROR() << "DataWriter on_offered_incompatible_qos - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 

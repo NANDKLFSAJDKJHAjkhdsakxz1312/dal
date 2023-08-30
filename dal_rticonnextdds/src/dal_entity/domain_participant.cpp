@@ -26,6 +26,7 @@
 #include "dal_rticonnextdds/utils/log.hpp"
 #include "dal_rticonnextdds/utils/EntityGetter.hpp"
 #include "dal_rticonnextdds/utils/ParticipantMonitor.hpp"
+#include "dal_rticonnextdds/utils/EntityMappingManager.hpp"
 
 static dal_ret_t delete_rtidds_participant(DDS_DomainParticipant* r_participant)
 {
@@ -135,6 +136,8 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         return nullptr;
     }
 
+    QosConverter::GetInstance()->CreateFlowController(r_participant);
+
     DalDomainParticipantImpl* participant_impl =
         new DalDomainParticipantImpl(r_participant, r_listener_impl);
     if (!participant_impl) {
@@ -150,6 +153,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         participant_impl->set_participant_monitor(th);
     }
 
+    EntityMappingAddDomainParticipant(r_participant, participant);
     participant->handle_ = participant_impl;
     return participant;
 }
@@ -220,6 +224,8 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         return nullptr;
     }
 
+    QosConverter::GetInstance()->CreateFlowController(r_participant);
+
     DalDomainParticipantImpl* participant_impl =
         new DalDomainParticipantImpl(r_participant, r_listener_impl);
     if (!participant_impl) {
@@ -235,6 +241,7 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         participant_impl->set_participant_monitor(th);
     }
 
+    EntityMappingAddDomainParticipant(r_participant, participant);
     participant->handle_ = participant_impl;
     return participant;
 }
@@ -258,6 +265,8 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
         LOG_ERROR_WITH_LOCATION() << "delete rtidds domain participant failed." << LOG_ENDL;
         return d_ret;
     }
+
+    EntityMappingRemoveDomainParticipant(r_participant);
 
     delete participant_impl;
     dal_domain_participant_free(participant);

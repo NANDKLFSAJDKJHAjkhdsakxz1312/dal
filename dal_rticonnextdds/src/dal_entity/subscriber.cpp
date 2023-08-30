@@ -118,8 +118,8 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
         return nullptr;
     }
 
+    EntityMappingAddSubscriber(r_sub, d_sub);
     d_sub->handle_ = new DalSubscriberImpl(r_sub, r_listener_impl);
-
     return d_sub;
 }
 
@@ -182,8 +182,8 @@ dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* 
         return nullptr;
     }
 
+    EntityMappingAddSubscriber(r_sub, d_sub);
     d_sub->handle_ = new DalSubscriberImpl(r_sub, r_listener_impl);
-
     return d_sub;
 }
 
@@ -207,6 +207,8 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
         LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
+
+    EntityMappingRemoveSubscriber(r_sub);
 
     auto sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
     delete sub_impl;
@@ -344,9 +346,8 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
         return nullptr;
     }
 
-    EntityMappingManager::GetInstance()->AddDataReader(r_reader, d_reader);
+    EntityMappingAddDataReader(r_reader, d_reader);
     d_reader->handle_ = new DalDataReaderImpl(r_reader, r_listener_impl);
-
     return d_reader;
 }
 
@@ -440,9 +441,8 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
         return nullptr;
     }
 
-    EntityMappingManager::GetInstance()->AddDataReader(r_reader, d_reader);
+    EntityMappingAddDataReader(r_reader, d_reader);
     d_reader->handle_ = new DalDataReaderImpl(r_reader, r_listener_impl);
-
     return d_reader;
 }
 
@@ -460,19 +460,18 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
+    EntityMappingRemoveDataReader(r_reader);
+
     DDS_ReturnCode_t ret = DDS_Subscriber_delete_datareader(r_sub, r_reader);
     if (ret != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
 
-    EntityMappingManager::GetInstance()->RemoveDataReader(r_reader);
-
     auto reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
     delete reader_impl;
     dal_datareader_free(reader);
     reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
-
     return DAL_RETCODE_OK;
 }
 
