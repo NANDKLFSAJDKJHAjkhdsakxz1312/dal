@@ -521,8 +521,10 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
         return DAL_RETCODE_ERROR;
     }
 
-    RMW_Connext_MessagePtrSeq_loan_contiguous(
-        &loan_data, reinterpret_cast<RMW_Connext_Message**>(data_buffer), data_len, data_len);
+    if (data_len > 0) {
+        RMW_Connext_MessagePtrSeq_loan_contiguous(
+            &loan_data, reinterpret_cast<RMW_Connext_Message**>(data_buffer), data_len, data_len);
+    }
 
     RMW_Connext_Message* msg = reinterpret_cast<RMW_Connext_Message*>(
         DDS_UntypedSampleSeq_get_reference(&loan_data, static_cast<uint32_t>(0)));
@@ -532,6 +534,21 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
     size_t deserialized_size = 0;
     if (r_sampleInfo->valid_data) {
         ts->deserialize(ros_message, &msg->data_buffer, deserialized_size);
+    }
+
+    // return samples
+    void** data_buffer_2 =
+        reinterpret_cast<void**>(RMW_Connext_MessagePtrSeq_get_contiguous_buffer(&loan_data));
+    const DDS_Long data_len_2 = RMW_Connext_MessagePtrSeq_get_length(&loan_data);
+    if (!RMW_Connext_MessagePtrSeq_unloan(&loan_data)) {
+        LOG_ERROR_WITH_LOCATION() << "failed to unloan sample sequence." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
+    if (DDS_RETCODE_OK !=
+        DDS_DataReader_return_loan_untypedI(r_reader, data_buffer_2, data_len_2, &loan_info)) {
+        LOG_ERROR_WITH_LOCATION() << "failed to return loan to DDS reader." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
     }
 
     if (r_ret == DDS_RETCODE_OK && r_sampleInfo->valid_data) {
@@ -588,8 +605,10 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
         return DAL_RETCODE_ERROR;
     }
 
-    RMW_Connext_MessagePtrSeq_loan_contiguous(
-        &loan_data, reinterpret_cast<RMW_Connext_Message**>(data_buffer), data_len, data_len);
+    if (data_len > 0) {
+        RMW_Connext_MessagePtrSeq_loan_contiguous(
+            &loan_data, reinterpret_cast<RMW_Connext_Message**>(data_buffer), data_len, data_len);
+    }
 
     RMW_Connext_Message* msg = reinterpret_cast<RMW_Connext_Message*>(
         DDS_UntypedSampleSeq_get_reference(&loan_data, static_cast<uint32_t>(0)));
@@ -599,6 +618,21 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
     size_t deserialized_size = 0;
     if (r_sampleInfo->valid_data) {
         ts->deserialize(ros_message, &msg->data_buffer, deserialized_size);
+    }
+
+    // return samples
+    void** data_buffer_2 =
+        reinterpret_cast<void**>(RMW_Connext_MessagePtrSeq_get_contiguous_buffer(&loan_data));
+    const DDS_Long data_len_2 = RMW_Connext_MessagePtrSeq_get_length(&loan_data);
+    if (!RMW_Connext_MessagePtrSeq_unloan(&loan_data)) {
+        LOG_ERROR_WITH_LOCATION() << "failed to unloan sample sequence." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
+    if (DDS_RETCODE_OK !=
+        DDS_DataReader_return_loan_untypedI(r_reader, data_buffer_2, data_len_2, &loan_info)) {
+        LOG_ERROR_WITH_LOCATION() << "failed to return loan to DDS reader." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
     }
 
     if (r_ret == DDS_RETCODE_OK && r_sampleInfo->valid_data) {
