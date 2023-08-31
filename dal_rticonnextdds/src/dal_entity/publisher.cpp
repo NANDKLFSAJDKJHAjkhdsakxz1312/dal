@@ -320,8 +320,8 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
         return nullptr;
     }
 
-    // for async
-    r_qos->publish_mode.kind = DDS_ASYNCHRONOUS_PUBLISH_MODE_QOS;
+    // for async (set in conf file)
+    // r_qos->publish_mode.kind = DDS_ASYNCHRONOUS_PUBLISH_MODE_QOS;
 
     // if type is unbound set property to force allocation of samples from heap
     const RtiTypeSupportImpl* tsImpl =
@@ -416,8 +416,8 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
         }
     }
 
-    // for async
-    r_qos->publish_mode.kind = DDS_ASYNCHRONOUS_PUBLISH_MODE_QOS;
+    // for async (set in conf file)
+    // r_qos->publish_mode.kind = DDS_ASYNCHRONOUS_PUBLISH_MODE_QOS;
 
     // if type is unbound set property to force allocation of samples from heap
     const RtiTypeSupportImpl* tsImpl =
