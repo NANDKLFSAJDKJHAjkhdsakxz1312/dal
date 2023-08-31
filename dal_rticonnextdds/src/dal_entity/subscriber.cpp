@@ -513,12 +513,14 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
                                                                            DDS_ANY_VIEW_STATE,
                                                                            DDS_ANY_INSTANCE_STATE,
                                                                            DDS_BOOLEAN_FALSE);
-    if (DDS_RETCODE_OK != r_ret) {
-        if (DDS_RETCODE_NO_DATA != r_ret) {
-            LOG_ERROR_WITH_LOCATION() << "read_or_take_instance_untypedI fail." << LOG_ENDL;
-            return DAL_RETCODE_ERROR;
-        }
+    if (DDS_RETCODE_NO_DATA == r_ret) {
+        return DAL_RETCODE_NO_DATA;
     }
+    if (DDS_RETCODE_OK != r_ret) {
+        LOG_ERROR_WITH_LOCATION() << "read_or_take_instance_untypedI fail." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
     RMW_Connext_MessagePtrSeq_loan_contiguous(
         &loan_data, reinterpret_cast<RMW_Connext_Message**>(data_buffer), data_len, data_len);
 
@@ -578,12 +580,14 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
                                                                            DDS_ANY_VIEW_STATE,
                                                                            DDS_ANY_INSTANCE_STATE,
                                                                            DDS_BOOLEAN_TRUE);
-    if (DDS_RETCODE_OK != r_ret) {
-        if (DDS_RETCODE_NO_DATA != r_ret) {
-            LOG_ERROR_WITH_LOCATION() << "read_or_take_instance_untypedI fail." << LOG_ENDL;
-            return DAL_RETCODE_ERROR;
-        }
+    if (DDS_RETCODE_NO_DATA == r_ret) {
+        return DAL_RETCODE_NO_DATA;
     }
+    if (DDS_RETCODE_OK != r_ret) {
+        LOG_ERROR_WITH_LOCATION() << "read_or_take_instance_untypedI fail." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
     RMW_Connext_MessagePtrSeq_loan_contiguous(
         &loan_data, reinterpret_cast<RMW_Connext_Message**>(data_buffer), data_len, data_len);
 
