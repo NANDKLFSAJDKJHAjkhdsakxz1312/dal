@@ -7,6 +7,8 @@ include_directories(../../include/utils)
 add_executable(dal_cyclonedds_participant_monitor
     test_participant_monitor.cc
     ../../src/utils/ParticipantMonitor.cpp
+    ../../src/utils/ParticipantGuidMap.cpp
+
 )
 
 target_link_libraries(dal_cyclonedds_participant_monitor dal ddsc)

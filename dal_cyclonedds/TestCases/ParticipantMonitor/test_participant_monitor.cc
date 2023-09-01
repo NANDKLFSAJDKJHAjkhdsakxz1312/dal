@@ -1,3 +1,5 @@
+
+#include <unistd.h>
 #include <iostream>
 #include <iomanip>
 #include <thread>
@@ -12,8 +14,9 @@ static void monitor_callback(dal_participant_monitor_info_t* monitor_info, void*
     (void*)data;
     int i;
     std::string participant_name;
-    if (monitor_info->participant_name.length) {
-        participant_name = std::string(monitor_info->participant_name.str, monitor_info->participant_name.length);
+    if (monitor_info->participant_name.length > 0) {
+        participant_name =
+            std::string(monitor_info->participant_name.str, monitor_info->participant_name.length);
     }
 
     switch (monitor_info->status) {
@@ -40,7 +43,7 @@ static void monitor_callback(dal_participant_monitor_info_t* monitor_info, void*
     std::cout << ", participant_name: " << participant_name << std::endl;
 }
 
-int main (int argc, char *argv[])
+int main(int argc, char* argv[])
 {
     std::cout << "===================================================================" << std::endl;
     std::cout << "[CMD] dal_cyclonedds_monitor <domainID>  # default <domainID> is 0." << std::endl;
@@ -59,13 +62,20 @@ int main (int argc, char *argv[])
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
 
-    // 这一步中应当使用ParticipantListenerImpl提供的接口将monitor_callback传递给ParticipantMonitor单例的callback list。
+    // 这一步中应当使用ParticipantListenerImpl提供的接口将monitor_callback传递给ParticipantMonitor单例的callback
+    // list。
     dal_domain_participant_listener_set_participant_monitor_callback(
         participant_listener, monitor_callback, nullptr);
 
+    dal_domain_participant_qos_t* qos = dal_create_default_participant_qos();
+    std::string part_name = "AAAAA_" + std::to_string(getpid());
+    qos->participant_name = part_name.c_str();
+
+    std::cout << "this part name = " << part_name << std::endl;
+
     // 这一步最后应当把domainID传递给ParticipantMonitor单例并判断是否有对应的thread，没有则创建thread并更新引用计数器。
-    dal_domain_participant_t* participant = dal_create_domain_participant(
-        domainid, DAL_PARTICIPANT_QOS_DEFAULT, participant_listener, DAL_ANY_STATUS);
+    dal_domain_participant_t* participant =
+        dal_create_domain_participant(domainid, qos, participant_listener, DAL_ANY_STATUS);
 
     std::this_thread::sleep_for(std::chrono::seconds(100));
 

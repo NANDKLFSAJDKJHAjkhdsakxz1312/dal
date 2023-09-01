@@ -46,6 +46,9 @@ add_executable(dal_cyclonedds_test_config_loader
 add_executable(dal_cyclonedds_test_domain_config_map
     test_domain_config_map.cc)
 
+add_executable(dal_cyclonedds_test_domain_participant_guid_map
+    test_domain_participant_guid_map.cc)
+
 target_link_libraries(dal_cyclonedds_test_convert_statusmask gtest gtest_main pthread dal_cyclonedds)
 target_link_libraries(dal_cyclonedds_test_convert_status gtest gtest_main pthread dal_cyclonedds)
 target_link_libraries(dal_cyclonedds_test_convert_qos gtest gtest_main pthread dal_cyclonedds)
@@ -60,6 +63,7 @@ target_link_libraries(dal_cyclonedds_test_log gtest gtest_main pthread)
 target_link_libraries(dal_cyclonedds_test_identifier gtest gtest_main pthread dal_cyclonedds)
 target_link_libraries(dal_cyclonedds_test_config_loader gtest gtest_main pthread dal_cyclonedds)
 target_link_libraries(dal_cyclonedds_test_domain_config_map gtest gtest_main pthread dal_cyclonedds)
+target_link_libraries(dal_cyclonedds_test_domain_participant_guid_map gtest gtest_main pthread dal_cyclonedds)
 
 install(TARGETS
         dal_cyclonedds_test_convert_statusmask dal_cyclonedds_test_convert_status
@@ -69,6 +73,7 @@ install(TARGETS
         dal_cyclonedds_test_publisher dal_cyclonedds_test_subscriber
         dal_cyclonedds_test_log dal_cyclonedds_test_config_loader
         dal_cyclonedds_test_identifier dal_cyclonedds_test_domain_config_map
+        dal_cyclonedds_test_domain_participant_guid_map
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/dal/dal_cyclonedds/test)
 
 install(DIRECTORY ./test_resource/

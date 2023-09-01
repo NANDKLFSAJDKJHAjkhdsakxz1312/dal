@@ -40,6 +40,7 @@ add_library(dal_cyclonedds SHARED
     src/utils/TopicSertypeManager.cpp
     src/utils/DomainConfigMap.cpp
     src/utils/ParticipantMonitor.cpp
+    src/utils/ParticipantGuidMap.cpp
     src/config_manager/ConfigManager.cpp)
 
 target_link_libraries(dal_cyclonedds dal_typesupport_cyclonedds_depends dal_utils ddsc)
