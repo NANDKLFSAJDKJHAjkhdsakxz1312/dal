@@ -196,6 +196,16 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         }
     }
 
+    // set participant name if exists in qos.
+    if (!r_qos->participant_name.name || strlen(r_qos->participant_name.name) == 0) {
+        if (qos->participant_name && strlen(qos->participant_name) > 0) {
+            r_qos->participant_name.name = (char*)malloc(strlen(qos->participant_name) + 1);
+            memcpy(
+                r_qos->participant_name.name, qos->participant_name, strlen(qos->participant_name));
+            (r_qos->participant_name.name)[strlen(qos->participant_name)] = '\0';
+        }
+    }
+
     DomainParticipantListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
 

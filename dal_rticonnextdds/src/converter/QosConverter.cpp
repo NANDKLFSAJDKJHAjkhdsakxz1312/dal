@@ -261,11 +261,6 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_particip
         return DAL_RETCODE_OK;
     }
 
-    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
-    if (flag && strcmp(flag, "1") == 0) {
-        return DAL_RETCODE_OK;
-    }
-
     int seq_size = SIZE_SEQUENCE(octet, &d_qos->user_data.value);
     if (0l != seq_size) {
         DDS_Octet* data_arr = new DDS_Octet[seq_size]();
@@ -301,11 +296,6 @@ dal_ret_t QosConverter::ConvertPublisherQosFromDalToRtidds(dal_publisher_qos_t* 
         return DAL_RETCODE_ERROR;
     }
     if (d_qos == DAL_PUBLISHER_QOS_DEFAULT) {
-        return DAL_RETCODE_OK;
-    }
-
-    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
-    if (flag && strcmp(flag, "1") == 0) {
         return DAL_RETCODE_OK;
     }
 
@@ -363,11 +353,6 @@ dal_ret_t QosConverter::ConvertSubscriberQosFromDalToRtidds(dal_subscriber_qos_t
         return DAL_RETCODE_OK;
     }
 
-    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
-    if (flag && strcmp(flag, "1") == 0) {
-        return DAL_RETCODE_OK;
-    }
-
     switch (d_qos->presentation.access_scope) {
         default:
         case DAL_INSTANCE_PRESENTATION_QOS:
@@ -418,11 +403,6 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToRtidds(dal_topic_qos_t* d_qos, D
         return DAL_RETCODE_ERROR;
     }
     if (d_qos == DAL_TOPIC_QOS_DEFAULT) {
-        return DAL_RETCODE_OK;
-    }
-
-    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
-    if (flag && strcmp(flag, "1") == 0) {
         return DAL_RETCODE_OK;
     }
 
@@ -564,11 +544,6 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToRtidds(dal_datawriter_qos_t
     }
 
     if (d_qos == DAL_DATAWRITER_QOS_DEFAULT) {
-        return DAL_RETCODE_OK;
-    }
-
-    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
-    if (flag && strcmp(flag, "1") == 0) {
         return DAL_RETCODE_OK;
     }
 
@@ -715,11 +690,6 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t
     }
 
     if (d_qos == DAL_DATAREADER_QOS_DEFAULT) {
-        return DAL_RETCODE_OK;
-    }
-
-    const char* flag = getenv("NDDS_USER_QOS_SET_FLAG");
-    if (flag && strcmp(flag, "1") == 0) {
         return DAL_RETCODE_OK;
     }
 
