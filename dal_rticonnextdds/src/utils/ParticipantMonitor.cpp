@@ -43,7 +43,6 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
         DDS_InstanceHandleSeq ins_seq;
         DDS_InstanceHandle_t ins_handle;
         rti_participant_guid_num_s guid_num;
-        DDS_ParticipantBuiltinTopicData participant_data;
 
         ret = DDS_DomainParticipant_get_discovered_participants(local_participant, &ins_seq);
         if (ret != DDS_RETCODE_OK) {
@@ -51,6 +50,8 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
         }
 
         for (int i = 0; i < ins_seq._length; i++) {
+            DDS_ParticipantBuiltinTopicData participant_data;
+
             if (!retreval_handle_seq(i, ins_seq, guid_num, ins_handle)) {
                 continue;
             }
@@ -103,14 +104,13 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
         }
 
         for (it = discoveried_part_list.begin(); it != discoveried_part_list.end();) {
+            DDS_ParticipantBuiltinTopicData participant_data;
+
             if (latest_discoveried_part_list.count(*it) == 0) {
                 dal_participant_monitor_info_s* d_info = new dal_participant_monitor_info_s;
 
                 memcpy(ins_handle.keyHash.value, &(it->first_half), 8);
                 memcpy(ins_handle.keyHash.value + 8, &(it->second_half), 8);
-
-                DDS_DomainParticipant_get_discovered_participant_data(
-                    local_participant, &participant_data, &ins_handle);
 
                 memcpy(d_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
                 memcpy(d_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
