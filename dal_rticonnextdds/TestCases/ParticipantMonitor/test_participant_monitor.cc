@@ -53,10 +53,8 @@ int main(int argc, char* argv[])
     if (argc == 2) {
         domainid = std::atoi(argv[1]);
     }
-    std::cout << "Monitor is watching domain : " << domainid << std::endl;
 
     dal_ret_t ret;
-
     dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
 
     dal_domain_participant_listener_t* participant_listener =
@@ -67,10 +65,17 @@ int main(int argc, char* argv[])
     dal_domain_participant_listener_set_participant_monitor_callback(
         participant_listener, monitor_callback, nullptr);
 
+    dal_domain_participant_qos_t* qos = dal_create_default_participant_qos();
+    std::string part_name = "AAAAA_" + std::to_string(getpid());
+    qos->participant_name = part_name.c_str();
+
+    std::cout << "Monitor is watching domain : " << domainid
+              << ", current participant name : " << part_name << std::endl;
+
     // 这一步最后应当把domainID传递给ParticipantMonitor单例并判断是否有对应的thread,
     // 没有则创建thread并更新引用计数器。
     dal_domain_participant_t* participant = dal_create_domain_participant(
-        domainid, DAL_PARTICIPANT_QOS_DEFAULT, participant_listener, DAL_ANY_STATUS);
+        domainid, qos, participant_listener, DAL_ANY_STATUS);
 
     std::this_thread::sleep_for(std::chrono::seconds(150));
 

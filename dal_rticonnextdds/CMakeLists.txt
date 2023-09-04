@@ -46,6 +46,7 @@ add_library(dal_rticonnextdds SHARED
     src/rtps/Guid.cpp
     src/utils/StringUtils.cpp
     src/utils/ParticipantMonitor.cpp
+    src/utils/ParticipantGuidMap.cpp
     src/utils/EntityMappingManager.cpp
     src/config_manager/ConfigManager.cpp)
 

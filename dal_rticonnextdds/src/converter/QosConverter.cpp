@@ -287,6 +287,7 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_particip
         r_qos->participant_name.name = (char*)malloc(strlen(d_qos->participant_name) + 1);
         memcpy(
             r_qos->participant_name.name, d_qos->participant_name, strlen(d_qos->participant_name));
+        (r_qos->participant_name.name)[strlen(d_qos->participant_name)] = '\0';
     }
 
     return DAL_RETCODE_OK;

@@ -23,9 +23,9 @@ bool ParticipantGuidMapFind(const DalGuidForMap& guid, std::string& name)
     auto it = ParticipantGuidMap.find(guid);
     if (it != ParticipantGuidMap.end()) {
         name = it->second;
-        return true; // 找到了元素
+        return true;
     }
-    return false; // 没找到元素
+    return false;
 }
 
 void ParticipantGuidMapErase(const DalGuidForMap& guid)

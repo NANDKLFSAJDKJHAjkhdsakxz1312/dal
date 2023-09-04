@@ -1,4 +1,5 @@
 #include "dal_rticonnextdds/utils/ParticipantMonitor.hpp"
+#include "dal_rticonnextdds/utils/ParticipantGuidMap.hpp"
 
 using namespace std::chrono_literals;
 
@@ -37,7 +38,6 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
     std::set<rti_participant_guid_num_s>::iterator it;
     rti_participant_discovery_info_s* discovery_info = nullptr;
     DDS_ReturnCode_t ret = DDS_RETCODE_ERROR;
-    dal_participant_monitor_info_s* d_info = new dal_participant_monitor_info_s;
 
     while (d_participant_impl->get_participant_monitor_flag().load()) {
         DDS_InstanceHandleSeq ins_seq;
@@ -58,11 +58,30 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
                     if (discoveried_part_list.count(guid_num) == 0) {
                         discoveried_part_list.insert(guid_num);
                         if (discovery_info->born_time > monitor_born_timestamp) {
+                            dal_participant_monitor_info_s* d_info =
+                                new dal_participant_monitor_info_s;
+
                             memcpy(d_info->guid.guidprefix.value, ins_handle.keyHash.value, 12);
                             memcpy(d_info->guid.entity_id.value, ins_handle.keyHash.value + 12, 4);
 
                             d_info->participant_name.length = 0;
                             d_info->participant_name.str = nullptr;
+                            if (participant_data.participant_name.name) {
+                                uint32_t name_len = strlen(participant_data.participant_name.name);
+                                if (name_len > 0) {
+                                    d_info->participant_name.length = name_len;
+                                    d_info->participant_name.str = (char*)malloc(name_len + 1);
+                                    memcpy(d_info->participant_name.str,
+                                           participant_data.participant_name.name,
+                                           name_len);
+                                    (d_info->participant_name.str)[name_len] = '\0';
+                                }
+
+                                std::string name_str =
+                                    std::string(participant_data.participant_name.name);
+                                ParticipantGuidMapInsert(DalGuidForMap(d_info->guid), name_str);
+                            }
+
                             d_info->status = DAL_PARTICIPANT_ONLINE;
 
                             monitor_callback(d_info, monitor_callback_data);
@@ -70,6 +89,8 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
                                 delete d_info->participant_name.str;
                                 d_info->participant_name.str = nullptr;
                             }
+
+                            delete d_info;
                         }
                     }
                 }
@@ -77,6 +98,8 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
 
             for (it = discoveried_part_list.begin(); it != discoveried_part_list.end();) {
                 if (latest_discoveried_part_list.count(*it) == 0) {
+                    dal_participant_monitor_info_s* d_info = new dal_participant_monitor_info_s;
+
                     memcpy(ins_handle.keyHash.value, &(it->first_half), 8);
                     memcpy(ins_handle.keyHash.value + 8, &(it->second_half), 8);
 
@@ -88,17 +111,25 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
 
                     d_info->participant_name.length = 0;
                     d_info->participant_name.str = nullptr;
+
+                    std::string name;
+                    bool ret = ParticipantGuidMapFind(DalGuidForMap(d_info->guid), name);
+                    if (ret && name.length() > 0) {
+                        d_info->participant_name.str = const_cast<char*>(name.c_str());
+                        d_info->participant_name.length = name.length();
+                    }
+
                     d_info->status = DAL_PARTICIPANT_OFFLINE_NORMALLY;
 
                     monitor_callback(d_info, monitor_callback_data);
                     it = discoveried_part_list.erase(it);
+                    delete d_info;
                 } else {
                     ++it;
                 }
             }
             latest_discoveried_part_list.clear();
         }
-        std::this_thread::sleep_for(10s);
+        std::this_thread::sleep_for(3s);
     }
-    delete d_info;
 }
