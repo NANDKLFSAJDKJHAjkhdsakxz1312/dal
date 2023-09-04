@@ -125,7 +125,7 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
                     d_info->participant_name.length = name.length();
                 }
 
-                d_info->status = DAL_PARTICIPANT_OFFLINE_NORMALLY;
+                d_info->status = DAL_PARTICIPANT_OFFLINE_ABNORMALLY;
 
                 monitor_callback(d_info, monitor_callback_data);
                 it = discoveried_part_list.erase(it);
