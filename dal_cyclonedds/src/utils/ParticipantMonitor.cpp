@@ -69,6 +69,9 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void* arg)
             break;
     }
 
+    d_info.participant_name.str = NULL;
+    d_info.participant_name.length = 0;
+
     participant_born_info_s* part_info = nullptr;
     size_t part_info_len = sizeof(participant_born_info_s);
     dds_qget_userdata(builtin_msg->qos, (void**)&part_info, &part_info_len);
@@ -90,8 +93,10 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void* arg)
         std::string name;
         bool ret = ParticipantGuidMapFind(DalGuidForMap(d_info.guid), name);
         if (ret && name.length() > 0) {
-            d_info.participant_name.str = const_cast<char*>(name.c_str());
+            d_info.participant_name.str = (char *)malloc(name.length() + 1);
+            memcpy(d_info.participant_name.str, name.c_str(), name.length());
             d_info.participant_name.length = name.length();
+            d_info.participant_name.str[name.length()] = '\0';
         } else {
             d_info.participant_name.str = NULL;
             d_info.participant_name.length = 0;
@@ -100,8 +105,12 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void* arg)
 
     (callback_info->callback_)(&d_info, callback_info->data_);
 
-    dds_return_loan(reader, &builtin_samples, 1);
+    if (d_info.participant_name.str && d_info.participant_name.length > 0) {
+        free(d_info.participant_name.str);
+    }
 
+    dds_return_loan(reader, &builtin_samples, 1);
     dds_free(part_info);
+
     return;
 }
