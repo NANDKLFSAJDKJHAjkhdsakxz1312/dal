@@ -1032,10 +1032,6 @@ bool RegisterType(
         std::cout << "register_type failed" << '\n';
         return false;      
     }
-
-    std::cout << "registered type: name=" << type_support_wrapper->type_name() 
-              << ", type_support=" << (void *)type_support_wrapper
-              << '\n';
     return true;
 }
 
@@ -1104,9 +1100,5 @@ bool RegisterTypeCpp(
         std::cout << "register_type failed" << '\n';
         return false;      
     }
-
-    std::cout << "registered type: name=" << type_support_wrapper->type_name() 
-              << ", type_support=" << (void *)type_support_wrapper
-              << '\n';
     return true;
 }

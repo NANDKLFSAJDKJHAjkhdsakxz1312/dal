@@ -135,6 +135,6 @@ void rti_participant_monitor(DalDomainParticipantImpl* d_participant_impl)
             }
         }
         latest_discoveried_part_list.clear();
-        std::this_thread::sleep_for(3s);
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
 }

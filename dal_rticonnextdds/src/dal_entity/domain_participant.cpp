@@ -108,6 +108,10 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         return nullptr;
     }
 
+    // reduce shutdown_cleanup_period in DATABASE QosPolicy in ParticipantQos
+    r_qos->database.shutdown_cleanup_period.sec = 0;
+    r_qos->database.shutdown_cleanup_period.nanosec = 50000000;
+
     DomainParticipantListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
 
@@ -206,6 +210,10 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         }
     }
 
+    // reduce shutdown_cleanup_period in DATABASE QosPolicy in ParticipantQos
+    r_qos->database.shutdown_cleanup_period.sec = 0;
+    r_qos->database.shutdown_cleanup_period.nanosec = 50000000;
+
     DomainParticipantListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;
 
@@ -281,7 +289,6 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     delete participant_impl;
     dal_domain_participant_free(participant);
     reinterpret_cast<dal_domain_participant_t*>(participant)->handle_ = nullptr;
-
     return DAL_RETCODE_OK;
 }
 
