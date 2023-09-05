@@ -238,6 +238,11 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     dds_entity_t c_topic =
         dds_create_topic_sertype(c_participant, topic_name, &p, c_qos, c_listener, nullptr);
 
+    // One sertype may be used for muiltiple topic, when topic is deleted, sertype will be unref.
+    // So we have to increase the reference count of sertype when creating topic.
+    p = ddsi_sertype_ref(p);
+
+    // Update new sertype pointer because it may changed.
     TopicSertypeManager::GetInstance()->AddTopicSerType(
         c_participant, type_name_str, (sertype_rmw*)p);
 
