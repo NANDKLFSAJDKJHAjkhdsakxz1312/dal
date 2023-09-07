@@ -323,3 +323,18 @@ dal_ret_t dal_domain_participant_listener_set_participant_monitor_callback(
     listener_impl->set_participant_monitor_callback_data(callback_data);
     return DAL_RETCODE_OK;
 }
+
+dal_ret_t dal_domain_participant_delete_contained_entities(dal_domain_participant_t* participant)
+{
+    DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
+    if (!r_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    DDS_ReturnCode_t retcode = DDS_DomainParticipant_delete_contained_entities(r_participant);
+    if (retcode == DDS_RETCODE_OK) {
+        return DAL_RETCODE_OK;
+    }
+    return DAL_RETCODE_PRECONDITION_NOT_MET;
+}
