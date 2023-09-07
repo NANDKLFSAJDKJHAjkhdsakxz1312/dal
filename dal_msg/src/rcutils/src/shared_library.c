@@ -104,7 +104,6 @@ rcutils_load_shared_library(
   const char * library_path,
   rcutils_allocator_t allocator)
 {
-  printf("[rcutils_load_shared_library] 11111 \n");
   RCUTILS_CAN_RETURN_WITH_ERROR_OF(RCUTILS_RET_INVALID_ARGUMENT);
   RCUTILS_CAN_RETURN_WITH_ERROR_OF(RCUTILS_RET_BAD_ALLOC);
   RCUTILS_CAN_RETURN_WITH_ERROR_OF(RCUTILS_RET_ERROR);
@@ -145,7 +144,6 @@ rcutils_load_shared_library(
    
     const char* library_path_compatible = replaceSuffix(library_path);
     lib->lib_pointer = dlopen(library_path_compatible, RTLD_LAZY);
-
   } else {
     lib->lib_pointer = dlopen(library_path, RTLD_LAZY);
   }

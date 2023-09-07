@@ -37,14 +37,17 @@ inline std::string get_plugin_path()
     const char* env = getenv("DAL_IMPLEMENTATION");
     if (env == nullptr || std::string(env).empty()) {
         ddsImpl = "fastdds";
+        setenv("DAL_IMPLEMENTATION", "fastdds", 1);
     } else {
         for (int i = 0; i < sizeof(dal_dds_impls) / sizeof(dal_dds_impls[0]); i++) {
             if (icasecompare(env, dal_dds_impls[i])) {
                 ddsImpl = dal_dds_impls[i];
                 std::transform(ddsImpl.begin(), ddsImpl.end(), ddsImpl.begin(), tolower);
+                setenv("DAL_IMPLEMENTATION", ddsImpl.c_str(), 1);
                 break;
             }
         }
+        setenv("DAL_IMPLEMENTATION", "fastdds", 1);
     }
 
     // search dal impl lib in current dir.
