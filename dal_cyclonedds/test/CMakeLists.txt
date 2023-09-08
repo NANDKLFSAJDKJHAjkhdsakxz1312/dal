@@ -76,6 +76,5 @@ install(TARGETS
         dal_cyclonedds_test_domain_participant_guid_map
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/dal/dal_cyclonedds/test)
 
-install(DIRECTORY ./test_resource/
-        DESTINATION ${CMAKE_INSTALL_BINDIR}/dal/dal_cyclonedds/test
-        FILES_MATCHING PATTERN "*.xml")
+install(FILES test_resource/dal_cyclonedds_config.xml test_resource/dal_cyclonedds_config_2.xml
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/dal/dal_cyclonedds/test)
