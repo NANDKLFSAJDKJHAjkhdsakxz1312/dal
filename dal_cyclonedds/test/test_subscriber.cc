@@ -214,6 +214,9 @@ TEST(datareader_take_sample_directly, test_publisher)
     dal_sample_info info;
     mj_interfaces::msg::Mjtype msg;
 
+    ret = dal_datareader_take_next_sample(reader, &msg, nullptr);
+    EXPECT_EQ(ret, DAL_RETCODE_BAD_PARAMETER);
+
     ret = dal_datareader_take_next_sample(reader, &msg, &info);
     EXPECT_EQ(ret, DAL_RETCODE_NO_DATA);
 
@@ -223,4 +226,16 @@ TEST(datareader_take_sample_directly, test_publisher)
     dal_delete_type_support(ts);
     dal_domain_participant_delete_subscriber(participant, sub);
     dal_delete_domain_participant(participant);
+}
+
+TEST(dal_datareader_take_next_sample_wrong_para, test_publisher)
+{
+    dal_ret_t ret;
+    dal_sample_info info;
+    mj_interfaces::msg::Mjtype msg;
+
+    ret = dal_datareader_take_next_sample(nullptr, &msg, &info);
+    EXPECT_EQ(ret, DAL_RETCODE_BAD_PARAMETER);
+
+
 }

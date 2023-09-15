@@ -87,8 +87,10 @@ dal_ret_t dal_delete_type_support(dal_type_support_t* ts)
 
 const char* dal_type_support_get_type_name(dal_type_support_t* ts)
 {
-    if (ts == nullptr || ts->handle_ == nullptr)
+    if (ts == nullptr || ts->handle_ == nullptr) {
+        LOG_ERROR() << "TypeSupport is null." << LOG_ENDL;
         return nullptr;
+    }
 
     RtiTypeSupportImpl* tsImpl = reinterpret_cast<RtiTypeSupportImpl*>(ts->handle_);
     return tsImpl->cxtMsgTs_->type_name();

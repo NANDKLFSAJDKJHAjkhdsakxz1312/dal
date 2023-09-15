@@ -99,6 +99,10 @@ dal_ret_t dal_delete_type_support(dal_type_support_t* ts)
 
 const char* dal_type_support_get_type_name(dal_type_support_t* ts)
 {
+    if (ts == nullptr) {
+        LOG_ERROR() << "TypeSupport is null." << LOG_ENDL;
+        return nullptr;
+    }
     return ts->type_name_;
 }
 

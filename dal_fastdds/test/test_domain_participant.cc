@@ -312,3 +312,9 @@ TEST(create_topic_with_same_topic_name, test_domain_participant)
     dal_delete_type_support(ts);
     dal_delete_domain_participant(participant);
 }
+
+TEST(get_ts_name_pass_null_ts, test_domain_participant)
+{
+    const char* type_name = dal_type_support_get_type_name(nullptr);
+    EXPECT_EQ(type_name, nullptr);
+}

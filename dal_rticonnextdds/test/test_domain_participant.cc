@@ -331,3 +331,9 @@ TEST(delete_null_typesupport, test_domain_participant)
     dal_ret_t ret = dal_delete_type_support(NULL);
     EXPECT_NE(ret, DAL_RETCODE_OK);
 }
+
+TEST(get_ts_name_pass_null_ts, test_domain_participant)
+{
+    const char* type_name = dal_type_support_get_type_name(nullptr);
+    EXPECT_EQ(type_name, nullptr);
+}

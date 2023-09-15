@@ -334,8 +334,17 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
 {
     const int MAX_SAMPLES = 1;
     dds_sample_info_t c_sample_info;
-    dds_entity_t c_reader =
-        reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
+
+    dds_entity_t c_reader = get_cyclone_datareader(reader);
+    if (c_reader <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone datareader failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (!d_sample_info) {
+        LOG_ERROR_WITH_LOCATION() << "sample_info is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
 
     int c_ret = dds_read(c_reader, &data, &c_sample_info, 1, 1);
     SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToDal(d_sample_info,
@@ -355,8 +364,17 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 {
     const int MAX_SAMPLES = 1;
     dds_sample_info_t c_sample_info;
-    dds_entity_t c_reader =
-        reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
+
+    dds_entity_t c_reader = get_cyclone_datareader(reader);
+    if (c_reader <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone datareader failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (!d_sample_info) {
+        LOG_ERROR_WITH_LOCATION() << "sample_info is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
 
     int c_ret = dds_take(c_reader, &data, &c_sample_info, 1, 1);
     SampleInfoConverter::GetInstance()->ConvertSampleInfoFromCycloneddsToDal(d_sample_info,
@@ -373,8 +391,13 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
 {
     dal_guid_t d_guid = {0};
-    dds_entity_t c_reader =
-        reinterpret_cast<DalDataReaderImpl*>(reader->handle_)->CycloneddsDataReader();
+
+    dds_entity_t c_reader = get_cyclone_datareader(reader);
+    if (c_reader <= 0) {
+        LOG_ERROR_WITH_LOCATION() << "get cyclone datareader failed." << LOG_ENDL;
+        return d_guid;
+    }
+
     dds_guid_t c_guid;
     if (dds_get_guid(c_reader, &c_guid) != DDS_RETCODE_OK) {
         LOG_ERROR_WITH_LOCATION() << "get gudi by entity failed." << LOG_ENDL;

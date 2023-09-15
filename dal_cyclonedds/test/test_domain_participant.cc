@@ -382,3 +382,9 @@ TEST(create_and_delete_listener, test_domain_participant)
     ret = dal_delete_domain_participant_listener(listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 }
+
+TEST(get_ts_name_pass_null_ts, test_domain_participant)
+{
+    const char* type_name = dal_type_support_get_type_name(nullptr);
+    EXPECT_EQ(type_name, nullptr);
+}
