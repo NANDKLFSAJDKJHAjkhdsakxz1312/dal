@@ -62,12 +62,12 @@ target_link_libraries(dal_fastdds_test_convert_instance_handle ${test_libs} dal_
 target_link_libraries(dal_fastdds_test_convert_sample_info ${test_libs} dal_fastdds)
 target_link_libraries(dal_fastdds_test_convert_guid ${test_libs} dal_fastdds tinyxml2 ${rosidl_libs})
 target_link_libraries(dal_fastdds_test_convert_write_params ${test_libs} dal_fastdds)
-target_link_libraries(dal_fastdds_test_domain_participant ${test_libs} dal_fastdds fastcdr tinyxml2 ${rosidl_libs})
-target_link_libraries(dal_fastdds_test_publisher ${test_libs} dal_fastdds fastcdr tinyxml2 ${rosidl_libs})
-target_link_libraries(dal_fastdds_test_subscriber ${test_libs} dal_fastdds fastcdr tinyxml2 ${rosidl_libs})
+target_link_libraries(dal_fastdds_test_domain_participant ${test_libs} dal dal_fastdds fastcdr tinyxml2 ${rosidl_libs})
+target_link_libraries(dal_fastdds_test_publisher ${test_libs} dal dal_fastdds fastcdr tinyxml2 ${rosidl_libs})
+target_link_libraries(dal_fastdds_test_subscriber ${test_libs} dal dal_fastdds fastcdr tinyxml2 ${rosidl_libs})
 target_link_libraries(dal_fastdds_test_log ${test_libs})
 target_link_libraries(dal_fastdds_test_identifier ${test_libs} dal_fastdds)
-target_link_libraries(dal_fastdds_test_config_loader ${test_libs} dal_fastdds  fastcdr tinyxml2)
+target_link_libraries(dal_fastdds_test_config_loader ${test_libs} dal dal_fastdds fastcdr tinyxml2)
 
 install(TARGETS
         dal_fastdds_test_convert_statusmask dal_fastdds_test_convert_status

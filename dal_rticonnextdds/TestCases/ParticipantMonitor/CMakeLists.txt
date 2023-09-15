@@ -9,7 +9,7 @@ add_executable(dal_rticonnextdds_participant_monitor
     ${PROJECT_SOURCE_DIR}/../../src/utils/ParticipantMonitor.cpp
 )
 
-target_link_libraries(dal_rticonnextdds_participant_monitor dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_participant_monitor dal dal_rticonnextdds)
 
 install(TARGETS
         dal_rticonnextdds_participant_monitor

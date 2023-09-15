@@ -47,7 +47,6 @@ inline std::string get_plugin_path()
                 break;
             }
         }
-        setenv("DAL_IMPLEMENTATION", "fastdds", 1);
     }
 
     // search dal impl lib in current dir.

@@ -12,9 +12,7 @@ target_include_directories(dal_utils PUBLIC
     ${PROJECT_SOURCE_DIR}/../dal_msg/
 )
 
-target_link_libraries(dal_utils
-    dal
-)
+
 
 add_subdirectory(test)
 

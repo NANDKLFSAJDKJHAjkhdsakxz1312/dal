@@ -45,19 +45,21 @@ add_executable(dal_rticonnextdds_test_config_loader
     ${PROJECT_SOURCE_DIR}/../src/dal/config_loader.cpp
     test_config_loader.cc) 
 
-target_link_libraries(dal_rticonnextdds_test_convert_statusmask gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_convert_status gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_convert_qos gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_convert_ret_type gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_convert_instance_handle gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_convert_sample_info gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_convert_guid gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_domain_participant gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_publisher gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_subscriber gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_log gtest gtest_main pthread)
-target_link_libraries(dal_rticonnextdds_test_identifier gtest gtest_main pthread dal_rticonnextdds)
-target_link_libraries(dal_rticonnextdds_test_config_loader gtest gtest_main pthread dal_rticonnextdds)
+set(test_libs gtest gtest_main pthread)
+
+target_link_libraries(dal_rticonnextdds_test_convert_statusmask ${test_libs} dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_convert_status ${test_libs} dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_convert_qos ${test_libs} dal dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_convert_ret_type ${test_libs} dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_convert_instance_handle ${test_libs} dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_convert_sample_info ${test_libs} dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_convert_guid ${test_libs} dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_domain_participant ${test_libs} dal dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_publisher ${test_libs} dal dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_subscriber ${test_libs} dal dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_log ${test_libs})
+target_link_libraries(dal_rticonnextdds_test_identifier ${test_libs} dal_rticonnextdds)
+target_link_libraries(dal_rticonnextdds_test_config_loader ${test_libs} dal dal_rticonnextdds)
 
 install(TARGETS
         dal_rticonnextdds_test_convert_statusmask dal_rticonnextdds_test_convert_status
