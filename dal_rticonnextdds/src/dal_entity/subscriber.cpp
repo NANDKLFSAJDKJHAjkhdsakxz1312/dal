@@ -491,7 +491,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
 
     void* ros_message = data;
     void** data_buffer = nullptr;
-    DDS_SampleInfoSeq loan_info;
+    DDS_SampleInfoSeq loan_info = DDS_SEQUENCE_INITIALIZER;
     DDS_Boolean is_loan = DDS_BOOLEAN_TRUE;
     DDS_Long data_len = 0;
     RMW_Connext_UntypedSampleSeq loan_data;
@@ -575,7 +575,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
     void* ros_message = data;
     void** data_buffer = nullptr;
-    DDS_SampleInfoSeq loan_info;
+    DDS_SampleInfoSeq loan_info = DDS_SEQUENCE_INITIALIZER;
     DDS_Boolean is_loan = DDS_BOOLEAN_TRUE;
     DDS_Long data_len = 0;
     RMW_Connext_UntypedSampleSeq loan_data;
