@@ -237,10 +237,10 @@ void QosConverter::OptimizeParticipantQosInCyberRT(DDS_DomainParticipantQos* r_q
 
     // accelarate PDP.
     r_qos->discovery_config.min_initial_participant_announcement_period.sec = 0;
-    r_qos->discovery_config.min_initial_participant_announcement_period.nanosec = 10000000;
+    r_qos->discovery_config.min_initial_participant_announcement_period.nanosec = 1000000;
     r_qos->discovery_config.max_initial_participant_announcement_period.sec = 0;
-    r_qos->discovery_config.max_initial_participant_announcement_period.nanosec = 10000000;
-    r_qos->discovery_config.initial_participant_announcements = 50;
+    r_qos->discovery_config.max_initial_participant_announcement_period.nanosec = 1000000;
+    r_qos->discovery_config.initial_participant_announcements = 20;
 
     // accelarate EDP.
     r_qos->discovery_config.publication_reader.heartbeat_suppression_duration.sec = 0;
