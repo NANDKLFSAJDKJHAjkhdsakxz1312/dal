@@ -79,6 +79,8 @@ dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener
     return DAL_RETCODE_OK;
 }
 
+
+
 dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
                                                         dal_domain_participant_qos_t* qos,
                                                         dal_domain_participant_listener_t* listener,
@@ -108,9 +110,10 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         return nullptr;
     }
 
-    // reduce shutdown_cleanup_period in DATABASE QosPolicy in ParticipantQos
-    r_qos->database.shutdown_cleanup_period.sec = 0;
-    r_qos->database.shutdown_cleanup_period.nanosec = 50000000;
+    const char* env_enable = getenv("CYBER_DAL_ENABLE");
+    if (env_enable && strcmp(env_enable, "true") == 0) {
+        QosConverter::GetInstance()->OptimizeParticipantQosInCyberRT(r_qos);
+    }
 
     DomainParticipantListenerImpl* r_listener_impl =
         listener ? reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_) : nullptr;

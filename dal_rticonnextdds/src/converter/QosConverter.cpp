@@ -136,7 +136,7 @@ dal_ret_t QosConverter::SetMulticastToRtiddsParticipantQos(dal_domain_participan
     return DAL_RETCODE_OK;
 }
 
-void QosConverter::CreateFlowController(DDS_DomainParticipant* r_participant)
+void QosConverter::CreateFlowController(DDS_DomainParticipant* r_qos)
 {
     // Configures a FlowController of 838 Mbps (~ 100 MB/sec)
     DDS_FlowControllerProperty_t fc_property_838Mbps = DDS_FLOW_CONTROLLER_PROPERTY_DEFAULT;
@@ -148,7 +148,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_participant)
     fc_property_838Mbps.token_bucket.period.nanosec = 10000000;
 
     DDS_FlowController* fc_838Mbps = DDS_DomainParticipant_create_flowcontroller(
-        r_participant, "RTIDDS_FlowController_838Mbps", &fc_property_838Mbps);
+        r_qos, "RTIDDS_FlowController_838Mbps", &fc_property_838Mbps);
     if (!fc_838Mbps) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
@@ -163,7 +163,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_participant)
     fc_property_628Mbps.token_bucket.period.nanosec = 10000000;
 
     DDS_FlowController* fc_628Mbps = DDS_DomainParticipant_create_flowcontroller(
-        r_participant, "RTIDDS_FlowController_628Mbps", &fc_property_628Mbps);
+        r_qos, "RTIDDS_FlowController_628Mbps", &fc_property_628Mbps);
     if (!fc_628Mbps) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
@@ -178,7 +178,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_participant)
     fc_property_420Mbps.token_bucket.period.nanosec = 10000000;
 
     DDS_FlowController* fc_420Mbps = DDS_DomainParticipant_create_flowcontroller(
-        r_participant, "RTIDDS_FlowController_420Mbps", &fc_property_420Mbps);
+        r_qos, "RTIDDS_FlowController_420Mbps", &fc_property_420Mbps);
     if (!fc_420Mbps) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
@@ -193,7 +193,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_participant)
     fc_property_209Mbps.token_bucket.period.nanosec = 10000000;
 
     DDS_FlowController* fc_209Mbps = DDS_DomainParticipant_create_flowcontroller(
-        r_participant, "RTIDDS_FlowController_209Mbps", &fc_property_209Mbps);
+        r_qos, "RTIDDS_FlowController_209Mbps", &fc_property_209Mbps);
     if (!fc_209Mbps) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
@@ -208,7 +208,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_participant)
     fc_property_100Mbps.token_bucket.period.nanosec = 10000000;
 
     DDS_FlowController* fc_100Mbps = DDS_DomainParticipant_create_flowcontroller(
-        r_participant, "RTIDDS_FlowController_100Mbps", &fc_property_100Mbps);
+        r_qos, "RTIDDS_FlowController_100Mbps", &fc_property_100Mbps);
     if (!fc_100Mbps) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
@@ -223,10 +223,53 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_participant)
     fc_property_52Mbps.token_bucket.period.nanosec = 10000000;
 
     DDS_FlowController* fc_52Mbps = DDS_DomainParticipant_create_flowcontroller(
-        r_participant, "RTIDDS_FlowController_52Mbps", &fc_property_52Mbps);
+        r_qos, "RTIDDS_FlowController_52Mbps", &fc_property_52Mbps);
     if (!fc_52Mbps) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
+}
+
+void QosConverter::OptimizeParticipantQosInCyberRT(DDS_DomainParticipantQos* r_qos)
+{
+    // reduce shutdown_cleanup_period in DATABASE QosPolicy in ParticipantQos.
+    r_qos->database.shutdown_cleanup_period.sec = 0;
+    r_qos->database.shutdown_cleanup_period.nanosec = 10000000;
+
+    // accelarate PDP.
+    r_qos->discovery_config.min_initial_participant_announcement_period.sec = 0;
+    r_qos->discovery_config.min_initial_participant_announcement_period.nanosec = 10000000;
+    r_qos->discovery_config.max_initial_participant_announcement_period.sec = 0;
+    r_qos->discovery_config.max_initial_participant_announcement_period.nanosec = 10000000;
+    r_qos->discovery_config.initial_participant_announcements = 50;
+
+    // accelarate EDP.
+    r_qos->discovery_config.publication_reader.heartbeat_suppression_duration.sec = 0;
+    r_qos->discovery_config.publication_reader.heartbeat_suppression_duration.nanosec = 0;
+    r_qos->discovery_config.publication_reader.nack_period.sec = 0;
+    r_qos->discovery_config.publication_reader.nack_period.nanosec = 100000000;
+
+    r_qos->discovery_config.subscription_reader.heartbeat_suppression_duration.sec = 0;
+    r_qos->discovery_config.subscription_reader.heartbeat_suppression_duration.nanosec = 0;
+    r_qos->discovery_config.subscription_reader.nack_period.sec = 0;
+    r_qos->discovery_config.subscription_reader.nack_period.nanosec = 100000000;
+
+    r_qos->discovery_config.publication_writer.late_joiner_heartbeat_period.sec = 0;
+    r_qos->discovery_config.publication_writer.late_joiner_heartbeat_period.nanosec = 100000000;
+    r_qos->discovery_config.publication_writer.fast_heartbeat_period.sec = 0;
+    r_qos->discovery_config.publication_writer.fast_heartbeat_period.nanosec = 100000000;
+    r_qos->discovery_config.publication_writer.max_heartbeat_retries = 300;
+
+    r_qos->discovery_config.subscription_writer.late_joiner_heartbeat_period.sec = 0;
+    r_qos->discovery_config.subscription_writer.late_joiner_heartbeat_period.nanosec = 100000000;
+    r_qos->discovery_config.subscription_writer.fast_heartbeat_period.sec = 0;
+    r_qos->discovery_config.subscription_writer.fast_heartbeat_period.nanosec = 100000000;
+    r_qos->discovery_config.subscription_writer.max_heartbeat_retries = 300;
+
+    // set duration of participant liveliness_lease and liveliness_assert.
+    r_qos->discovery_config.participant_liveliness_lease_duration.sec = 12;
+    r_qos->discovery_config.participant_liveliness_lease_duration.nanosec = 0;
+    r_qos->discovery_config.participant_liveliness_assert_period.sec = 3;
+    r_qos->discovery_config.participant_liveliness_assert_period.nanosec = 0;
 }
 
 dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* d_qos,

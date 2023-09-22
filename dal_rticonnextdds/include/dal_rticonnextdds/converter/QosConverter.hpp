@@ -62,7 +62,8 @@ public:
     dal_ret_t ConvertDataReaderQosFromDalToRtidds(dal_datareader_qos_t* d_qos,
                                                   DDS_DataReaderQos* r_qos);
 
-    void CreateFlowController(DDS_DomainParticipant* r_participant);
+    void CreateFlowController(DDS_DomainParticipant* r_qos);
+    void OptimizeParticipantQosInCyberRT(DDS_DomainParticipantQos* r_qos);
 };
 
 #endif  // _DAL_RTICONNEXTDDS_QOS_CONVERTER_HPP_
