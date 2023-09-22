@@ -26,7 +26,7 @@
         QoS Library containing the QoS profile used in this example.
         A QoS library is a named set of QoS profiles.
     -->
-     <qos_library name="rticonnextdds_user_qos_Library">
+     <qos_library name="dal_rticonnext_qos_profile_lib">
 
           <!-- 
             QoS profile used to configure reliable communication between the
