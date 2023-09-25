@@ -51,7 +51,7 @@ add_library(dal_rticonnextdds SHARED
     src/config_manager/ConfigManager.cpp)
 
 target_link_libraries(dal_rticonnextdds 
-    dal_typesupport_rticonnextdds_depends dal_utils nddscpp nddsc nddscore fastcdr pthread)
+    dal_typesupport_rticonnextdds_depends dal_utils fastcdr pthread)
 
 add_subdirectory(test)
 add_subdirectory(TestCases)
