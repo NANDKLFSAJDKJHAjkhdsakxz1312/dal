@@ -270,6 +270,9 @@ void QosConverter::OptimizeParticipantQosInCyberRT(DDS_DomainParticipantQos* r_q
     r_qos->discovery_config.participant_liveliness_lease_duration.nanosec = 0;
     r_qos->discovery_config.participant_liveliness_assert_period.sec = 3;
     r_qos->discovery_config.participant_liveliness_assert_period.nanosec = 0;
+
+    r_qos->discovery_config.max_liveliness_loss_detection_period.sec = 12;
+    r_qos->discovery_config.max_liveliness_loss_detection_period.nanosec = 0;
 }
 
 dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* d_qos,
