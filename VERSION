@@ -1,5 +1,5 @@
-hmw_linux = 0.0.2
-hmw_fastdds_linux = 0.0.2
-hmw_cyclonedds_linux = 0.0.2
-hmw_greenstonedds_linux = 0.0.2
-hmw_rticonnextdds_linux = 0.0.2
+dal_linux = 0.0.3
+dal_fastdds_linux = 0.0.3
+dal_cyclonedds_linux = 0.0.3
+dal_greenstonedds_linux = 0.0.3
+dal_rticonnextdds_linux = 0.0.3
