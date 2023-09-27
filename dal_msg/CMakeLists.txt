@@ -103,6 +103,7 @@ target_include_directories(dal_typesupport_rticonnextdds_depends PUBLIC
 target_link_libraries(dal_typesupport_rticonnextdds_depends
     nddscore
     nddsc
+    nddscpp
     dl)
 endif()
 
