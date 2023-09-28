@@ -1,25 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <dds>
     <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
-        <participant profile_name="participant_profile">
+        <participant profile_name="dal_testcase_participant_profile">
             <rtps>
             </rtps>
         </participant>
 
-        <publisher profile_name="publisher_profile">
+        <publisher profile_name="dal_testcase_publisher_profile">
         </publisher>
 
-        <subscriber profile_name="subscriber_profile">
+        <subscriber profile_name="dal_testcase_subscriber_profile">
         </subscriber>
 
-        <topic profile_name="topic_profile">
-        </topic>
-
-        <data_writer profile_name="datawriter_profile">
+        <data_writer profile_name="dal_testcase_datawriter_profile">
             <topic>
                 <historyQos>
-                    <kind>KEEP_LAST</kind>
-                    <depth>2</depth>
+                    <kind>KEEP_ALL</kind>
                 </historyQos>
 
                 <resourceLimitsQos>
@@ -29,14 +25,14 @@
 
             <qos>
                 <durability>
-                    <kind>VOLATILE</kind>
+                    <kind>TRANSIENT_LOCAL</kind>
                 </durability>
 
                 <reliability>
-                    <kind>BEST_EFFORT</kind>
+                    <kind>RELIABLE</kind>
                     <max_blocking_time>
-                        <sec>1</sec>
-                        <nanosec>856000</nanosec>
+                        <sec>0</sec>
+                        <nanosec>100000000</nanosec>
                     </max_blocking_time>
                 </reliability>
 
@@ -57,17 +53,24 @@
             <!-- fastdds v2.6.1版本中，flow controller相关配置无法在xml中设置 -->
         </data_writer>
 
-        <data_reader profile_name="datareader_profile">
+        <data_reader profile_name="dal_testcase_datareader_profile">
             <qos>
                 <durability>
-                    <kind>VOLATILE</kind>
+                    <kind>TRANSIENT_LOCAL</kind>
                 </durability>
+
+                <reliability>
+                    <kind>RELIABLE</kind>
+                    <max_blocking_time>
+                        <sec>0</sec>
+                        <nanosec>100000000</nanosec>
+                    </max_blocking_time>
+                </reliability>
             </qos>
 
             <topic>
                 <historyQos>
-                    <kind>KEEP_LAST</kind>
-                    <depth>2</depth>
+                    <kind>KEEP_ALL</kind>
                 </historyQos>
 
                 <resourceLimitsQos>
@@ -77,5 +80,8 @@
 
             <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
         </data_reader>
+
+        <topic profile_name="dal_testcase_topic_profile">
+        </topic>
     </profiles>
 </dds>

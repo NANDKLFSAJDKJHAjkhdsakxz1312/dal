@@ -33,12 +33,12 @@ int main(int argc, char* argv[])
 {
     dal_load_config_from_path(conf_file_path_map.at(dal_get_identifier()), nullptr);
     // create participant
-    dal_domain_participant_t* part =
-        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, 0);
+    dal_domain_participant_t* part = dal_create_domain_participant_with_profile(
+        20, DAL_PARTICIPANT_QOS_DEFAULT, "dal_testcase_participant_profile", NULL, 0);
 
     // create publisher
-    dal_publisher_t* pub =
-        dal_domain_participant_create_publisher(part, DAL_PUBLISHER_QOS_DEFAULT, NULL, 0);
+    dal_publisher_t* pub = dal_domain_participant_create_publisher_with_profile(
+        part, DAL_PUBLISHER_QOS_DEFAULT, "dal_testcase_publisher_profile", NULL, 0);
 
     // register type
     dal_type_support_t* ts =
@@ -46,23 +46,23 @@ int main(int argc, char* argv[])
     dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
 
     // create topic
-    dal_topic_t* topic = dal_domain_participant_create_topic(part,
-                                                             "HelloWorldTopic",
-                                                             dal_type_support_get_type_name(ts),
-                                                             DAL_TOPIC_QOS_DEFAULT,
-                                                             nullptr,
-                                                             0);
-
-    dal_datawriter_qos_t* d_qos = dal_create_default_datawriter_qos();
-    d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
-    d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
-    d_qos->history.depth = 10;
-    d_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
-    d_qos->reliability.max_blocking_time = {10, 0};
+    dal_topic_t* topic =
+        dal_domain_participant_create_topic_with_profile(part,
+                                                         "HelloWorldTopic",
+                                                         dal_type_support_get_type_name(ts),
+                                                         DAL_TOPIC_QOS_DEFAULT,
+                                                         "dal_testcase_topic_profile",
+                                                         nullptr,
+                                                         0);
 
     // create data writer
     dal_datawriter_t* writer =
-        dal_publisher_create_datawriter(pub, topic, d_qos, NULL, DAL_ANY_STATUS);
+        dal_publisher_create_datawriter_with_profile(pub,
+                                                     topic,
+                                                     DAL_DATAWRITER_QOS_DEFAULT,
+                                                     "dal_testcase_datawriter_profile",
+                                                     NULL,
+                                                     DAL_ANY_STATUS);
 
     int data_size = 1024;
     if (argc >= 2) {
@@ -88,7 +88,6 @@ int main(int argc, char* argv[])
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }
 
-    dal_delete_datawriter_qos(d_qos);
     dal_publisher_delete_datawriter(pub, writer);
     dal_domain_participant_delete_topic(part, topic);
     dal_delete_type_support(ts);

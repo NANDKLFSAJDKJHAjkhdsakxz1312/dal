@@ -46,51 +46,76 @@
           <qos_profile name="user_Profile" base_name="BuiltinQosLib::Generic.BestEffort" is_default_qos="true">
 
                <!-- QoS specified to override the QoS in the base profile.
+                 Configures the DomainParticipant in the example code. -->
+               <domain_participant_qos name="dal_testcase_participant_profile" base_name="BuiltinQosLib::Generic.BestEffort">
+               </domain_participant_qos>
+
+               <!-- QoS specified to override the QoS in the base profile.
+                 Configures the Publisher in the example code. -->
+               <publisher_qos name="dal_testcase_publisher_profile" base_name="BuiltinQosLib::Generic.BestEffort">
+               </publisher_qos>
+
+               <!-- QoS specified to override the QoS in the base profile.
+                 Configures the Subscriber in the example code. -->
+               <subscriber_qos name="dal_testcase_subscriber_profile" base_name="BuiltinQosLib::Generic.BestEffort">
+               </subscriber_qos>
+
+               <!-- QoS specified to override the QoS in the base profile.
                  Configures the DataWriter in the example code. -->
-               <datawriter_qos>
+               <datawriter_qos name="dal_testcase_datawriter_profile" base_name="BuiltinQosLib::Generic.BestEffort">
                     <durability>
                          <kind>TRANSIENT_LOCAL_DURABILITY_QOS</kind>
                     </durability>
+
                     <history>
                          <kind>KEEP_ALL_HISTORY_QOS</kind>
                     </history>
+
                     <reliability>
                          <kind>RELIABLE_RELIABILITY_QOS</kind>
                          <max_blocking_time>
-                              <sec>10</sec>
-                              <nanosec>0</nanosec>
+                              <sec>DURATION_ZERO_SEC</sec>
+                              <nanosec>100000000</nanosec>
                          </max_blocking_time>
                     </reliability>
-                    <liveliness>
-                         <kind>MANUAL_BY_PARTICIPANT_LIVELINESS_QOS</kind>
-                    </liveliness>
+
+                    <resource_limits>
+                         <max_samples>10000</max_samples>
+                    </resource_limits>
+
+                    <publish_mode>
+                         <kind>SYNCHRONOUS_PUBLISH_MODE_QOS</kind>
+                    </publish_mode>
                </datawriter_qos>
 
-               <!-- QoS specified to override the QoS in the base profile. 
+               <!-- QoS specified to override the QoS in the base profile.
                  Configures the DataReader in the example code. -->
-               <datareader_qos>
+               <datareader_qos name="dal_testcase_datareader_profile" base_name="BuiltinQosLib::Generic.BestEffort">
+                    <durability>
+                         <kind>TRANSIENT_LOCAL_DURABILITY_QOS</kind>
+                    </durability>
+
+                    <history>
+                         <kind>KEEP_ALL_HISTORY_QOS</kind>
+                    </history>
+
+                    <reliability>
+                         <kind>RELIABLE_RELIABILITY_QOS</kind>
+                         <max_blocking_time>
+                              <sec>DURATION_ZERO_SEC</sec>
+                              <nanosec>100000000</nanosec>
+                         </max_blocking_time>
+                    </reliability>
+
+                    <resource_limits>
+                         <max_samples>10000</max_samples>
+                    </resource_limits>
                </datareader_qos>
 
                <!-- QoS specified to override the QoS in the base profile. 
-                 Configures the Publisher in the example code. -->
-               <publisher_qos>
-               </publisher_qos>
-
-               <!-- QoS specified to override the QoS in the base profile. 
-                 Configures the Subscriber in the example code. -->
-               <subscriber_qos>
-               </subscriber_qos>
-
-               <!-- QoS specified to override the QoS in the base profile. 
                  Configures the Topic in the example code. -->
-               <topic_qos>
+               <topic_qos name="dal_testcase_topic_profile" base_name="BuiltinQosLib::Generic.BestEffort">
                </topic_qos>
-
-               <!-- QoS specified to override the QoS in the base profile. 
-                 Configures the DomainParticipant in the example code. -->
-               <domain_participant_qos>
-               </domain_participant_qos>
-
           </qos_profile>
      </qos_library>
 </dds>

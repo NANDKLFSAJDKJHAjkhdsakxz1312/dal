@@ -48,12 +48,12 @@ int main(int argc, char* argv[])
 {
     dal_load_config_from_path(conf_file_path_map.at(dal_get_identifier()), nullptr);
     // create participant
-    dal_domain_participant_t* part =
-        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, 0);
+    dal_domain_participant_t* part = dal_create_domain_participant_with_profile(
+        20, DAL_PARTICIPANT_QOS_DEFAULT, "dal_testcase_participant_profile", NULL, 0);
 
     // create subscriber
-    dal_subscriber_t* sub =
-        dal_domain_participant_create_subscriber(part, DAL_SUBSCRIBER_QOS_DEFAULT, NULL, 0);
+    dal_subscriber_t* sub = dal_domain_participant_create_subscriber_with_profile(
+        part, DAL_SUBSCRIBER_QOS_DEFAULT, "dal_testcase_subscriber_profile", NULL, 0);
 
     // register type
     dal_type_support_t* ts =
@@ -61,31 +61,32 @@ int main(int argc, char* argv[])
     dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
 
     // create topic
-    dal_topic_t* topic = dal_domain_participant_create_topic(part,
-                                                             "HelloWorldTopic",
-                                                             dal_type_support_get_type_name(ts),
-                                                             DAL_TOPIC_QOS_DEFAULT,
-                                                             nullptr,
-                                                             0);
+    dal_topic_t* topic =
+        dal_domain_participant_create_topic_with_profile(part,
+                                                         "HelloWorldTopic",
+                                                         dal_type_support_get_type_name(ts),
+                                                         DAL_TOPIC_QOS_DEFAULT,
+                                                         "dal_testcase_topic_profile",
+                                                         nullptr,
+                                                         0);
 
     dal_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callback;
     dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);
 
-    dal_datareader_qos_t* d_qos = dal_create_default_datareader_qos();
-    d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
-    d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
-    d_qos->history.depth = 10;
-    d_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
-    d_qos->reliability.max_blocking_time = {10, 0};
-
     // create data reader
     dal_datareader_t* reader =
-        dal_subscriber_create_datareader(sub, topic, d_qos, reader_listener, DAL_ANY_STATUS);
+        dal_subscriber_create_datareader_with_profile(sub,
+                                                      topic,
+                                                      DAL_DATAREADER_QOS_DEFAULT,
+                                                      "dal_testcase_datareader_profile",
+                                                      reader_listener,
+                                                      DAL_ANY_STATUS);
+
     while (true) {
         sleep(1);
     }
-    dal_delete_datareader_qos(d_qos);
+
     dal_subscriber_delete_datareader(sub, reader);
     dal_delete_datareader_listener(reader_listener);
     dal_domain_participant_delete_topic(part, topic);
