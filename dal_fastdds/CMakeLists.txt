@@ -2,7 +2,11 @@ cmake_minimum_required(VERSION 3.5)
 
 project(dal_fastdds)
 
-find_package(tinyxml2 REQUIRED)
+
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64" OR CMAKE_HOST_SYSTEM_PROCESSOR  MATCHES "aarch64")
+else()
+    find_package(tinyxml2 REQUIRED)
+endif()
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 

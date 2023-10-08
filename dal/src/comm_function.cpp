@@ -57,7 +57,11 @@ inline std::string get_plugin_path()
     }
 
     // search dal impl lib in /usr/lib.
-    ddsImplPath = "/usr/lib/libdal_" + ddsImpl + ".so";
+    #if defined (__x86_64__)
+        ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
+    #else
+        ddsImplPath = "/usr/lib/libdal_" + ddsImpl + ".so";
+    #endif
     if (access(ddsImplPath.c_str(), F_OK) != -1) {
         std::cout << "[dal dds impl source]: " << ddsImplPath << std::endl;
         return ddsImplPath;

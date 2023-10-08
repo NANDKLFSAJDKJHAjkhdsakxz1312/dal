@@ -18,6 +18,11 @@ endif()
 # include_directories(${PROJECT_SOURCE_DIR}/dal_greenstonedds/include)
 # include_directories(${PROJECT_SOURCE_DIR}/dal_greenstonedds/include/greenstoneDDS)
 
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64" OR CMAKE_HOST_SYSTEM_PROCESSOR  MATCHES "aarch64")
+    include_directories(${CMAKE_INCLUDE_PATH})
+    link_directories(${CMAKE_LIBRARY_PATH})
+endif()
+
 add_subdirectory(dal)
 add_subdirectory(dal_utils)
 add_subdirectory(dal_msg)
