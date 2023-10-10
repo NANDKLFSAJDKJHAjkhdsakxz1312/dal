@@ -68,7 +68,7 @@ add_subdirectory(test)
 install(TARGETS dal_fastdds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
-        DESTINATION include)
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 get_property( dal_fastdds_version GLOBAL PROPERTY dal_fastdds_version )
 set_property(

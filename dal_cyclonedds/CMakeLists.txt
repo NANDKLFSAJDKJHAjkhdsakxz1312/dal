@@ -51,7 +51,7 @@ add_subdirectory(TestCases)
 install(TARGETS dal_cyclonedds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
-        DESTINATION include)
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 get_property( dal_cyclonedds_version GLOBAL PROPERTY dal_cyclonedds_version )
 set_property(

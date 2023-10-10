@@ -59,7 +59,7 @@ add_subdirectory(TestCases)
 install(TARGETS dal_rticonnextdds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
-        DESTINATION include)
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 get_property( dal_rticonnextdds GLOBAL PROPERTY dal_rticonnextdds_version )
 set_property(

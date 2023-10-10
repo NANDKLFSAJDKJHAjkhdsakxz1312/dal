@@ -52,7 +52,7 @@ add_subdirectory(examples)
 install(TARGETS dal_greenstonedds
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
-        DESTINATION include)
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 get_property( dal_greenstonedds_version GLOBAL PROPERTY dal_greenstonedds_version )
 set_property(
