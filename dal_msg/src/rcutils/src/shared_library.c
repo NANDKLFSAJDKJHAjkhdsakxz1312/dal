@@ -143,10 +143,8 @@ rcutils_load_shared_library(
       (!env_impl || (env_impl && strcmp(env_impl, "fastdds") == 0))) {
    
     const char* library_path_compatible = replaceSuffix(library_path);
-    printf("test1: %s\n", library_path_compatible);
     lib->lib_pointer = dlopen(library_path_compatible, RTLD_LAZY);
   } else {
-    printf("test2: %s\n", library_path);
     lib->lib_pointer = dlopen(library_path, RTLD_LAZY);
   }
 
