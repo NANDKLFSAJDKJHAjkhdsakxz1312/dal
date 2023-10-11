@@ -31,7 +31,9 @@ def remove_trailing_slash(input_string):
     return input_string
 
 def cmake_gen(path):
-    template_file = 'resource/cmake/CMakeLists.txt.template'
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+
+    template_file = current_dir + '/resource/cmake/CMakeLists.txt.template'
 
     path = remove_trailing_slash(path)
 
@@ -65,7 +67,6 @@ def cmake_gen(path):
     introspection_items = '\n    '.join(introspection_items_files)
     # print(introspection_items)
 
-    current_dir = os.path.dirname(os.path.abspath(__file__))
     build_dir = os.path.join(current_dir, 'build')
     build_dir_abs = os.path.abspath(build_dir)
 
