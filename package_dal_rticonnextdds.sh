@@ -32,7 +32,12 @@ cp build/dal_rticonnextdds/test/dal_rticonnextdds_test_* usr/bin/dal/dal_rticonn
 cp dal_rticonnextdds/test/test_resource/DAL_RTI_USER_QOS_PROFILES.xml usr/bin/dal/dal_rticonnextdds/test/
 cp build/dal_rticonnextdds/TestCases/ParticipantMonitor/dal_rticonnextdds_participant_monitor usr/bin/dal/dal_rticonnextdds/TestCases/ParticipantMonitor/
 
+# 打包UnderlayMessage的共享库
 cd dal_msg_gen/cyber_script
 ./gen_lib.sh ../../usr/lib
+cd ../..
+
+# 生成压缩包
+zip -r dal-rticonextdds-binary.zip ./usr
 
 echo "package_dal_rticonnextdds.sh 操作完成"
