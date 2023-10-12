@@ -48,6 +48,9 @@
                <!-- QoS specified to override the QoS in the base profile.
                  Configures the DomainParticipant in the example code. -->
                <domain_participant_qos name="dal_testcase_participant_profile" base_name="BuiltinQosLib::Generic.BestEffort">
+                    <participant_name>
+                         <name>dal_testcase_participant</name>
+                    </participant_name>
                </domain_participant_qos>
 
                <!-- QoS specified to override the QoS in the base profile.

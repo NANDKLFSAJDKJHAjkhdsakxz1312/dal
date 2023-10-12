@@ -273,24 +273,15 @@ void QosConverter::OptimizeParticipantQosInCyberRT(DDS_DomainParticipantQos* r_q
 
     r_qos->discovery_config.max_liveliness_loss_detection_period.sec = 12;
     r_qos->discovery_config.max_liveliness_loss_detection_period.nanosec = 0;
-}
-
-dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* d_qos,
-                                                             DDS_DomainParticipantQos* r_qos)
-{
-    if (r_qos == nullptr) {
-        LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
-        return DAL_RETCODE_ERROR;
-    }
 
     // for async transmittion of large size data.
-    // r_qos->receiver_pool.buffer_size = 65536;
-    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
-    //     "dds.transport.UDPv4.builtin.parent.message_size_max", "65530", DDS_BOOLEAN_FALSE);
-    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
-    //     "dds.transport.UDPv4.builtin.recv_socket_buffer_size", "65530", DDS_BOOLEAN_FALSE);
-    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
-    //     "dds.transport.UDPv4.builtin.send_socket_buffer_size", "65530", DDS_BOOLEAN_FALSE);
+    r_qos->receiver_pool.buffer_size = 10486000;
+    DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+        "dds.transport.UDPv4.builtin.parent.message_size_max", "1475", DDS_BOOLEAN_FALSE);
+    DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+        "dds.transport.UDPv4.builtin.recv_socket_buffer_size", "30000000", DDS_BOOLEAN_FALSE);
+    DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+        "dds.transport.UDPv4.builtin.send_socket_buffer_size", "30000000", DDS_BOOLEAN_FALSE);
 
     // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
     //     "dds.transport.shmem.builtin.parent.message_size_max", "65530", DDS_BOOLEAN_FALSE);
@@ -302,6 +293,15 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_particip
     // set max_size to infinite to dynamic allocate mem(<absolute_max_size).
     // DDS::PropertyQosPolicyHelper::add_property(
     //     r_qos->property, "dds.builtin_type.octets.max_size", "2147483647", DDS::BOOLEAN_FALSE);
+}
+
+dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* d_qos,
+                                                             DDS_DomainParticipantQos* r_qos)
+{
+    if (r_qos == nullptr) {
+        LOG_ERROR_WITH_LOCATION() << "Rticonnextdds qos is NULL" << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
 
     if (d_qos == DAL_PARTICIPANT_QOS_DEFAULT) {
         return DAL_RETCODE_OK;
