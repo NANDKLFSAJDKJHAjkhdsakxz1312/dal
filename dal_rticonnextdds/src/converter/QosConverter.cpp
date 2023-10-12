@@ -274,25 +274,32 @@ void QosConverter::OptimizeParticipantQosInCyberRT(DDS_DomainParticipantQos* r_q
     r_qos->discovery_config.max_liveliness_loss_detection_period.sec = 12;
     r_qos->discovery_config.max_liveliness_loss_detection_period.nanosec = 0;
 
-    // for async transmittion of large size data.
-    r_qos->receiver_pool.buffer_size = 10486000;
+    // for async transmittion of large size data in UDPv4.
+    // MTU=1500, set it less than it so each RTPS message can fit in a single Ethernet Frame
+    // https://community.rti.com/kb/i-am-not-receiving-samples-could-it-be-ip-fragmentation
     DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
         "dds.transport.UDPv4.builtin.parent.message_size_max", "1475", DDS_BOOLEAN_FALSE);
+
+    // https://community.rti.com/kb/what-error-reliable-large-data-requires-asynchronous-write
+    r_qos->receiver_pool.buffer_size = 105000000; //10M
     DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
         "dds.transport.UDPv4.builtin.recv_socket_buffer_size", "30000000", DDS_BOOLEAN_FALSE);
     DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
         "dds.transport.UDPv4.builtin.send_socket_buffer_size", "30000000", DDS_BOOLEAN_FALSE);
 
-    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
-    //     "dds.transport.shmem.builtin.parent.message_size_max", "65530", DDS_BOOLEAN_FALSE);
-    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
-    //     "dds.transport.shmem.builtin.receive_buffer_size", "65530", DDS_BOOLEAN_FALSE);
-    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
-    //     "dds.transport.shmem.builtin.received_message_count_max", "32", DDS_BOOLEAN_FALSE);
+    // for async transmittion of large size data in SHM.
+    // set message_size_max larger than 10M, so large data can be transmit in shm,
+    // and receive_buffer_size > message_size_max
+    DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+        "dds.transport.shmem.builtin.parent.message_size_max", "10500000", DDS_BOOLEAN_FALSE);
+    DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+        "dds.transport.shmem.builtin.receive_buffer_size", "13107200", DDS_BOOLEAN_FALSE);
+    DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+        "dds.transport.shmem.builtin.received_message_count_max", "8", DDS_BOOLEAN_FALSE);
 
     // set max_size to infinite to dynamic allocate mem(<absolute_max_size).
     // DDS::PropertyQosPolicyHelper::add_property(
-    //     r_qos->property, "dds.builtin_type.octets.max_size", "2147483647", DDS::BOOLEAN_FALSE);
+    //     r_qos->property, "dds.builtin_type.octets.max_size", "30000000", DDS::BOOLEAN_FALSE);
 }
 
 dal_ret_t QosConverter::ConvertParticipantQosFromDalToRtidds(dal_domain_participant_qos_t* d_qos,
