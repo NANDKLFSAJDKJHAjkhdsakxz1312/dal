@@ -38,4 +38,4 @@ cp ../build/dal/build/libdal__rosidl_typesupport_introspection_cpp.so "$target_d
 # 删除 ../build/dal 目录
 rm -r ../build/dal
 
-echo "操作完成"
+echo "gen_lib.sh 操作完成"
