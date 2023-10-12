@@ -275,10 +275,12 @@ void QosConverter::OptimizeParticipantQosInCyberRT(DDS_DomainParticipantQos* r_q
     r_qos->discovery_config.max_liveliness_loss_detection_period.nanosec = 0;
 
     // for async transmittion of large size data in UDPv4.
-    // MTU=1500, set it less than it so each RTPS message can fit in a single Ethernet Frame
-    // https://community.rti.com/kb/i-am-not-receiving-samples-could-it-be-ip-fragmentation
-    DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
-        "dds.transport.UDPv4.builtin.parent.message_size_max", "1475", DDS_BOOLEAN_FALSE);
+    // MTU=1500, set it less than it so each RTPS message can fit in a single Ethernet Frame.
+    // https://community.rti.com/kb/i-am-not-receiving-samples-could-it-be-ip-fragmentation.
+    // After testing, we find that set dds.transport.UDPv4.builtin.parent.message_size_max=1475 
+    // will case higher cpu usage and higher latency, so set it default.
+    // DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+    //     "dds.transport.UDPv4.builtin.parent.message_size_max", "1475", DDS_BOOLEAN_FALSE);
 
     // https://community.rti.com/kb/what-error-reliable-large-data-requires-asynchronous-write
     r_qos->receiver_pool.buffer_size = 105000000; //10M
@@ -289,7 +291,7 @@ void QosConverter::OptimizeParticipantQosInCyberRT(DDS_DomainParticipantQos* r_q
 
     // for async transmittion of large size data in SHM.
     // set message_size_max larger than 10M, so large data can be transmit in shm,
-    // and receive_buffer_size > message_size_max
+    // and receive_buffer_size > message_size_max.
     DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
         "dds.transport.shmem.builtin.parent.message_size_max", "10500000", DDS_BOOLEAN_FALSE);
     DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
