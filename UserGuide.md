@@ -505,7 +505,80 @@ rticonnextdds配置文件：
 
 ## 注意事项
 
-TODO
+### CycloneDDS传输大包
+
+切换成CycloneDDS实现时，在传输大包（1M~10M）时，即使qos设置成了`reliable`，也可能无法保证可靠的传输，可能会发生丢包情况。解决方案如下：
+
+1. 网络参数进行设置
+
+   > ```shell
+   > sudo sysctl -w net.core.rmem_max=2147483647
+   > ```
+
+2. 在配置文件中，在指定domain的participant配置项中设置MinimumSocketReceiveBufferSize参数，比如要传输10M的消息，可以设置为11M
+
+   ```xml
+   <?xml version="1.0" encoding="UTF-8" ?>
+   <CycloneDDS xmlns="https://cdds.io/config" 
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+   xsi:schemaLocation="https://cdds.io/config https://raw.githubusercontent.com/eclipse-cyclonedds/cyclonedds/master/etc/cyclonedds.xsd">
+       <Domain Id="any">
+           <General>
+           </General>
+           <Discovery>
+           </Discovery>
+           <Internal>
+               <MinimumSocketReceiveBufferSize>11MB</MinimumSocketReceiveBufferSize>
+           </Internal>
+           <Tracing>
+           </Tracing>
+       </Domain>
+   </CycloneDDS>
+   ```
+
+### RTIConnextDDS传输大包
+
+切换成CycloneDDS实现时，在传输大包（1M~10M）时，即使qos设置成了`reliable`，也可能无法保证可靠的传输，可能会发生丢包情况。解决方案如下：
+
+1. 网络参数进行设置，比如要传输10M的消息，可以将其设置为20M（20971520）：
+
+   > ```shell
+   > sudo sysctl -w net.core.rmem_max=20971520
+   > ```
+
+2. 针对会传输大包的participant，创建时需要如下qos策略（可通过代码或配置文件的方式进行配置）。以代码方式为例，比如要传输10M的大包时，可参考以下配置设置DomainParticipantQos：
+
+   ```c++
+   // receiver_pool.buffer_size > 10M
+   r_qos->receiver_pool.buffer_size = 105000000;
+   
+   // recv_socket_buffer_size和send_socket_buffer_size > 10M，在资源充足的情况下尽可能大
+   DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+       "dds.transport.UDPv4.builtin.recv_socket_buffer_size", "30000000", DDS_BOOLEAN_FALSE);
+   DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+       "dds.transport.UDPv4.builtin.send_socket_buffer_size", "30000000", DDS_BOOLEAN_FALSE);
+   
+   // set message_size_max larger than 10M, so large data can be transmit in shm
+   // receive_buffer_size > message_size_max.
+   DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+       "dds.transport.shmem.builtin.parent.message_size_max", "10500000", DDS_BOOLEAN_FALSE);
+   DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+       "dds.transport.shmem.builtin.receive_buffer_size", "13107200", DDS_BOOLEAN_FALSE);
+   DDS::PropertyQosPolicyHelper::assert_property(r_qos->property,
+       "dds.transport.shmem.builtin.received_message_count_max", "8", DDS_BOOLEAN_FALSE);
+   ```
+
+3. 创建DataWriter时，需要设置为异步（可通过代码或配置文件的方式进行配置）。以配置文件为例：
+
+   ```xml
+   <datawriter_qos name="demo" base_name="BuiltinQosLib::Generic.BestEffort">
+   	...
+   	<publish_mode>
+   		<kind>ASYNCHRONOUS_PUBLISH_MODE_QOS</kind>
+   	</publish_mode>
+   	...
+   </datawriter_qos>
+   ```
 
 
 
