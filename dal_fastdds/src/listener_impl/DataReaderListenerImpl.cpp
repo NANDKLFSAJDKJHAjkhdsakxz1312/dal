@@ -28,7 +28,6 @@ void DataReaderListenerImpl::on_sample_lost(DataReader* reader, const SampleLost
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_sample_lost - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     };
     dal_sample_lost_status_t dal_status;
@@ -45,7 +44,6 @@ void DataReaderListenerImpl::on_data_available(DataReader* reader)
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_data_available - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -61,7 +59,6 @@ void DataReaderListenerImpl::on_sample_rejected(DataReader* reader,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_sample_rejected - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -81,7 +78,6 @@ void DataReaderListenerImpl::on_liveliness_changed(DataReader* reader,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_liveliness_changed - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -102,7 +98,6 @@ void DataReaderListenerImpl::on_requested_deadline_missed(DataReader* reader,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_requested_deadline_missed - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -122,7 +117,6 @@ void DataReaderListenerImpl::on_requested_incompatible_qos(
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_requested_deadline_missed - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -142,7 +136,6 @@ void DataReaderListenerImpl::on_subscription_matched(DataReader* reader,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DataReader on_subscription_matched - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
     

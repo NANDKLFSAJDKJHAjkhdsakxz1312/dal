@@ -28,7 +28,6 @@ void TopicListenerImpl::on_inconsistent_topic(Topic* topic, InconsistentTopicSta
 
     dal_topic_t* dal_topic = EntityMappingGetTopic(topic);
     if (!dal_topic) {
-        LOG_ERROR() << "Topic on_inconsistent_topic - EntityMappingGetTopic failed." << LOG_ENDL;
         return;
     }
 

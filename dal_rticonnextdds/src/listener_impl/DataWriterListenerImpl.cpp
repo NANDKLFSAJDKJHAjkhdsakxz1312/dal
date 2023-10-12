@@ -79,7 +79,6 @@ void DataWriterListenerImpl::on_liveliness_lost(void* listener_data,
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DataWriter on_liveliness_lost - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 
@@ -100,7 +99,6 @@ void DataWriterListenerImpl::on_offered_deadline_missed(
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DataWriter on_offered_deadline_missed - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 
@@ -122,7 +120,6 @@ void DataWriterListenerImpl::on_offered_incompatible_qos(
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DataWriter on_offered_incompatible_qos - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 
@@ -145,7 +142,6 @@ void DataWriterListenerImpl::on_publication_matched(void* listener_data,
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DataWriter on_offered_incompatible_qos - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 

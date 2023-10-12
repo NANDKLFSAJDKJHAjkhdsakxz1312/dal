@@ -109,7 +109,6 @@ void SubscriberListenerImpl::on_data_on_readers(void* listener_data, DDS_Subscri
 
     dal_subscriber_t* dal_sub = EntityMappingGetSubscriber(sub);
     if (!dal_sub) {
-        LOG_ERROR() << "Subscriber on_data_on_readers - EntityMappingGetSubscriber failed." << LOG_ENDL;
         return;
     }
 
@@ -128,7 +127,6 @@ void SubscriberListenerImpl::on_sample_lost(void* listener_data,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_sample_lost - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -148,7 +146,6 @@ void SubscriberListenerImpl::on_data_available(void* listener_data, DDS_DataRead
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_data_available - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -167,7 +164,6 @@ void SubscriberListenerImpl::on_sample_rejected(void* listener_data,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_sample_rejected - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -189,7 +185,6 @@ void SubscriberListenerImpl::on_liveliness_changed(void* listener_data,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_liveliness_changed - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -211,8 +206,6 @@ void SubscriberListenerImpl::on_requested_deadline_missed(
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_requested_deadline_missed - EntityMappingGetDataReader failed."
-                    << LOG_ENDL;
         return;
     }
 
@@ -234,8 +227,6 @@ void SubscriberListenerImpl::on_requested_incompatible_qos(
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_requested_incompatible_qos - EntityMappingGetDataReader failed."
-                    << LOG_ENDL;
         return;
     }
 
@@ -258,7 +249,6 @@ void SubscriberListenerImpl::on_subscription_matched(void* listener_data,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "Subscriber on_subscription_matched - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 

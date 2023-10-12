@@ -34,7 +34,6 @@ void DomainParticipantListenerImpl::on_inconsistent_topic(Topic* topic,
 
     dal_topic_t* dal_topic = EntityMappingGetTopic(topic);
     if (!dal_topic) {
-        LOG_ERROR() << "DomainParticipant on_inconsistent_topic - EntityMappingGetTopic failed." << LOG_ENDL;
         return;
     }
 
@@ -54,7 +53,6 @@ void DomainParticipantListenerImpl::on_liveliness_lost(DataWriter* writer,
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DomainParticipant on_liveliness_lost - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 
@@ -74,8 +72,6 @@ void DomainParticipantListenerImpl::on_offered_deadline_missed(
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DomainParticipant on_offered_deadline_missed - EntityMappingGetDataWriter failed."
-                    << LOG_ENDL;
         return;
     }
 
@@ -95,8 +91,6 @@ void DomainParticipantListenerImpl::on_offered_incompatible_qos(
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DomainParticipant on_offered_incompatible_qos - EntityMappingGetDataWriter failed."
-                    << LOG_ENDL;
         return;
     }
 
@@ -115,7 +109,6 @@ void DomainParticipantListenerImpl::on_data_on_readers(Subscriber* sub)
 
     dal_subscriber_t* dal_sub = EntityMappingGetSubscriber(sub);
     if (!dal_sub) {
-        LOG_ERROR() << "DomainParticipant on_data_on_readers - EntityMappingGetSubscriber failed." << LOG_ENDL;
         return;
     }
 
@@ -131,7 +124,6 @@ void DomainParticipantListenerImpl::on_sample_lost(DataReader* reader,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DomainParticipant on_sample_lost - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -149,7 +141,6 @@ void DomainParticipantListenerImpl::on_data_available(DataReader* reader)
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DomainParticipant on_data_available - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -165,7 +156,6 @@ void DomainParticipantListenerImpl::on_sample_rejected(DataReader* reader,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DomainParticipant on_sample_rejected - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -185,7 +175,6 @@ void DomainParticipantListenerImpl::on_liveliness_changed(DataReader* reader,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DomainParticipant on_liveliness_changed - EntityMappingGetDataReader failed." << LOG_ENDL;
         return;
     }
 
@@ -205,8 +194,6 @@ void DomainParticipantListenerImpl::on_requested_deadline_missed(DataReader* rea
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DomainParticipant on_requested_deadline_missed - EntityMappingGetDataReader failed."
-                    << LOG_ENDL;
         return;
     }
 
@@ -226,8 +213,6 @@ void DomainParticipantListenerImpl::on_requested_incompatible_qos(
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DomainParticipant on_requested_incompatible_qos - EntityMappingGetDataReader failed."
-                    << LOG_ENDL;
         return;
     }
 
@@ -247,7 +232,6 @@ void DomainParticipantListenerImpl::on_publication_matched(DataWriter* writer,
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        LOG_ERROR() << "DomainParticipant on_publication_matched - EntityMappingGetDataWriter failed." << LOG_ENDL;
         return;
     }
 
@@ -267,8 +251,6 @@ void DomainParticipantListenerImpl::on_subscription_matched(DataReader* reader,
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
     if (!dal_reader) {
-        LOG_ERROR() << "DomainParticipant on_subscription_matched - EntityMappingGetDataReader failed."
-                    << LOG_ENDL;
         return;
     }
 
