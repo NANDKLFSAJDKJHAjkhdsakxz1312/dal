@@ -538,7 +538,7 @@ rticonnextdds配置文件：
 
 ### RTIConnextDDS传输大包
 
-切换成CycloneDDS实现时，在传输大包（1M~10M）时，即使qos设置成了`reliable`，也可能无法保证可靠的传输，可能会发生丢包情况。解决方案如下：
+切换成RTIConnextDDS实现时，在传输大包（1M~10M）时，即使qos设置成了`reliable`，也可能无法保证可靠的传输，可能会发生丢包情况。解决方案如下：
 
 1. 网络参数进行设置，比如要传输10M的消息，可以将其设置为20M（20971520）：
 
@@ -568,7 +568,7 @@ rticonnextdds配置文件：
        "dds.transport.shmem.builtin.received_message_count_max", "8", DDS_BOOLEAN_FALSE);
    ```
 
-3. 创建DataWriter时，需要设置为异步（可通过代码或配置文件的方式进行配置）。以配置文件为例：
+3. o k创建DataWriter时，需要设置为异步（可通过代码或配置文件的方式进行配置）。以配置文件为例：
 
    ```xml
    <datawriter_qos name="demo" base_name="BuiltinQosLib::Generic.BestEffort">
