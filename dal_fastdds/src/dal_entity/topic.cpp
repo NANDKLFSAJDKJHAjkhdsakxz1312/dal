@@ -212,7 +212,6 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     }
 
     auto f_listener = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
-
     auto f_topic = f_participant->create_topic(topic_name, type_name, f_qos, f_listener, f_mask);
     if (!f_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
@@ -220,7 +219,10 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
         return nullptr;
     }
 
+    EntityMappingTopicUnlock();
     EntityMappingAddTopic(f_topic, d_topic);
+    EntityMappingTopicUnlock();
+
     d_topic->handle_ = new DalTopicImpl(f_topic, f_listener);
     return d_topic;
 }
@@ -294,7 +296,6 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
     }
 
     auto f_listener = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
-
     auto f_topic = f_participant->create_topic(topic_name, type_name, f_qos, f_listener, f_mask);
     if (!f_topic) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
@@ -302,7 +303,10 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
         return nullptr;
     }
 
+    EntityMappingTopicUnlock();
     EntityMappingAddTopic(f_topic, d_topic);
+    EntityMappingTopicUnlock();
+
     d_topic->handle_ = new DalTopicImpl(f_topic, f_listener);
     return d_topic;
 }
@@ -330,11 +334,14 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
     auto f_ret = f_participant->delete_topic(f_topic);
     auto d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
+        dal_topic_free(topic);
         LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
         return d_ret;
     }
 
+    EntityMappingTopicLock();
     EntityMappingRemoveTopic(f_topic);
+    EntityMappingTopicUnlock();
 
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;

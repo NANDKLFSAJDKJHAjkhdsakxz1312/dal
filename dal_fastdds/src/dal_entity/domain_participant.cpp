@@ -113,7 +113,10 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         return nullptr;
     }
 
+    EntityMappingDomainParticipantLock();
     EntityMappingAddDomainParticipant(f_participant, participant);
+    EntityMappingDomainParticipantUnlock();
+
     participant->handle_ = new DalDomainParticipantImpl(f_participant, f_listener);
     return participant;
 }
@@ -189,7 +192,10 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         return nullptr;
     }
 
+    EntityMappingDomainParticipantLock();
     EntityMappingAddDomainParticipant(f_participant, participant);
+    EntityMappingDomainParticipantUnlock();
+
     participant->handle_ = new DalDomainParticipantImpl(f_participant, f_listener);
     return participant;
 }
@@ -207,12 +213,15 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
+        dal_domain_participant_free(participant);
         LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
         return d_ret;
     }
 
+    EntityMappingDomainParticipantLock();
     EntityMappingRemoveDomainParticipant(f_participant);
-    
+    EntityMappingDomainParticipantUnlock();
+
     DalDomainParticipantImpl* participant_impl =
         reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
     delete participant_impl;

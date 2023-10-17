@@ -26,7 +26,9 @@ void TopicListenerImpl::on_inconsistent_topic(Topic* topic, InconsistentTopicSta
     if (callbacks_.on_inconsistent_topic == nullptr)
         return;
 
+    EntityMappingTopicLock();
     dal_topic_t* dal_topic = EntityMappingGetTopic(topic);
+    EntityMappingTopicUnlock();
     if (!dal_topic) {
         return;
     }

@@ -27,7 +27,9 @@ void PublisherListenerImpl::on_offered_deadline_missed(DataWriter* writer,
     if (callbacks_.on_offered_deadline_missed == nullptr)
         return;
 
+    EntityMappingDataWriterLock();
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
+    EntityMappingDataWriterUnlock();
     if (!dal_writer) {
         return;
     }
@@ -46,7 +48,9 @@ void PublisherListenerImpl::on_offered_incompatible_qos(DataWriter* writer,
     if (callbacks_.on_offered_incompatible_qos == nullptr)
         return;
 
+    EntityMappingDataWriterLock();
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
+    EntityMappingDataWriterUnlock();
     if (!dal_writer) {
         return;
     }
@@ -65,7 +69,9 @@ void PublisherListenerImpl::on_liveliness_lost(DataWriter* writer,
     if (callbacks_.on_liveliness_lost == nullptr)
         return;
 
+    EntityMappingDataWriterLock();
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
+    EntityMappingDataWriterUnlock();
     if (!dal_writer) {
         return;
     }
@@ -84,7 +90,9 @@ void PublisherListenerImpl::on_publication_matched(DataWriter* writer,
     if (callbacks_.on_publication_matched == nullptr)
         return;
 
+    EntityMappingDataWriterLock();
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
+    EntityMappingDataWriterUnlock();
     if (!dal_writer) {
         return;
     }

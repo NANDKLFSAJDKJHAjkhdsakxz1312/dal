@@ -14,25 +14,21 @@
 
 void EntityMappingAddDataReader(DataReader* key, dal_datareader_t* value)
 {
-    std::lock_guard<std::mutex> lock(datareaderMtx);
     datareaderMap[key] = value;
 }
 
 void EntityMappingRemoveDataReader(DataReader* key)
 {
-    std::lock_guard<std::mutex> lock(datareaderMtx);
     datareaderMap.erase(key);
 }
 
 void EntityMappingUpdateDataReader(DataReader* key, dal_datareader_t* value)
 {
-    std::lock_guard<std::mutex> lock(datareaderMtx);
     datareaderMap[key] = value;
 }
 
 dal_datareader_t* EntityMappingGetDataReader(DataReader* key)
 {
-    std::lock_guard<std::mutex> lock(datareaderMtx);
     auto it = datareaderMap.find(key);
     if (it != datareaderMap.end()) {
         return it->second;
@@ -42,25 +38,21 @@ dal_datareader_t* EntityMappingGetDataReader(DataReader* key)
 
 void EntityMappingAddDataWriter(DataWriter* key, dal_datawriter_t* value)
 {
-    std::lock_guard<std::mutex> lock(datawriterMtx);
     datawriterMap[key] = value;
 }
 
 void EntityMappingRemoveDataWriter(DataWriter* key)
 {
-    std::lock_guard<std::mutex> lock(datawriterMtx);
     datawriterMap.erase(key);
 }
 
 void EntityMappingUpdateDataWriter(DataWriter* key, dal_datawriter_t* value)
 {
-    std::lock_guard<std::mutex> lock(datawriterMtx);
     datawriterMap[key] = value;
 }
 
 dal_datawriter_t* EntityMappingGetDataWriter(DataWriter* key)
 {
-    std::lock_guard<std::mutex> lock(datawriterMtx);
     auto it = datawriterMap.find(key);
     if (it != datawriterMap.end()) {
         return it->second;
@@ -70,25 +62,21 @@ dal_datawriter_t* EntityMappingGetDataWriter(DataWriter* key)
 
 void EntityMappingAddPublisher(Publisher* key, dal_publisher_t* value)
 {
-    std::lock_guard<std::mutex> lock(publisherMtx);
     publisherMap[key] = value;
 }
 
 void EntityMappingRemovePublisher(Publisher* key)
 {
-    std::lock_guard<std::mutex> lock(publisherMtx);
     publisherMap.erase(key);
 }
 
 void EntityMappingUpdatePublisher(Publisher* key, dal_publisher_t* value)
 {
-    std::lock_guard<std::mutex> lock(publisherMtx);
     publisherMap[key] = value;
 }
 
 dal_publisher_t* EntityMappingGetPublisher(Publisher* key)
 {
-    std::lock_guard<std::mutex> lock(publisherMtx);
     auto it = publisherMap.find(key);
     if (it != publisherMap.end()) {
         return it->second;
@@ -98,25 +86,21 @@ dal_publisher_t* EntityMappingGetPublisher(Publisher* key)
 
 void EntityMappingAddSubscriber(Subscriber* key, dal_subscriber_t* value)
 {
-    std::lock_guard<std::mutex> lock(subscriberMtx);
     subscriberMap[key] = value;
 }
 
 void EntityMappingRemoveSubscriber(Subscriber* key)
 {
-    std::lock_guard<std::mutex> lock(subscriberMtx);
     subscriberMap.erase(key);
 }
 
 void EntityMappingUpdateSubscriber(Subscriber* key, dal_subscriber_t* value)
 {
-    std::lock_guard<std::mutex> lock(subscriberMtx);
     subscriberMap[key] = value;
 }
 
 dal_subscriber_t* EntityMappingGetSubscriber(Subscriber* key)
 {
-    std::lock_guard<std::mutex> lock(subscriberMtx);
     auto it = subscriberMap.find(key);
     if (it != subscriberMap.end()) {
         return it->second;
@@ -126,25 +110,21 @@ dal_subscriber_t* EntityMappingGetSubscriber(Subscriber* key)
 
 void EntityMappingAddTopic(Topic* key, dal_topic_t* value)
 {
-    std::lock_guard<std::mutex> lock(topicMtx);
     topicMap[key] = value;
 }
 
 void EntityMappingRemoveTopic(Topic* key)
 {
-    std::lock_guard<std::mutex> lock(topicMtx);
     topicMap.erase(key);
 }
 
 void EntityMappingUpdateTopic(Topic* key, dal_topic_t* value)
 {
-    std::lock_guard<std::mutex> lock(topicMtx);
     topicMap[key] = value;
 }
 
 dal_topic_t* EntityMappingGetTopic(Topic* key)
 {
-    std::lock_guard<std::mutex> lock(topicMtx);
     auto it = topicMap.find(key);
     if (it != topicMap.end()) {
         return it->second;
@@ -155,29 +135,103 @@ dal_topic_t* EntityMappingGetTopic(Topic* key)
 void EntityMappingAddDomainParticipant(DomainParticipant* key,
                                                 dal_domain_participant_t* value)
 {
-    std::lock_guard<std::mutex> lock(domainParticipantMtx);
     domainParticipantMap[key] = value;
 }
 
 void EntityMappingRemoveDomainParticipant(DomainParticipant* key)
 {
-    std::lock_guard<std::mutex> lock(domainParticipantMtx);
     domainParticipantMap.erase(key);
 }
 
 void EntityMappingUpdateDomainParticipant(DomainParticipant* key,
                                                    dal_domain_participant_t* value)
 {
-    std::lock_guard<std::mutex> lock(domainParticipantMtx);
     domainParticipantMap[key] = value;
 }
 
 dal_domain_participant_t* EntityMappingUpdateGetDomainParticipant(DomainParticipant* key)
 {
-    std::lock_guard<std::mutex> lock(domainParticipantMtx);
     auto it = domainParticipantMap.find(key);
     if (it != domainParticipantMap.end()) {
         return it->second;
     }
     return nullptr;
+}
+
+void EntityMappingDataReaderLock()
+{
+    datareaderMtx.lock();
+}
+void EntityMappingDataReaderUnlock()
+{
+    datareaderMtx.unlock();
+}
+bool EntityMappingDataReaderTrylock()
+{
+    return datareaderMtx.try_lock();
+}
+
+void EntityMappingDataWriterLock()
+{
+    datawriterMtx.lock();
+}
+void EntityMappingDataWriterUnlock()
+{
+    datawriterMtx.unlock();
+}
+bool EntityMappingDataWriterTrylock()
+{
+    return datawriterMtx.try_lock();
+}
+
+void EntityMappingPublisherLock()
+{
+    publisherMtx.lock();
+}
+void EntityMappingPublisherUnlock()
+{
+    publisherMtx.unlock();
+}
+bool EntityMappingPublisherTrylock()
+{
+    return publisherMtx.try_lock();
+}
+
+void EntityMappingSubscriberLock()
+{
+    subscriberMtx.lock();
+}
+void EntityMappingSubscriberUnlock()
+{
+    subscriberMtx.unlock();
+}
+bool EntityMappingSubscriberTrylock()
+{
+    return subscriberMtx.try_lock();
+}
+
+void EntityMappingTopicLock()
+{
+    topicMtx.lock();
+}
+void EntityMappingTopicUnlock()
+{
+    topicMtx.unlock();
+}
+bool EntityMappingTopicTrylock()
+{
+    return topicMtx.try_lock();
+}
+
+void EntityMappingDomainParticipantLock()
+{
+    domainParticipantMtx.lock();
+}
+void EntityMappingDomainParticipantUnlock()
+{
+    domainParticipantMtx.unlock();
+}
+bool EntityMappingDomainParticipantTrylock()
+{
+    return domainParticipantMtx.try_lock();
 }
