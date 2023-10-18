@@ -246,6 +246,8 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToFastdds(dal_domain_partici
         f_qos->name(std::string(d_qos->participant_name));
     }
 
+    f_qos->transport().use_builtin_transports = false;
+
     if (DAL_RETCODE_OK !=
         SetMulticastLocatorsToFastddsParticipantQos(&d_qos->multicast_locator_seq, f_qos)) {
         return DAL_RETCODE_BAD_PARAMETER;
