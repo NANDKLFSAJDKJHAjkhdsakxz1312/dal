@@ -21,7 +21,7 @@ bool MsgLibLoader::loadLibrary(const std::string& input)
 #if defined (__x86_64__)
     std::string prefix = "/opt/cyber/usr/lib/";
 #else
-    std::string prefix = "/usr/bin/";
+    std::string prefix = "/usr/lib/";
 #endif
 
     std::string libraryNameTmp = prefix + libraryName;
