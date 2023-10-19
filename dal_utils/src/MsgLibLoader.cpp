@@ -18,10 +18,13 @@ bool MsgLibLoader::loadLibrary(const std::string& input)
         return true;
     }
 
-    std::cerr << "Failed to load shared library: " << libraryName << " - " << dlerror()
-              << std::endl;
+#if defined (__x86_64__)
+    std::string prefix = "/opt/cyber/usr/lib/";
+#else
+    std::string prefix = "/usr/bin/";
+#endif
 
-    std::string libraryNameTmp = "/usr/lib/" + libraryName;
+    std::string libraryNameTmp = prefix + libraryName;
     handle = dlopen(libraryNameTmp.c_str(), RTLD_LAZY);
     if (handle) {
         libraryMap_[input] = handle;

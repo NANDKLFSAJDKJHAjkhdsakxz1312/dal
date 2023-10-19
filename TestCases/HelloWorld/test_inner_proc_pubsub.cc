@@ -22,14 +22,6 @@
 #include "dal/config_loader.h"
 #include "my_package/msg/all_type.hpp"
 
-std::unordered_map<std::string, const char*> conf_file_path_map = {
-    {DAL_FASTDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/dal_fastdds_profiles.xml"},
-    {DAL_GREENSTONEDDS_IDENTIFIER,
-     "/usr/bin/dal/TestCases/Helloworld/conf/greenstonedds_config.json"},
-    {DAL_CYCLONEDDS_IDENTIFIER, "/usr/bin/dal/TestCases/Helloworld/conf/dal_cyclonedds_config.xml"},
-    {DAL_RTICONNEXTDDS_IDENTIFIER,
-     "/usr/bin/dal/TestCases/Helloworld/conf/DAL_RTI_USER_QOS_PROFILES.xml"}};
-
 void on_data_available_callback(dal_datareader_t* reader, void* data)
 {
     dal_sample_info_t info;
@@ -47,6 +39,23 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 
 int main(int argc, char* argv[])
 {
+#if defined (__x86_64__)
+    std::string prefix = "/opt/cyber/usr/bin/";
+#else
+    std::string prefix = "/usr/bin/";
+#endif
+    std::string fastdds_conf_path = prefix + "dal/TestCases/Helloworld/conf/dal_fastdds_profiles.xml";
+    std::string gsdds_conf_path = prefix + "dal/TestCases/Helloworld/conf/greenstonedds_config.json";
+    std::string cyclonedds_conf_path = prefix + "dal/TestCases/Helloworld/conf/dal_cyclonedds_config.xml";
+    std::string rtidds_conf_path = prefix + "dal/TestCases/Helloworld/conf/DAL_RTI_USER_QOS_PROFILES.xml";
+
+    std::unordered_map<std::string, const char*> conf_file_path_map = {
+        {DAL_FASTDDS_IDENTIFIER, fastdds_conf_path.c_str()},
+        {DAL_GREENSTONEDDS_IDENTIFIER, gsdds_conf_path.c_str()},
+        {DAL_CYCLONEDDS_IDENTIFIER, cyclonedds_conf_path.c_str()},
+        {DAL_RTICONNEXTDDS_IDENTIFIER, rtidds_conf_path.c_str()}
+    };
+    
     dal_load_config_from_path(conf_file_path_map.at(dal_get_identifier()), nullptr);
     // create participant
     dal_domain_participant_t* part =
