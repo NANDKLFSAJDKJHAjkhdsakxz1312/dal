@@ -119,9 +119,7 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
         return nullptr;
     }
 
-    EntityMappingPublisherLock();
     EntityMappingAddPublisher(f_pub, d_pub);
-    EntityMappingPublisherUnlock();
 
     d_pub->handle_ = new DalPublisherImpl(f_pub, f_listener);
     return d_pub;
@@ -190,9 +188,7 @@ dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* p
         return nullptr;
     }
 
-    EntityMappingPublisherLock();
     EntityMappingAddPublisher(f_pub, d_pub);
-    EntityMappingPublisherUnlock();
 
     d_pub->handle_ = new DalPublisherImpl(f_pub, f_listener);
     return d_pub;
@@ -221,9 +217,7 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
         return d_ret;
     }
 
-    EntityMappingPublisherLock();
     EntityMappingRemovePublisher(f_pub);
-    EntityMappingPublisherUnlock();
 
     DalPublisherImpl* pub_impl = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
     delete pub_impl;
@@ -340,9 +334,7 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
         return nullptr;
     }
 
-    EntityMappingDataWriterUnlock();
     EntityMappingAddDataWriter(f_writer, d_writer);
-    EntityMappingDataWriterUnlock();
 
     d_writer->handle_ = new DalDataWriterImpl(f_writer, f_listener);
     return d_writer;
@@ -424,7 +416,6 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
     DataWriterListenerImpl* f_listener =
         listener ? reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) : nullptr;
 
-    
     auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
     if (!f_writer) {
         LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
@@ -432,9 +423,8 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
         return nullptr;
     }
 
-    EntityMappingDataWriterLock();
     EntityMappingAddDataWriter(f_writer, d_writer);
-    EntityMappingDataWriterUnlock();
+
     d_writer->handle_ = new DalDataWriterImpl(f_writer, f_listener);
     return d_writer;
 }
@@ -461,9 +451,7 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
         return d_ret;
     }
 
-    EntityMappingDataWriterLock();
     EntityMappingRemoveDataWriter(f_writer);
-    EntityMappingDataWriterUnlock();
 
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
     delete writer_impl;

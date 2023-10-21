@@ -113,9 +113,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         return nullptr;
     }
 
-    EntityMappingDomainParticipantLock();
     EntityMappingAddDomainParticipant(f_participant, participant);
-    EntityMappingDomainParticipantUnlock();
 
     participant->handle_ = new DalDomainParticipantImpl(f_participant, f_listener);
     return participant;
@@ -192,9 +190,7 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         return nullptr;
     }
 
-    EntityMappingDomainParticipantLock();
     EntityMappingAddDomainParticipant(f_participant, participant);
-    EntityMappingDomainParticipantUnlock();
 
     participant->handle_ = new DalDomainParticipantImpl(f_participant, f_listener);
     return participant;
@@ -218,9 +214,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
         return d_ret;
     }
 
-    EntityMappingDomainParticipantLock();
     EntityMappingRemoveDomainParticipant(f_participant);
-    EntityMappingDomainParticipantUnlock();
 
     DalDomainParticipantImpl* participant_impl =
         reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);

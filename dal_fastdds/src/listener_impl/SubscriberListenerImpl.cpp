@@ -27,9 +27,7 @@ void SubscriberListenerImpl::on_data_on_readers(Subscriber* sub)
     if (callbacks_.on_data_on_readers == nullptr)
         return;
 
-    EntityMappingSubscriberLock();
     dal_subscriber_t* dal_sub = EntityMappingGetSubscriber(sub);
-    EntityMappingSubscriberUnlock();
     if (!dal_sub) {
         return;
     }
@@ -43,9 +41,7 @@ void SubscriberListenerImpl::on_sample_lost(DataReader* reader, const SampleLost
     if (callbacks_.on_sample_lost == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -62,9 +58,7 @@ void SubscriberListenerImpl::on_data_available(DataReader* reader)
     if (callbacks_.on_data_available == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -79,9 +73,7 @@ void SubscriberListenerImpl::on_sample_rejected(DataReader* reader,
     if (callbacks_.on_sample_rejected == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -100,9 +92,7 @@ void SubscriberListenerImpl::on_liveliness_changed(DataReader* reader,
     if (callbacks_.on_liveliness_changed == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -121,9 +111,7 @@ void SubscriberListenerImpl::on_requested_deadline_missed(DataReader* reader,
     if (callbacks_.on_requested_deadline_missed == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -142,9 +130,7 @@ void SubscriberListenerImpl::on_requested_incompatible_qos(
     if (callbacks_.on_requested_incompatible_qos == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -163,9 +149,7 @@ void SubscriberListenerImpl::on_subscription_matched(DataReader* reader,
     if (callbacks_.on_subscription_matched == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }

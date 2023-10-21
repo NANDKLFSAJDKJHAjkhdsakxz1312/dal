@@ -219,9 +219,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
         return nullptr;
     }
 
-    EntityMappingTopicUnlock();
     EntityMappingAddTopic(f_topic, d_topic);
-    EntityMappingTopicUnlock();
 
     d_topic->handle_ = new DalTopicImpl(f_topic, f_listener);
     return d_topic;
@@ -303,9 +301,7 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
         return nullptr;
     }
 
-    EntityMappingTopicUnlock();
     EntityMappingAddTopic(f_topic, d_topic);
-    EntityMappingTopicUnlock();
 
     d_topic->handle_ = new DalTopicImpl(f_topic, f_listener);
     return d_topic;
@@ -339,9 +335,7 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
         return d_ret;
     }
 
-    EntityMappingTopicLock();
     EntityMappingRemoveTopic(f_topic);
-    EntityMappingTopicUnlock();
 
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;

@@ -9,6 +9,7 @@
  maximum extent possible under the law.
 */
 
+#include "dal/allocator.h"
 #include "dal_fastdds/listener_impl/DataReaderListenerImpl.hpp"
 #include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
 #include "dal_fastdds/utils/log.hpp"
@@ -26,9 +27,7 @@ void DataReaderListenerImpl::on_sample_lost(DataReader* reader, const SampleLost
     if (callbacks_.on_sample_lost == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     };
@@ -44,9 +43,7 @@ void DataReaderListenerImpl::on_data_available(DataReader* reader)
     if (callbacks_.on_data_available == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -61,9 +58,7 @@ void DataReaderListenerImpl::on_sample_rejected(DataReader* reader,
     if (callbacks_.on_sample_rejected == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -82,9 +77,7 @@ void DataReaderListenerImpl::on_liveliness_changed(DataReader* reader,
     if (callbacks_.on_liveliness_changed == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -104,9 +97,7 @@ void DataReaderListenerImpl::on_requested_deadline_missed(DataReader* reader,
     if (callbacks_.on_requested_deadline_missed == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -125,9 +116,7 @@ void DataReaderListenerImpl::on_requested_incompatible_qos(
     if (callbacks_.on_requested_incompatible_qos == nullptr)
         return;
 
-    EntityMappingDataReaderLock();
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    EntityMappingDataReaderUnlock();
     if (!dal_reader) {
         return;
     }
@@ -146,38 +135,19 @@ void DataReaderListenerImpl::on_subscription_matched(DataReader* reader,
     if (callbacks_.on_subscription_matched == nullptr)
         return;
 
-    if (EntityMappingDataReaderTrylock()) {
-        dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-        EntityMappingDataReaderUnlock();
-        if (!dal_reader) {
-            std::cout << "[DataReaderListenerImpl::on_subscription_matched] fail" << std::endl;
-            return;
+    dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
+    if (!dal_reader) {
+        dal_datareader_t* dal_reader_tmp = dal_datareader_allocate();
+        dal_reader = EntityMappingGetOrAddDataReader(reader, dal_reader_tmp);
+        if (dal_reader_tmp != dal_reader) {
+            dal_datareader_free(dal_reader_tmp);
         }
-
-        dal_subscription_matched_status_t dal_status;
-        StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromFastddsToDal(&info,
-                                                                                         &dal_status);
-        void* data = callbacks_.data_;
-        (callbacks_.on_subscription_matched)(dal_reader, &dal_status, data);
-    } else {
-        std::thread newThread([this, reader, info]() {
-            EntityMappingDataReaderLock();
-            dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-            EntityMappingDataReaderUnlock();
-            if (!dal_reader) {
-                std::cout << "[DataReaderListenerImpl::on_subscription_matched] fail" << std::endl;
-                return;
-            }
-
-            dal_subscription_matched_status_t dal_status;
-            StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromFastddsToDal(&info,
-                                                                                             &dal_status);
-            void* data = callbacks_.data_;
-            (callbacks_.on_subscription_matched)(dal_reader, &dal_status, data);
-        });
-
-        newThread.detach();
     }
 
+    dal_subscription_matched_status_t dal_status;
+    StatusConverter::GetInstance()->ConvertSubscriptionMatchedStatusFromFastddsToDal(&info,
+                                                                                     &dal_status);
+    void* data = callbacks_.data_;
+    (callbacks_.on_subscription_matched)(dal_reader, &dal_status, data);
 }
 

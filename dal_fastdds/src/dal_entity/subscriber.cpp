@@ -118,9 +118,7 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
         return nullptr;
     }
 
-    EntityMappingSubscriberLock();
     EntityMappingAddSubscriber(f_sub, d_sub);
-    EntityMappingSubscriberUnlock();
 
     d_sub->handle_ = new DalSubscriberImpl(f_sub, f_listener);
     return d_sub;
@@ -189,9 +187,7 @@ dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* 
         return nullptr;
     }
 
-    EntityMappingSubscriberLock();
     EntityMappingAddSubscriber(f_sub, d_sub);
-    EntityMappingSubscriberUnlock();
 
     d_sub->handle_ = new DalSubscriberImpl(f_sub, f_listener);
     return d_sub;
@@ -220,9 +216,7 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
         return d_ret;
     }
 
-    EntityMappingSubscriberLock();
     EntityMappingRemoveSubscriber(f_sub);
-    EntityMappingSubscriberUnlock();
 
     DalSubscriberImpl* sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
     delete sub_impl;
@@ -326,17 +320,21 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     DataReaderListenerImpl* f_listener =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
-    EntityMappingDataReaderLock();
     auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
     if (!f_reader) {
-        EntityMappingDataReaderUnlock();
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
         dal_datareader_free(d_reader);
         return nullptr;
     }
 
-    EntityMappingAddDataReader(f_reader, d_reader);
-    EntityMappingDataReaderUnlock();
+    // d_reader could be created in on_subscription_matched, check it first.
+    // EntityMappingAddDataReader(f_reader, d_reader);
+    dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(f_reader, d_reader);
+    if (d_reader_tmp != d_reader) {
+        dal_datareader_free(d_reader);
+        d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
+        d_reader = d_reader_tmp;
+    }
 
     d_reader->handle_ = new DalDataReaderImpl(f_reader, f_listener);
     return d_reader;
@@ -413,18 +411,21 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
     DataReaderListenerImpl* f_listener =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
-    EntityMappingDataReaderLock();
     auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
-    
     if (!f_reader) {
-        EntityMappingDataReaderUnlock();
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
         dal_datareader_free(d_reader);
         return nullptr;
     }
 
-    EntityMappingAddDataReader(f_reader, d_reader);
-    EntityMappingDataReaderUnlock();
+    // d_reader could be created in on_subscription_matched, check it first.
+    // EntityMappingAddDataReader(f_reader, d_reader);
+    dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(f_reader, d_reader);
+    if (d_reader_tmp != d_reader) {
+        dal_datareader_free(d_reader);
+        d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
+        d_reader = d_reader_tmp;
+    }
 
     d_reader->handle_ = new DalDataReaderImpl(f_reader, f_listener);
     return d_reader;
@@ -452,9 +453,7 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
         return d_ret;
     }
 
-    EntityMappingDataReaderLock();
     EntityMappingRemoveDataReader(f_reader);
-    EntityMappingDataReaderUnlock();
 
     DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
     delete reader_impl;
