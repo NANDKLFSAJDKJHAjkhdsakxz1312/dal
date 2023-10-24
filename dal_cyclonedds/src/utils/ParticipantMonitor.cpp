@@ -77,6 +77,12 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void* arg)
     dds_qget_userdata(builtin_msg->qos, (void**)&part_info, &part_info_len);
     memcpy((uint8_t*)&d_info.guid, builtin_msg->key.v, GUID_SIZE);
 
+    // if dal_cyclonedds receive other DDS's pdp msg, just ignore it.
+    if (!part_info) {
+        dds_return_loan(reader, &builtin_samples, 1);
+        return;
+    }
+
     if (d_info.status == DAL_PARTICIPANT_ONLINE) {
         if (part_info->born_time_ < callback_info->reg_time_) {
             dds_free(part_info);
