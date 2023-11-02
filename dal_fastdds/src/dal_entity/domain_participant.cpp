@@ -162,6 +162,16 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
             dal_domain_participant_free(participant);
             return nullptr;
         }
+
+        const char* env_enable = getenv("CYBER_DAL_ENABLE");
+        if (env_enable && strcmp(env_enable, "true") == 0) {
+            d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);
+            if (DAL_RETCODE_OK != d_ret) {
+                LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
+                dal_domain_participant_free(participant);
+                return nullptr;
+            }
+        }
     } else {
         d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);
         if (DAL_RETCODE_OK != d_ret) {
