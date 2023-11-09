@@ -12,7 +12,7 @@
 #include <type_traits>
 
 #include "my_package/msg/detail/all_type_under__struct.hpp"
-#include "rosidl_runtime_cpp/traits.hpp"
+#include "dal_msg/rosidl_runtime_cpp/traits.hpp"
 
 namespace my_package
 {

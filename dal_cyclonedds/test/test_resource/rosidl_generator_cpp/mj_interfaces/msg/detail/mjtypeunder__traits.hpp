@@ -12,7 +12,7 @@
 #include <type_traits>
 
 #include "mj_interfaces/msg/detail/mjtypeunder__struct.hpp"
-#include "rosidl_runtime_cpp/traits.hpp"
+#include "dal_msg/rosidl_runtime_cpp/traits.hpp"
 
 namespace mj_interfaces
 {

@@ -6,7 +6,7 @@
 #include "cstddef"
 #include "string"
 #include "vector"
-#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 #include "rosidl_typesupport_cpp/message_type_support.hpp"
 #include "rosidl_typesupport_interface/macros.h"
 #include "mj_interfaces/msg/detail/mjtypeunder__struct.hpp"

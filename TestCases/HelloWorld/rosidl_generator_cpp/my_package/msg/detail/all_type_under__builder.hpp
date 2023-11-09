@@ -9,7 +9,7 @@
 #include <utility>
 
 #include "my_package/msg/detail/all_type_under__struct.hpp"
-#include "rosidl_runtime_cpp/message_initialization.hpp"
+#include "dal_msg/rosidl_runtime_cpp/message_initialization.hpp"
 
 
 namespace my_package

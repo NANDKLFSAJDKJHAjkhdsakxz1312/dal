@@ -26,10 +26,10 @@
 #include "dal_utils/StrHelper.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
 
-#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 #include "rosidl_typesupport_fastrtps_cpp/identifier.hpp"
 #include "rmw_fastrtps_cpp/type_support_common.hpp"
-#include "rosidl_runtime_cpp/traits.hpp"
+#include "dal_msg/rosidl_runtime_cpp/traits.hpp"
 #include "rosidl_typesupport_cpp/message_type_support.hpp"
 #include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
 

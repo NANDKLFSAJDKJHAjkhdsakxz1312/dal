@@ -6,7 +6,7 @@
 #define MJ_INTERFACES__MSG__DETAIL__MJTYPEUNDER__ROSIDL_TYPESUPPORT_INTROSPECTION_CPP_HPP_
 
 
-#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 #include "rosidl_typesupport_interface/macros.h"
 #include "rosidl_typesupport_introspection_cpp/visibility_control.h"
 

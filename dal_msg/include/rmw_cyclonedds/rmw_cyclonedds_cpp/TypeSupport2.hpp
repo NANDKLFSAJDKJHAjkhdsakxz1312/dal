@@ -24,8 +24,8 @@
 
 #include "bytewise.hpp"
 #include "exception.hpp"
-#include "rosidl_runtime_c/string_functions.h"
-#include "rosidl_runtime_c/u16string_functions.h"
+#include "dal_msg/rosidl_runtime_c/string_functions.h"
+#include "dal_msg/rosidl_runtime_c/u16string_functions.h"
 #include "rosidl_typesupport_introspection_c/identifier.h"
 #include "rosidl_typesupport_introspection_c/message_introspection.h"
 #include "rosidl_typesupport_introspection_c/service_introspection.h"

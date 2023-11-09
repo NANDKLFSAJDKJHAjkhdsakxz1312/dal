@@ -13,7 +13,7 @@
 // limitations under the License.
 
 #include <string>
-#include "rosidl_runtime_c/u16string_functions.h"
+#include "dal_msg/rosidl_runtime_c/u16string_functions.h"
 
 namespace rmw_cyclonedds_cpp
 {

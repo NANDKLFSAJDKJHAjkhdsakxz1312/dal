@@ -16,7 +16,7 @@
 #define U16STRING_HPP_
 
 #include <string>
-#include "rosidl_runtime_c/u16string_functions.h"
+#include "dal_msg/rosidl_runtime_c/u16string_functions.h"
 
 namespace rmw_cyclonedds_cpp
 {

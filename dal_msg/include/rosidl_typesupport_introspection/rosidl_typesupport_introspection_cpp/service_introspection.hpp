@@ -18,8 +18,8 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "rosidl_runtime_c/service_type_support_struct.h"
-#include "rosidl_runtime_c/visibility_control.h"
+#include "dal_msg/rosidl_runtime_c/service_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/visibility_control.h"
 
 #include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
 

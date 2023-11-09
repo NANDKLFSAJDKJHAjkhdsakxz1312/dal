@@ -25,7 +25,7 @@
 #include "dal_utils/StrHelper.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
 
-#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 #include "rosidl_typesupport_introspection_cpp/identifier.hpp"
 #include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
 #include "MessageTypeSupport.hpp"

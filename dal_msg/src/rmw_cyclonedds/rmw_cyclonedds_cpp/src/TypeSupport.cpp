@@ -14,7 +14,7 @@
 
 #include "TypeSupport.hpp"
 
-#include "rosidl_runtime_c/string.h"
+#include "dal_msg/rosidl_runtime_c/string.h"
 #include "rosidl_typesupport_introspection_cpp/identifier.hpp"
 #include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
 #include "rosidl_typesupport_introspection_c/identifier.h"

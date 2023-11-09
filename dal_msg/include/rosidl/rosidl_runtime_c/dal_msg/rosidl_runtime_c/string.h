@@ -17,7 +17,7 @@
 
 #include <stddef.h>
 
-#include "rosidl_runtime_c/primitives_sequence.h"
+#include "dal_msg/rosidl_runtime_c/primitives_sequence.h"
 
 /// An array of 8-bit characters terminated by a null byte.
 typedef struct rosidl_runtime_c__String

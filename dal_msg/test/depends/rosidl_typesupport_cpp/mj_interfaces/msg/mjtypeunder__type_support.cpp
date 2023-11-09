@@ -3,7 +3,7 @@
 // generated code does not contain a copyright notice
 
 #include "cstddef"
-#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 #include "mj_interfaces/msg/detail/mjtypeunder__struct.hpp"
 #include "rosidl_typesupport_cpp/identifier.hpp"
 #include "rosidl_typesupport_cpp/message_type_support.hpp"

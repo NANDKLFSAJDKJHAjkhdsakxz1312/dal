@@ -17,7 +17,7 @@
 #include <memory>
 
 #include "TypeSupport2.hpp"
-#include "rosidl_runtime_c/service_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/service_type_support_struct.h"
 #include "serdata.hpp"
 
 namespace rmw_cyclonedds_cpp

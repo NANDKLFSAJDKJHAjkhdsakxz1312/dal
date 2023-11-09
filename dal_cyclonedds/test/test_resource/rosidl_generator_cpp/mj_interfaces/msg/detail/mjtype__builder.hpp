@@ -9,7 +9,7 @@
 #include <utility>
 
 #include "mj_interfaces/msg/detail/mjtype__struct.hpp"
-#include "rosidl_runtime_cpp/message_initialization.hpp"
+#include "dal_msg/rosidl_runtime_cpp/message_initialization.hpp"
 
 
 namespace mj_interfaces

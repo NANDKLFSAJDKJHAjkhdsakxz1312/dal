@@ -5,7 +5,7 @@
 #ifndef MJ_INTERFACES__MSG__DETAIL__MJTYPE__ROSIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 #define MJ_INTERFACES__MSG__DETAIL__MJTYPE__ROSIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 
-#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 #include "rosidl_typesupport_interface/macros.h"
 #include "mj_interfaces/msg/detail/mjtype__struct.hpp"
 

@@ -19,8 +19,8 @@
 #include <vector>
 
 #include "rcutils/error_handling.h"
-#include "rosidl_runtime_c/message_type_support_struct.h"
-#include "rosidl_runtime_c/service_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/service_type_support_struct.h"
 
 namespace rmw_cyclonedds_cpp
 {

@@ -18,9 +18,9 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 
-#include "rosidl_runtime_cpp/message_initialization.hpp"
+#include "dal_msg/rosidl_runtime_cpp/message_initialization.hpp"
 
 #include "rosidl_typesupport_introspection_cpp/visibility_control.h"
 

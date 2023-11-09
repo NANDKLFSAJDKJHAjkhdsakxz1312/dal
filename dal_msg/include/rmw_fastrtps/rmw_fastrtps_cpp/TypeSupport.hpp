@@ -18,8 +18,8 @@
 #include <cassert>
 #include <string>
 
-#include "rosidl_runtime_c/string.h"
-#include "rosidl_runtime_c/string_functions.h"
+#include "dal_msg/rosidl_runtime_c/string.h"
+#include "dal_msg/rosidl_runtime_c/string_functions.h"
 
 #include "fastcdr/Cdr.h"
 #include "fastcdr/FastBuffer.h"

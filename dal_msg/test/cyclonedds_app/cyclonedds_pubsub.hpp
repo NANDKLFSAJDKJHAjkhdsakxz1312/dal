@@ -1,6 +1,6 @@
 
 #include <type_traits>
-#include "rosidl_runtime_cpp/traits.hpp"
+#include "dal_msg/rosidl_runtime_cpp/traits.hpp"
 #include "rosidl_typesupport_cpp/message_type_support.hpp"
 #include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
 #include "MessageTypeSupport.hpp"

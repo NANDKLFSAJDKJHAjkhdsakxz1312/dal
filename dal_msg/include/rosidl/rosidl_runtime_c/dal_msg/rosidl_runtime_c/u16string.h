@@ -17,7 +17,7 @@
 
 #include <stddef.h>
 
-#include "rosidl_runtime_c/primitives_sequence.h"
+#include "dal_msg/rosidl_runtime_c/primitives_sequence.h"
 
 /// An array of 16-bit characters terminated by a null character.
 typedef struct rosidl_runtime_c__U16String

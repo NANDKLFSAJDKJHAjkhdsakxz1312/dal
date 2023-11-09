@@ -16,7 +16,7 @@
 #define ROSIDL_TYPESUPPORT_FASTRTPS_CPP__SERVICE_TYPE_SUPPORT_H_
 
 #include <stdint.h>
-#include "rosidl_runtime_c/service_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/service_type_support_struct.h"
 
 #include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
 

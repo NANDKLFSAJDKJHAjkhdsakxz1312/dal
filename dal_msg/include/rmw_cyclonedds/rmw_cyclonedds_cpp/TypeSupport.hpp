@@ -22,9 +22,9 @@
 
 // #include "rcutils/logging_macros.h"
 
-#include "rosidl_runtime_c/string.h"
-#include "rosidl_runtime_c/string_functions.h"
-#include "rosidl_runtime_c/u16string_functions.h"
+#include "dal_msg/rosidl_runtime_c/string.h"
+#include "dal_msg/rosidl_runtime_c/string_functions.h"
+#include "dal_msg/rosidl_runtime_c/u16string_functions.h"
 
 #include "rosidl_typesupport_introspection_cpp/field_types.hpp"
 #include "rosidl_typesupport_introspection_cpp/identifier.hpp"

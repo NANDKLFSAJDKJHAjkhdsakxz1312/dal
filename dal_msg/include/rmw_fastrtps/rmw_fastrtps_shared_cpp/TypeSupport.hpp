@@ -28,7 +28,7 @@
 
 // #include "rcutils/logging_macros.h"
 
-#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 
 #include "./visibility_control.h"
 

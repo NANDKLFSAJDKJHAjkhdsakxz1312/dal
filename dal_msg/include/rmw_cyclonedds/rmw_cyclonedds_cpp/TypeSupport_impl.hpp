@@ -31,8 +31,8 @@
 #include "rosidl_typesupport_introspection_c/message_introspection.h"
 #include "rosidl_typesupport_introspection_c/service_introspection.h"
 
-#include "rosidl_runtime_c/primitives_sequence_functions.h"
-#include "rosidl_runtime_c/u16string_functions.h"
+#include "dal_msg/rosidl_runtime_c/primitives_sequence_functions.h"
+#include "dal_msg/rosidl_runtime_c/u16string_functions.h"
 
 #include "serdes.hpp"
 #include "u16string.hpp"

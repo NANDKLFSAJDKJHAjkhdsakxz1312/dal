@@ -1,4 +1,4 @@
-#include "rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 #include "rmw_connextdds/type_support.hpp"
 
 struct RtiTypeSupportImpl

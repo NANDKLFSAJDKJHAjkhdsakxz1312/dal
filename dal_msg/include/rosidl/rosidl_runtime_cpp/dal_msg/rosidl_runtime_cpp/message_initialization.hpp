@@ -15,7 +15,7 @@
 #ifndef ROSIDL_RUNTIME_CPP__MESSAGE_INITIALIZATION_HPP_
 #define ROSIDL_RUNTIME_CPP__MESSAGE_INITIALIZATION_HPP_
 
-#include <rosidl_runtime_c/message_initialization.h>
+#include <dal_msg/rosidl_runtime_c/message_initialization.h>
 
 namespace rosidl_runtime_cpp
 {

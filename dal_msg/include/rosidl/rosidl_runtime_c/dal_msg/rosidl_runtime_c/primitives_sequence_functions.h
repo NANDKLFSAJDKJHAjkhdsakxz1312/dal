@@ -18,8 +18,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "rosidl_runtime_c/primitives_sequence.h"
-#include "rosidl_runtime_c/visibility_control.h"
+#include "dal_msg/rosidl_runtime_c/primitives_sequence.h"
+#include "dal_msg/rosidl_runtime_c/visibility_control.h"
 
 #ifdef __cplusplus
 extern "C"
