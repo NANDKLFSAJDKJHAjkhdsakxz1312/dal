@@ -23,6 +23,7 @@ target_include_directories(dal_testcase_talker PUBLIC
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcutils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcpputils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_c
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_interface
@@ -37,6 +38,7 @@ target_include_directories(dal_testcase_listener PUBLIC
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcutils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcpputils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_c
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_interface
@@ -51,6 +53,7 @@ target_include_directories(dal_testcase_inner_proc_pubsub PUBLIC
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcutils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcpputils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_c
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_interface
