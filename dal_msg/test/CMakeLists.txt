@@ -10,6 +10,7 @@ add_library(mj_interfaces__rosidl_typesupport_cpp SHARED
 
 target_include_directories(mj_interfaces__rosidl_typesupport_cpp PUBLIC
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_c
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_interface
@@ -23,6 +24,7 @@ add_library(mj_interfaces__rosidl_typesupport_fastrtps_cpp SHARED
 
 target_include_directories(mj_interfaces__rosidl_typesupport_fastrtps_cpp PUBLIC
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_c
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_fastrtps
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_interface
@@ -37,6 +39,7 @@ add_library(mj_interfaces__rosidl_typesupport_introspection_cpp SHARED
 
 target_include_directories(mj_interfaces__rosidl_typesupport_introspection_cpp PUBLIC
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_c
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_interface
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_introspection
