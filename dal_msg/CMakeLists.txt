@@ -25,6 +25,7 @@ target_include_directories(dal_typesupport_fastdds_depends PUBLIC
     include/rcutils
     include/rcpputils
     include/rosidl
+    include/rosidl/rosidl_runtime_c
     include/rosidl/rosidl_runtime_cpp
     include/rosidl_typesupport
     include/rosidl_typesupport_interface
@@ -51,6 +52,7 @@ target_include_directories(dal_typesupport_cyclonedds_depends PUBLIC
     include/rcutils
     include/rcpputils
     include/rosidl
+    include/rosidl/rosidl_runtime_c
     include/rosidl/rosidl_runtime_cpp
     include/rosidl_typesupport
     include/rosidl_typesupport_interface
@@ -90,6 +92,7 @@ target_include_directories(dal_typesupport_rticonnextdds_depends PUBLIC
     include/rcutils
     include/rcpputils
     include/rosidl
+    include/rosidl/rosidl_runtime_c
     include/rosidl/rosidl_runtime_cpp
     include/rosidl_typesupport
     include/rosidl_typesupport_interface
