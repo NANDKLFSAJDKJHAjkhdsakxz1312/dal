@@ -44,23 +44,23 @@ extern "C"
 #pragma warning(pop)
 C_ASSERT(sizeof(void *) == sizeof(HINSTANCE));
 #ifdef UNICODE
-#error "rcutils does not support Unicode paths"
+#error "dcutils does not support Unicode paths"
 #endif
 C_ASSERT(sizeof(char) == sizeof(TCHAR));
 #endif  // _WIN32
 
-#include "rcutils/error_handling.h"
-#include "rcutils/macros.h"
-#include "rcutils/shared_library.h"
-#include "rcutils/strdup.h"
+#include "dcutils/error_handling.h"
+#include "dcutils/macros.h"
+#include "dcutils/shared_library.h"
+#include "dcutils/strdup.h"
 
-rcutils_shared_library_t
-rcutils_get_zero_initialized_shared_library(void)
+dcutils_shared_library_t
+dcutils_get_zero_initialized_shared_library(void)
 {
-  rcutils_shared_library_t zero_initialized_shared_library;
+  dcutils_shared_library_t zero_initialized_shared_library;
   zero_initialized_shared_library.library_path = NULL;
   zero_initialized_shared_library.lib_pointer = NULL;
-  zero_initialized_shared_library.allocator = rcutils_get_zero_initialized_allocator();
+  zero_initialized_shared_library.allocator = dcutils_get_zero_initialized_allocator();
   return zero_initialized_shared_library;
 }
 
@@ -98,25 +98,25 @@ static const char *replaceSuffix(const char *str) {
   }
 }
 
-rcutils_ret_t
-rcutils_load_shared_library(
-  rcutils_shared_library_t * lib,
+dcutils_ret_t
+dcutils_load_shared_library(
+  dcutils_shared_library_t * lib,
   const char * library_path,
-  rcutils_allocator_t allocator)
+  dcutils_allocator_t allocator)
 {
-  RCUTILS_CAN_RETURN_WITH_ERROR_OF(RCUTILS_RET_INVALID_ARGUMENT);
-  RCUTILS_CAN_RETURN_WITH_ERROR_OF(RCUTILS_RET_BAD_ALLOC);
-  RCUTILS_CAN_RETURN_WITH_ERROR_OF(RCUTILS_RET_ERROR);
+  DCUTILS_CAN_RETURN_WITH_ERROR_OF(DCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CAN_RETURN_WITH_ERROR_OF(DCUTILS_RET_BAD_ALLOC);
+  DCUTILS_CAN_RETURN_WITH_ERROR_OF(DCUTILS_RET_ERROR);
 
-  RCUTILS_CHECK_ARGUMENT_FOR_NULL(lib, RCUTILS_RET_INVALID_ARGUMENT);
-  RCUTILS_CHECK_ARGUMENT_FOR_NULL(library_path, RCUTILS_RET_INVALID_ARGUMENT);
-  RCUTILS_CHECK_ALLOCATOR(&allocator, return RCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CHECK_ARGUMENT_FOR_NULL(lib, DCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CHECK_ARGUMENT_FOR_NULL(library_path, DCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CHECK_ALLOCATOR(&allocator, return DCUTILS_RET_INVALID_ARGUMENT);
   if (NULL != lib->lib_pointer) {
-    RCUTILS_SET_ERROR_MSG("lib argument is not zero-initialized");
-    return RCUTILS_RET_INVALID_ARGUMENT;
+    DCUTILS_SET_ERROR_MSG("lib argument is not zero-initialized");
+    return DCUTILS_RET_INVALID_ARGUMENT;
   }
 
-  rcutils_ret_t ret = RCUTILS_RET_OK;
+  dcutils_ret_t ret = DCUTILS_RET_OK;
   lib->allocator = allocator;
 
   // Delegate library path resolution to dynamic linker.
@@ -149,8 +149,8 @@ rcutils_load_shared_library(
   }
 
   if (NULL == lib->lib_pointer) {
-    RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("dlopen error: %s", dlerror());
-    return RCUTILS_RET_ERROR;
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("dlopen error: %s", dlerror());
+    return DCUTILS_RET_ERROR;
   }
 
 #if defined(__APPLE__)
@@ -160,8 +160,8 @@ rcutils_load_shared_library(
     // Iterate in reverse as the library is likely near the end of the list.
     const char * candidate_name = _dyld_get_image_name(image_count - i - 1);
     if (NULL == candidate_name) {
-      RCUTILS_SET_ERROR_MSG("dyld image index out of range");
-      ret = RCUTILS_RET_ERROR;
+      DCUTILS_SET_ERROR_MSG("dyld image index out of range");
+      ret = DCUTILS_RET_ERROR;
       goto fail;
     }
     void * handle = dlopen(candidate_name, RTLD_LAZY | RTLD_NOLOAD);
@@ -169,38 +169,38 @@ rcutils_load_shared_library(
       image_name = candidate_name;
     }
     if (dlclose(handle) != 0) {
-      RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("dlclose error: %s", dlerror());
-      ret = RCUTILS_RET_ERROR;
+      DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("dlclose error: %s", dlerror());
+      ret = DCUTILS_RET_ERROR;
       goto fail;
     }
   }
   if (NULL == image_name) {
-    RCUTILS_SET_ERROR_MSG("dyld image name could not be found");
-    ret = RCUTILS_RET_ERROR;
+    DCUTILS_SET_ERROR_MSG("dyld image name could not be found");
+    ret = DCUTILS_RET_ERROR;
     goto fail;
   }
-  lib->library_path = rcutils_strdup(image_name, lib->allocator);
+  lib->library_path = dcutils_strdup(image_name, lib->allocator);
 #elif defined(_GNU_SOURCE) && !defined(__QNXNTO__) && !defined(__ANDROID__)
   struct link_map * map = NULL;
   if (dlinfo(lib->lib_pointer, RTLD_DI_LINKMAP, &map) != 0) {
-    RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("dlinfo error: %s", dlerror());
-    ret = RCUTILS_RET_ERROR;
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("dlinfo error: %s", dlerror());
+    ret = DCUTILS_RET_ERROR;
     goto fail;
   }
-  lib->library_path = rcutils_strdup(map->l_name, lib->allocator);
+  lib->library_path = dcutils_strdup(map->l_name, lib->allocator);
 #else
-  lib->library_path = rcutils_strdup(library_path, lib->allocator);
+  lib->library_path = dcutils_strdup(library_path, lib->allocator);
 #endif
   if (NULL == lib->library_path) {
-    RCUTILS_SET_ERROR_MSG("unable to allocate memory");
-    ret = RCUTILS_RET_BAD_ALLOC;
+    DCUTILS_SET_ERROR_MSG("unable to allocate memory");
+    ret = DCUTILS_RET_BAD_ALLOC;
     goto fail;
   }
 
-  return RCUTILS_RET_OK;
+  return DCUTILS_RET_OK;
 fail:
   if (dlclose(lib->lib_pointer) != 0) {
-    RCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING(
+    DCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING(
       "dlclose error: %s\n", dlerror());
   }
   lib->lib_pointer = NULL;
@@ -208,23 +208,23 @@ fail:
 #else
   HMODULE module = LoadLibrary(library_path);
   if (!module) {
-    RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
       "LoadLibrary error: %lu", GetLastError());
-    return RCUTILS_RET_ERROR;
+    return DCUTILS_RET_ERROR;
   }
 
   for (DWORD buffer_capacity = MAX_PATH; ; buffer_capacity *= 2) {
     LPSTR buffer = lib->allocator.allocate(buffer_capacity, lib->allocator.state);
     if (NULL == buffer) {
-      RCUTILS_SET_ERROR_MSG("unable to allocate memory");
-      ret = RCUTILS_RET_BAD_ALLOC;
+      DCUTILS_SET_ERROR_MSG("unable to allocate memory");
+      ret = DCUTILS_RET_BAD_ALLOC;
       goto fail;
     }
     DWORD buffer_size = GetModuleFileName(module, buffer, buffer_capacity);
     if (0 == buffer_size) {
-      RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
+      DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
         "GetModuleFileName error: %lu", GetLastError());
-      ret = RCUTILS_RET_ERROR;
+      ret = DCUTILS_RET_ERROR;
       goto fail;
     }
     if (GetLastError() == ERROR_INSUFFICIENT_BUFFER) {
@@ -240,10 +240,10 @@ fail:
   }
   lib->lib_pointer = (void *)module;
 
-  return RCUTILS_RET_OK;
+  return DCUTILS_RET_OK;
 fail:
   if (!FreeLibrary(module)) {
-    RCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING(
+    DCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING(
       "FreeLibrary error: %lu\n", GetLastError());
   }
   return ret;
@@ -251,10 +251,10 @@ fail:
 }
 
 void *
-rcutils_get_symbol(const rcutils_shared_library_t * lib, const char * symbol_name)
+dcutils_get_symbol(const dcutils_shared_library_t * lib, const char * symbol_name)
 {
   if (!lib || !lib->lib_pointer || (symbol_name == NULL)) {
-    RCUTILS_SET_ERROR_MSG("invalid inputs arguments");
+    DCUTILS_SET_ERROR_MSG("invalid inputs arguments");
     return NULL;
   }
 
@@ -262,7 +262,7 @@ rcutils_get_symbol(const rcutils_shared_library_t * lib, const char * symbol_nam
   void * lib_symbol = dlsym(lib->lib_pointer, symbol_name);
   char * error = dlerror();
   if (error != NULL) {
-    RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
       "Error getting the symbol '%s'. Error '%s'",
       symbol_name, error);
     return NULL;
@@ -270,14 +270,14 @@ rcutils_get_symbol(const rcutils_shared_library_t * lib, const char * symbol_nam
 #else
   void * lib_symbol = GetProcAddress((HINSTANCE)(lib->lib_pointer), symbol_name);
   if (lib_symbol == NULL) {
-    RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
       "Error getting the symbol '%s'. Error '%d'",
       symbol_name, GetLastError());
     return NULL;
   }
 #endif  // _WIN32
   if (!lib_symbol) {
-    RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
       "symbol '%s' does not exist in the library '%s'",
       symbol_name, lib->library_path);
     return NULL;
@@ -286,7 +286,7 @@ rcutils_get_symbol(const rcutils_shared_library_t * lib, const char * symbol_nam
 }
 
 bool
-rcutils_has_symbol(const rcutils_shared_library_t * lib, const char * symbol_name)
+dcutils_has_symbol(const dcutils_shared_library_t * lib, const char * symbol_name)
 {
   if (!lib || !lib->lib_pointer || symbol_name == NULL) {
     return false;
@@ -305,96 +305,96 @@ rcutils_has_symbol(const rcutils_shared_library_t * lib, const char * symbol_nam
 #endif  // _WIN32
 }
 
-rcutils_ret_t
-rcutils_unload_shared_library(rcutils_shared_library_t * lib)
+dcutils_ret_t
+dcutils_unload_shared_library(dcutils_shared_library_t * lib)
 {
-  RCUTILS_CHECK_ARGUMENT_FOR_NULL(lib, RCUTILS_RET_INVALID_ARGUMENT);
-  RCUTILS_CHECK_ARGUMENT_FOR_NULL(lib->lib_pointer, RCUTILS_RET_INVALID_ARGUMENT);
-  RCUTILS_CHECK_ARGUMENT_FOR_NULL(lib->library_path, RCUTILS_RET_INVALID_ARGUMENT);
-  RCUTILS_CHECK_ALLOCATOR(&lib->allocator, return RCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CHECK_ARGUMENT_FOR_NULL(lib, DCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CHECK_ARGUMENT_FOR_NULL(lib->lib_pointer, DCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CHECK_ARGUMENT_FOR_NULL(lib->library_path, DCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CHECK_ALLOCATOR(&lib->allocator, return DCUTILS_RET_INVALID_ARGUMENT);
 
-  rcutils_ret_t ret = RCUTILS_RET_OK;
+  dcutils_ret_t ret = DCUTILS_RET_OK;
 #ifndef _WIN32
   // The function dlclose() returns 0 on success, and nonzero on error.
   int error_code = dlclose(lib->lib_pointer);
   if (error_code) {
-    RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("dlclose error: %s", dlerror());
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("dlclose error: %s", dlerror());
 #else
   // If the function succeeds, the return value is nonzero.
   int error_code = FreeLibrary((HINSTANCE)(lib->lib_pointer));
   if (!error_code) {
-    RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("FreeLibrary error: %lu", GetLastError());
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING("FreeLibrary error: %lu", GetLastError());
 #endif  // _WIN32
-    ret = RCUTILS_RET_ERROR;
+    ret = DCUTILS_RET_ERROR;
   }
 
   lib->allocator.deallocate(lib->library_path, lib->allocator.state);
   lib->library_path = NULL;
   lib->lib_pointer = NULL;
-  lib->allocator = rcutils_get_zero_initialized_allocator();
+  lib->allocator = dcutils_get_zero_initialized_allocator();
   return ret;
 }
 
-rcutils_ret_t
-rcutils_get_platform_library_name(
+dcutils_ret_t
+dcutils_get_platform_library_name(
   const char * library_name,
   char * library_name_platform,
   unsigned int buffer_size,
   bool debug)
 {
-  RCUTILS_CHECK_ARGUMENT_FOR_NULL(library_name, RCUTILS_RET_INVALID_ARGUMENT);
-  RCUTILS_CHECK_ARGUMENT_FOR_NULL(library_name_platform, RCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CHECK_ARGUMENT_FOR_NULL(library_name, DCUTILS_RET_INVALID_ARGUMENT);
+  DCUTILS_CHECK_ARGUMENT_FOR_NULL(library_name_platform, DCUTILS_RET_INVALID_ARGUMENT);
 
   int written = 0;
 
 #if defined(__linux__) || defined(__QNXNTO__)
   if (debug) {
     if (buffer_size >= (strlen(library_name) + 8)) {
-      written = rcutils_snprintf(
+      written = dcutils_snprintf(
         library_name_platform, strlen(library_name) + 8, "lib%sd.so", library_name);
     }
   } else {
     if (buffer_size >= (strlen(library_name) + 7)) {
-      written = rcutils_snprintf(
+      written = dcutils_snprintf(
         library_name_platform, strlen(library_name) + 7, "lib%s.so", library_name);
     }
   }
 #elif __APPLE__
   if (debug) {
     if (buffer_size >= (strlen(library_name) + 11)) {
-      written = rcutils_snprintf(
+      written = dcutils_snprintf(
         library_name_platform, strlen(library_name) + 11, "lib%sd.dylib", library_name);
     }
   } else {
     if (buffer_size >= (strlen(library_name) + 10)) {
-      written = rcutils_snprintf(
+      written = dcutils_snprintf(
         library_name_platform, strlen(library_name) + 10, "lib%s.dylib", library_name);
     }
   }
 #elif _WIN32
   if (debug) {
     if (buffer_size >= (strlen(library_name) + 6)) {
-      written = rcutils_snprintf(
+      written = dcutils_snprintf(
         library_name_platform, strlen(library_name) + 6, "%sd.dll", library_name);
     }
   } else {
     if (buffer_size >= (strlen(library_name) + 5)) {
-      written = rcutils_snprintf(
+      written = dcutils_snprintf(
         library_name_platform, strlen(library_name) + 5, "%s.dll", library_name);
     }
   }
 #endif
   if (written <= 0) {
-    RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
       "failed to format library name: '%s'\n",
       library_name);
-    return RCUTILS_RET_ERROR;
+    return DCUTILS_RET_ERROR;
   }
-  return RCUTILS_RET_OK;
+  return DCUTILS_RET_OK;
 }
 
 bool
-rcutils_is_shared_library_loaded(rcutils_shared_library_t * lib)
+dcutils_is_shared_library_loaded(dcutils_shared_library_t * lib)
 {
   return lib->lib_pointer != NULL;
 }

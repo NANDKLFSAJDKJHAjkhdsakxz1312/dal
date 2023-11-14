@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <rcutils/allocator.h>
+#include <dcutils/allocator.h>
 
 #include "dal_msg/dalidl_runtime_c/primitives_sequence_functions.h"
 
@@ -30,7 +30,7 @@
     } \
     TYPE_NAME * data = NULL; \
     if (size) { \
-      rcutils_allocator_t allocator = rcutils_get_default_allocator(); \
+      dcutils_allocator_t allocator = dcutils_get_default_allocator(); \
       data = allocator.allocate(sizeof(TYPE_NAME) * size, allocator.state); \
       if (!data) { \
         return false; \
@@ -51,7 +51,7 @@
     if (sequence->data) { \
       /* ensure that data and capacity values are consistent */ \
       assert(sequence->capacity > 0); \
-      rcutils_allocator_t allocator = rcutils_get_default_allocator(); \
+      dcutils_allocator_t allocator = dcutils_get_default_allocator(); \
       allocator.deallocate(sequence->data, allocator.state); \
       sequence->data = NULL; \
       sequence->size = 0; \
@@ -89,7 +89,7 @@
       return false; \
     } \
     if (output->capacity < input->size) { \
-      rcutils_allocator_t allocator = rcutils_get_default_allocator(); \
+      dcutils_allocator_t allocator = dcutils_get_default_allocator(); \
       TYPE_NAME * data = (TYPE_NAME *)allocator.reallocate( \
         output->data, sizeof(TYPE_NAME) * input->size, allocator.state); \
       if (!data) { \

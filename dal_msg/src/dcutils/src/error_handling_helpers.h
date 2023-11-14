@@ -21,14 +21,14 @@
 // stderr when an error is encountered while setting the error state.
 // For example, when memory cannot be allocated or a previous error state is
 // being overwritten.
-#ifndef RCUTILS_REPORT_ERROR_HANDLING_ERRORS
-#define RCUTILS_REPORT_ERROR_HANDLING_ERRORS 1
+#ifndef DCUTILS_REPORT_ERROR_HANDLING_ERRORS
+#define DCUTILS_REPORT_ERROR_HANDLING_ERRORS 1
 #endif
 
 // When this define evaluates to true (default), then a warning will be written
-// to stderr using RCUTILS_SAFE_FWRITE_TO_STDERR.
-#ifndef RCUTILS_WARN_ON_TRUNCATION
-#define RCUTILS_WARN_ON_TRUNCATION 1
+// to stderr using DCUTILS_SAFE_FWRITE_TO_STDERR.
+#ifndef DCUTILS_WARN_ON_TRUNCATION
+#define DCUTILS_WARN_ON_TRUNCATION 1
 #endif
 
 #ifndef __STDC_WANT_LIB_EXT1__
@@ -38,7 +38,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <rcutils/error_handling.h>
+#include <dcutils/error_handling.h>
 
 #ifdef __cplusplus
 extern "C"
@@ -48,7 +48,7 @@ extern "C"
 // do not use externally, internal function which is only to be used by error_handling.c
 static
 size_t
-__rcutils_copy_string(char * dst, size_t dst_size, const char * src)
+__dcutils_copy_string(char * dst, size_t dst_size, const char * src)
 {
   assert(dst != NULL);
   assert(dst_size > 0);
@@ -59,10 +59,10 @@ __rcutils_copy_string(char * dst, size_t dst_size, const char * src)
   // the destination must be one byte bigger to store the NULL terminating character
   if (src_length >= dst_size) {
     size_to_copy = dst_size - 1;
-#if RCUTILS_REPORT_ERROR_HANDLING_ERRORS && RCUTILS_WARN_ON_TRUNCATION
+#if DCUTILS_REPORT_ERROR_HANDLING_ERRORS && DCUTILS_WARN_ON_TRUNCATION
     // truncation will be required
-    RCUTILS_SAFE_FWRITE_TO_STDERR(
-      "[rcutils|error_handling.c:" RCUTILS_STRINGIFY(__LINE__)
+    DCUTILS_SAFE_FWRITE_TO_STDERR(
+      "[dcutils|error_handling.c:" DCUTILS_STRINGIFY(__LINE__)
       "] an error string (message, file name, or formatted message) will be truncated\n");
 #endif
   }
@@ -72,9 +72,9 @@ __rcutils_copy_string(char * dst, size_t dst_size, const char * src)
     dst, dst_size,
     src, size_to_copy);  // this will always ensure truncation
   if (0 != ret) {
-# if RCUTILS_REPORT_ERROR_HANDLING_ERRORS
-    RCUTILS_SAFE_FWRITE_TO_STDERR(
-      "[rcutils|error_handling.c:" RCUTILS_STRINGIFY(__LINE__)
+# if DCUTILS_REPORT_ERROR_HANDLING_ERRORS
+    DCUTILS_SAFE_FWRITE_TO_STDERR(
+      "[dcutils|error_handling.c:" DCUTILS_STRINGIFY(__LINE__)
       "] memmove_s failed, the error string may be malformed\n");
 # endif
   }
@@ -88,7 +88,7 @@ __rcutils_copy_string(char * dst, size_t dst_size, const char * src)
 // do not use externally, internal function which is only to be used by error_handling.c
 static
 void
-__rcutils_reverse_str(char * string_in, size_t string_len)
+__dcutils_reverse_str(char * string_in, size_t string_len)
 {
   assert(string_in != NULL);
   if (0 == string_len) {
@@ -106,7 +106,7 @@ __rcutils_reverse_str(char * string_in, size_t string_len)
 // do not use externally, internal function which is only to be used by error_handling.c
 static
 void
-__rcutils_convert_uint64_t_into_c_str(uint64_t number, char * buffer, size_t buffer_size)
+__dcutils_convert_uint64_t_into_c_str(uint64_t number, char * buffer, size_t buffer_size)
 {
   assert(buffer != NULL);
   assert(buffer_size >= 21);
@@ -130,15 +130,15 @@ __rcutils_convert_uint64_t_into_c_str(uint64_t number, char * buffer, size_t buf
   buffer[i] = '\0';
 
   // reverse the string in place
-  __rcutils_reverse_str(buffer, strnlen(buffer, 21));
+  __dcutils_reverse_str(buffer, strnlen(buffer, 21));
 }
 
 // do not use externally, internal function which is only to be used by error_handling.c
 static
 void
-__rcutils_format_error_string(
-  rcutils_error_string_t * error_string,
-  const rcutils_error_state_t * error_state)
+__dcutils_format_error_string(
+  dcutils_error_string_t * error_string,
+  const dcutils_error_state_t * error_state)
 {
   assert(error_string != NULL);
   assert(error_state != NULL);
@@ -156,21 +156,21 @@ __rcutils_format_error_string(
     ), "math error in static string formatting");
   char * offset = error_string->str;
   size_t bytes_left = sizeof(error_string->str);
-  size_t written = __rcutils_copy_string(offset, bytes_left, error_state->message);
+  size_t written = __dcutils_copy_string(offset, bytes_left, error_state->message);
   offset += written;
   bytes_left -= written;
-  written = __rcutils_copy_string(offset, bytes_left, format_1);
+  written = __dcutils_copy_string(offset, bytes_left, format_1);
   offset += written;
   bytes_left -= written;
-  written = __rcutils_copy_string(offset, bytes_left, error_state->file);
+  written = __dcutils_copy_string(offset, bytes_left, error_state->file);
   offset += written;
   bytes_left -= written;
-  written = __rcutils_copy_string(offset, bytes_left, format_2);
+  written = __dcutils_copy_string(offset, bytes_left, format_2);
   offset += written;
   bytes_left -= written;
-  __rcutils_convert_uint64_t_into_c_str(
+  __dcutils_convert_uint64_t_into_c_str(
     error_state->line_number, line_number_buffer, sizeof(line_number_buffer));
-  written = __rcutils_copy_string(offset, bytes_left, line_number_buffer);
+  written = __dcutils_copy_string(offset, bytes_left, line_number_buffer);
   offset += written;
   offset[0] = '\0';
 }

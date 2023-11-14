@@ -14,8 +14,8 @@
 
 /// \file
 
-#ifndef RCUTILS__ALLOCATOR_H_
-#define RCUTILS__ALLOCATOR_H_
+#ifndef DCUTILS__ALLOCATOR_H_
+#define DCUTILS__ALLOCATOR_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -25,14 +25,14 @@ extern "C"
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "rcutils/macros.h"
-#include "rcutils/types/rcutils_ret.h"
-// #include "rcutils/visibility_control.h"
+#include "dcutils/macros.h"
+#include "dcutils/types/dcutils_ret.h"
+// #include "dcutils/visibility_control.h"
 
 /// Encapsulation of an allocator.
 /**
  * The default allocator uses malloc(), free(), calloc(), and realloc().
- * It can be obtained using rcutils_get_default_allocator().
+ * It can be obtained using dcutils_get_default_allocator().
  *
  * The allocator should be trivially copyable.
  * Meaning that the struct should continue to work after being assignment
@@ -40,11 +40,11 @@ extern "C"
  * Specifically the object pointed to by the state pointer should remain valid
  * until all uses of the allocator have been made.
  * Particular care should be taken when giving an allocator to functions like
- * rcutils_*_init() where it is stored within another object and used later.
+ * dcutils_*_init() where it is stored within another object and used later.
  * Developers should note that, while the fields of a const-qualified allocator
  * struct cannot be modified, the state of the allocator can be modified.
  */
-typedef struct rcutils_allocator_s
+typedef struct dcutils_allocator_s
 {
   /// Allocate memory, given a size and the `state` pointer.
   /** An error should be indicated by returning `NULL`. */
@@ -60,7 +60,7 @@ typedef struct rcutils_allocator_s
    * This should behave as realloc() does, as opposed to posix's
    * [reallocf](https://linux.die.net/man/3/reallocf), i.e. the memory given
    * by pointer will not be free'd automatically if realloc() fails.
-   * For reallocf-like behavior use rcutils_reallocf().
+   * For reallocf-like behavior use dcutils_reallocf().
    * This function must be able to take an input pointer of `NULL` and succeed.
    */
   void * (*reallocate)(void * pointer, size_t size, void * state);
@@ -74,18 +74,18 @@ typedef struct rcutils_allocator_s
    * allocator objects.
    */
   void * state;
-} rcutils_allocator_t;
+} dcutils_allocator_t;
 
 /// Return a zero initialized allocator.
 /**
  * Note that this is an invalid allocator and should only be used as a placeholder.
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_allocator_t
-rcutils_get_zero_initialized_allocator(void);
+DCUTILS_WARN_UNUSED
+dcutils_allocator_t
+dcutils_get_zero_initialized_allocator(void);
 
-/// Return a properly initialized rcutils_allocator_t with default values.
+/// Return a properly initialized dcutils_allocator_t with default values.
 /**
  * This defaults to:
  *
@@ -104,9 +104,9 @@ rcutils_get_zero_initialized_allocator(void);
  * Lock-Free          | Yes
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_allocator_t
-rcutils_get_default_allocator(void);
+DCUTILS_WARN_UNUSED
+dcutils_allocator_t
+dcutils_get_default_allocator(void);
 
 /// Return true if the given allocator has non-null function pointers.
 /**
@@ -114,20 +114,20 @@ rcutils_get_default_allocator(void);
  * \return `true` if the allocator is valid, `false` otherwise.
  */
 
-RCUTILS_WARN_UNUSED
+DCUTILS_WARN_UNUSED
 bool
-rcutils_allocator_is_valid(const rcutils_allocator_t * allocator);
+dcutils_allocator_is_valid(const dcutils_allocator_t * allocator);
 
 /// Check the given allocator and run fail_statement if it is not valid.
-#define RCUTILS_CHECK_ALLOCATOR(allocator, fail_statement) \
-  if (!rcutils_allocator_is_valid(allocator)) { \
+#define DCUTILS_CHECK_ALLOCATOR(allocator, fail_statement) \
+  if (!dcutils_allocator_is_valid(allocator)) { \
     fail_statement; \
   }
 
 /// Check the given allocator, and set the message in msg and run fail_statement if it is not valid.
-#define RCUTILS_CHECK_ALLOCATOR_WITH_MSG(allocator, msg, fail_statement) \
-  if (!rcutils_allocator_is_valid(allocator)) { \
-    RCUTILS_SET_ERROR_MSG(msg); \
+#define DCUTILS_CHECK_ALLOCATOR_WITH_MSG(allocator, msg, fail_statement) \
+  if (!dcutils_allocator_is_valid(allocator)) { \
+    DCUTILS_SET_ERROR_MSG(msg); \
     fail_statement; \
   }
 
@@ -140,12 +140,12 @@ rcutils_allocator_is_valid(const rcutils_allocator_t * allocator);
  * \param[in] allocator to be used to allocate and deallocate memory
  */
 
-RCUTILS_WARN_UNUSED
+DCUTILS_WARN_UNUSED
 void *
-rcutils_reallocf(void * pointer, size_t size, rcutils_allocator_t * allocator);
+dcutils_reallocf(void * pointer, size_t size, dcutils_allocator_t * allocator);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif  // RCUTILS__ALLOCATOR_H_
+#endif  // DCUTILS__ALLOCATOR_H_

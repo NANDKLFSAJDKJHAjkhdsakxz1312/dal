@@ -14,8 +14,8 @@
 
 /// \file
 
-#ifndef RCUTILS__ERROR_HANDLING_H_
-#define RCUTILS__ERROR_HANDLING_H_
+#ifndef DCUTILS__ERROR_HANDLING_H_
+#define DCUTILS__ERROR_HANDLING_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -33,11 +33,11 @@ extern "C"
 #include <stdlib.h>
 #include <string.h>
 
-#include "rcutils/allocator.h"
-#include "rcutils/macros.h"
-#include "rcutils/snprintf.h"
-#include "rcutils/types/rcutils_ret.h"
-// #include "rcutils/visibility_control.h"
+#include "dcutils/allocator.h"
+#include "dcutils/macros.h"
+#include "dcutils/snprintf.h"
+#include "dcutils/types/dcutils_ret.h"
+// #include "dcutils/visibility_control.h"
 
 #ifdef __STDC_LIB_EXT1__
 /// Write the given msg out to stderr, limiting the buffer size in the `fwrite`.
@@ -45,11 +45,11 @@ extern "C"
  * This ensures that there is an upper bound to a buffer overrun if `msg` is
  * non-null terminated.
  */
-#define RCUTILS_SAFE_FWRITE_TO_STDERR(msg) \
+#define DCUTILS_SAFE_FWRITE_TO_STDERR(msg) \
   do {fwrite(msg, sizeof(char), strnlen_s(msg, 4096), stderr);} while (0)
 #else
 /// Write the given msg out to stderr.
-#define RCUTILS_SAFE_FWRITE_TO_STDERR(msg) \
+#define DCUTILS_SAFE_FWRITE_TO_STDERR(msg) \
   do {fwrite(msg, sizeof(char), strlen(msg), stderr);} while (0)
 #endif
 
@@ -57,76 +57,76 @@ extern "C"
 /**
  * This function sets the error message to stderr using the given format string.
  * The resulting formatted string is silently truncated at
- * RCUTILS_ERROR_MESSAGE_MAX_LENGTH.
+ * DCUTILS_ERROR_MESSAGE_MAX_LENGTH.
  *
  * \param[in] format_string The string to be used as the format of the error message.
  * \param[in] ... Arguments for the format string.
  */
-#define RCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING(format_string, ...) \
+#define DCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING(format_string, ...) \
   do { \
-    char output_msg[RCUTILS_ERROR_MESSAGE_MAX_LENGTH]; \
-    int ret = rcutils_snprintf(output_msg, sizeof(output_msg), format_string, __VA_ARGS__); \
+    char output_msg[DCUTILS_ERROR_MESSAGE_MAX_LENGTH]; \
+    int ret = dcutils_snprintf(output_msg, sizeof(output_msg), format_string, __VA_ARGS__); \
     if (ret < 0) { \
-      RCUTILS_SAFE_FWRITE_TO_STDERR("Failed to call snprintf for error message formatting\n"); \
+      DCUTILS_SAFE_FWRITE_TO_STDERR("Failed to call snprintf for error message formatting\n"); \
     } else { \
-      RCUTILS_SAFE_FWRITE_TO_STDERR(output_msg); \
+      DCUTILS_SAFE_FWRITE_TO_STDERR(output_msg); \
     } \
   } while (0)
 
 /// The maximum length a formatted number is allowed to have.
-#define RCUTILS_ERROR_STATE_LINE_NUMBER_STR_MAX_LENGTH 20  // "18446744073709551615"
+#define DCUTILS_ERROR_STATE_LINE_NUMBER_STR_MAX_LENGTH 20  // "18446744073709551615"
 
 /// The maximum number of formatting characters allowed.
-#define RCUTILS_ERROR_FORMATTING_CHARACTERS 6  // ', at ' + ':'
+#define DCUTILS_ERROR_FORMATTING_CHARACTERS 6  // ', at ' + ':'
 
 /// The maximum formatted string length.
-#define RCUTILS_ERROR_MESSAGE_MAX_LENGTH 1024
+#define DCUTILS_ERROR_MESSAGE_MAX_LENGTH 1024
 
 /// The maximum length for user defined error message
 /**
  * Remember that "chained" errors will include previously specified file paths
  * e.g. "some error, at /path/to/a.c:42, at /path/to/b.c:42"
  */
-#define RCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH 768
+#define DCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH 768
 
 /// The calculated maximum length for the filename.
 /**
- * With RCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH = 768, RCUTILS_ERROR_STATE_FILE_MAX_LENGTH == 229
+ * With DCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH = 768, DCUTILS_ERROR_STATE_FILE_MAX_LENGTH == 229
  */
-#define RCUTILS_ERROR_STATE_FILE_MAX_LENGTH ( \
-    RCUTILS_ERROR_MESSAGE_MAX_LENGTH - \
-    RCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH - \
-    RCUTILS_ERROR_STATE_LINE_NUMBER_STR_MAX_LENGTH - \
-    RCUTILS_ERROR_FORMATTING_CHARACTERS - \
+#define DCUTILS_ERROR_STATE_FILE_MAX_LENGTH ( \
+    DCUTILS_ERROR_MESSAGE_MAX_LENGTH - \
+    DCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH - \
+    DCUTILS_ERROR_STATE_LINE_NUMBER_STR_MAX_LENGTH - \
+    DCUTILS_ERROR_FORMATTING_CHARACTERS - \
     1)
 
 /// Struct wrapping a fixed-size c string used for returning the formatted error string.
-typedef struct rcutils_error_string_s
+typedef struct dcutils_error_string_s
 {
   /// The fixed-size C string used for returning the formatted error string.
-  char str[RCUTILS_ERROR_MESSAGE_MAX_LENGTH];
-} rcutils_error_string_t;
+  char str[DCUTILS_ERROR_MESSAGE_MAX_LENGTH];
+} dcutils_error_string_t;
 
-/// Struct which encapsulates the error state set by RCUTILS_SET_ERROR_MSG().
-typedef struct rcutils_error_state_s
+/// Struct which encapsulates the error state set by DCUTILS_SET_ERROR_MSG().
+typedef struct dcutils_error_state_s
 {
-  /// User message storage, limited to RCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH characters.
-  char message[RCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH];
-  /// File name, limited to what's left from RCUTILS_ERROR_STATE_MAX_SIZE characters
+  /// User message storage, limited to DCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH characters.
+  char message[DCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH];
+  /// File name, limited to what's left from DCUTILS_ERROR_STATE_MAX_SIZE characters
   /// after subtracting storage for others.
-  char file[RCUTILS_ERROR_STATE_FILE_MAX_LENGTH];
+  char file[DCUTILS_ERROR_STATE_FILE_MAX_LENGTH];
   /// Line number of error.
   uint64_t line_number;
-} rcutils_error_state_t;
+} dcutils_error_state_t;
 
 // make sure our math is right...
 #if __STDC_VERSION__ >= 201112L
 static_assert(
-  sizeof(rcutils_error_string_t) == (
-    RCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH +
-    RCUTILS_ERROR_STATE_FILE_MAX_LENGTH +
-    RCUTILS_ERROR_STATE_LINE_NUMBER_STR_MAX_LENGTH +
-    RCUTILS_ERROR_FORMATTING_CHARACTERS +
+  sizeof(dcutils_error_string_t) == (
+    DCUTILS_ERROR_STATE_MESSAGE_MAX_LENGTH +
+    DCUTILS_ERROR_STATE_FILE_MAX_LENGTH +
+    DCUTILS_ERROR_STATE_LINE_NUMBER_STR_MAX_LENGTH +
+    DCUTILS_ERROR_FORMATTING_CHARACTERS +
     1 /* null terminating character */),
   "Maximum length calculations incorrect");
 #endif
@@ -134,7 +134,7 @@ static_assert(
 /// Set the error message, as well as the file and line on which it occurred.
 /**
  * This is not meant to be used directly, but instead via the
- * RCUTILS_SET_ERROR_MSG(msg) macro.
+ * DCUTILS_SET_ERROR_MSG(msg) macro.
  *
  * The error_msg parameter is copied into the internal error storage and must
  * be null terminated.
@@ -147,7 +147,7 @@ static_assert(
  */
 
 void
-rcutils_set_error_state(const char * error_string, const char * file, size_t line_number);
+dcutils_set_error_state(const char * error_string, const char * file, size_t line_number);
 
 /// Check an argument for a null value.
 /**
@@ -157,8 +157,8 @@ rcutils_set_error_state(const char * error_string, const char * file, size_t lin
  * \param[in] argument The argument to test.
  * \param[in] error_return_type The type to return if the argument is `NULL`.
  */
-#define RCUTILS_CHECK_ARGUMENT_FOR_NULL(argument, error_return_type) \
-  RCUTILS_CHECK_FOR_NULL_WITH_MSG( \
+#define DCUTILS_CHECK_ARGUMENT_FOR_NULL(argument, error_return_type) \
+  DCUTILS_CHECK_FOR_NULL_WITH_MSG( \
     argument, #argument " argument is null", \
     return error_return_type)
 
@@ -171,61 +171,61 @@ rcutils_set_error_state(const char * error_string, const char * file, size_t lin
  * \param[in] msg The error message if `value` is `NULL`.
  * \param[in] error_statement The statement to evaluate if `value` is `NULL`.
  */
-#define RCUTILS_CHECK_FOR_NULL_WITH_MSG(value, msg, error_statement) \
+#define DCUTILS_CHECK_FOR_NULL_WITH_MSG(value, msg, error_statement) \
   do { \
     if (NULL == value) { \
-      RCUTILS_SET_ERROR_MSG(msg); \
+      DCUTILS_SET_ERROR_MSG(msg); \
       error_statement; \
     } \
   } while (0)
 
 /// Set the error message, as well as append the current file and line number.
 /**
- * If an error message was previously set, and rcutils_reset_error() was not called
- * afterwards, and this library was built with RCUTILS_REPORT_ERROR_HANDLING_ERRORS
+ * If an error message was previously set, and dcutils_reset_error() was not called
+ * afterwards, and this library was built with DCUTILS_REPORT_ERROR_HANDLING_ERRORS
  * turned on, then the previously set error message will be printed to stderr.
  * Error state storage is thread local and so all error related functions are
  * also thread local.
  *
  * \param[in] msg The error message to be set.
  */
-#define RCUTILS_SET_ERROR_MSG(msg) \
-  do {rcutils_set_error_state(msg, __FILE__, __LINE__);} while (0)
+#define DCUTILS_SET_ERROR_MSG(msg) \
+  do {dcutils_set_error_state(msg, __FILE__, __LINE__);} while (0)
 
 /// Set the error message using a format string and format arguments.
 /**
  * This function sets the error message using the given format string.
  * The resulting formatted string is silently truncated at
- * RCUTILS_ERROR_MESSAGE_MAX_LENGTH.
+ * DCUTILS_ERROR_MESSAGE_MAX_LENGTH.
  *
  * \param[in] format_string The string to be used as the format of the error message.
  * \param[in] ... Arguments for the format string.
  */
-#define RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(format_string, ...) \
+#define DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(format_string, ...) \
   do { \
-    char output_msg[RCUTILS_ERROR_MESSAGE_MAX_LENGTH]; \
-    int ret = rcutils_snprintf(output_msg, sizeof(output_msg), format_string, __VA_ARGS__); \
+    char output_msg[DCUTILS_ERROR_MESSAGE_MAX_LENGTH]; \
+    int ret = dcutils_snprintf(output_msg, sizeof(output_msg), format_string, __VA_ARGS__); \
     if (ret < 0) { \
-      RCUTILS_SAFE_FWRITE_TO_STDERR("Failed to call snprintf for error message formatting\n"); \
+      DCUTILS_SAFE_FWRITE_TO_STDERR("Failed to call snprintf for error message formatting\n"); \
     } else { \
-      RCUTILS_SET_ERROR_MSG(output_msg); \
+      DCUTILS_SET_ERROR_MSG(output_msg); \
     } \
   } while (0)
 
 
-/// Return an rcutils_error_state_t which was set with rcutils_set_error_state().
+/// Return an dcutils_error_state_t which was set with dcutils_set_error_state().
 /**
  * The returned pointer will be NULL if no error has been set in this thread.
  *
- * The returned pointer is valid until RCUTILS_SET_ERROR_MSG, rcutils_set_error_state,
- * or rcutils_reset_error are called in the same thread.
+ * The returned pointer is valid until DCUTILS_SET_ERROR_MSG, dcutils_set_error_state,
+ * or dcutils_reset_error are called in the same thread.
  *
  * \return A pointer to the current error state struct.
  */
 // 
-// RCUTILS_WARN_UNUSED
-// const rcutils_error_state_t *
-// rcutils_get_error_state(void);
+// DCUTILS_WARN_UNUSED
+// const dcutils_error_state_t *
+// dcutils_get_error_state(void);
 
 /// Return the error message followed by `, at <file>:<line>` if set, else "error not set".
 /**
@@ -238,17 +238,17 @@ rcutils_set_error_state(const char * error_string, const char * file, size_t lin
  * \return The current error string, with file and line number, or "error not set" if not set.
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_error_string_t
-rcutils_get_error_string(void);
+DCUTILS_WARN_UNUSED
+dcutils_error_string_t
+dcutils_get_error_string(void);
 
 /// Reset the error state by clearing any previously set error state.
 
 void
-rcutils_reset_error(void);
+dcutils_reset_error(void);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif  // RCUTILS__ERROR_HANDLING_H_
+#endif  // DCUTILS__ERROR_HANDLING_H_

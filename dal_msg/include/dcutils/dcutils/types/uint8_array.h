@@ -14,8 +14,8 @@
 
 /// \file
 
-#ifndef RCUTILS__TYPES__UINT8_ARRAY_H_
-#define RCUTILS__TYPES__UINT8_ARRAY_H_
+#ifndef DCUTILS__TYPES__UINT8_ARRAY_H_
+#define DCUTILS__TYPES__UINT8_ARRAY_H_
 
 #if __cplusplus
 extern "C"
@@ -24,12 +24,12 @@ extern "C"
 
 #include <stdint.h>
 
-#include "rcutils/allocator.h"
-#include "rcutils/types/rcutils_ret.h"
-// #include "rcutils/visibility_control.h"
+#include "dcutils/allocator.h"
+#include "dcutils/types/dcutils_ret.h"
+// #include "dcutils/visibility_control.h"
 
 /// The structure holding the metadata for a uint8 array.
-typedef struct rcutils_uint8_array_s
+typedef struct dcutils_uint8_array_s
 {
   /// The allocated memory for the uint8 array.
   uint8_t * buffer;
@@ -41,17 +41,17 @@ typedef struct rcutils_uint8_array_s
   size_t buffer_capacity;
 
   /// The allocator used to allocate and free memory for the uint8 array.
-  rcutils_allocator_t allocator;
-} rcutils_uint8_array_t;
+  dcutils_allocator_t allocator;
+} dcutils_uint8_array_t;
 
 /// Return a zero initialized uint8 array struct.
 /**
- * \return rcutils_uint8_array_t a zero initialized uint8 array struct
+ * \return dcutils_uint8_array_t a zero initialized uint8 array struct
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_uint8_array_t
-rcutils_get_zero_initialized_uint8_array(void);
+DCUTILS_WARN_UNUSED
+dcutils_uint8_array_t
+dcutils_get_zero_initialized_uint8_array(void);
 
 /// Initialize a zero initialized uint8 array struct.
 /**
@@ -62,36 +62,36 @@ rcutils_get_zero_initialized_uint8_array(void);
  * \param[inout] uint8_array a pointer to the to be initialized uint8 array struct
  * \param[in] buffer_capacity the size of the memory to allocate for the byte stream
  * \param[in] allocator the allocator to use for the memory allocation
- * \return #RCUTILS_RET_OK if successful, or
- * \return #RCUTILS_RET_INVALID_ARGUMENT if any arguments are invalid, or
- * \return 'RCUTILS_RET_BAD_ALLOC` if no memory could be allocated correctly
- * \return #RCUTILS_RET_ERROR if an unexpected error occurs.
+ * \return #DCUTILS_RET_OK if successful, or
+ * \return #DCUTILS_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return 'DCUTILS_RET_BAD_ALLOC` if no memory could be allocated correctly
+ * \return #DCUTILS_RET_ERROR if an unexpected error occurs.
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_ret_t
-rcutils_uint8_array_init(
-  rcutils_uint8_array_t * uint8_array,
+DCUTILS_WARN_UNUSED
+dcutils_ret_t
+dcutils_uint8_array_init(
+  dcutils_uint8_array_t * uint8_array,
   size_t buffer_capacity,
-  const rcutils_allocator_t * allocator);
+  const dcutils_allocator_t * allocator);
 
 /// Finalize a uint8 array struct.
 /**
- * Cleans up and deallocates any resources used in a rcutils_uint8_array_t.
+ * Cleans up and deallocates any resources used in a dcutils_uint8_array_t.
  * The array passed to this function needs to have been initialized by
- * rcutils_uint8_array_init().
+ * dcutils_uint8_array_init().
  * Passing an uninitialized instance to this function leads to undefined
  * behavior.
  *
- * \param[in] uint8_array pointer to the rcutils_uint8_array_t to be cleaned up
- * \return #RCUTILS_RET_OK if successful, or
- * \return #RCUTILS_RET_INVALID_ARGUMENT if the uint8_array argument is invalid
- * \return #RCUTILS_RET_ERROR if an unexpected error occurs.
+ * \param[in] uint8_array pointer to the dcutils_uint8_array_t to be cleaned up
+ * \return #DCUTILS_RET_OK if successful, or
+ * \return #DCUTILS_RET_INVALID_ARGUMENT if the uint8_array argument is invalid
+ * \return #DCUTILS_RET_ERROR if an unexpected error occurs.
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_ret_t
-rcutils_uint8_array_fini(rcutils_uint8_array_t * uint8_array);
+DCUTILS_WARN_UNUSED
+dcutils_ret_t
+dcutils_uint8_array_fini(dcutils_uint8_array_t * uint8_array);
 
 /// Resize the internal buffer of the uint8 array.
 /**
@@ -101,21 +101,21 @@ rcutils_uint8_array_fini(rcutils_uint8_array_t * uint8_array);
  * Be aware, that this might deallocate the memory and therefore invalidates any
  * pointers to this storage.
  *
- * \param[inout] uint8_array pointer to the instance of rcutils_uint8_array_t which is
+ * \param[inout] uint8_array pointer to the instance of dcutils_uint8_array_t which is
  * being resized
  * \param[in] new_size the new size of the internal buffer
- * \return #RCUTILS_RET_OK if successful, or
- * \return #RCUTILS_RET_INVALID_ARGUMENT if new_size is set to zero
- * \return #RCUTILS_RET_BAD_ALLOC if memory allocation failed, or
- * \return #RCUTILS_RET_ERROR if an unexpected error occurs.
+ * \return #DCUTILS_RET_OK if successful, or
+ * \return #DCUTILS_RET_INVALID_ARGUMENT if new_size is set to zero
+ * \return #DCUTILS_RET_BAD_ALLOC if memory allocation failed, or
+ * \return #DCUTILS_RET_ERROR if an unexpected error occurs.
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_ret_t
-rcutils_uint8_array_resize(rcutils_uint8_array_t * uint8_array, size_t new_size);
+DCUTILS_WARN_UNUSED
+dcutils_ret_t
+dcutils_uint8_array_resize(dcutils_uint8_array_t * uint8_array, size_t new_size);
 
 #if __cplusplus
 }
 #endif
 
-#endif  // RCUTILS__TYPES__UINT8_ARRAY_H_
+#endif  // DCUTILS__TYPES__UINT8_ARRAY_H_

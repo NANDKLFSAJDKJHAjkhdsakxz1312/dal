@@ -48,8 +48,8 @@ add_library(dal_fastdds SHARED
     src/config_manager/ConfigManager.cpp)
 
 include_directories(
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rcutils
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rcpputils
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dcutils
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dcpputils
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl/dalidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport

@@ -14,8 +14,8 @@
 
 /// \file
 
-#ifndef RCUTILS__STRDUP_H_
-#define RCUTILS__STRDUP_H_
+#ifndef DCUTILS__STRDUP_H_
+#define DCUTILS__STRDUP_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -24,17 +24,17 @@ extern "C"
 
 #include <string.h>
 
-#include "rcutils/allocator.h"
-#include "rcutils/macros.h"
-// #include "rcutils/visibility_control.h"
+#include "dcutils/allocator.h"
+#include "dcutils/macros.h"
+// #include "dcutils/visibility_control.h"
 
 /// Return a duplicated string with an allocator, or null if an error occurs.
 /**
- * This function is identical to rcutils_strndup() except the length of the
+ * This function is identical to dcutils_strndup() except the length of the
  * c string does not have to be given and therefore the c string must be
  * null terminated.
  *
- * \see rcutils_strndup()
+ * \see dcutils_strndup()
  *
  * \param[in] str null terminated c string to be duplicated
  * \param[in] allocator the allocator to use for allocation
@@ -42,9 +42,9 @@ extern "C"
  * \return `NULL` if there is an error.
  */
 
-RCUTILS_WARN_UNUSED
+DCUTILS_WARN_UNUSED
 char *
-rcutils_strdup(const char * str, rcutils_allocator_t allocator);
+dcutils_strdup(const char * str, dcutils_allocator_t allocator);
 
 /// Return a duplicated string with an allocator, or null if an error occurs.
 /**
@@ -67,12 +67,12 @@ rcutils_strdup(const char * str, rcutils_allocator_t allocator);
  * \return `NULL` if there is an error.
  */
 
-RCUTILS_WARN_UNUSED
+DCUTILS_WARN_UNUSED
 char *
-rcutils_strndup(const char * str, size_t string_length, rcutils_allocator_t allocator);
+dcutils_strndup(const char * str, size_t string_length, dcutils_allocator_t allocator);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif  // RCUTILS__STRDUP_H_
+#endif  // DCUTILS__STRDUP_H_

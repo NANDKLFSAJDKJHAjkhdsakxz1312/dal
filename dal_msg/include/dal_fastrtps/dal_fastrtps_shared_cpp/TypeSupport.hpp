@@ -26,7 +26,7 @@
 #include "fastcdr/FastBuffer.h"
 #include "fastcdr/Cdr.h"
 
-// #include "rcutils/logging_macros.h"
+// #include "dcutils/logging_macros.h"
 
 #include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
 

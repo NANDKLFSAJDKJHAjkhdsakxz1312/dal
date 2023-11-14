@@ -119,11 +119,11 @@ public:
 
   dal_ret_t serialize(
     const void * const ros_msg,
-    rcutils_uint8_array_t * const to_buffer);
+    dcutils_uint8_array_t * const to_buffer);
 
   dal_ret_t deserialize(
     void * const ros_msg,
-    const rcutils_uint8_array_t * const from_buffer,
+    const dcutils_uint8_array_t * const from_buffer,
     size_t & size_out,
     const bool header_only = false);
 
@@ -162,7 +162,7 @@ struct DAL_Connext_Message
   const void * user_data{nullptr};
   bool serialized{false};
   DAL_Connext_MessageTypeSupport * type_support{nullptr};
-  rcutils_uint8_array_t data_buffer;
+  dcutils_uint8_array_t data_buffer;
 };
 
 dal_ret_t

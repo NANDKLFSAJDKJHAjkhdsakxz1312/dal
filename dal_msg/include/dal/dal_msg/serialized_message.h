@@ -20,9 +20,9 @@ extern "C"
 {
 #endif
 
-#include "rcutils/types/uint8_array.h"
+#include "dcutils/types/uint8_array.h"
 
-typedef rcutils_uint8_array_t dal_serialized_message_t;
+typedef dcutils_uint8_array_t dal_serialized_message_t;
 
 #if __cplusplus
 }

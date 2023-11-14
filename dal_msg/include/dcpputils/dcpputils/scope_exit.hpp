@@ -12,14 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef RCPPUTILS__SCOPE_EXIT_HPP_
-#define RCPPUTILS__SCOPE_EXIT_HPP_
+#ifndef DCPPUTILS__SCOPE_EXIT_HPP_
+#define DCPPUTILS__SCOPE_EXIT_HPP_
 
 #include <utility>
 
-#include "rcutils/macros.h"
+#include "dcutils/macros.h"
 
-namespace rcpputils
+namespace dcpputils
 {
 
 template<typename CallableT>
@@ -60,9 +60,9 @@ make_scope_exit(CallableT && callable)
   return scope_exit<CallableT>(std::forward<CallableT>(callable));
 }
 
-}  // namespace rcpputils
+}  // namespace dcpputils
 
-#define RCPPUTILS_SCOPE_EXIT(code) \
-  auto RCUTILS_JOIN(scope_exit_, __LINE__) = rcpputils::make_scope_exit([&]() {code;})
+#define DCPPUTILS_SCOPE_EXIT(code) \
+  auto DCUTILS_JOIN(scope_exit_, __LINE__) = dcpputils::make_scope_exit([&]() {code;})
 
-#endif  // RCPPUTILS__SCOPE_EXIT_HPP_
+#endif  // DCPPUTILS__SCOPE_EXIT_HPP_

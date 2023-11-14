@@ -15,12 +15,12 @@
 #ifndef DAL__MACROS_H_
 #define DAL__MACROS_H_
 
-#include "rcutils/macros.h"
+#include "dcutils/macros.h"
 
 /// Expand the argument to its literal text
-#define DAL_STRINGIFY(x) RCUTILS_STRINGIFY(x)
+#define DAL_STRINGIFY(x) DCUTILS_STRINGIFY(x)
 
 /// Indicate that a variable is not used, and prevent compiler from issuing warnings
-#define DAL_WARN_UNUSED RCUTILS_WARN_UNUSED
+#define DAL_WARN_UNUSED DCUTILS_WARN_UNUSED
 
 #endif  // DAL__MACROS_H_

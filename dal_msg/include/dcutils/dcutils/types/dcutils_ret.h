@@ -14,53 +14,53 @@
 
 /// \file
 
-#ifndef RCUTILS__TYPES__RCUTILS_RET_H_
-#define RCUTILS__TYPES__RCUTILS_RET_H_
+#ifndef DCUTILS__TYPES__DCUTILS_RET_H_
+#define DCUTILS__TYPES__DCUTILS_RET_H_
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-/// The type that holds a return value for an rcutils operation.
-typedef int rcutils_ret_t;
+/// The type that holds a return value for an dcutils operation.
+typedef int dcutils_ret_t;
 
 /// Successful operation.
-#define RCUTILS_RET_OK 0
+#define DCUTILS_RET_OK 0
 /// Operation produced a warning.
-#define RCUTILS_RET_WARN 1
+#define DCUTILS_RET_WARN 1
 /// Generic failure in operation.
-#define RCUTILS_RET_ERROR 2
+#define DCUTILS_RET_ERROR 2
 
 /// Failed to allocate memory return code.
-#define RCUTILS_RET_BAD_ALLOC 10
+#define DCUTILS_RET_BAD_ALLOC 10
 /// Invalid argument return code.
-#define RCUTILS_RET_INVALID_ARGUMENT 11
+#define DCUTILS_RET_INVALID_ARGUMENT 11
 /// Not enough storage to do operation.
-#define RCUTILS_RET_NOT_ENOUGH_SPACE 12
+#define DCUTILS_RET_NOT_ENOUGH_SPACE 12
 /// Resource is not initialized
-#define RCUTILS_RET_NOT_INITIALIZED 13
+#define DCUTILS_RET_NOT_INITIALIZED 13
 /// Resource for request not found
-#define RCUTILS_RET_NOT_FOUND 14
+#define DCUTILS_RET_NOT_FOUND 14
 
 /// Given string map was either already initialized or was not zero initialized.
-#define RCUTILS_RET_STRING_MAP_ALREADY_INIT 30
+#define DCUTILS_RET_STRING_MAP_ALREADY_INIT 30
 /// Given string map is invalid, perhaps not initialized yet.
-#define RCUTILS_RET_STRING_MAP_INVALID 31
+#define DCUTILS_RET_STRING_MAP_INVALID 31
 /// Given key not found in given string map.
-#define RCUTILS_RET_STRING_KEY_NOT_FOUND 32
+#define DCUTILS_RET_STRING_KEY_NOT_FOUND 32
 
 /// Internal severity map for logger thresholds is invalid.
-#define RCUTILS_RET_LOGGING_SEVERITY_MAP_INVALID 40
+#define DCUTILS_RET_LOGGING_SEVERITY_MAP_INVALID 40
 /// String representation of a severity is invalid.
-#define RCUTILS_RET_LOGGING_SEVERITY_STRING_INVALID 41
+#define DCUTILS_RET_LOGGING_SEVERITY_STRING_INVALID 41
 
 /// There are no more entires beyond the last one in the map
-#define RCUTILS_RET_HASH_MAP_NO_MORE_ENTRIES 50
+#define DCUTILS_RET_HASH_MAP_NO_MORE_ENTRIES 50
 
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif  // RCUTILS__TYPES__RCUTILS_RET_H_
+#endif  // DCUTILS__TYPES__DCUTILS_RET_H_

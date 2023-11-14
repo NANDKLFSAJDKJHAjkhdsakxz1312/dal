@@ -14,8 +14,8 @@
 
 /// \file
 
-#ifndef RCUTILS__SNPRINTF_H_
-#define RCUTILS__SNPRINTF_H_
+#ifndef DCUTILS__SNPRINTF_H_
+#define DCUTILS__SNPRINTF_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -25,8 +25,8 @@ extern "C"
 #include <stdarg.h>
 #include <stddef.h>
 
-#include "rcutils/macros.h"
-// #include "rcutils/visibility_control.h"
+#include "dcutils/macros.h"
+// #include "dcutils/visibility_control.h"
 
 /// Format a string.
 /**
@@ -54,22 +54,22 @@ extern "C"
  *   -1 is not returned if there is truncation.
  */
 
-RCUTILS_WARN_UNUSED
+DCUTILS_WARN_UNUSED
 int
-rcutils_snprintf(char * buffer, size_t buffer_size, const char * format, ...)
+dcutils_snprintf(char * buffer, size_t buffer_size, const char * format, ...)
 /// @cond Doxygen_Suppress
-RCUTILS_ATTRIBUTE_PRINTF_FORMAT(3, 4)
+DCUTILS_ATTRIBUTE_PRINTF_FORMAT(3, 4)
 /// @endcond
 ;
 
-/// Format a string with va_list for arguments, see rcutils_snprintf().
+/// Format a string with va_list for arguments, see dcutils_snprintf().
 
-RCUTILS_WARN_UNUSED
+DCUTILS_WARN_UNUSED
 int
-rcutils_vsnprintf(char * buffer, size_t buffer_size, const char * format, va_list args);
+dcutils_vsnprintf(char * buffer, size_t buffer_size, const char * format, va_list args);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif  // RCUTILS__SNPRINTF_H_
+#endif  // DCUTILS__SNPRINTF_H_

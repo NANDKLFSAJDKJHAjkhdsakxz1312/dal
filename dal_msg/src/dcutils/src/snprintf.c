@@ -17,7 +17,7 @@ extern "C"
 {
 #endif
 
-#include "rcutils/snprintf.h"
+#include "dcutils/snprintf.h"
 
 #include <errno.h>
 #ifdef _WIN32
@@ -27,19 +27,19 @@ extern "C"
 #include <stdio.h>
 
 int
-rcutils_snprintf(char * buffer, size_t buffer_size, const char * format, ...)
+dcutils_snprintf(char * buffer, size_t buffer_size, const char * format, ...)
 {
   va_list args;
   va_start(args, format);
-  int ret = rcutils_vsnprintf(buffer, buffer_size, format, args);
+  int ret = dcutils_vsnprintf(buffer, buffer_size, format, args);
   va_end(args);
   return ret;
 }
 
 int
-rcutils_vsnprintf(char * buffer, size_t buffer_size, const char * format, va_list args)
+dcutils_vsnprintf(char * buffer, size_t buffer_size, const char * format, va_list args)
 {
-  RCUTILS_CAN_FAIL_WITH({errno = EINVAL; return -1;});
+  DCUTILS_CAN_FAIL_WITH({errno = EINVAL; return -1;});
 
   if (NULL == format) {
     errno = EINVAL;

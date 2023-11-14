@@ -12,20 +12,20 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef RCPPUTILS__SHARED_LIBRARY_HPP_
-#define RCPPUTILS__SHARED_LIBRARY_HPP_
+#ifndef DCPPUTILS__SHARED_LIBRARY_HPP_
+#define DCPPUTILS__SHARED_LIBRARY_HPP_
 
 #include <string>
 #include <stdexcept>
 
-#include "rcutils/shared_library.h"
-// #include "rcpputils/visibility_control.hpp"
+#include "dcutils/shared_library.h"
+// #include "dcpputils/visibility_control.hpp"
 
-namespace rcpputils
+namespace dcpputils
 {
 
 /**
- * This class is an abstraction of rcutils shared library to be able to used it
+ * This class is an abstraction of dcutils shared library to be able to used it
  *  with modern C++.
  **/
 class SharedLibrary
@@ -102,7 +102,7 @@ public:
   get_library_path();
 
 private:
-  rcutils_shared_library_t lib;
+  dcutils_shared_library_t lib;
 };
 
 /// Get the platform specific library name
@@ -119,6 +119,6 @@ private:
 
 std::string get_platform_library_name(std::string library_name, bool debug = false);
 
-}  // namespace rcpputils
+}  // namespace dcpputils
 
-#endif  // RCPPUTILS__SHARED_LIBRARY_HPP_
+#endif  // DCPPUTILS__SHARED_LIBRARY_HPP_

@@ -20,7 +20,7 @@
 #include <string>
 #include <functional>
 
-// #include "rcutils/logging_macros.h"
+// #include "dcutils/logging_macros.h"
 
 #include "dal_msg/dalidl_runtime_c/string.h"
 #include "dal_msg/dalidl_runtime_c/string_functions.h"

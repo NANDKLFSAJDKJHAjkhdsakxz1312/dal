@@ -14,8 +14,8 @@
 
 /// \file
 
-#ifndef RCUTILS__SHARED_LIBRARY_H_
-#define RCUTILS__SHARED_LIBRARY_H_
+#ifndef DCUTILS__SHARED_LIBRARY_H_
+#define DCUTILS__SHARED_LIBRARY_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -24,21 +24,21 @@ extern "C"
 
 #include <string.h>
 
-#include "rcutils/allocator.h"
-#include "rcutils/types/rcutils_ret.h"
-#include "rcutils/macros.h"
-// #include "rcutils/visibility_control.h"
+#include "dcutils/allocator.h"
+#include "dcutils/types/dcutils_ret.h"
+#include "dcutils/macros.h"
+// #include "dcutils/visibility_control.h"
 
 /// Handle to a loaded shared library.
-typedef struct  rcutils_shared_library_s
+typedef struct  dcutils_shared_library_s
 {
   /// The platform-specific pointer to the shared library
   void * lib_pointer;
   /// The path of the shared_library
   char * library_path;
   /// allocator
-  rcutils_allocator_t allocator;
-} rcutils_shared_library_t;
+  dcutils_allocator_t allocator;
+} dcutils_shared_library_t;
 
 /// Return an empty shared library struct.
 /**
@@ -48,47 +48,47 @@ typedef struct  rcutils_shared_library_s
  *
  * ```c
  * // Do not do this:
- * // rcutils_shared_library_t foo;
- * // rcutils_ret_t ret = rcutils_load_shared_library(
+ * // dcutils_shared_library_t foo;
+ * // dcutils_ret_t ret = dcutils_load_shared_library(
  * //     &foo,
  * //    "library_name",
- * //    rcutils_get_default_allocator()); // undefined behavior!
+ * //    dcutils_get_default_allocator()); // undefined behavior!
  * // or
- * // rcutils_ret_t ret = rcutils_unload_shared_library(&foo); // undefined behavior!
+ * // dcutils_ret_t ret = dcutils_unload_shared_library(&foo); // undefined behavior!
  *
  * // Do this instead:
- * rcutils_shared_library_t bar = rcutils_get_zero_initialized_shared_library();
- * rcutils_load_shared_library(&bar, "library_name", rcutils_get_default_allocator()); // ok
- * void * symbol = rcutils_get_symbol(&bar, "bazinga"); // ok
- * bool is_bazinga_symbol = rcutils_has_symbol(&bar, "bazinga"); // ok
- * rcutils_ret_t ret = rcutils_unload_shared_library(&bar); // ok
- * if (ret != RCUTILS_RET_ERROR) {
+ * dcutils_shared_library_t bar = dcutils_get_zero_initialized_shared_library();
+ * dcutils_load_shared_library(&bar, "library_name", dcutils_get_default_allocator()); // ok
+ * void * symbol = dcutils_get_symbol(&bar, "bazinga"); // ok
+ * bool is_bazinga_symbol = dcutils_has_symbol(&bar, "bazinga"); // ok
+ * dcutils_ret_t ret = dcutils_unload_shared_library(&bar); // ok
+ * if (ret != DCUTILS_RET_ERROR) {
  *   // error handling
  * }
  * ```
  * */
 
-RCUTILS_WARN_UNUSED
-rcutils_shared_library_t
-rcutils_get_zero_initialized_shared_library(void);
+DCUTILS_WARN_UNUSED
+dcutils_shared_library_t
+dcutils_get_zero_initialized_shared_library(void);
 
 /// Return shared library pointer.
 /**
  * \param[inout] lib struct with the shared library pointer and shared library path name
  * \param[in] library_path string with the path of the library
  * \param[in] allocator to be used to allocate and deallocate memory
- * \return #RCUTILS_RET_OK if successful, or
- * \return #RCUTILS_RET_BAD_ALLOC if memory allocation fails, or
- * \return #RCUTILS_RET_ERROR if an unknown error occurs, or
- * \return #RCUTILS_RET_INVALID_ARGUMENT for invalid arguments.
+ * \return #DCUTILS_RET_OK if successful, or
+ * \return #DCUTILS_RET_BAD_ALLOC if memory allocation fails, or
+ * \return #DCUTILS_RET_ERROR if an unknown error occurs, or
+ * \return #DCUTILS_RET_INVALID_ARGUMENT for invalid arguments.
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_ret_t
-rcutils_load_shared_library(
-  rcutils_shared_library_t * lib,
+DCUTILS_WARN_UNUSED
+dcutils_ret_t
+dcutils_load_shared_library(
+  dcutils_shared_library_t * lib,
   const char * library_path,
-  rcutils_allocator_t allocator);
+  dcutils_allocator_t allocator);
 
 /// Return shared library symbol pointer.
 /**
@@ -98,9 +98,9 @@ rcutils_load_shared_library(
  * \return `NULL` if the symbol doesn't exist.
  */
 
-RCUTILS_WARN_UNUSED
+DCUTILS_WARN_UNUSED
 void *
-rcutils_get_symbol(const rcutils_shared_library_t * lib, const char * symbol_name);
+dcutils_get_symbol(const dcutils_shared_library_t * lib, const char * symbol_name);
 
 /// Return true if the shared library contains a specific symbol name otherwise returns false.
 /**
@@ -110,35 +110,35 @@ rcutils_get_symbol(const rcutils_shared_library_t * lib, const char * symbol_nam
  * \return `false` otherwise.
  */
 
-RCUTILS_WARN_UNUSED
+DCUTILS_WARN_UNUSED
 bool
-rcutils_has_symbol(const rcutils_shared_library_t * lib, const char * symbol_name);
+dcutils_has_symbol(const dcutils_shared_library_t * lib, const char * symbol_name);
 
 /// Unload the shared library.
 /**
- * \param[in] lib rcutils_shared_library_t to be finalized
- * \return #RCUTILS_RET_OK if successful, or
- * \return #RCUTILS_RET_INVALID_ARGUMENT for invalid arguments, or
- * \return #RCUTILS_RET_ERROR if an unknown error occurs
+ * \param[in] lib dcutils_shared_library_t to be finalized
+ * \return #DCUTILS_RET_OK if successful, or
+ * \return #DCUTILS_RET_INVALID_ARGUMENT for invalid arguments, or
+ * \return #DCUTILS_RET_ERROR if an unknown error occurs
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_ret_t
-rcutils_unload_shared_library(rcutils_shared_library_t * lib);
+DCUTILS_WARN_UNUSED
+dcutils_ret_t
+dcutils_unload_shared_library(dcutils_shared_library_t * lib);
 
 /// Check if the library is loaded.
 /**
  * This function only determines if "unload" has been called on the current shared library handle.
  * It could very well be that a second shared library handle is still open and therefore the library
  * being loaded.
- * \param[in] lib rcutils_shared_library_t  to check
+ * \param[in] lib dcutils_shared_library_t  to check
  * \return `true` if library is loaded, or
  * \return `false` otherwise.
  */
 
-RCUTILS_WARN_UNUSED
+DCUTILS_WARN_UNUSED
 bool
-rcutils_is_shared_library_loaded(rcutils_shared_library_t * lib);
+dcutils_is_shared_library_loaded(dcutils_shared_library_t * lib);
 
 /// Get the library name for the compiled platform
 /**
@@ -147,13 +147,13 @@ rcutils_is_shared_library_loaded(rcutils_shared_library_t * lib);
  * \param[in] buffer_size size of library_name_platform buffer
  * \param[in] debug if true the library will return a debug library name, otherwise
  * it returns a normal library path
- * \return #RCUTILS_RET_OK if successful, or
- * \return #RCUTILS_RET_ERROR if an unknown error occurs
+ * \return #DCUTILS_RET_OK if successful, or
+ * \return #DCUTILS_RET_ERROR if an unknown error occurs
  */
 
-RCUTILS_WARN_UNUSED
-rcutils_ret_t
-rcutils_get_platform_library_name(
+DCUTILS_WARN_UNUSED
+dcutils_ret_t
+dcutils_get_platform_library_name(
   const char * library_name,
   char * library_name_platform,
   unsigned int buffer_size,
@@ -163,4 +163,4 @@ rcutils_get_platform_library_name(
 }
 #endif
 
-#endif  // RCUTILS__SHARED_LIBRARY_H_
+#endif  // DCUTILS__SHARED_LIBRARY_H_

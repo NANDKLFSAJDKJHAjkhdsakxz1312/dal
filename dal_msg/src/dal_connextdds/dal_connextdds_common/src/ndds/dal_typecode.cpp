@@ -207,7 +207,7 @@ GUID_get_typecode(
   struct DDS_UnsignedLongSeq * const tc_octet_array_dimensions_ptr =
     &tc_octet_array_dimensions;
   *DDS_UnsignedLongSeq_get_reference(&tc_octet_array_dimensions, 0) = 16;
-  auto scope_exit_tc_octet_array_dim = rcpputils::make_scope_exit(
+  auto scope_exit_tc_octet_array_dim = dcpputils::make_scope_exit(
     [tc_octet_array_dimensions_ptr]()
     {
       if (!DDS_UnsignedLongSeq_finalize(tc_octet_array_dimensions_ptr)) {
@@ -223,7 +223,7 @@ GUID_get_typecode(
       "failed to create TypeCode for octet array: %d", ex)
     return nullptr;
   }
-  auto scope_exit_tc_octet_array = rcpputils::make_scope_exit(
+  auto scope_exit_tc_octet_array = dcpputils::make_scope_exit(
     [tc_factory, tc_octet_array]()
     {
       DDS_ExceptionCode_t fex = DDS_NO_EXCEPTION_CODE;
@@ -240,7 +240,7 @@ GUID_get_typecode(
     return nullptr;
   }
   struct DDS_StructMemberSeq * const tc_guid_members_ptr = &tc_guid_members;
-  auto scope_exit_tc_guid_members = rcpputils::make_scope_exit(
+  auto scope_exit_tc_guid_members = dcpputils::make_scope_exit(
     [tc_guid_members_ptr]()
     {
       if (!DDS_StructMemberSeq_finalize(tc_guid_members_ptr)) {
@@ -264,7 +264,7 @@ GUID_get_typecode(
       "failed to create TypeCode for DDS_GUID_t: %d", ex)
     return nullptr;
   }
-  auto scope_exit_tc_guid = rcpputils::make_scope_exit(
+  auto scope_exit_tc_guid = dcpputils::make_scope_exit(
     [tc_factory, tc_guid]()
     {
       DDS_ExceptionCode_t fex = DDS_NO_EXCEPTION_CODE;
@@ -303,7 +303,7 @@ SequenceNumber_get_typecode(
     return nullptr;
   }
   struct DDS_StructMemberSeq * const tc_sn_members_ptr = &tc_sn_members;
-  auto scope_exit_tc_sn_members = rcpputils::make_scope_exit(
+  auto scope_exit_tc_sn_members = dcpputils::make_scope_exit(
     [tc_sn_members_ptr]()
     {
       if (!DDS_StructMemberSeq_finalize(tc_sn_members_ptr)) {
@@ -337,7 +337,7 @@ SequenceNumber_get_typecode(
       "failed to create TypeCode for DDS_SequenceNumber_t: %d", ex)
     return nullptr;
   }
-  auto scope_exit_tc_sn = rcpputils::make_scope_exit(
+  auto scope_exit_tc_sn = dcpputils::make_scope_exit(
     [tc_factory, tc_sn]()
     {
       DDS_ExceptionCode_t fex = DDS_NO_EXCEPTION_CODE;
@@ -381,7 +381,7 @@ SampleIdentity_get_typecode(
     return nullptr;
   }
   struct DDS_StructMemberSeq * const tc_sampleid_members_ptr = &tc_sampleid_members;
-  auto scope_exit_tc_sampleid_members = rcpputils::make_scope_exit(
+  auto scope_exit_tc_sampleid_members = dcpputils::make_scope_exit(
     [tc_sampleid_members_ptr]()
     {
       if (!DDS_StructMemberSeq_finalize(tc_sampleid_members_ptr)) {
@@ -415,7 +415,7 @@ SampleIdentity_get_typecode(
       "failed to create TypeCode for DDS_SampleIdentity_t: %d", ex)
     return nullptr;
   }
-  auto scope_exit_tc_sampleid = rcpputils::make_scope_exit(
+  auto scope_exit_tc_sampleid = dcpputils::make_scope_exit(
     [tc_factory, tc_sampleid]()
     {
       DDS_ExceptionCode_t fex = DDS_NO_EXCEPTION_CODE;
@@ -455,7 +455,7 @@ RequestHeader_get_typecode(
       "failed to create TypeCode for InstanceName: %d", ex)
     return nullptr;
   }
-  auto scope_exit_tc_instancename = rcpputils::make_scope_exit(
+  auto scope_exit_tc_instancename = dcpputils::make_scope_exit(
     [tc_factory, tc_instancename]()
     {
       DDS_ExceptionCode_t fex = DDS_NO_EXCEPTION_CODE;
@@ -472,7 +472,7 @@ RequestHeader_get_typecode(
     return nullptr;
   }
   struct DDS_StructMemberSeq * const tc_reqheader_members_ptr = &tc_reqheader_members;
-  auto scope_exit_tc_reqheader_members = rcpputils::make_scope_exit(
+  auto scope_exit_tc_reqheader_members = dcpputils::make_scope_exit(
     [tc_reqheader_members_ptr]()
     {
       if (!DDS_StructMemberSeq_finalize(tc_reqheader_members_ptr)) {
@@ -506,7 +506,7 @@ RequestHeader_get_typecode(
       "failed to create TypeCode for RequestHeader: %d", ex)
     return nullptr;
   }
-  auto scope_exit_tc_reqheader = rcpputils::make_scope_exit(
+  auto scope_exit_tc_reqheader = dcpputils::make_scope_exit(
     [tc_factory, tc_reqheader]()
     {
       DDS_ExceptionCode_t fex = DDS_NO_EXCEPTION_CODE;
@@ -550,7 +550,7 @@ ReplyHeader_get_typecode(
     return nullptr;
   }
   struct DDS_StructMemberSeq * const tc_repheader_members_ptr = &tc_repheader_members;
-  auto scope_exit_tc_repheader_members = rcpputils::make_scope_exit(
+  auto scope_exit_tc_repheader_members = dcpputils::make_scope_exit(
     [tc_repheader_members_ptr]()
     {
       if (!DDS_StructMemberSeq_finalize(tc_repheader_members_ptr)) {
@@ -584,7 +584,7 @@ ReplyHeader_get_typecode(
       "failed to create TypeCode for ReplyHeader: %d", ex)
     return nullptr;
   }
-  auto scope_exit_tc_repheader = rcpputils::make_scope_exit(
+  auto scope_exit_tc_repheader = dcpputils::make_scope_exit(
     [tc_factory, tc_repheader]()
     {
       DDS_ExceptionCode_t fex = DDS_NO_EXCEPTION_CODE;
@@ -618,7 +618,7 @@ CycloneRequestHeader_get_typecode(
     return nullptr;
   }
   struct DDS_StructMemberSeq * const tc_cycloneheader_members_ptr = &tc_cycloneheader_members;
-  auto scope_exit_tc_cycloneheader_members = rcpputils::make_scope_exit(
+  auto scope_exit_tc_cycloneheader_members = dcpputils::make_scope_exit(
     [tc_cycloneheader_members_ptr]()
     {
       if (!DDS_StructMemberSeq_finalize(tc_cycloneheader_members_ptr)) {
@@ -665,7 +665,7 @@ CycloneRequestHeader_get_typecode(
       "failed to create TypeCode for CycloneRequestHeader: %d", ex)
     return nullptr;
   }
-  auto scope_exit_tc_cycloneheader = rcpputils::make_scope_exit(
+  auto scope_exit_tc_cycloneheader = dcpputils::make_scope_exit(
     [tc_factory, tc_cycloneheader]()
     {
       DDS_ExceptionCode_t fex = DDS_NO_EXCEPTION_CODE;
@@ -1080,7 +1080,7 @@ dal_connextdds_create_typecode(
     tc_cache_ptr = tc_cache_new_ptr;
   }
   auto scope_exit_tc_cache_delete =
-    rcpputils::make_scope_exit(
+    dcpputils::make_scope_exit(
     [tc_cache_new_ptr]()
     {
       DAL_Connext_TypeCodePtrSeq_finalize_elements(tc_cache_new_ptr);
@@ -1110,7 +1110,7 @@ dal_connextdds_create_typecode(
   struct DDS_StructMemberSeq tc_members = DDS_SEQUENCE_INITIALIZER;
   struct DDS_StructMemberSeq * const tc_members_ptr = &tc_members;
   auto scope_exit_tc_members_delete =
-    rcpputils::make_scope_exit(
+    dcpputils::make_scope_exit(
     [tc_members_ptr]()
     {
       const DDS_Long seq_len =

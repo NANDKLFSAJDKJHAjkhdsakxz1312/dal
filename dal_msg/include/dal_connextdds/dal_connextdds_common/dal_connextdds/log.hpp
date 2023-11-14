@@ -17,7 +17,7 @@
 
 #include "dal_connextdds/static_config.hpp"
 
-// #include "rcutils/logging_macros.h"
+// #include "dcutils/logging_macros.h"
 
 
 #if DAL_CONNEXT_LOG_MODE == DAL_CONNEXT_LOG_MODE_ALL

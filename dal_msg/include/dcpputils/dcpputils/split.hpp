@@ -33,15 +33,15 @@
  * \brief Split string by provided delimiter.
  */
 
-#ifndef RCPPUTILS__SPLIT_HPP_
-#define RCPPUTILS__SPLIT_HPP_
+#ifndef DCPPUTILS__SPLIT_HPP_
+#define DCPPUTILS__SPLIT_HPP_
 
 #include <iterator>
 #include <sstream>
 #include <string>
 #include <vector>
 
-namespace rcpputils
+namespace dcpputils
 {
 
 /// @cond
@@ -93,6 +93,6 @@ split(const std::string & input, char delim, bool skip_empty = false)
   split(input, delim, it, skip_empty);
   return result;
 }
-}  // namespace rcpputils
+}  // namespace dcpputils
 
-#endif  // RCPPUTILS__SPLIT_HPP_
+#endif  // DCPPUTILS__SPLIT_HPP_

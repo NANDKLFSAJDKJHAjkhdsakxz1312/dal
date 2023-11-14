@@ -411,8 +411,8 @@ DAL_Connext_TypePlugin_copy_sample(
   DAL_Connext_Message * dst_msg =
     reinterpret_cast<DAL_Connext_Message *>(dst);
 
-  if (RCUTILS_RET_OK !=
-    rcutils_uint8_array_copy(&dst_msg->data_buffer, &src_msg->data_buffer))
+  if (DCUTILS_RET_OK !=
+    dcutils_uint8_array_copy(&dst_msg->data_buffer, &src_msg->data_buffer))
   {
     return RTI_FALSE;
   }
@@ -460,8 +460,8 @@ DAL_Connext_TypePlugin_serialize(
     return RTI_FALSE;
   }
 
-  rcutils_uint8_array_t data_buffer;
-  data_buffer.allocator = rcutils_get_default_allocator();
+  dcutils_uint8_array_t data_buffer;
+  data_buffer.allocator = dcutils_get_default_allocator();
   data_buffer.buffer =
     reinterpret_cast<uint8_t *>(RTICdrStream_getCurrentPosition(stream));
   data_buffer.buffer_length = RTICdrStream_getRemainder(stream);
@@ -476,10 +476,10 @@ DAL_Connext_TypePlugin_serialize(
       "serialized: msg=%p, size=%lu",
       msg->user_data, data_buffer.buffer_length)
   } else {
-    const rcutils_uint8_array_t * const user_buffer =
-      reinterpret_cast<const rcutils_uint8_array_t *>(msg->user_data);
-    if (RCUTILS_RET_OK !=
-      rcutils_uint8_array_copy(&data_buffer, user_buffer))
+    const dcutils_uint8_array_t * const user_buffer =
+      reinterpret_cast<const dcutils_uint8_array_t *>(msg->user_data);
+    if (DCUTILS_RET_OK !=
+      dcutils_uint8_array_copy(&data_buffer, user_buffer))
     {
       return RTI_FALSE;
     }
@@ -523,8 +523,8 @@ DAL_Connext_TypePlugin_deserialize(
   void * const src_ptr = RTICdrStream_getCurrentPosition(stream);
 
   if (msg->data_buffer.buffer_capacity < deserialize_size) {
-    if (RCUTILS_RET_OK !=
-      rcutils_uint8_array_resize(&msg->data_buffer, deserialize_size))
+    if (DCUTILS_RET_OK !=
+      dcutils_uint8_array_resize(&msg->data_buffer, deserialize_size))
     {
       return RTI_FALSE;
     }
@@ -612,8 +612,8 @@ DAL_Connext_TypePlugin_get_serialized_sample_size(
   DAL_CONNEXT_ASSERT(nullptr != msg->user_data)
 
   if (msg->serialized) {
-    const rcutils_uint8_array_t * const serialized_msg =
-      reinterpret_cast<const rcutils_uint8_array_t *>(msg->user_data);
+    const dcutils_uint8_array_t * const serialized_msg =
+      reinterpret_cast<const dcutils_uint8_array_t *>(msg->user_data);
     DAL_CONNEXT_ASSERT(serialized_msg->buffer_length <= UINT32_MAX - current_alignment)
     current_alignment += static_cast<unsigned int>(serialized_msg->buffer_length);
   } else {
@@ -790,7 +790,7 @@ dal_connextdds_register_type_support(
     }
 
     auto scope_exit_support_cached_delete =
-      rcpputils::make_scope_exit(
+      dcpputils::make_scope_exit(
       [type_support]()
       {
         delete type_support;
@@ -809,7 +809,7 @@ dal_connextdds_register_type_support(
       return DAL_RET_ERROR;
     }
     auto scope_exit_pool_samples_delete =
-      rcpputils::make_scope_exit(
+      dcpputils::make_scope_exit(
       [pool_samples]()
       {
         REDAFastBufferPool_delete(pool_samples);
@@ -820,7 +820,7 @@ dal_connextdds_register_type_support(
 
     struct DAL_Connext_TypeCodePtrSeq * const tc_cache_ptr = &tc_cache;
     auto scope_exit_tc_cache_delete =
-      rcpputils::make_scope_exit(
+      dcpputils::make_scope_exit(
       [tc_cache_ptr]()
       {
         dal_connextdds_release_typecode_cache(tc_cache_ptr);
@@ -841,7 +841,7 @@ dal_connextdds_register_type_support(
     }
 
     auto scope_exit_dds_tc_delete =
-      rcpputils::make_scope_exit(
+      dcpputils::make_scope_exit(
       [dds_tc]()
       {
         if (nullptr == dds_tc) {
@@ -869,7 +869,7 @@ dal_connextdds_register_type_support(
     scope_exit_pool_samples_delete.cancel();
 
     auto scope_exit_intf_delete =
-      rcpputils::make_scope_exit(
+      dcpputils::make_scope_exit(
       [type_plugin]()
       {
         delete type_plugin;

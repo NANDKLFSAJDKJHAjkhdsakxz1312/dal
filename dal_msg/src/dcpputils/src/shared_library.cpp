@@ -15,59 +15,59 @@
 #include <iostream>
 #include <string>
 
-#include "rcutils/error_handling.h"
+#include "dcutils/error_handling.h"
 
-#include "rcpputils/shared_library.hpp"
+#include "dcpputils/shared_library.hpp"
 
-namespace rcpputils
+namespace dcpputils
 {
 SharedLibrary::SharedLibrary(const std::string & library_path)
 {
-  lib = rcutils_get_zero_initialized_shared_library();
-  rcutils_ret_t ret = rcutils_load_shared_library(
+  lib = dcutils_get_zero_initialized_shared_library();
+  dcutils_ret_t ret = dcutils_load_shared_library(
     &lib,
     library_path.c_str(),
-    rcutils_get_default_allocator());
-  if (ret != RCUTILS_RET_OK) {
-    if (ret == RCUTILS_RET_BAD_ALLOC) {
+    dcutils_get_default_allocator());
+  if (ret != DCUTILS_RET_OK) {
+    if (ret == DCUTILS_RET_BAD_ALLOC) {
       throw std::bad_alloc();
     } else {
-      std::string rcutils_error_str(rcutils_get_error_string().str);
-      rcutils_reset_error();
-      throw std::runtime_error{rcutils_error_str};
+      std::string dcutils_error_str(dcutils_get_error_string().str);
+      dcutils_reset_error();
+      throw std::runtime_error{dcutils_error_str};
     }
   }
 }
 
 SharedLibrary::~SharedLibrary()
 {
-  if (rcutils_is_shared_library_loaded(&lib)) {
-    rcutils_ret_t ret = rcutils_unload_shared_library(&lib);
-    if (ret != RCUTILS_RET_OK) {
-      std::cerr << rcutils_get_error_string().str << std::endl;
-      rcutils_reset_error();
+  if (dcutils_is_shared_library_loaded(&lib)) {
+    dcutils_ret_t ret = dcutils_unload_shared_library(&lib);
+    if (ret != DCUTILS_RET_OK) {
+      std::cerr << dcutils_get_error_string().str << std::endl;
+      dcutils_reset_error();
     }
   }
 }
 
 void SharedLibrary::unload_library()
 {
-  rcutils_ret_t ret = rcutils_unload_shared_library(&lib);
-  if (ret != RCUTILS_RET_OK) {
-    std::string rcutils_error_str(rcutils_get_error_string().str);
-    rcutils_reset_error();
-    throw std::runtime_error{rcutils_error_str};
+  dcutils_ret_t ret = dcutils_unload_shared_library(&lib);
+  if (ret != DCUTILS_RET_OK) {
+    std::string dcutils_error_str(dcutils_get_error_string().str);
+    dcutils_reset_error();
+    throw std::runtime_error{dcutils_error_str};
   }
 }
 
 void * SharedLibrary::get_symbol(const char * symbol_name)
 {
-  void * lib_symbol = rcutils_get_symbol(&lib, symbol_name);
+  void * lib_symbol = dcutils_get_symbol(&lib, symbol_name);
 
   if (!lib_symbol) {
-    std::string rcutils_error_str(rcutils_get_error_string().str);
-    rcutils_reset_error();
-    throw std::runtime_error{rcutils_error_str};
+    std::string dcutils_error_str(dcutils_get_error_string().str);
+    dcutils_reset_error();
+    throw std::runtime_error{dcutils_error_str};
   }
   return lib_symbol;
 }
@@ -79,7 +79,7 @@ void * SharedLibrary::get_symbol(const std::string & symbol_name)
 
 bool SharedLibrary::has_symbol(const char * symbol_name)
 {
-  return rcutils_has_symbol(&lib, symbol_name);
+  return dcutils_has_symbol(&lib, symbol_name);
 }
 
 bool SharedLibrary::has_symbol(const std::string & symbol_name)
@@ -98,17 +98,17 @@ std::string SharedLibrary::get_library_path()
 std::string get_platform_library_name(std::string library_name, bool debug)
 {
   char library_name_platform[1024]{};
-  rcutils_ret_t ret = rcutils_get_platform_library_name(
+  dcutils_ret_t ret = dcutils_get_platform_library_name(
     library_name.c_str(),
     library_name_platform,
     1024,
     debug);
-  if (ret != RCUTILS_RET_OK) {
-    std::string rcutils_error_str(rcutils_get_error_string().str);
-    rcutils_reset_error();
-    throw std::runtime_error{rcutils_error_str};
+  if (ret != DCUTILS_RET_OK) {
+    std::string dcutils_error_str(dcutils_get_error_string().str);
+    dcutils_reset_error();
+    throw std::runtime_error{dcutils_error_str};
   }
   return std::string(library_name_platform);
 }
 
-}  // namespace rcpputils
+}  // namespace dcpputils

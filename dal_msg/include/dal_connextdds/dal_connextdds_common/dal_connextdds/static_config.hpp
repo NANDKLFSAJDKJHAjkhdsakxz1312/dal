@@ -133,8 +133,8 @@
  * This option controls the logging output of the DAL and which logging
  * calls will actually be compiled into the library:
  *   - NONE: disable all logging output
- *   - DEFAULT: include only INFO to ERROR log calls, log through rcutils
- *   - ALL: include all log calls, log through rcutils
+ *   - DEFAULT: include only INFO to ERROR log calls, log through dcutils
+ *   - ALL: include all log calls, log through dcutils
  *   - PRINTF: include all log calls, log through printf()
  * Keep in mind that compiling all logging statements, including those at
  * verbosity debug and higher,will likely cause some performance degradation.

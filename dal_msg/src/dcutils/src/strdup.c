@@ -17,30 +17,30 @@ extern "C"
 {
 #endif
 
-#include "rcutils/strdup.h"
+#include "dcutils/strdup.h"
 
 #include <stddef.h>
 #include <string.h>
 
-#include "rcutils/error_handling.h"
-#include "rcutils/macros.h"
+#include "dcutils/error_handling.h"
+#include "dcutils/macros.h"
 
 
 char *
-rcutils_strdup(const char * str, rcutils_allocator_t allocator)
+dcutils_strdup(const char * str, dcutils_allocator_t allocator)
 {
-  RCUTILS_CAN_RETURN_WITH_ERROR_OF(NULL);
+  DCUTILS_CAN_RETURN_WITH_ERROR_OF(NULL);
 
   if (NULL == str) {
     return NULL;
   }
-  return rcutils_strndup(str, strlen(str), allocator);
+  return dcutils_strndup(str, strlen(str), allocator);
 }
 
 char *
-rcutils_strndup(const char * str, size_t string_length, rcutils_allocator_t allocator)
+dcutils_strndup(const char * str, size_t string_length, dcutils_allocator_t allocator)
 {
-  RCUTILS_CAN_RETURN_WITH_ERROR_OF(NULL);
+  DCUTILS_CAN_RETURN_WITH_ERROR_OF(NULL);
 
   if (NULL == str) {
     return NULL;

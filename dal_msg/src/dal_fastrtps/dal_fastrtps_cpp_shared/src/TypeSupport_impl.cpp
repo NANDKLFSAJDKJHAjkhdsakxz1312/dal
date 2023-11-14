@@ -160,16 +160,16 @@ get_type_support_introspection(
     get_message_typesupport_handle(
     type_supports, dalidl_typesupport_introspection_c__identifier);
   if (nullptr == type_support) {
-    rcutils_error_string_t prev_error_string = rcutils_get_error_string();
-    rcutils_reset_error();
+    dcutils_error_string_t prev_error_string = dcutils_get_error_string();
+    dcutils_reset_error();
 
     type_support =
       get_message_typesupport_handle(
       type_supports,
       dalidl_typesupport_introspection_cpp::typesupport_identifier);
     if (nullptr == type_support) {
-      rcutils_error_string_t error_string = rcutils_get_error_string();
-      rcutils_reset_error();
+      dcutils_error_string_t error_string = dcutils_get_error_string();
+      dcutils_reset_error();
       DAL_SET_ERROR_MSG_WITH_FORMAT_STRING(
         "Type support not from this implementation. Got:\n"
         "    %s\n"

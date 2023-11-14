@@ -61,17 +61,17 @@ const char * const ROS_CFT_TOPIC_NAME_INFIX = "_ContentFilterTopic";
 //     qos_policies->avoid_ros_namespace_conventions);
 // }
 
-rcutils_ret_t
-rcutils_uint8_array_copy(
-  rcutils_uint8_array_t * const dst,
-  const rcutils_uint8_array_t * const src)
+dcutils_ret_t
+dcutils_uint8_array_copy(
+  dcutils_uint8_array_t * const dst,
+  const dcutils_uint8_array_t * const src)
 {
   if (src->buffer_length > 0) {
     if (src->buffer_length > dst->buffer_capacity) {
-      rcutils_ret_t rc =
-        rcutils_uint8_array_resize(dst, src->buffer_length);
+      dcutils_ret_t rc =
+        dcutils_uint8_array_resize(dst, src->buffer_length);
 
-      if (RCUTILS_RET_OK != rc) {
+      if (DCUTILS_RET_OK != rc) {
         return rc;
       }
     }
@@ -82,7 +82,7 @@ rcutils_uint8_array_copy(
     dst->buffer_length = 0;
   }
 
-  return RCUTILS_RET_OK;
+  return DCUTILS_RET_OK;
 }
 
 static inline void str_trim(

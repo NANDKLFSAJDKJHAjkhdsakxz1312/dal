@@ -28,9 +28,9 @@
 
 #include "dal_msg/error_handling.h"
 
-#include "rcutils/strdup.h"
+#include "dcutils/strdup.h"
 
-#include "rcpputils/scope_exit.hpp"
+#include "dcpputils/scope_exit.hpp"
 
 #include "dal/serialized_message.h"
 

@@ -152,7 +152,7 @@ DAL_Connext_MessageTypeSupport::DAL_Connext_MessageTypeSupport(
 
 dal_ret_t DAL_Connext_MessageTypeSupport::serialize(
   const void * const ros_msg,
-  rcutils_uint8_array_t * const to_buffer)
+  dcutils_uint8_array_t * const to_buffer)
 {
   auto callbacks =
     static_cast<const message_type_support_callbacks_t *>(
@@ -245,7 +245,7 @@ dal_ret_t DAL_Connext_MessageTypeSupport::serialize(
 dal_ret_t
 DAL_Connext_MessageTypeSupport::deserialize(
   void * const ros_msg,
-  const rcutils_uint8_array_t * const from_buffer,
+  const dcutils_uint8_array_t * const from_buffer,
   size_t & size_out,
   const bool header_only)
 {
@@ -406,14 +406,14 @@ DAL_Connext_MessageTypeSupport::get_type_support_fastrtps(
   if (nullptr == type_support) {
     // Reset error string since this is not (yet) an error
     // (see https://github.com/ros2/dalidl_typesupport/pull/102)
-    rcutils_error_string_t prev_error_string = rcutils_get_error_string();
-    rcutils_reset_error();
+    dcutils_error_string_t prev_error_string = dcutils_get_error_string();
+    dcutils_reset_error();
 
     type_support = get_message_typesupport_handle(
       type_supports, DAL_FASTRTPS_CPP_TYPESUPPORT_CPP);
     if (nullptr == type_support) {
-      rcutils_error_string_t error_string = rcutils_get_error_string();
-      rcutils_reset_error();
+      dcutils_error_string_t error_string = dcutils_get_error_string();
+      dcutils_reset_error();
 
       DAL_CONNEXT_LOG_ERROR_A_SET(
         "failed to load required fastrtps message type support. \n"
@@ -438,8 +438,8 @@ DAL_Connext_MessageTypeSupport::get_type_support_intro(
   if (nullptr == type_support) {
     // Reset error string since this is not (yet) an error
     // (see https://github.com/ros2/dalidl_typesupport/pull/102)
-    rcutils_error_string_t prev_error_string = rcutils_get_error_string();
-    rcutils_reset_error();
+    dcutils_error_string_t prev_error_string = dcutils_get_error_string();
+    dcutils_reset_error();
 
     type_support =
       get_message_typesupport_handle(
@@ -448,8 +448,8 @@ DAL_Connext_MessageTypeSupport::get_type_support_intro(
     if (nullptr != type_support) {
       cpp_version = true;
     } else {
-      rcutils_error_string_t error_string = rcutils_get_error_string();
-      rcutils_reset_error();
+      dcutils_error_string_t error_string = dcutils_get_error_string();
+      dcutils_reset_error();
 
       DAL_CONNEXT_LOG_ERROR_A_SET(
         "failed to load required introspection message type support. \n"
@@ -515,14 +515,14 @@ DAL_Connext_Message_initialize(
   DAL_Connext_MessageTypeSupport * const type_support,
   const size_t data_buffer_size)
 {
-  const rcutils_allocator_t allocator = rcutils_get_default_allocator();
+  const dcutils_allocator_t allocator = dcutils_get_default_allocator();
 
   self->user_data = nullptr;
   self->serialized = false;
   self->type_support = type_support;
 
-  if (RCUTILS_RET_OK !=
-    rcutils_uint8_array_init(&self->data_buffer, data_buffer_size, &allocator))
+  if (DCUTILS_RET_OK !=
+    dcutils_uint8_array_init(&self->data_buffer, data_buffer_size, &allocator))
   {
     DAL_CONNEXT_LOG_ERROR_A_SET(
       "failed to initialize message buffer: size=%lu",
@@ -536,7 +536,7 @@ DAL_Connext_Message_initialize(
 void
 DAL_Connext_Message_finalize(DAL_Connext_Message * const self)
 {
-  if (RCUTILS_RET_OK != rcutils_uint8_array_fini(&self->data_buffer)) {
+  if (DCUTILS_RET_OK != dcutils_uint8_array_fini(&self->data_buffer)) {
     DAL_CONNEXT_LOG_ERROR_SET("failed to finalize uint8 array")
   }
 }

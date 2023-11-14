@@ -19,18 +19,18 @@
 #include <string.h>
 #include <stdio.h>
 
-#include <rcutils/allocator.h>
-#include "rcutils/macros.h"
+#include <dcutils/allocator.h>
+#include "dcutils/macros.h"
 
 bool
 dalidl_runtime_c__String__init(dalidl_runtime_c__String * str)
 {
-  RCUTILS_CAN_RETURN_WITH_ERROR_OF(false);
+  DCUTILS_CAN_RETURN_WITH_ERROR_OF(false);
 
   if (!str) {
     return false;
   }
-  rcutils_allocator_t allocator = rcutils_get_default_allocator();
+  dcutils_allocator_t allocator = dcutils_get_default_allocator();
   str->data = allocator.allocate(1, allocator.state);
   if (!str->data) {
     return false;
@@ -55,7 +55,7 @@ dalidl_runtime_c__String__fini(dalidl_runtime_c__String * str)
         "Exiting.\n");
       exit(-1);
     }
-    rcutils_allocator_t allocator = rcutils_get_default_allocator();
+    dcutils_allocator_t allocator = dcutils_get_default_allocator();
     allocator.deallocate(str->data, allocator.state);
     str->data = NULL;
     str->size = 0;
@@ -106,7 +106,7 @@ dalidl_runtime_c__String__assignn(
   if (n == SIZE_MAX) {
     return false;
   }
-  rcutils_allocator_t allocator = rcutils_get_default_allocator();
+  dcutils_allocator_t allocator = dcutils_get_default_allocator();
   char * data = allocator.reallocate(str->data, n + 1, allocator.state);
   if (!data) {
     return false;
@@ -147,14 +147,14 @@ bool
 dalidl_runtime_c__String__Sequence__init(
   dalidl_runtime_c__String__Sequence * sequence, size_t size)
 {
-  RCUTILS_CAN_RETURN_WITH_ERROR_OF(false);
+  DCUTILS_CAN_RETURN_WITH_ERROR_OF(false);
 
   if (!sequence) {
     return false;
   }
   dalidl_runtime_c__String * data = NULL;
   if (size) {
-    rcutils_allocator_t allocator = rcutils_get_default_allocator();
+    dcutils_allocator_t allocator = dcutils_get_default_allocator();
     data = (dalidl_runtime_c__String *)allocator.zero_allocate(
       size, sizeof(dalidl_runtime_c__String), allocator.state);
     if (!data) {
@@ -192,7 +192,7 @@ dalidl_runtime_c__String__Sequence__fini(
     for (size_t i = 0; i < sequence->capacity; ++i) {
       dalidl_runtime_c__String__fini(&sequence->data[i]);
     }
-    rcutils_allocator_t allocator = rcutils_get_default_allocator();
+    dcutils_allocator_t allocator = dcutils_get_default_allocator();
     allocator.deallocate(sequence->data, allocator.state);
     sequence->data = NULL;
     sequence->size = 0;
@@ -236,7 +236,7 @@ dalidl_runtime_c__String__Sequence__copy(
   if (output->capacity < input->size) {
     const size_t allocation_size =
       input->size * sizeof(dalidl_runtime_c__String);
-    rcutils_allocator_t allocator = rcutils_get_default_allocator();
+    dcutils_allocator_t allocator = dcutils_get_default_allocator();
     dalidl_runtime_c__String * data =
       (dalidl_runtime_c__String *)allocator.reallocate(
       output->data, allocation_size, allocator.state);
@@ -273,7 +273,7 @@ dalidl_runtime_c__String__Sequence__copy(
 dalidl_runtime_c__String__Sequence *
 dalidl_runtime_c__String__Sequence__create(size_t size)
 {
-  rcutils_allocator_t allocator = rcutils_get_default_allocator();
+  dcutils_allocator_t allocator = dcutils_get_default_allocator();
   dalidl_runtime_c__String__Sequence * sequence =
     (dalidl_runtime_c__String__Sequence *)allocator.allocate(
     sizeof(dalidl_runtime_c__String__Sequence), allocator.state);
@@ -295,6 +295,6 @@ dalidl_runtime_c__String__Sequence__destroy(
   if (sequence) {
     dalidl_runtime_c__String__Sequence__fini(sequence);
   }
-  rcutils_allocator_t allocator = rcutils_get_default_allocator();
+  dcutils_allocator_t allocator = dcutils_get_default_allocator();
   allocator.deallocate(sequence, allocator.state);
 }

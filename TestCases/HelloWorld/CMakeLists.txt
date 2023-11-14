@@ -20,8 +20,8 @@ message(warning ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp)
 
 target_include_directories(dal_testcase_talker PUBLIC 
     ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcutils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcpputils
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcutils
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcpputils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
@@ -35,8 +35,8 @@ target_include_directories(dal_testcase_talker PUBLIC
     
 target_include_directories(dal_testcase_listener PUBLIC 
     ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcutils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcpputils
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcutils
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcpputils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
@@ -50,8 +50,8 @@ target_include_directories(dal_testcase_listener PUBLIC
 
 target_include_directories(dal_testcase_inner_proc_pubsub PUBLIC
     ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcutils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcpputils
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcutils
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcpputils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp

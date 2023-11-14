@@ -24,16 +24,16 @@
 
 #include "dal_connextdds/type_support.hpp"
 
-#include "rcutils/types/uint8_array.h"
+#include "dcutils/types/uint8_array.h"
 
 /******************************************************************************
  * General helpers and utilities.
  ******************************************************************************/
 
-rcutils_ret_t
-rcutils_uint8_array_copy(
-  rcutils_uint8_array_t * const dst,
-  const rcutils_uint8_array_t * const src);
+dcutils_ret_t
+dcutils_uint8_array_copy(
+  dcutils_uint8_array_t * const dst,
+  const dcutils_uint8_array_t * const src);
 
 /******************************************************************************
  * Type helpers

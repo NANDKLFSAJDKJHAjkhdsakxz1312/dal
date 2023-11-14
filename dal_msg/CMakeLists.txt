@@ -6,8 +6,8 @@ add_subdirectory(test)
 
 # fastdds
 file(GLOB DAL_TYPESUPPORT_FASTDDS_SRCS
-    "${PROJECT_SOURCE_DIR}/src/rcutils/src/*.c"
-    "${PROJECT_SOURCE_DIR}/src/rcpputils/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/dcutils/src/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dcpputils/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/dalidl/dalidl_runtime_c/src/*.c"
     "${PROJECT_SOURCE_DIR}/src/dalidl/dalidl_runtime_c/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/dalidl/dalidl_typesupport_introspection_cpp/src/*.cpp"
@@ -22,8 +22,8 @@ file(GLOB DAL_TYPESUPPORT_FASTDDS_SRCS
 add_library(dal_typesupport_fastdds_depends SHARED ${DAL_TYPESUPPORT_FASTDDS_SRCS})
 
 target_include_directories(dal_typesupport_fastdds_depends PUBLIC
-    include/rcutils
-    include/rcpputils
+    include/dcutils
+    include/dcpputils
     include/dalidl
     include/dalidl/dalidl_runtime_c
     include/dalidl/dalidl_runtime_cpp
@@ -37,8 +37,8 @@ target_include_directories(dal_typesupport_fastdds_depends PUBLIC
 
 # cyclonedds
 file(GLOB DAL_TYPESUPPORT_CYCLONEDDS_SRCS
-    "${PROJECT_SOURCE_DIR}/src/rcutils/src/*.c"
-    "${PROJECT_SOURCE_DIR}/src/rcpputils/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/dcutils/src/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dcpputils/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/dalidl/dalidl_runtime_c/src/*.c"
     "${PROJECT_SOURCE_DIR}/src/dalidl/dalidl_typesupport_introspection_c/src/*.c"
     "${PROJECT_SOURCE_DIR}/src/dalidl/dalidl_typesupport_introspection_cpp/src/*.cpp"
@@ -49,8 +49,8 @@ file(GLOB DAL_TYPESUPPORT_CYCLONEDDS_SRCS
 add_library(dal_typesupport_cyclonedds_depends SHARED ${DAL_TYPESUPPORT_CYCLONEDDS_SRCS})
 
 target_include_directories(dal_typesupport_cyclonedds_depends PUBLIC
-    include/rcutils
-    include/rcpputils
+    include/dcutils
+    include/dcpputils
     include/dalidl
     include/dalidl/dalidl_runtime_c
     include/dalidl/dalidl_runtime_cpp
@@ -70,8 +70,8 @@ else()
 endif()
 
 file(GLOB DAL_TYPESUPPORT_RTICONNEXTDDS_SRCS
-    "${PROJECT_SOURCE_DIR}/src/rcutils/src/*.c"
-    "${PROJECT_SOURCE_DIR}/src/rcpputils/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/dcutils/src/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dcpputils/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/dalidl/dalidl_runtime_c/src/*.c"
     "${PROJECT_SOURCE_DIR}/src/dalidl/dalidl_typesupport_introspection_c/src/*.c"
     "${PROJECT_SOURCE_DIR}/src/dalidl/dalidl_typesupport_introspection_cpp/src/*.cpp"
@@ -89,8 +89,8 @@ add_library(dal_typesupport_rticonnextdds_depends SHARED ${DAL_TYPESUPPORT_RTICO
 target_include_directories(dal_typesupport_rticonnextdds_depends PUBLIC
     $ENV{NDDSHOME}/include
     $ENV{NDDSHOME}/include/ndds
-    include/rcutils
-    include/rcpputils
+    include/dcutils
+    include/dcpputils
     include/dalidl
     include/dalidl/dalidl_runtime_c
     include/dalidl/dalidl_runtime_cpp
