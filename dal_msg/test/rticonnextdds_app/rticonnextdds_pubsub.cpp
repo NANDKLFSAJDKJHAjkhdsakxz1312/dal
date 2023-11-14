@@ -1,4 +1,4 @@
-#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
 #include "dal_connextdds/type_support.hpp"
 #include "dal_connextdds/typecode.hpp"
 #include "dal_connextdds/dds_api.hpp"
@@ -105,7 +105,7 @@ void test_on_subscription_matched(void* listener_data,
 
 int main(int argc, char** argv)
 {
-    const rosidl_message_type_support_t& type_supports =
+    const dalidl_message_type_support_t& type_supports =
         get_message_type_support_handle<mj_interfaces::msg::Mjtype>();
     type_support = new DAL_Connext_MessageTypeSupport(
         DAL_CONNEXT_MESSAGE_USERDATA, &type_supports, nullptr, nullptr);

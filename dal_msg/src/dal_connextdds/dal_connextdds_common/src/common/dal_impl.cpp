@@ -147,7 +147,7 @@ dal_connextdds_create_type_name(
 
 std::string
 dal_connextdds_create_type_name(
-  const rosidl_typesupport_introspection_cpp::MessageMembers * const members,
+  const dalidl_typesupport_introspection_cpp::MessageMembers * const members,
   const bool mangle_names)
 {
   const char * msg_prefix = "";
@@ -164,7 +164,7 @@ dal_connextdds_create_type_name(
 
 std::string
 dal_connextdds_create_type_name(
-  const rosidl_typesupport_introspection_c__MessageMembers * const members,
+  const dalidl_typesupport_introspection_c__MessageMembers * const members,
   const bool mangle_names)
 {
   const char * msg_prefix = "";

@@ -126,7 +126,7 @@ DDS_TypeCode *
 DAL_Connext_TypeCodePtrSeq_assert_from_ros(
   DAL_Connext_MessageTypeSupport * const type_support,
   struct DAL_Connext_TypeCodePtrSeq * const self,
-  const rosidl_message_type_support_t * const type_supports,
+  const dalidl_message_type_support_t * const type_supports,
   const char * const type_name,
   DDS_TypeCode * const dds_tc = nullptr,
   bool * const added = nullptr)
@@ -691,61 +691,61 @@ DDS_TCKind
 dal_connextdds_type_id_ros_to_dds(const uint8_t ros_type_id)
 {
   switch (ros_type_id) {
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_BOOL:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_BOOL:
       {
         return DDS_TK_BOOLEAN;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_BYTE:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_BYTE:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
       {
         return DDS_TK_OCTET;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
       {
         return DDS_TK_CHAR;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT32:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT32:
       {
         return DDS_TK_FLOAT;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT64:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT64:
       {
         return DDS_TK_DOUBLE;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
       {
         return DDS_TK_SHORT;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
       {
         return DDS_TK_USHORT;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
       {
         return DDS_TK_LONG;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
       {
         return DDS_TK_ULONG;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
       {
         return DDS_TK_LONGLONG;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
       {
         return DDS_TK_ULONGLONG;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
       {
         return DDS_TK_STRING;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
       {
         return DDS_TK_WSTRING;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
       {
         return DDS_TK_STRUCT;
       }
@@ -770,19 +770,19 @@ dal_connextdds_convert_type_member(
   DDS_TypeCode * el_tc = nullptr;
 
   switch (member->type_id_) {
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_BOOL:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_BYTE:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT32:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT64:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_BOOL:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_BYTE:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT32:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT64:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
       {
         DDS_TCKind dds_type_id =
           dal_connextdds_type_id_ros_to_dds(member->type_id_);
@@ -793,7 +793,7 @@ dal_connextdds_convert_type_member(
           DDS_TypeCodeFactory_get_primitive_tc(tc_factory, dds_type_id));
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
       {
         DDS_ExceptionCode_t ex = DDS_NO_EXCEPTION_CODE;
         DDS_TypeCode * const el_tc_new =
@@ -815,7 +815,7 @@ dal_connextdds_convert_type_member(
         }
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
       {
         DDS_ExceptionCode_t ex = DDS_NO_EXCEPTION_CODE;
         DDS_TypeCode * const el_tc_new =
@@ -837,10 +837,10 @@ dal_connextdds_convert_type_member(
         }
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
       {
         bool cpp_version = false;
-        const rosidl_message_type_support_t * const type_support_intro =
+        const dalidl_message_type_support_t * const type_support_intro =
           DAL_Connext_MessageTypeSupport::get_type_support_intro(
           member->members_, cpp_version);
         if (nullptr == type_support_intro) {
@@ -854,11 +854,11 @@ dal_connextdds_convert_type_member(
 
         if (cpp_version) {
           type_name = dal_connextdds_create_type_name(
-            reinterpret_cast<const rosidl_typesupport_introspection_cpp::MessageMembers *>(
+            reinterpret_cast<const dalidl_typesupport_introspection_cpp::MessageMembers *>(
               type_support_intro->data), true /* mangle_names */);
         } else {
           type_name = dal_connextdds_create_type_name(
-            reinterpret_cast<const rosidl_typesupport_introspection_c__MessageMembers *>(
+            reinterpret_cast<const dalidl_typesupport_introspection_c__MessageMembers *>(
               type_support_intro->data), true /* mangle_names */);
         }
 
@@ -1064,14 +1064,14 @@ dal_connextdds_convert_type_members(
 DDS_TypeCode *
 dal_connextdds_create_typecode(
   DAL_Connext_MessageTypeSupport * const type_support,
-  const rosidl_message_type_support_t * const type_supports,
+  const dalidl_message_type_support_t * const type_supports,
   const char * const type_name,
   const void * const intro_members_in,
   const bool intro_members_cpp,
   DAL_Connext_TypeCodePtrSeq * const tc_cache)
 {
   bool cpp_version = intro_members_cpp;
-  const rosidl_message_type_support_t * intro_ts = nullptr;
+  const dalidl_message_type_support_t * intro_ts = nullptr;
   const void * intro_members = intro_members_in;
   struct DAL_Connext_TypeCodePtrSeq tc_cache_new = DDS_SEQUENCE_INITIALIZER;
   struct DAL_Connext_TypeCodePtrSeq * const tc_cache_new_ptr = &tc_cache_new,
@@ -1126,8 +1126,8 @@ dal_connextdds_create_typecode(
     });
 
   if (cpp_version) {
-    const rosidl_typesupport_introspection_cpp::MessageMembers * const members =
-      reinterpret_cast<const rosidl_typesupport_introspection_cpp::MessageMembers *>(
+    const dalidl_typesupport_introspection_cpp::MessageMembers * const members =
+      reinterpret_cast<const dalidl_typesupport_introspection_cpp::MessageMembers *>(
       intro_members);
 
     if (DAL_RET_OK !=
@@ -1140,8 +1140,8 @@ dal_connextdds_create_typecode(
       return nullptr;
     }
   } else {
-    const rosidl_typesupport_introspection_c__MessageMembers * const members =
-      reinterpret_cast<const rosidl_typesupport_introspection_c__MessageMembers *>(
+    const dalidl_typesupport_introspection_c__MessageMembers * const members =
+      reinterpret_cast<const dalidl_typesupport_introspection_c__MessageMembers *>(
       intro_members);
 
     if (DAL_RET_OK !=

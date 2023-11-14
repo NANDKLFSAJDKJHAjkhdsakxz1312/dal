@@ -28,7 +28,7 @@
 
 // #include "rcutils/logging_macros.h"
 
-#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
 
 #include "./visibility_control.h"
 
@@ -110,7 +110,7 @@ protected:
 
 DAL_FASTRTPS_SHARED_CPP_PUBLIC
 bool register_type_object(
-  const rosidl_message_type_support_t * type_supports,
+  const dalidl_message_type_support_t * type_supports,
   const std::string & type_name);
 
 }  // namespace dal_fastrtps_shared_cpp

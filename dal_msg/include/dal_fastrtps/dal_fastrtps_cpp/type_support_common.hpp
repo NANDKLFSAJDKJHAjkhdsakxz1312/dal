@@ -27,12 +27,12 @@
 
 #include "dal_fastrtps_cpp/identifier.hpp"
 
-#include "rosidl_typesupport_fastrtps_c/identifier.h"
-#include "rosidl_typesupport_fastrtps_cpp/identifier.hpp"
-#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
-#include "rosidl_typesupport_fastrtps_cpp/service_type_support.h"
-#define DAL_FASTRTPS_CPP_TYPESUPPORT_C rosidl_typesupport_fastrtps_c__identifier
-#define DAL_FASTRTPS_CPP_TYPESUPPORT_CPP rosidl_typesupport_fastrtps_cpp::typesupport_identifier
+#include "dalidl_typesupport_fastrtps_c/identifier.h"
+#include "dalidl_typesupport_fastrtps_cpp/identifier.hpp"
+#include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
+#include "dalidl_typesupport_fastrtps_cpp/service_type_support.h"
+#define DAL_FASTRTPS_CPP_TYPESUPPORT_C dalidl_typesupport_fastrtps_c__identifier
+#define DAL_FASTRTPS_CPP_TYPESUPPORT_CPP dalidl_typesupport_fastrtps_cpp::typesupport_identifier
 
 using MessageTypeSupport_cpp = dal_fastrtps_cpp::MessageTypeSupport;
 using TypeSupport_cpp = dal_fastrtps_cpp::TypeSupport;

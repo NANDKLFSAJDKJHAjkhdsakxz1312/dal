@@ -36,7 +36,7 @@
 #include "dal/ret_types.h"
 #include "dal/init.h"
 
-#include "rosidl_typesupport_cpp/message_type_support.hpp"
+#include "dalidl_typesupport_cpp/message_type_support.hpp"
 
 class DAL_Connext_MessageTypeSupport;
 struct DAL_Connext_Message;
@@ -53,10 +53,10 @@ extern const char * const DAL_CONNEXTDDS_SERIALIZATION_FORMAT;
 
 bool RegisterType(
   DDS_DomainParticipant * participant,
-  const rosidl_message_type_support_t * const type_supports);
+  const dalidl_message_type_support_t * const type_supports);
 
 bool RegisterTypeCpp(
   DDSDomainParticipant * participant,
-  const rosidl_message_type_support_t * const type_supports);
+  const dalidl_message_type_support_t * const type_supports);
 
 #endif  // DAL_CONNEXTDDS__DDS_API_HPP_

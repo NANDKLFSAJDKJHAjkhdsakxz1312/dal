@@ -16,49 +16,49 @@ target_link_libraries(dal_testcase_talker dal )
 target_link_libraries(dal_testcase_listener dal )
 target_link_libraries(dal_testcase_inner_proc_pubsub dal )
 
-message(warning ${PROJECT_SOURCE_DIR}/rosidl_generator_cpp)
+message(warning ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp)
 
 target_include_directories(dal_testcase_talker PUBLIC 
-    ${PROJECT_SOURCE_DIR}/rosidl_generator_cpp
+    ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcutils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcpputils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_c
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_interface
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_fastrtps
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_introspection
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_fastrtps
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_introspection
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)
     
 target_include_directories(dal_testcase_listener PUBLIC 
-    ${PROJECT_SOURCE_DIR}/rosidl_generator_cpp
+    ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcutils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcpputils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_c
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_interface
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_fastrtps
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_introspection
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_fastrtps
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_introspection
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)
 
 target_include_directories(dal_testcase_inner_proc_pubsub PUBLIC
-    ${PROJECT_SOURCE_DIR}/rosidl_generator_cpp
+    ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcutils
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rcpputils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_c
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl/rosidl_runtime_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_interface
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_fastrtps
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/rosidl_typesupport_introspection
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_fastrtps
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_introspection
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)

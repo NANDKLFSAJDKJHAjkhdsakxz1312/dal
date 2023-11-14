@@ -20,28 +20,28 @@
 
 #include "dal_connextdds/context.hpp"
 
-#include "rosidl_typesupport_fastrtps_c/identifier.h"
-#include "rosidl_typesupport_fastrtps_cpp/identifier.hpp"
-#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
-#include "rosidl_typesupport_fastrtps_cpp/service_type_support.h"
-#define DAL_FASTRTPS_CPP_TYPESUPPORT_C rosidl_typesupport_fastrtps_c__identifier
-#define DAL_FASTRTPS_CPP_TYPESUPPORT_CPP rosidl_typesupport_fastrtps_cpp::typesupport_identifier
+#include "dalidl_typesupport_fastrtps_c/identifier.h"
+#include "dalidl_typesupport_fastrtps_cpp/identifier.hpp"
+#include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
+#include "dalidl_typesupport_fastrtps_cpp/service_type_support.h"
+#define DAL_FASTRTPS_CPP_TYPESUPPORT_C dalidl_typesupport_fastrtps_c__identifier
+#define DAL_FASTRTPS_CPP_TYPESUPPORT_CPP dalidl_typesupport_fastrtps_cpp::typesupport_identifier
 
-#include "rosidl_typesupport_introspection_cpp/field_types.hpp"
-#include "rosidl_typesupport_introspection_cpp/identifier.hpp"
-#include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
-#include "rosidl_typesupport_introspection_cpp/service_introspection.hpp"
-#include "rosidl_typesupport_introspection_cpp/visibility_control.h"
+#include "dalidl_typesupport_introspection_cpp/field_types.hpp"
+#include "dalidl_typesupport_introspection_cpp/identifier.hpp"
+#include "dalidl_typesupport_introspection_cpp/message_introspection.hpp"
+#include "dalidl_typesupport_introspection_cpp/service_introspection.hpp"
+#include "dalidl_typesupport_introspection_cpp/visibility_control.h"
 
-#include "rosidl_typesupport_introspection_c/field_types.h"
-#include "rosidl_typesupport_introspection_c/identifier.h"
-#include "rosidl_typesupport_introspection_c/message_introspection.h"
-#include "rosidl_typesupport_introspection_c/service_introspection.h"
-#include "rosidl_typesupport_introspection_c/visibility_control.h"
+#include "dalidl_typesupport_introspection_c/field_types.h"
+#include "dalidl_typesupport_introspection_c/identifier.h"
+#include "dalidl_typesupport_introspection_c/message_introspection.h"
+#include "dalidl_typesupport_introspection_c/service_introspection.h"
+#include "dalidl_typesupport_introspection_c/visibility_control.h"
 
 class DAL_Connext_MessageTypeSupport
 {
-  const rosidl_message_type_support_t * _type_support_fastrtps;
+  const dalidl_message_type_support_t * _type_support_fastrtps;
   bool _unbounded;
   bool _empty;
   uint32_t _serialized_size_max;
@@ -54,7 +54,7 @@ public:
 
   DAL_Connext_MessageTypeSupport(
     const DAL_Connext_MessageType message_type,
-    const rosidl_message_type_support_t * const type_supports,
+    const dalidl_message_type_support_t * const type_supports,
     const char * const type_name,
     dal_context_impl_t * const ctx);
 
@@ -131,7 +131,7 @@ public:
   DAL_Connext_MessageTypeSupport *
   register_type_support(
     dal_context_impl_t * const ctx,
-    const rosidl_message_type_support_t * const type_supports,
+    const dalidl_message_type_support_t * const type_supports,
     DDS_DomainParticipant * const participant,
     const DAL_Connext_MessageType message_type,
     const void * const intro_members,
@@ -143,15 +143,15 @@ public:
     DDS_DomainParticipant * const participant,
     const char * const type_name);
 
-  static const rosidl_message_type_support_t * get_type_support_fastrtps(
-    const rosidl_message_type_support_t * const type_supports);
+  static const dalidl_message_type_support_t * get_type_support_fastrtps(
+    const dalidl_message_type_support_t * const type_supports);
 
-  static const rosidl_message_type_support_t * get_type_support_intro(
-    const rosidl_message_type_support_t * const type_supports,
+  static const dalidl_message_type_support_t * get_type_support_intro(
+    const dalidl_message_type_support_t * const type_supports,
     bool & cpp_version);
 
   static void type_info(
-    const rosidl_message_type_support_t * const type_support,
+    const dalidl_message_type_support_t * const type_support,
     uint32_t & serialized_size_max,
     bool & unbounded,
     bool & empty);

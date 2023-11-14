@@ -24,15 +24,15 @@
 
 #include "bytewise.hpp"
 #include "exception.hpp"
-#include "dal_msg/rosidl_runtime_c/string_functions.h"
-#include "dal_msg/rosidl_runtime_c/u16string_functions.h"
-#include "rosidl_typesupport_introspection_c/identifier.h"
-#include "rosidl_typesupport_introspection_c/message_introspection.h"
-#include "rosidl_typesupport_introspection_c/service_introspection.h"
-#include "rosidl_typesupport_introspection_cpp/field_types.hpp"
-#include "rosidl_typesupport_introspection_cpp/identifier.hpp"
-#include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
-#include "rosidl_typesupport_introspection_cpp/service_introspection.hpp"
+#include "dal_msg/dalidl_runtime_c/string_functions.h"
+#include "dal_msg/dalidl_runtime_c/u16string_functions.h"
+#include "dalidl_typesupport_introspection_c/identifier.h"
+#include "dalidl_typesupport_introspection_c/message_introspection.h"
+#include "dalidl_typesupport_introspection_c/service_introspection.h"
+#include "dalidl_typesupport_introspection_cpp/field_types.hpp"
+#include "dalidl_typesupport_introspection_cpp/identifier.hpp"
+#include "dalidl_typesupport_introspection_cpp/message_introspection.hpp"
+#include "dalidl_typesupport_introspection_cpp/service_introspection.hpp"
 
 namespace dal_cyclonedds_cpp
 {
@@ -70,34 +70,34 @@ auto make_typed_span(const NativeType * m_data, size_t size)
 
 enum class TypeGenerator
 {
-  ROSIDL_C,
-  ROSIDL_Cpp,
+  DALIDL_C,
+  DALIDL_Cpp,
 };
 
 template<TypeGenerator>
 struct TypeGeneratorInfo;
 
 template<>
-struct TypeGeneratorInfo<TypeGenerator::ROSIDL_C>
+struct TypeGeneratorInfo<TypeGenerator::DALIDL_C>
 {
-  static constexpr auto enum_value = TypeGenerator::ROSIDL_C;
-  static const auto & get_identifier() {return rosidl_typesupport_introspection_c__identifier;}
-  using MetaMessage = rosidl_typesupport_introspection_c__MessageMembers;
-  using MetaMember = rosidl_typesupport_introspection_c__MessageMember;
-  using MetaService = rosidl_typesupport_introspection_c__ServiceMembers;
+  static constexpr auto enum_value = TypeGenerator::DALIDL_C;
+  static const auto & get_identifier() {return dalidl_typesupport_introspection_c__identifier;}
+  using MetaMessage = dalidl_typesupport_introspection_c__MessageMembers;
+  using MetaMember = dalidl_typesupport_introspection_c__MessageMember;
+  using MetaService = dalidl_typesupport_introspection_c__ServiceMembers;
 };
 
 template<>
-struct TypeGeneratorInfo<TypeGenerator::ROSIDL_Cpp>
+struct TypeGeneratorInfo<TypeGenerator::DALIDL_Cpp>
 {
-  static constexpr auto enum_value = TypeGenerator::ROSIDL_Cpp;
+  static constexpr auto enum_value = TypeGenerator::DALIDL_Cpp;
   static const auto & get_identifier()
   {
-    return rosidl_typesupport_introspection_cpp::typesupport_identifier;
+    return dalidl_typesupport_introspection_cpp::typesupport_identifier;
   }
-  using MetaMessage = rosidl_typesupport_introspection_cpp::MessageMembers;
-  using MetaMember = rosidl_typesupport_introspection_cpp::MessageMember;
-  using MetaService = rosidl_typesupport_introspection_cpp::ServiceMembers;
+  using MetaMessage = dalidl_typesupport_introspection_cpp::MessageMembers;
+  using MetaMember = dalidl_typesupport_introspection_cpp::MessageMember;
+  using MetaService = dalidl_typesupport_introspection_cpp::ServiceMembers;
 };
 
 template<TypeGenerator g>
@@ -107,10 +107,10 @@ using MetaMember = typename TypeGeneratorInfo<g>::MetaMember;
 template<TypeGenerator g>
 using MetaService = typename TypeGeneratorInfo<g>::MetaService;
 
-namespace tsi_enum = rosidl_typesupport_introspection_cpp;
+namespace tsi_enum = dalidl_typesupport_introspection_cpp;
 
 // these are shared between c and cpp
-enum class ROSIDL_TypeKind : uint8_t
+enum class DALIDL_TypeKind : uint8_t
 {
   FLOAT = tsi_enum::ROS_TYPE_FLOAT,
   DOUBLE = tsi_enum::ROS_TYPE_DOUBLE,
@@ -135,10 +135,10 @@ enum class ROSIDL_TypeKind : uint8_t
 
 
 class StructValueType;
-std::unique_ptr<StructValueType> make_message_value_type(const rosidl_message_type_support_t * mts);
+std::unique_ptr<StructValueType> make_message_value_type(const dalidl_message_type_support_t * mts);
 
 std::pair<std::unique_ptr<StructValueType>, std::unique_ptr<StructValueType>>
-make_request_response_value_types(const rosidl_service_type_support_t * svc);
+make_request_response_value_types(const dalidl_service_type_support_t * svc);
 
 enum class EValueType
 {
@@ -181,7 +181,7 @@ struct Member
 class StructValueType : public AnyValueType
 {
 public:
-  ROSIDL_TypeKind type_kind() const {return ROSIDL_TypeKind::MESSAGE;}
+  DALIDL_TypeKind type_kind() const {return DALIDL_TypeKind::MESSAGE;}
   size_t sizeof_type() const final {return sizeof_struct();}
   virtual size_t sizeof_struct() const = 0;
   virtual size_t n_members() const = 0;
@@ -252,29 +252,29 @@ public:
   }
 };
 
-class ROSIDLC_SpanSequenceValueType : public SpanSequenceValueType
+class DALIDLC_SpanSequenceValueType : public SpanSequenceValueType
 {
 protected:
   const AnyValueType * m_element_value_type;
-  struct ROSIDLC_SequenceObject
+  struct DALIDLC_SequenceObject
   {
     void * data;
     size_t size;     /*!< The number of valid items in data */
     size_t capacity; /*!< The number of allocated items in data */
   };
 
-  const ROSIDLC_SequenceObject * get_value(const void * ptr_to_sequence) const
+  const DALIDLC_SequenceObject * get_value(const void * ptr_to_sequence) const
   {
-    return static_cast<const ROSIDLC_SequenceObject *>(ptr_to_sequence);
+    return static_cast<const DALIDLC_SequenceObject *>(ptr_to_sequence);
   }
 
 public:
-  explicit ROSIDLC_SpanSequenceValueType(const AnyValueType * element_value_type)
+  explicit DALIDLC_SpanSequenceValueType(const AnyValueType * element_value_type)
   : m_element_value_type(element_value_type)
   {
   }
 
-  size_t sizeof_type() const override {return sizeof(ROSIDLC_SequenceObject);}
+  size_t sizeof_type() const override {return sizeof(DALIDLC_SequenceObject);}
   const AnyValueType * element_value_type() const override {return m_element_value_type;}
   size_t sequence_size(const void * ptr_to_sequence) const override
   {
@@ -288,52 +288,52 @@ public:
 
 struct PrimitiveValueType : public AnyValueType
 {
-  const ROSIDL_TypeKind m_type_kind;
+  const DALIDL_TypeKind m_type_kind;
 
-  explicit constexpr PrimitiveValueType(ROSIDL_TypeKind type_kind)
+  explicit constexpr PrimitiveValueType(DALIDL_TypeKind type_kind)
   : m_type_kind(type_kind)
   {
-    assert(type_kind != ROSIDL_TypeKind::STRING);
-    assert(type_kind != ROSIDL_TypeKind::WSTRING);
-    assert(type_kind != ROSIDL_TypeKind::MESSAGE);
+    assert(type_kind != DALIDL_TypeKind::STRING);
+    assert(type_kind != DALIDL_TypeKind::WSTRING);
+    assert(type_kind != DALIDL_TypeKind::MESSAGE);
   }
-  ROSIDL_TypeKind type_kind() const {return m_type_kind;}
+  DALIDL_TypeKind type_kind() const {return m_type_kind;}
   size_t sizeof_type() const final
   {
     switch (m_type_kind) {
-      case ROSIDL_TypeKind::FLOAT:
+      case DALIDL_TypeKind::FLOAT:
         return sizeof(float);
-      case ROSIDL_TypeKind::DOUBLE:
+      case DALIDL_TypeKind::DOUBLE:
         return sizeof(double);
-      case ROSIDL_TypeKind::LONG_DOUBLE:
+      case DALIDL_TypeKind::LONG_DOUBLE:
         return sizeof(long double);
-      case ROSIDL_TypeKind::CHAR:
+      case DALIDL_TypeKind::CHAR:
         return sizeof(char);
-      case ROSIDL_TypeKind::WCHAR:
+      case DALIDL_TypeKind::WCHAR:
         return sizeof(char16_t);
-      case ROSIDL_TypeKind::BOOLEAN:
+      case DALIDL_TypeKind::BOOLEAN:
         return sizeof(bool);
-      case ROSIDL_TypeKind::OCTET:
+      case DALIDL_TypeKind::OCTET:
         return sizeof(unsigned char);
-      case ROSIDL_TypeKind::UINT8:
+      case DALIDL_TypeKind::UINT8:
         return sizeof(uint_least8_t);
-      case ROSIDL_TypeKind::INT8:
+      case DALIDL_TypeKind::INT8:
         return sizeof(int_least8_t);
-      case ROSIDL_TypeKind::UINT16:
+      case DALIDL_TypeKind::UINT16:
         return sizeof(uint_least16_t);
-      case ROSIDL_TypeKind::INT16:
+      case DALIDL_TypeKind::INT16:
         return sizeof(int_least16_t);
-      case ROSIDL_TypeKind::UINT32:
+      case DALIDL_TypeKind::UINT32:
         return sizeof(uint_least32_t);
-      case ROSIDL_TypeKind::INT32:
+      case DALIDL_TypeKind::INT32:
         return sizeof(int_least32_t);
-      case ROSIDL_TypeKind::UINT64:
+      case DALIDL_TypeKind::UINT64:
         return sizeof(uint_least64_t);
-      case ROSIDL_TypeKind::INT64:
+      case DALIDL_TypeKind::INT64:
         return sizeof(int_least64_t);
-      case ROSIDL_TypeKind::STRING:
-      case ROSIDL_TypeKind::WSTRING:
-      case ROSIDL_TypeKind::MESSAGE:
+      case DALIDL_TypeKind::STRING:
+      case DALIDL_TypeKind::WSTRING:
+      case DALIDL_TypeKind::MESSAGE:
       default:
         unreachable();
     }
@@ -357,7 +357,7 @@ public:
   static const AnyValueType * element_value_type()
   {
     if (!s_element_value_type) {
-      s_element_value_type = std::make_unique<PrimitiveValueType>(ROSIDL_TypeKind::BOOLEAN);
+      s_element_value_type = std::make_unique<PrimitiveValueType>(DALIDL_TypeKind::BOOLEAN);
     }
     return s_element_value_type.get();
   }
@@ -374,7 +374,7 @@ public:
   EValueType e_value_type() const final {return EValueType::BoolVectorValueType;}
 };
 
-class ROSIDLC_StructValueType;
+class DALIDLC_StructValueType;
 
 class U8StringValueType : public AnyValueType
 {
@@ -394,10 +394,10 @@ public:
   EValueType e_value_type() const final {return EValueType::U16StringValueType;}
 };
 
-struct ROSIDLC_StringValueType : public U8StringValueType
+struct DALIDLC_StringValueType : public U8StringValueType
 {
 public:
-  using type = rosidl_runtime_c__String;
+  using type = dalidl_runtime_c__String;
 
   TypedSpan<const char_traits::char_type> data(const void * ptr) const override
   {
@@ -416,10 +416,10 @@ public:
   size_t sizeof_type() const override {return sizeof(type);}
 };
 
-class ROSIDLC_WStringValueType : public U16StringValueType
+class DALIDLC_WStringValueType : public U16StringValueType
 {
 public:
-  using type = rosidl_runtime_c__U16String;
+  using type = dalidl_runtime_c__U16String;
 
   TypedSpan<const char_traits::char_type> data(const void * ptr) const override
   {
@@ -434,7 +434,7 @@ public:
   size_t sizeof_type() const override {return sizeof(type);}
 };
 
-class ROSIDLCPP_StringValueType : public U8StringValueType
+class DALIDLCPP_StringValueType : public U8StringValueType
 {
 public:
   using type = std::string;
@@ -452,7 +452,7 @@ public:
   size_t sizeof_type() const override {return sizeof(type);}
 };
 
-class ROSIDLCPP_U16StringValueType : public U16StringValueType
+class DALIDLCPP_U16StringValueType : public U16StringValueType
 {
 public:
   using type = std::u16string;

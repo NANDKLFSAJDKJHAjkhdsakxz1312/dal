@@ -46,8 +46,8 @@ dal_type_support_t* dal_create_type_support(void* type_support)
         return nullptr;
     }
 
-    const rosidl_message_type_support_t* ts_handles =
-        reinterpret_cast<const rosidl_message_type_support_t* (*)()>(func)();
+    const dalidl_message_type_support_t* ts_handles =
+        reinterpret_cast<const dalidl_message_type_support_t* (*)()>(func)();
     if (!ts_handles) {
         LOG_ERROR() << "Get message type supports failed." << LOG_ENDL;
         return nullptr;

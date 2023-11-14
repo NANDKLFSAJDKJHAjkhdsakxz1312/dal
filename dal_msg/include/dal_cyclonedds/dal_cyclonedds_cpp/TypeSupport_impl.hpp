@@ -24,15 +24,15 @@
 #include "TypeSupport.hpp"
 #include "macros.hpp"
 #include "dal_msg/error_handling.h"
-#include "rosidl_typesupport_introspection_cpp/field_types.hpp"
-#include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
-#include "rosidl_typesupport_introspection_cpp/service_introspection.hpp"
+#include "dalidl_typesupport_introspection_cpp/field_types.hpp"
+#include "dalidl_typesupport_introspection_cpp/message_introspection.hpp"
+#include "dalidl_typesupport_introspection_cpp/service_introspection.hpp"
 
-#include "rosidl_typesupport_introspection_c/message_introspection.h"
-#include "rosidl_typesupport_introspection_c/service_introspection.h"
+#include "dalidl_typesupport_introspection_c/message_introspection.h"
+#include "dalidl_typesupport_introspection_c/service_introspection.h"
 
-#include "dal_msg/rosidl_runtime_c/primitives_sequence_functions.h"
-#include "dal_msg/rosidl_runtime_c/u16string_functions.h"
+#include "dal_msg/dalidl_runtime_c/primitives_sequence_functions.h"
+#include "dal_msg/dalidl_runtime_c/u16string_functions.h"
 
 #include "serdes.hpp"
 #include "u16string.hpp"
@@ -77,7 +77,7 @@ align_int_(size_t __align, T __int) noexcept
 }
 
 inline void resize_field(
-  const rosidl_typesupport_introspection_cpp::MessageMember * member,
+  const dalidl_typesupport_introspection_cpp::MessageMember * member,
   void * field,
   size_t size)
 {
@@ -89,7 +89,7 @@ inline void resize_field(
 }
 
 inline void resize_field(
-  const rosidl_typesupport_introspection_c__MessageMember * member,
+  const dalidl_typesupport_introspection_c__MessageMember * member,
   void * field,
   size_t size)
 {
@@ -104,7 +104,7 @@ inline void resize_field(
 
 template<typename T>
 void deserialize_field(
-  const rosidl_typesupport_introspection_cpp::MessageMember * member,
+  const dalidl_typesupport_introspection_cpp::MessageMember * member,
   void * field,
   cycdeser & deser)
 {
@@ -120,7 +120,7 @@ void deserialize_field(
 
 template<>
 inline void deserialize_field<std::string>(
-  const rosidl_typesupport_introspection_cpp::MessageMember * member,
+  const dalidl_typesupport_introspection_cpp::MessageMember * member,
   void * field,
   cycdeser & deser)
 {
@@ -137,7 +137,7 @@ inline void deserialize_field<std::string>(
 
 template<>
 inline void deserialize_field<std::wstring>(
-  const rosidl_typesupport_introspection_cpp::MessageMember * member,
+  const dalidl_typesupport_introspection_cpp::MessageMember * member,
   void * field,
   cycdeser & deser)
 {
@@ -165,7 +165,7 @@ inline void deserialize_field<std::wstring>(
 
 template<typename T>
 void deserialize_field(
-  const rosidl_typesupport_introspection_c__MessageMember * member,
+  const dalidl_typesupport_introspection_c__MessageMember * member,
   void * field,
   cycdeser & deser)
 {
@@ -186,43 +186,43 @@ void deserialize_field(
 
 template<>
 inline void deserialize_field<std::string>(
-  const rosidl_typesupport_introspection_c__MessageMember * member,
+  const dalidl_typesupport_introspection_c__MessageMember * member,
   void * field,
   cycdeser & deser)
 {
   if (!member->is_array_) {
-    using CStringHelper = StringHelper<rosidl_typesupport_introspection_c__MessageMembers>;
+    using CStringHelper = StringHelper<dalidl_typesupport_introspection_c__MessageMembers>;
     CStringHelper::assign(deser, field);
   } else {
     if (member->array_size_ && !member->is_upper_bound_) {
-      auto deser_field = static_cast<rosidl_runtime_c__String *>(field);
+      auto deser_field = static_cast<dalidl_runtime_c__String *>(field);
       // tmpstring is defined here and not below to avoid
       // memory allocation in every iteration of the for loop
       std::string tmpstring;
       for (size_t i = 0; i < member->array_size_; ++i) {
         deser.deserialize(tmpstring);
-        if (!rosidl_runtime_c__String__assign(&deser_field[i], tmpstring.c_str())) {
-          throw std::runtime_error("unable to assign rosidl_runtime_c__String");
+        if (!dalidl_runtime_c__String__assign(&deser_field[i], tmpstring.c_str())) {
+          throw std::runtime_error("unable to assign dalidl_runtime_c__String");
         }
       }
     } else {
       std::vector<std::string> cpp_string_vector;
       deser >> cpp_string_vector;
 
-      auto & string_array_field = *reinterpret_cast<rosidl_runtime_c__String__Sequence *>(field);
+      auto & string_array_field = *reinterpret_cast<dalidl_runtime_c__String__Sequence *>(field);
       if (
-        !rosidl_runtime_c__String__Sequence__init(
+        !dalidl_runtime_c__String__Sequence__init(
           &string_array_field, cpp_string_vector.size()))
       {
-        throw std::runtime_error("unable to initialize rosidl_runtime_c__String array");
+        throw std::runtime_error("unable to initialize dalidl_runtime_c__String array");
       }
 
       for (size_t i = 0; i < cpp_string_vector.size(); ++i) {
         if (
-          !rosidl_runtime_c__String__assign(
+          !dalidl_runtime_c__String__assign(
             &string_array_field.data[i], cpp_string_vector[i].c_str()))
         {
-          throw std::runtime_error("unable to assign rosidl_runtime_c__String");
+          throw std::runtime_error("unable to assign dalidl_runtime_c__String");
         }
       }
     }
@@ -231,7 +231,7 @@ inline void deserialize_field<std::string>(
 
 template<>
 inline void deserialize_field<std::wstring>(
-  const rosidl_typesupport_introspection_c__MessageMember * member,
+  const dalidl_typesupport_introspection_c__MessageMember * member,
   void * field,
   cycdeser & deser)
 {
@@ -239,9 +239,9 @@ inline void deserialize_field<std::wstring>(
   if (!member->is_array_) {
     deser >> wstr;
     wstring_to_u16string(
-      wstr, *static_cast<rosidl_runtime_c__U16String *>(field));
+      wstr, *static_cast<dalidl_runtime_c__U16String *>(field));
   } else if (member->array_size_ && !member->is_upper_bound_) {
-    auto array = static_cast<rosidl_runtime_c__U16String *>(field);
+    auto array = static_cast<dalidl_runtime_c__U16String *>(field);
     for (size_t i = 0; i < member->array_size_; ++i) {
       deser >> wstr;
       wstring_to_u16string(wstr, array[i]);
@@ -249,9 +249,9 @@ inline void deserialize_field<std::wstring>(
   } else {
     uint32_t size;
     deser >> size;
-    auto sequence = static_cast<rosidl_runtime_c__U16String__Sequence *>(field);
-    if (!rosidl_runtime_c__U16String__Sequence__init(sequence, size)) {
-      throw std::runtime_error("unable to initialize rosidl_runtime_c__U16String sequence");
+    auto sequence = static_cast<dalidl_runtime_c__U16String__Sequence *>(field);
+    if (!dalidl_runtime_c__U16String__Sequence__init(sequence, size)) {
+      throw std::runtime_error("unable to initialize dalidl_runtime_c__U16String sequence");
     }
     for (size_t i = 0; i < sequence->size; ++i) {
       deser >> wstr;
@@ -271,48 +271,48 @@ bool TypeSupport<MembersType>::deserializeROSmessage(
     const auto * member = members->members_ + i;
     void * field = static_cast<char *>(ros_message) + member->offset_;
     switch (member->type_id_) {
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_BOOL:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_BOOL:
         deserialize_field<bool>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_BYTE:
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_BYTE:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
         deserialize_field<uint8_t>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
         deserialize_field<char>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT32:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT32:
         deserialize_field<float>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT64:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT64:
         deserialize_field<double>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
         deserialize_field<int16_t>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
         deserialize_field<uint16_t>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
         deserialize_field<int32_t>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
         deserialize_field<uint32_t>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
         deserialize_field<int64_t>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
         deserialize_field<uint64_t>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
         deserialize_field<std::string>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
         deserialize_field<std::wstring>(member, field, deser);
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
         {
           auto sub_members = (const MembersType *)member->members_->data;
           if (!member->is_array_) {
@@ -376,48 +376,48 @@ bool TypeSupport<MembersType>::printROSmessage(
     }
     const auto * member = members->members_ + i;
     switch (member->type_id_) {
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_BOOL:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_BOOL:
         {bool dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_BYTE:
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_BYTE:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
         {uint8_t dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
         {char dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT32:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT32:
         {float dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT64:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT64:
         {double dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
         {int16_t dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
         {uint16_t dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
         {int32_t dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
         {uint32_t dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
         {int64_t dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
         {uint64_t dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
         {std::string dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
         {std::wstring dummy; print_field(member, deser, dummy);}
         break;
-      case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
+      case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
         {
           auto sub_members = (const MembersType *)member->members_->data;
           if (!member->is_array_) {
@@ -507,15 +507,15 @@ bool TypeSupport<MembersType>::is_type_self_contained(const MembersType * member
     const auto member = members->members_[idx];
     // if the message is not self contained,
     // if string or wstring or sequence
-    if ((member.type_id_ == ::rosidl_typesupport_introspection_cpp::ROS_TYPE_STRING) ||
-      (member.type_id_ == ::rosidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING) ||
+    if ((member.type_id_ == ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING) ||
+      (member.type_id_ == ::dalidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING) ||
       // array => is_array = true, array_size > 0, upper_bound = 0
       // unbounded sequence => is_array = true, array size = 0, upper_bound = 0
       // bounded sequence => is_array = true, array size > 0, upper_bound = 1
       (member.is_array_ && (!member.array_size_ || member.is_upper_bound_)))
     {
       return false;  // type is not self contained
-    } else if (member.type_id_ == ::rosidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE) {
+    } else if (member.type_id_ == ::dalidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE) {
       // handle nested messages
       auto sub_members = (const MembersType *)member.members_->data;
       if (!is_type_self_contained(sub_members)) {

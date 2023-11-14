@@ -50,12 +50,12 @@ add_library(dal_fastdds SHARED
 include_directories(
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/rcutils
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/rcpputils
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rosidl
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rosidl/rosidl_runtime_cpp
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rosidl_typesupport
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rosidl_typesupport_interface
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rosidl_typesupport_fastrtps
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rosidl_typesupport_introspection
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl/dalidl_runtime_cpp
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport_interface
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport_fastrtps
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport_introspection
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)

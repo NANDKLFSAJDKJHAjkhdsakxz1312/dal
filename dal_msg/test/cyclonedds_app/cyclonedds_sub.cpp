@@ -1,8 +1,8 @@
 #include <iostream>
 #include <thread>
 
-#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
-#include "rosidl_typesupport_introspection_cpp/identifier.hpp"
+#include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
+#include "dalidl_typesupport_introspection_cpp/identifier.hpp"
 #include "serdata.hpp"
 #include "TypeSupport2.hpp"
 
@@ -43,10 +43,10 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    const rosidl_message_type_support_t& type_supports =
+    const dalidl_message_type_support_t& type_supports =
         get_message_type_support_handle<mj_interfaces::msg::Mjtype>();
-    const rosidl_message_type_support_t* type_support = get_message_typesupport_handle(
-        &type_supports, rosidl_typesupport_introspection_cpp::typesupport_identifier);
+    const dalidl_message_type_support_t* type_support = get_message_typesupport_handle(
+        &type_supports, dalidl_typesupport_introspection_cpp::typesupport_identifier);
 
     if (!type_support) {
         std::cout << "type_support is null";

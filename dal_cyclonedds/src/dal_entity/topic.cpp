@@ -25,33 +25,33 @@
 #include "dal_utils/StrHelper.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
 
-#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
-#include "rosidl_typesupport_introspection_cpp/identifier.hpp"
-#include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
+#include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
+#include "dalidl_typesupport_introspection_cpp/identifier.hpp"
+#include "dalidl_typesupport_introspection_cpp/message_introspection.hpp"
 #include "MessageTypeSupport.hpp"
 #include "serdata.hpp"
 #include "TypeSupport2.hpp"
 
 using MessageTypeSupport_c =
-    dal_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_c__MessageMembers>;
+    dal_cyclonedds_cpp::MessageTypeSupport<dalidl_typesupport_introspection_c__MessageMembers>;
 using MessageTypeSupport_cpp =
-    dal_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_cpp::MessageMembers>;
+    dal_cyclonedds_cpp::MessageTypeSupport<dalidl_typesupport_introspection_cpp::MessageMembers>;
 
-static bool is_type_self_contained(const rosidl_message_type_support_t* type_supports)
+static bool is_type_self_contained(const dalidl_message_type_support_t* type_supports)
 {
     auto ts = get_message_typesupport_handle(
-        type_supports, rosidl_typesupport_introspection_cpp::typesupport_identifier);
+        type_supports, dalidl_typesupport_introspection_cpp::typesupport_identifier);
     if (ts != nullptr) {  // CPP typesupport
         auto members =
-            static_cast<const rosidl_typesupport_introspection_cpp::MessageMembers*>(ts->data);
+            static_cast<const dalidl_typesupport_introspection_cpp::MessageMembers*>(ts->data);
         MessageTypeSupport_cpp mts(members);
         return mts.is_type_self_contained();
     } else {
         ts = get_message_typesupport_handle(type_supports,
-                                            rosidl_typesupport_introspection_c__identifier);
+                                            dalidl_typesupport_introspection_c__identifier);
         if (ts != nullptr) {  // C typesupport
             auto members =
-                static_cast<const rosidl_typesupport_introspection_c__MessageMembers*>(ts->data);
+                static_cast<const dalidl_typesupport_introspection_c__MessageMembers*>(ts->data);
             MessageTypeSupport_c mts(members);
             return mts.is_type_self_contained();
         } else {
@@ -81,15 +81,15 @@ dal_type_support_t* dal_create_type_support(void* type_support)
         return nullptr;
     }
 
-    const rosidl_message_type_support_t* ts_handles =
-        reinterpret_cast<const rosidl_message_type_support_t* (*)()>(func)();
+    const dalidl_message_type_support_t* ts_handles =
+        reinterpret_cast<const dalidl_message_type_support_t* (*)()>(func)();
     if (!ts_handles) {
         LOG_ERROR() << "Get message type supports failed." << LOG_ENDL;
         return nullptr;
     }
 
-    const rosidl_message_type_support_t* ts_handle = get_message_typesupport_handle(
-        ts_handles, rosidl_typesupport_introspection_cpp::typesupport_identifier);
+    const dalidl_message_type_support_t* ts_handle = get_message_typesupport_handle(
+        ts_handles, dalidl_typesupport_introspection_cpp::typesupport_identifier);
     if (!ts_handle) {
         LOG_ERROR() << "Get message type support handle failed." << LOG_ENDL;
         return nullptr;

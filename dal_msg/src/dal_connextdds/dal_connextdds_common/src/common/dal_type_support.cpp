@@ -88,7 +88,7 @@ DAL_Connext_RequestReplyMapping_Basic_serialized_size_max(
 
 DAL_Connext_MessageTypeSupport::DAL_Connext_MessageTypeSupport(
   const DAL_Connext_MessageType message_type,
-  const rosidl_message_type_support_t * const type_supports,
+  const dalidl_message_type_support_t * const type_supports,
   const char * const type_name,
   dal_context_impl_t * const ctx)
 : _type_support_fastrtps(
@@ -396,16 +396,16 @@ uint32_t DAL_Connext_MessageTypeSupport::serialized_size_max(
   return serialized_size;
 }
 
-const rosidl_message_type_support_t *
+const dalidl_message_type_support_t *
 DAL_Connext_MessageTypeSupport::get_type_support_fastrtps(
-  const rosidl_message_type_support_t * const type_supports)
+  const dalidl_message_type_support_t * const type_supports)
 {
-  const rosidl_message_type_support_t * type_support =
+  const dalidl_message_type_support_t * type_support =
     get_message_typesupport_handle(
     type_supports, DAL_FASTRTPS_CPP_TYPESUPPORT_C);
   if (nullptr == type_support) {
     // Reset error string since this is not (yet) an error
-    // (see https://github.com/ros2/rosidl_typesupport/pull/102)
+    // (see https://github.com/ros2/dalidl_typesupport/pull/102)
     rcutils_error_string_t prev_error_string = rcutils_get_error_string();
     rcutils_reset_error();
 
@@ -427,24 +427,24 @@ DAL_Connext_MessageTypeSupport::get_type_support_fastrtps(
   return type_support;
 }
 
-const rosidl_message_type_support_t *
+const dalidl_message_type_support_t *
 DAL_Connext_MessageTypeSupport::get_type_support_intro(
-  const rosidl_message_type_support_t * const type_supports,
+  const dalidl_message_type_support_t * const type_supports,
   bool & cpp_version)
 {
-  const rosidl_message_type_support_t * type_support =
+  const dalidl_message_type_support_t * type_support =
     get_message_typesupport_handle(
-    type_supports, rosidl_typesupport_introspection_c__identifier);
+    type_supports, dalidl_typesupport_introspection_c__identifier);
   if (nullptr == type_support) {
     // Reset error string since this is not (yet) an error
-    // (see https://github.com/ros2/rosidl_typesupport/pull/102)
+    // (see https://github.com/ros2/dalidl_typesupport/pull/102)
     rcutils_error_string_t prev_error_string = rcutils_get_error_string();
     rcutils_reset_error();
 
     type_support =
       get_message_typesupport_handle(
       type_supports,
-      rosidl_typesupport_introspection_cpp::typesupport_identifier);
+      dalidl_typesupport_introspection_cpp::typesupport_identifier);
     if (nullptr != type_support) {
       cpp_version = true;
     } else {
@@ -466,7 +466,7 @@ DAL_Connext_MessageTypeSupport::get_type_support_intro(
 }
 
 void DAL_Connext_MessageTypeSupport::type_info(
-  const rosidl_message_type_support_t * const type_support,
+  const dalidl_message_type_support_t * const type_support,
   uint32_t & serialized_size_max,
   bool & unbounded,
   bool & empty)
@@ -482,11 +482,11 @@ void DAL_Connext_MessageTypeSupport::type_info(
      but assumes full_bounded == true by default */
   bool full_bounded = true;
 
-#ifdef ROSIDL_TYPESUPPORT_FASTRTPS_HAS_PLAIN_TYPES
+#ifdef DALIDL_TYPESUPPORT_FASTRTPS_HAS_PLAIN_TYPES
   char bounds_info;
   serialized_size_max =
     static_cast<uint32_t>(callbacks->max_serialized_size(bounds_info));
-  full_bounded = 0 != (bounds_info & ROSIDL_TYPESUPPORT_FASTRTPS_BOUNDED_TYPE);
+  full_bounded = 0 != (bounds_info & DALIDL_TYPESUPPORT_FASTRTPS_BOUNDED_TYPE);
 #else
   serialized_size_max =
     static_cast<uint32_t>(callbacks->max_serialized_size(full_bounded));

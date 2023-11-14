@@ -27,7 +27,7 @@
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
-#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
+#include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 

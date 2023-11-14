@@ -22,19 +22,19 @@
 
 // #include "rcutils/logging_macros.h"
 
-#include "dal_msg/rosidl_runtime_c/string.h"
-#include "dal_msg/rosidl_runtime_c/string_functions.h"
-#include "dal_msg/rosidl_runtime_c/u16string_functions.h"
+#include "dal_msg/dalidl_runtime_c/string.h"
+#include "dal_msg/dalidl_runtime_c/string_functions.h"
+#include "dal_msg/dalidl_runtime_c/u16string_functions.h"
 
-#include "rosidl_typesupport_introspection_cpp/field_types.hpp"
-#include "rosidl_typesupport_introspection_cpp/identifier.hpp"
-#include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
-#include "rosidl_typesupport_introspection_cpp/service_introspection.hpp"
+#include "dalidl_typesupport_introspection_cpp/field_types.hpp"
+#include "dalidl_typesupport_introspection_cpp/identifier.hpp"
+#include "dalidl_typesupport_introspection_cpp/message_introspection.hpp"
+#include "dalidl_typesupport_introspection_cpp/service_introspection.hpp"
 
-#include "rosidl_typesupport_introspection_c/field_types.h"
-#include "rosidl_typesupport_introspection_c/identifier.h"
-#include "rosidl_typesupport_introspection_c/message_introspection.h"
-#include "rosidl_typesupport_introspection_c/service_introspection.h"
+#include "dalidl_typesupport_introspection_c/field_types.h"
+#include "dalidl_typesupport_introspection_c/identifier.h"
+#include "dalidl_typesupport_introspection_c/message_introspection.h"
+#include "dalidl_typesupport_introspection_c/service_introspection.h"
 
 #include "serdes.hpp"
 
@@ -49,25 +49,25 @@ struct StringHelper;
 // For C introspection typesupport we create intermediate instances of std::string so that
 // cycser/cycdeser can handle the string properly.
 template<>
-struct StringHelper<rosidl_typesupport_introspection_c__MessageMembers>
+struct StringHelper<dalidl_typesupport_introspection_c__MessageMembers>
 {
-  using type = rosidl_runtime_c__String;
+  using type = dalidl_runtime_c__String;
 
   static std::string convert_to_std_string(void * data)
   {
-    auto c_string = static_cast<rosidl_runtime_c__String *>(data);
+    auto c_string = static_cast<dalidl_runtime_c__String *>(data);
     if (!c_string) {
-      printf("dal_cyclonedds_cpp, Failed to cast data as rosidl_runtime_c__String\n");
+      printf("dal_cyclonedds_cpp, Failed to cast data as dalidl_runtime_c__String\n");
       return "";
     }
     if (!c_string->data) {
-      printf("dal_cyclonedds_cpp, rosidl_generator_c_String had invalid data\n");
+      printf("dal_cyclonedds_cpp, dalidl_generator_c_String had invalid data\n");
       return "";
     }
     return std::string(c_string->data);
   }
 
-  static std::string convert_to_std_string(rosidl_runtime_c__String & data)
+  static std::string convert_to_std_string(dalidl_runtime_c__String & data)
   {
     return std::string(data.data);
   }
@@ -76,14 +76,14 @@ struct StringHelper<rosidl_typesupport_introspection_c__MessageMembers>
   {
     std::string str;
     deser >> str;
-    rosidl_runtime_c__String * c_str = static_cast<rosidl_runtime_c__String *>(field);
-    rosidl_runtime_c__String__assign(c_str, str.c_str());
+    dalidl_runtime_c__String * c_str = static_cast<dalidl_runtime_c__String *>(field);
+    dalidl_runtime_c__String__assign(c_str, str.c_str());
   }
 };
 
 // For C++ introspection typesupport we just reuse the same std::string transparently.
 template<>
-struct StringHelper<rosidl_typesupport_introspection_cpp::MessageMembers>
+struct StringHelper<dalidl_typesupport_introspection_cpp::MessageMembers>
 {
   using type = std::string;
 
@@ -130,14 +130,14 @@ private:
 };
 
 size_t get_message_size(
-  const rosidl_message_type_support_t * type_supports);
+  const dalidl_message_type_support_t * type_supports);
 
 void init_message(
-  const rosidl_message_type_support_t * type_supports,
+  const dalidl_message_type_support_t * type_supports,
   void * message);
 
 void fini_message(
-  const rosidl_message_type_support_t * type_supports,
+  const dalidl_message_type_support_t * type_supports,
   void * message);
 
 }  // namespace dal_cyclonedds_cpp

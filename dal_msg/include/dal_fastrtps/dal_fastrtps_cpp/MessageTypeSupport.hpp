@@ -15,7 +15,7 @@
 #ifndef DAL_FASTRTPS_CPP__MESSAGETYPESUPPORT_HPP_
 #define DAL_FASTRTPS_CPP__MESSAGETYPESUPPORT_HPP_
 
-#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
+#include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
 #include "TypeSupport.hpp"
 

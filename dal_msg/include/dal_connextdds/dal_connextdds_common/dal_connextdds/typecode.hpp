@@ -22,7 +22,7 @@ DDS_SEQUENCE(DAL_Connext_TypeCodePtrSeq, DDS_TypeCode *);
 DDS_TypeCode *
 dal_connextdds_create_typecode(
   DAL_Connext_MessageTypeSupport * const type_support,
-  const rosidl_message_type_support_t * const type_supports,
+  const dalidl_message_type_support_t * const type_supports,
   const char * const type_name,
   const void * const intro_members = nullptr,
   const bool intro_members_cpp = false,

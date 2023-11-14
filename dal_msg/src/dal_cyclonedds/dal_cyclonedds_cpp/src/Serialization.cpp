@@ -305,30 +305,30 @@ protected:
     cursor->put_bytes(&u32_value, 4);
   }
 
-  static size_t get_cdr_size_of_primitive(ROSIDL_TypeKind tk)
+  static size_t get_cdr_size_of_primitive(DALIDL_TypeKind tk)
   {
     /// return 0 if the value type is not primitive
     /// else returns the number of bytes it should serialize to
     switch (tk) {
-      case ROSIDL_TypeKind::BOOLEAN:
-      case ROSIDL_TypeKind::OCTET:
-      case ROSIDL_TypeKind::UINT8:
-      case ROSIDL_TypeKind::INT8:
-      case ROSIDL_TypeKind::CHAR:
+      case DALIDL_TypeKind::BOOLEAN:
+      case DALIDL_TypeKind::OCTET:
+      case DALIDL_TypeKind::UINT8:
+      case DALIDL_TypeKind::INT8:
+      case DALIDL_TypeKind::CHAR:
         return 1;
-      case ROSIDL_TypeKind::UINT16:
-      case ROSIDL_TypeKind::INT16:
-      case ROSIDL_TypeKind::WCHAR:
+      case DALIDL_TypeKind::UINT16:
+      case DALIDL_TypeKind::INT16:
+      case DALIDL_TypeKind::WCHAR:
         return 2;
-      case ROSIDL_TypeKind::UINT32:
-      case ROSIDL_TypeKind::INT32:
-      case ROSIDL_TypeKind::FLOAT:
+      case DALIDL_TypeKind::UINT32:
+      case DALIDL_TypeKind::INT32:
+      case DALIDL_TypeKind::FLOAT:
         return 4;
-      case ROSIDL_TypeKind::UINT64:
-      case ROSIDL_TypeKind::INT64:
-      case ROSIDL_TypeKind::DOUBLE:
+      case DALIDL_TypeKind::UINT64:
+      case DALIDL_TypeKind::INT64:
+      case DALIDL_TypeKind::DOUBLE:
         return 8;
-      case ROSIDL_TypeKind::LONG_DOUBLE:
+      case DALIDL_TypeKind::LONG_DOUBLE:
         return 16;
       default:
         return 0;
@@ -423,7 +423,7 @@ protected:
     return result;
   }
 
-  size_t get_cdr_alignof_primitive(ROSIDL_TypeKind tk) const
+  size_t get_cdr_alignof_primitive(DALIDL_TypeKind tk) const
   {
     /// return 0 if the value type is not primitive
     /// else returns the number of bytes it should align to
@@ -437,30 +437,30 @@ protected:
     size_t n_bytes = get_cdr_size_of_primitive(value_type.type_kind());
 
     switch (value_type.type_kind()) {
-      case ROSIDL_TypeKind::FLOAT:
+      case DALIDL_TypeKind::FLOAT:
         assert(std::numeric_limits<float>::is_iec559);
         cursor->put_bytes(data, n_bytes);
         return;
-      case ROSIDL_TypeKind::DOUBLE:
+      case DALIDL_TypeKind::DOUBLE:
         assert(std::numeric_limits<double>::is_iec559);
         cursor->put_bytes(data, n_bytes);
         return;
-      case ROSIDL_TypeKind::LONG_DOUBLE:
+      case DALIDL_TypeKind::LONG_DOUBLE:
         assert(std::numeric_limits<long double>::is_iec559);
         cursor->put_bytes(data, n_bytes);
         return;
-      case ROSIDL_TypeKind::CHAR:
-      case ROSIDL_TypeKind::WCHAR:
-      case ROSIDL_TypeKind::BOOLEAN:
-      case ROSIDL_TypeKind::OCTET:
-      case ROSIDL_TypeKind::UINT8:
-      case ROSIDL_TypeKind::INT8:
-      case ROSIDL_TypeKind::UINT16:
-      case ROSIDL_TypeKind::INT16:
-      case ROSIDL_TypeKind::UINT32:
-      case ROSIDL_TypeKind::INT32:
-      case ROSIDL_TypeKind::UINT64:
-      case ROSIDL_TypeKind::INT64:
+      case DALIDL_TypeKind::CHAR:
+      case DALIDL_TypeKind::WCHAR:
+      case DALIDL_TypeKind::BOOLEAN:
+      case DALIDL_TypeKind::OCTET:
+      case DALIDL_TypeKind::UINT8:
+      case DALIDL_TypeKind::INT8:
+      case DALIDL_TypeKind::UINT16:
+      case DALIDL_TypeKind::INT16:
+      case DALIDL_TypeKind::UINT32:
+      case DALIDL_TypeKind::INT32:
+      case DALIDL_TypeKind::UINT64:
+      case DALIDL_TypeKind::INT64:
         if (value_type.sizeof_type() == n_bytes || native_endian() == endian::little) {
           cursor->put_bytes(data, n_bytes);
         } else {
@@ -468,9 +468,9 @@ protected:
           cursor->put_bytes(offset_data, n_bytes);
         }
         return;
-      case ROSIDL_TypeKind::STRING:
-      case ROSIDL_TypeKind::WSTRING:
-      case ROSIDL_TypeKind::MESSAGE:
+      case DALIDL_TypeKind::STRING:
+      case DALIDL_TypeKind::WSTRING:
+      case DALIDL_TypeKind::MESSAGE:
       default:
         unreachable();
     }

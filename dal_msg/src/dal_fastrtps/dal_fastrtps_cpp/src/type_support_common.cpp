@@ -34,11 +34,11 @@ void TypeSupport::set_members(const message_type_support_callbacks_t * members)
 {
   members_ = members;
 
-#ifdef ROSIDL_TYPESUPPORT_FASTRTPS_HAS_PLAIN_TYPES
+#ifdef DALIDL_TYPESUPPORT_FASTRTPS_HAS_PLAIN_TYPES
   char bounds_info;
   auto data_size = static_cast<uint32_t>(members->max_serialized_size(bounds_info));
-  max_size_bound_ = 0 != (bounds_info & ROSIDL_TYPESUPPORT_FASTRTPS_BOUNDED_TYPE);
-  is_plain_ = bounds_info == ROSIDL_TYPESUPPORT_FASTRTPS_PLAIN_TYPE;
+  max_size_bound_ = 0 != (bounds_info & DALIDL_TYPESUPPORT_FASTRTPS_BOUNDED_TYPE);
+  is_plain_ = bounds_info == DALIDL_TYPESUPPORT_FASTRTPS_PLAIN_TYPE;
 #else
   is_plain_ = true;
   auto data_size = static_cast<uint32_t>(members->max_serialized_size(is_plain_));

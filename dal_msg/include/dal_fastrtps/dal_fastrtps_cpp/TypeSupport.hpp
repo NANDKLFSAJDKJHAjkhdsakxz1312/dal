@@ -18,13 +18,13 @@
 #include <cassert>
 #include <string>
 
-#include "dal_msg/rosidl_runtime_c/string.h"
-#include "dal_msg/rosidl_runtime_c/string_functions.h"
+#include "dal_msg/dalidl_runtime_c/string.h"
+#include "dal_msg/dalidl_runtime_c/string_functions.h"
 
 #include "fastcdr/Cdr.h"
 #include "fastcdr/FastBuffer.h"
 
-#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
+#include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 

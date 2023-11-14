@@ -21,9 +21,9 @@ fi
 python3 ../main.py ./underlaymessage/dal
 
 # 拷贝3个文件到目标路径
-cp ../build/dal/build/libdal__rosidl_typesupport_cpp.so "$target_dir"
-cp ../build/dal/build/libdal__rosidl_typesupport_fastrtps_cpp.so "$target_dir"
-cp ../build/dal/build/libdal__rosidl_typesupport_introspection_cpp.so "$target_dir"
+cp ../build/dal/build/libdal__dalidl_typesupport_cpp.so "$target_dir"
+cp ../build/dal/build/libdal__dalidl_typesupport_fastrtps_cpp.so "$target_dir"
+cp ../build/dal/build/libdal__dalidl_typesupport_introspection_cpp.so "$target_dir"
 
 # 删除 ../build/dal 目录
 rm -r ../build/dal
@@ -32,8 +32,8 @@ rm -r ../build/dal
 python3 ../main.py ./underlaymessage_compatible/dal
 
 # 拷贝文件并重命名
-cp ../build/dal/build/libdal__rosidl_typesupport_fastrtps_cpp.so "$target_dir/libdal__rosidl_typesupport_fastrtps_cpp_compatible.so"
-cp ../build/dal/build/libdal__rosidl_typesupport_introspection_cpp.so "$target_dir/libdal__rosidl_typesupport_introspection_cpp_compatible.so"
+cp ../build/dal/build/libdal__dalidl_typesupport_fastrtps_cpp.so "$target_dir/libdal__dalidl_typesupport_fastrtps_cpp_compatible.so"
+cp ../build/dal/build/libdal__dalidl_typesupport_introspection_cpp.so "$target_dir/libdal__dalidl_typesupport_introspection_cpp_compatible.so"
 
 # 删除 ../build/dal 目录
 rm -r ../build/dal

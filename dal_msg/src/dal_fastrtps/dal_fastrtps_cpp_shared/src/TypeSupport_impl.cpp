@@ -33,11 +33,11 @@
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dal_msg/error_handling.h"
 
-#include "rosidl_typesupport_introspection_c/identifier.h"
-#include "rosidl_typesupport_introspection_cpp/identifier.hpp"
-#include "rosidl_typesupport_introspection_c/message_introspection.h"
-#include "rosidl_typesupport_introspection_cpp/message_introspection.hpp"
-#include "rosidl_typesupport_introspection_cpp/field_types.hpp"
+#include "dalidl_typesupport_introspection_c/identifier.h"
+#include "dalidl_typesupport_introspection_cpp/identifier.hpp"
+#include "dalidl_typesupport_introspection_c/message_introspection.h"
+#include "dalidl_typesupport_introspection_cpp/message_introspection.hpp"
+#include "dalidl_typesupport_introspection_cpp/field_types.hpp"
 
 namespace dal_fastrtps_shared_cpp
 {
@@ -152,13 +152,13 @@ using TypeIdentifier = eprosima::fastrtps::types::TypeIdentifier;
 using TypeObject = eprosima::fastrtps::types::TypeObject;
 using TypeObjectFactory = eprosima::fastrtps::types::TypeObjectFactory;
 
-const rosidl_message_type_support_t *
+const dalidl_message_type_support_t *
 get_type_support_introspection(
-  const rosidl_message_type_support_t * type_supports)
+  const dalidl_message_type_support_t * type_supports)
 {
-  const rosidl_message_type_support_t * type_support =
+  const dalidl_message_type_support_t * type_support =
     get_message_typesupport_handle(
-    type_supports, rosidl_typesupport_introspection_c__identifier);
+    type_supports, dalidl_typesupport_introspection_c__identifier);
   if (nullptr == type_support) {
     rcutils_error_string_t prev_error_string = rcutils_get_error_string();
     rcutils_reset_error();
@@ -166,7 +166,7 @@ get_type_support_introspection(
     type_support =
       get_message_typesupport_handle(
       type_supports,
-      rosidl_typesupport_introspection_cpp::typesupport_identifier);
+      dalidl_typesupport_introspection_cpp::typesupport_identifier);
     if (nullptr == type_support) {
       rcutils_error_string_t error_string = rcutils_get_error_string();
       rcutils_reset_error();
@@ -369,93 +369,93 @@ MemberIdentifierName GetTypeIdentifier(const MembersType * members, uint32_t ind
   std::string type_name;
   bool complete_type = false;
   switch (member->type_id_) {
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_FLOAT:
       {
         type_name = "float";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_DOUBLE:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_DOUBLE:
       {
         type_name = "double";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_LONG_DOUBLE:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_LONG_DOUBLE:
       {
         type_name = "longdouble";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_CHAR:
       {
         type_name = "char";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_WCHAR:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_WCHAR:
       {
         type_name = "wchar";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_BOOLEAN:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_BOOLEAN:
       {
         type_name = "bool";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_OCTET:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_OCTET:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT8:
       {
         type_name = "uint8_t";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT8:
       {
         type_name = "int8_t";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT16:
       {
         type_name = "uint16_t";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT16:
       {
         type_name = "int16_t";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32:
       {
         type_name = "uint32_t";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32:
       {
         type_name = "int32_t";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT64:
       {
         type_name = "uint64_t";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT64:
       {
         type_name = "int64_t";
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_WSTRING:
       {
         uint32_t bound = member->string_upper_bound_ ?
           static_cast<uint32_t>(member->string_upper_bound_) : 255;
         bool wide =
-          (member->type_id_ == ::rosidl_typesupport_introspection_cpp::ROS_TYPE_STRING) ?
+          (member->type_id_ == ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING) ?
           false : true;
         TypeObjectFactory::get_instance()->get_string_identifier(bound, wide);
         type_name = TypeNamesGenerator::get_string_type_name(
           bound, wide);
         break;
       }
-    case ::rosidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
+    case ::dalidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE:
       {
-        const rosidl_message_type_support_t * type_support_intro =
+        const dalidl_message_type_support_t * type_support_intro =
           get_type_support_introspection(member->members_);
         const MembersType * sub_members =
           static_cast<const MembersType *>(type_support_intro->data);
@@ -565,10 +565,10 @@ add_type_object(
 }
 
 bool register_type_object(
-  const rosidl_message_type_support_t * type_supports,
+  const dalidl_message_type_support_t * type_supports,
   const std::string & type_name)
 {
-  const rosidl_message_type_support_t * type_support_intro =
+  const dalidl_message_type_support_t * type_support_intro =
     get_type_support_introspection(type_supports);
   if (!type_support_intro) {
     return false;
@@ -576,12 +576,12 @@ bool register_type_object(
 
   bool ret = false;
   if (type_support_intro->typesupport_identifier ==
-    rosidl_typesupport_introspection_c__identifier)
+    dalidl_typesupport_introspection_c__identifier)
   {
-    ret = add_type_object<rosidl_typesupport_introspection_c__MessageMembers>(
+    ret = add_type_object<dalidl_typesupport_introspection_c__MessageMembers>(
       type_support_intro->data, type_name);
   } else {
-    ret = add_type_object<rosidl_typesupport_introspection_cpp::MessageMembers>(
+    ret = add_type_object<dalidl_typesupport_introspection_cpp::MessageMembers>(
       type_support_intro->data, type_name);
   }
 

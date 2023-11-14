@@ -19,14 +19,14 @@
 #include <vector>
 
 #include "rcutils/error_handling.h"
-#include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
-#include "dal_msg/rosidl_runtime_c/service_type_support_struct.h"
+#include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
+#include "dal_msg/dalidl_runtime_c/service_type_support_struct.h"
 
 namespace dal_cyclonedds_cpp
 {
-class ROSIDLC_StructValueType : public StructValueType
+class DALIDLC_StructValueType : public StructValueType
 {
-  const rosidl_typesupport_introspection_c__MessageMembers * impl;
+  const dalidl_typesupport_introspection_c__MessageMembers * impl;
   std::vector<Member> m_members;
   std::vector<std::unique_ptr<const AnyValueType>> m_inner_value_types;
 
@@ -40,16 +40,16 @@ class ROSIDLC_StructValueType : public StructValueType
   }
 
 public:
-  static constexpr TypeGenerator gen = TypeGenerator::ROSIDL_C;
-  explicit ROSIDLC_StructValueType(const rosidl_typesupport_introspection_c__MessageMembers * impl);
+  static constexpr TypeGenerator gen = TypeGenerator::DALIDL_C;
+  explicit DALIDLC_StructValueType(const dalidl_typesupport_introspection_c__MessageMembers * impl);
   size_t sizeof_struct() const override {return impl->size_of_;}
   size_t n_members() const override {return impl->member_count_;}
   const Member * get_member(size_t index) const override {return &m_members.at(index);}
 };
 
-class ROSIDLCPP_StructValueType : public StructValueType
+class DALIDLCPP_StructValueType : public StructValueType
 {
-  const rosidl_typesupport_introspection_cpp::MessageMembers * impl;
+  const dalidl_typesupport_introspection_cpp::MessageMembers * impl;
   std::vector<Member> m_members;
   std::vector<std::unique_ptr<const AnyValueType>> m_inner_value_types;
   template<typename ConstructedType, typename ... Args>
@@ -62,23 +62,23 @@ class ROSIDLCPP_StructValueType : public StructValueType
   }
 
 public:
-  static constexpr TypeGenerator gen = TypeGenerator::ROSIDL_Cpp;
-  explicit ROSIDLCPP_StructValueType(
-    const rosidl_typesupport_introspection_cpp::MessageMembers * impl);
+  static constexpr TypeGenerator gen = TypeGenerator::DALIDL_Cpp;
+  explicit DALIDLCPP_StructValueType(
+    const dalidl_typesupport_introspection_cpp::MessageMembers * impl);
   size_t sizeof_struct() const override {return impl->size_of_;}
   size_t n_members() const override {return impl->member_count_;}
   const Member * get_member(size_t index) const final {return &m_members.at(index);}
 };
 
-std::unique_ptr<StructValueType> make_message_value_type(const rosidl_message_type_support_t * mts)
+std::unique_ptr<StructValueType> make_message_value_type(const dalidl_message_type_support_t * mts)
 {
   if (auto ts_c =
     get_message_typesupport_handle(
       mts,
-      TypeGeneratorInfo<TypeGenerator::ROSIDL_C>::get_identifier()))
+      TypeGeneratorInfo<TypeGenerator::DALIDL_C>::get_identifier()))
   {
-    auto members = static_cast<const MetaMessage<TypeGenerator::ROSIDL_C> *>(ts_c->data);
-    return std::make_unique<ROSIDLC_StructValueType>(members);
+    auto members = static_cast<const MetaMessage<TypeGenerator::DALIDL_C> *>(ts_c->data);
+    return std::make_unique<DALIDLC_StructValueType>(members);
   } else {
     rcutils_error_string_t prev_error_string = rcutils_get_error_string();
     rcutils_reset_error();
@@ -86,10 +86,10 @@ std::unique_ptr<StructValueType> make_message_value_type(const rosidl_message_ty
     if (auto ts_cpp =
       get_message_typesupport_handle(
         mts,
-        TypeGeneratorInfo<TypeGenerator::ROSIDL_Cpp>::get_identifier()))
+        TypeGeneratorInfo<TypeGenerator::DALIDL_Cpp>::get_identifier()))
     {
-      auto members = static_cast<const MetaMessage<TypeGenerator::ROSIDL_Cpp> *>(ts_cpp->data);
-      return std::make_unique<ROSIDLCPP_StructValueType>(members);
+      auto members = static_cast<const MetaMessage<TypeGenerator::DALIDL_Cpp> *>(ts_cpp->data);
+      return std::make_unique<DALIDLCPP_StructValueType>(members);
     } else {
       rcutils_error_string_t error_string = rcutils_get_error_string();
       rcutils_reset_error();
@@ -104,18 +104,18 @@ std::unique_ptr<StructValueType> make_message_value_type(const rosidl_message_ty
 }
 
 std::pair<std::unique_ptr<StructValueType>, std::unique_ptr<StructValueType>>
-make_request_response_value_types(const rosidl_service_type_support_t * svc_ts)
+make_request_response_value_types(const dalidl_service_type_support_t * svc_ts)
 {
   if (auto tsc =
     get_service_typesupport_handle(
       svc_ts,
-      TypeGeneratorInfo<TypeGenerator::ROSIDL_C>::get_identifier()))
+      TypeGeneratorInfo<TypeGenerator::DALIDL_C>::get_identifier()))
   {
     auto typed =
-      static_cast<const TypeGeneratorInfo<TypeGenerator::ROSIDL_C>::MetaService *>(tsc->data);
+      static_cast<const TypeGeneratorInfo<TypeGenerator::DALIDL_C>::MetaService *>(tsc->data);
     return {
-      std::make_unique<ROSIDLC_StructValueType>(typed->request_members_),
-      std::make_unique<ROSIDLC_StructValueType>(typed->response_members_)
+      std::make_unique<DALIDLC_StructValueType>(typed->request_members_),
+      std::make_unique<DALIDLC_StructValueType>(typed->response_members_)
     };
   } else {
     rcutils_error_string_t prev_error_string = rcutils_get_error_string();
@@ -124,13 +124,13 @@ make_request_response_value_types(const rosidl_service_type_support_t * svc_ts)
     if (auto tscpp =
       get_service_typesupport_handle(
         svc_ts,
-        TypeGeneratorInfo<TypeGenerator::ROSIDL_Cpp>::get_identifier()))
+        TypeGeneratorInfo<TypeGenerator::DALIDL_Cpp>::get_identifier()))
     {
       auto typed =
-        static_cast<const TypeGeneratorInfo<TypeGenerator::ROSIDL_Cpp>::MetaService *>(tscpp->data);
+        static_cast<const TypeGeneratorInfo<TypeGenerator::DALIDL_Cpp>::MetaService *>(tscpp->data);
       return {
-        std::make_unique<ROSIDLCPP_StructValueType>(typed->request_members_),
-        std::make_unique<ROSIDLCPP_StructValueType>(typed->response_members_)
+        std::make_unique<DALIDLCPP_StructValueType>(typed->request_members_),
+        std::make_unique<DALIDLCPP_StructValueType>(typed->response_members_)
       };
     } else {
       rcutils_error_string_t error_string = rcutils_get_error_string();
@@ -145,28 +145,28 @@ make_request_response_value_types(const rosidl_service_type_support_t * svc_ts)
   }
 }
 
-ROSIDLC_StructValueType::ROSIDLC_StructValueType(
-  const rosidl_typesupport_introspection_c__MessageMembers * impl)
+DALIDLC_StructValueType::DALIDLC_StructValueType(
+  const dalidl_typesupport_introspection_c__MessageMembers * impl)
 : impl{impl}, m_members{}, m_inner_value_types{}
 {
   for (size_t index = 0; index < impl->member_count_; index++) {
     auto member_impl = impl->members_[index];
 
     const AnyValueType * element_value_type;
-    switch (ROSIDL_TypeKind(member_impl.type_id_)) {
-      case ROSIDL_TypeKind::MESSAGE:
+    switch (DALIDL_TypeKind(member_impl.type_id_)) {
+      case DALIDL_TypeKind::MESSAGE:
         m_inner_value_types.push_back(make_message_value_type(member_impl.members_));
         element_value_type = m_inner_value_types.back().get();
         break;
-      case ROSIDL_TypeKind::STRING:
-        element_value_type = make_value_type<ROSIDLC_StringValueType>();
+      case DALIDL_TypeKind::STRING:
+        element_value_type = make_value_type<DALIDLC_StringValueType>();
         break;
-      case ROSIDL_TypeKind::WSTRING:
-        element_value_type = make_value_type<ROSIDLC_WStringValueType>();
+      case DALIDL_TypeKind::WSTRING:
+        element_value_type = make_value_type<DALIDLC_WStringValueType>();
         break;
       default:
         element_value_type =
-          make_value_type<PrimitiveValueType>(ROSIDL_TypeKind(member_impl.type_id_));
+          make_value_type<PrimitiveValueType>(DALIDL_TypeKind(member_impl.type_id_));
         break;
     }
 
@@ -180,7 +180,7 @@ ROSIDLC_StructValueType::ROSIDLC_StructValueType(
       member_value_type = make_value_type<CallbackSpanSequenceValueType>(
         element_value_type, member_impl.size_function, member_impl.get_const_function);
     } else {
-      member_value_type = make_value_type<ROSIDLC_SpanSequenceValueType>(element_value_type);
+      member_value_type = make_value_type<DALIDLC_SpanSequenceValueType>(element_value_type);
     }
     m_members.push_back(
       Member{
@@ -191,28 +191,28 @@ ROSIDLC_StructValueType::ROSIDLC_StructValueType(
   }
 }
 
-ROSIDLCPP_StructValueType::ROSIDLCPP_StructValueType(
-  const rosidl_typesupport_introspection_cpp::MessageMembers * impl)
+DALIDLCPP_StructValueType::DALIDLCPP_StructValueType(
+  const dalidl_typesupport_introspection_cpp::MessageMembers * impl)
 : impl(impl)
 {
   for (size_t index = 0; index < impl->member_count_; index++) {
     auto member_impl = impl->members_[index];
 
     const AnyValueType * element_value_type;
-    switch (ROSIDL_TypeKind(member_impl.type_id_)) {
-      case ROSIDL_TypeKind::MESSAGE:
+    switch (DALIDL_TypeKind(member_impl.type_id_)) {
+      case DALIDL_TypeKind::MESSAGE:
         m_inner_value_types.push_back(make_message_value_type(member_impl.members_));
         element_value_type = m_inner_value_types.back().get();
         break;
-      case ROSIDL_TypeKind::STRING:
-        element_value_type = make_value_type<ROSIDLCPP_StringValueType>();
+      case DALIDL_TypeKind::STRING:
+        element_value_type = make_value_type<DALIDLCPP_StringValueType>();
         break;
-      case ROSIDL_TypeKind::WSTRING:
-        element_value_type = make_value_type<ROSIDLCPP_U16StringValueType>();
+      case DALIDL_TypeKind::WSTRING:
+        element_value_type = make_value_type<DALIDLCPP_U16StringValueType>();
         break;
       default:
         element_value_type =
-          make_value_type<PrimitiveValueType>(ROSIDL_TypeKind(member_impl.type_id_));
+          make_value_type<PrimitiveValueType>(DALIDL_TypeKind(member_impl.type_id_));
         break;
     }
 
@@ -222,7 +222,7 @@ ROSIDLCPP_StructValueType::ROSIDLCPP_StructValueType(
     } else if (member_impl.array_size_ != 0 && !member_impl.is_upper_bound_) {
       member_value_type = make_value_type<ArrayValueType>(
         element_value_type, member_impl.array_size_);
-    } else if (ROSIDL_TypeKind(member_impl.type_id_) == ROSIDL_TypeKind::BOOLEAN) {
+    } else if (DALIDL_TypeKind(member_impl.type_id_) == DALIDL_TypeKind::BOOLEAN) {
       member_value_type = make_value_type<BoolVectorValueType>();
     } else {
       member_value_type = make_value_type<CallbackSpanSequenceValueType>(

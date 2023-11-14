@@ -752,7 +752,7 @@ DAL_Connext_TypePlugin_initialize(
 dal_ret_t
 dal_connextdds_register_type_support(
   dal_context_impl_t * const ctx,
-  const rosidl_message_type_support_t * const type_supports,
+  const dalidl_message_type_support_t * const type_supports,
   DDS_DomainParticipant * const participant,
   const DAL_Connext_MessageType message_type,
   const void * const intro_members,
@@ -971,7 +971,7 @@ dal_connextdds_unregister_type_support(
 
 bool RegisterType(
   DDS_DomainParticipant * participant,
-  const rosidl_message_type_support_t * const type_supports)
+  const dalidl_message_type_support_t * const type_supports)
 {
     DAL_Connext_MessageTypeSupport * type_support_wrapper = 
         new DAL_Connext_MessageTypeSupport(DAL_CONNEXT_MESSAGE_USERDATA, type_supports, nullptr, nullptr);
@@ -1037,7 +1037,7 @@ bool RegisterType(
 
 bool RegisterTypeCpp(
   DDSDomainParticipant * participant,
-  const rosidl_message_type_support_t * const type_supports)
+  const dalidl_message_type_support_t * const type_supports)
 {
     DAL_Connext_MessageTypeSupport * type_support_wrapper = 
         new DAL_Connext_MessageTypeSupport(DAL_CONNEXT_MESSAGE_USERDATA, type_supports, nullptr, nullptr);

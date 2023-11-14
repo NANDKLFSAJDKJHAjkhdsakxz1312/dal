@@ -31,35 +31,35 @@
 #include "serdes.hpp"
 
 using TypeSupport_c =
-  dal_cyclonedds_cpp::TypeSupport<rosidl_typesupport_introspection_c__MessageMembers>;
+  dal_cyclonedds_cpp::TypeSupport<dalidl_typesupport_introspection_c__MessageMembers>;
 using TypeSupport_cpp =
-  dal_cyclonedds_cpp::TypeSupport<rosidl_typesupport_introspection_cpp::MessageMembers>;
+  dal_cyclonedds_cpp::TypeSupport<dalidl_typesupport_introspection_cpp::MessageMembers>;
 using MessageTypeSupport_c =
-  dal_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_c__MessageMembers>;
+  dal_cyclonedds_cpp::MessageTypeSupport<dalidl_typesupport_introspection_c__MessageMembers>;
 using MessageTypeSupport_cpp =
-  dal_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_cpp::MessageMembers>;
+  dal_cyclonedds_cpp::MessageTypeSupport<dalidl_typesupport_introspection_cpp::MessageMembers>;
 using RequestTypeSupport_c = dal_cyclonedds_cpp::RequestTypeSupport<
-  rosidl_typesupport_introspection_c__ServiceMembers,
-  rosidl_typesupport_introspection_c__MessageMembers>;
+  dalidl_typesupport_introspection_c__ServiceMembers,
+  dalidl_typesupport_introspection_c__MessageMembers>;
 using RequestTypeSupport_cpp = dal_cyclonedds_cpp::RequestTypeSupport<
-  rosidl_typesupport_introspection_cpp::ServiceMembers,
-  rosidl_typesupport_introspection_cpp::MessageMembers>;
+  dalidl_typesupport_introspection_cpp::ServiceMembers,
+  dalidl_typesupport_introspection_cpp::MessageMembers>;
 using ResponseTypeSupport_c = dal_cyclonedds_cpp::ResponseTypeSupport<
-  rosidl_typesupport_introspection_c__ServiceMembers,
-  rosidl_typesupport_introspection_c__MessageMembers>;
+  dalidl_typesupport_introspection_c__ServiceMembers,
+  dalidl_typesupport_introspection_c__MessageMembers>;
 using ResponseTypeSupport_cpp = dal_cyclonedds_cpp::ResponseTypeSupport<
-  rosidl_typesupport_introspection_cpp::ServiceMembers,
-  rosidl_typesupport_introspection_cpp::MessageMembers>;
+  dalidl_typesupport_introspection_cpp::ServiceMembers,
+  dalidl_typesupport_introspection_cpp::MessageMembers>;
 
 static bool using_introspection_c_typesupport(const char * typesupport_identifier)
 {
-  int ret = std::strcmp(typesupport_identifier, rosidl_typesupport_introspection_c__identifier);
+  int ret = std::strcmp(typesupport_identifier, dalidl_typesupport_introspection_c__identifier);
   return ret == 0 ? 1 : 0;
 }
 
 static bool using_introspection_cpp_typesupport(const char * typesupport_identifier)
 {
-  int ret = std::strcmp(typesupport_identifier, rosidl_typesupport_introspection_cpp::typesupport_identifier);
+  int ret = std::strcmp(typesupport_identifier, dalidl_typesupport_introspection_cpp::typesupport_identifier);
   return ret == 0 ? 1 : 0;
 }
 
@@ -69,11 +69,11 @@ void * create_message_type_support(
 {
   if (using_introspection_c_typesupport(typesupport_identifier)) {
     auto members =
-      static_cast<const rosidl_typesupport_introspection_c__MessageMembers *>(untyped_members);
+      static_cast<const dalidl_typesupport_introspection_c__MessageMembers *>(untyped_members);
     return new MessageTypeSupport_c(members);
   } else if (using_introspection_cpp_typesupport(typesupport_identifier)) {
     auto members =
-      static_cast<const rosidl_typesupport_introspection_cpp::MessageMembers *>(untyped_members);
+      static_cast<const dalidl_typesupport_introspection_cpp::MessageMembers *>(untyped_members);
     return new MessageTypeSupport_cpp(members);
   }
   DAL_SET_ERROR_MSG("Unknown typesupport identifier");
@@ -86,11 +86,11 @@ void * create_request_type_support(
 {
   if (using_introspection_c_typesupport(typesupport_identifier)) {
     auto members =
-      static_cast<const rosidl_typesupport_introspection_c__ServiceMembers *>(untyped_members);
+      static_cast<const dalidl_typesupport_introspection_c__ServiceMembers *>(untyped_members);
     return new RequestTypeSupport_c(members);
   } else if (using_introspection_cpp_typesupport(typesupport_identifier)) {
     auto members =
-      static_cast<const rosidl_typesupport_introspection_cpp::ServiceMembers *>(untyped_members);
+      static_cast<const dalidl_typesupport_introspection_cpp::ServiceMembers *>(untyped_members);
     return new RequestTypeSupport_cpp(members);
   }
   DAL_SET_ERROR_MSG("Unknown typesupport identifier");
@@ -103,11 +103,11 @@ void * create_response_type_support(
 {
   if (using_introspection_c_typesupport(typesupport_identifier)) {
     auto members =
-      static_cast<const rosidl_typesupport_introspection_c__ServiceMembers *>(untyped_members);
+      static_cast<const dalidl_typesupport_introspection_c__ServiceMembers *>(untyped_members);
     return new ResponseTypeSupport_c(members);
   } else if (using_introspection_cpp_typesupport(typesupport_identifier)) {
     auto members =
-      static_cast<const rosidl_typesupport_introspection_cpp::ServiceMembers *>(untyped_members);
+      static_cast<const dalidl_typesupport_introspection_cpp::ServiceMembers *>(untyped_members);
     return new ResponseTypeSupport_cpp(members);
   }
   DAL_SET_ERROR_MSG("Unknown typesupport identifier");
@@ -653,7 +653,7 @@ static const struct ddsi_sertype_ops sertype_dal_ops = {
 };
 
 template<typename MembersType>
-ROSIDL_TYPESUPPORT_INTROSPECTION_CPP_LOCAL
+DALIDL_TYPESUPPORT_INTROSPECTION_CPP_LOCAL
 inline std::string create_type_name(const void * untyped_members)
 {
   auto members = static_cast<const MembersType *>(untyped_members);
