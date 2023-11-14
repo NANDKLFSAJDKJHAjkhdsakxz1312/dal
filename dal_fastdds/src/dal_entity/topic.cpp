@@ -28,7 +28,7 @@
 
 #include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
 #include "rosidl_typesupport_fastrtps_cpp/identifier.hpp"
-#include "rmw_fastrtps_cpp/type_support_common.hpp"
+#include "dal_fastrtps_cpp/type_support_common.hpp"
 #include "dal_msg/rosidl_runtime_cpp/traits.hpp"
 #include "rosidl_typesupport_cpp/message_type_support.hpp"
 #include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
@@ -65,7 +65,7 @@ dal_type_support_t* dal_create_type_support(void* type_support)
     }
 
     const rosidl_message_type_support_t* ts_handle =
-        get_message_typesupport_handle(ts_handles, RMW_FASTRTPS_CPP_TYPESUPPORT_CPP);
+        get_message_typesupport_handle(ts_handles, DAL_FASTRTPS_CPP_TYPESUPPORT_CPP);
     if (!ts_handle) {
         LOG_ERROR() << "Get message type support handle failed." << LOG_ENDL;
         return nullptr;

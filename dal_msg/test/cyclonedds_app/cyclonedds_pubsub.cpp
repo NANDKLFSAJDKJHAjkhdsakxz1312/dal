@@ -53,11 +53,11 @@ int main(int argc, char **argv)
     }
 
     bool is_fixed_type = is_type_self_contained(type_support);
-    uint32_t sample_size = static_cast<uint32_t>(rmw_cyclonedds_cpp::get_message_size(type_support));
+    uint32_t sample_size = static_cast<uint32_t>(dal_cyclonedds_cpp::get_message_size(type_support));
     auto sertype = create_sertype(
         type_support->typesupport_identifier,
         create_message_type_support(type_support->data, type_support->typesupport_identifier), false,
-        rmw_cyclonedds_cpp::make_message_value_type(&type_supports), sample_size, is_fixed_type);
+        dal_cyclonedds_cpp::make_message_value_type(&type_supports), sample_size, is_fixed_type);
     
     ddsi_sertype * p = (ddsi_sertype *)sertype;
     dds_entity_t topic = dds_create_topic_sertype(participant, "Mj_Topic", 

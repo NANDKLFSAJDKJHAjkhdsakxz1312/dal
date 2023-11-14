@@ -22,9 +22,9 @@ constexpr
 
 
 using MessageTypeSupport_c =
-  rmw_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_c__MessageMembers>;
+  dal_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_c__MessageMembers>;
 using MessageTypeSupport_cpp =
-  rmw_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_cpp::MessageMembers>;
+  dal_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_cpp::MessageMembers>;
 
 
 bool is_type_self_contained(const rosidl_message_type_support_t * type_supports)
@@ -47,7 +47,7 @@ bool is_type_self_contained(const rosidl_message_type_support_t * type_supports)
       MessageTypeSupport_c mts(members);
       return mts.is_type_self_contained();
     } else {
-      RMW_SET_ERROR_MSG("Non supported type-supported");
+      DAL_SET_ERROR_MSG("Non supported type-supported");
       return false;
     }
   }

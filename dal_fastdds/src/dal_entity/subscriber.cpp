@@ -26,7 +26,7 @@
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 
-#include "rmw_fastrtps_shared_cpp/TypeSupport.hpp"
+#include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
 
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
@@ -473,7 +473,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    rmw_fastrtps_shared_cpp::SerializedData sdata;
+    dal_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
     sdata.data = data;
     sdata.impl = reader->type_support_impl_;
@@ -499,7 +499,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    rmw_fastrtps_shared_cpp::SerializedData sdata;
+    dal_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
     sdata.data = data;
     sdata.impl = reader->type_support_impl_;

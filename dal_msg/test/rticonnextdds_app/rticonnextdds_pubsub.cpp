@@ -1,7 +1,7 @@
 #include "dal_msg/rosidl_runtime_c/message_type_support_struct.h"
-#include "rmw_connextdds/type_support.hpp"
-#include "rmw_connextdds/typecode.hpp"
-#include "rmw_connextdds/dds_api.hpp"
+#include "dal_connextdds/type_support.hpp"
+#include "dal_connextdds/typecode.hpp"
+#include "dal_connextdds/dds_api.hpp"
 
 #include "ndds/ndds_c.h"
 #include "cdr/cdr_typeObject.h"
@@ -10,16 +10,16 @@
 
 #include "mj_interfaces/msg/mjtype.hpp"
 
-struct RMW_Connext_NddsTypePluginI;
+struct DAL_Connext_NddsTypePluginI;
 
-RMW_Connext_MessageTypeSupport* type_support = nullptr;
+DAL_Connext_MessageTypeSupport* type_support = nullptr;
 mj_interfaces::msg::Mjtype mjtype;
 
 void test_on_data_available(void* listener_data, DDS_DataReader* reader)
 {
     uint32_t loan_len = 0;
     uint32_t loan_next = 0;
-    RMW_Connext_UntypedSampleSeq loan_data;
+    DAL_Connext_UntypedSampleSeq loan_data;
     DDS_SampleInfoSeq loan_info;
     void* ros_message = &mjtype;
 
@@ -50,13 +50,13 @@ void test_on_data_available(void* listener_data, DDS_DataReader* reader)
             return;
         }
     }
-    RMW_Connext_MessagePtrSeq_loan_contiguous(
-        &loan_data, reinterpret_cast<RMW_Connext_Message**>(data_buffer), data_len, data_len);
+    DAL_Connext_MessagePtrSeq_loan_contiguous(
+        &loan_data, reinterpret_cast<DAL_Connext_Message**>(data_buffer), data_len, data_len);
 
     loan_len = DDS_UntypedSampleSeq_get_length(&loan_data);
 
     for (; loan_next < loan_len; loan_next++) {
-        RMW_Connext_Message* msg = reinterpret_cast<RMW_Connext_Message*>(
+        DAL_Connext_Message* msg = reinterpret_cast<DAL_Connext_Message*>(
             DDS_UntypedSampleSeq_get_reference(&loan_data, static_cast<uint32_t>(loan_next)));
         DDS_SampleInfo* info =
             DDS_SampleInfoSeq_get_reference(&loan_info, static_cast<uint32_t>(loan_next));
@@ -107,8 +107,8 @@ int main(int argc, char** argv)
 {
     const rosidl_message_type_support_t& type_supports =
         get_message_type_support_handle<mj_interfaces::msg::Mjtype>();
-    type_support = new RMW_Connext_MessageTypeSupport(
-        RMW_CONNEXT_MESSAGE_USERDATA, &type_supports, nullptr, nullptr);
+    type_support = new DAL_Connext_MessageTypeSupport(
+        DAL_CONNEXT_MESSAGE_USERDATA, &type_supports, nullptr, nullptr);
 
     DDS_DomainParticipantFactory* factory = DDS_DomainParticipantFactory_get_instance();
     if (!factory) {
@@ -208,10 +208,10 @@ int main(int argc, char** argv)
         mj_type.i8 += 1;
         mj_type.i16 += 1;
 
-        RMW_Connext_Message user_msg;
-        if (RMW_RET_OK != RMW_Connext_Message_initialize(&user_msg, type_support, 0)) {
-            std::cout << "RMW_Connext_Message_initialize failed." << '\n';
-            return RMW_RET_ERROR;
+        DAL_Connext_Message user_msg;
+        if (DAL_RET_OK != DAL_Connext_Message_initialize(&user_msg, type_support, 0)) {
+            std::cout << "DAL_Connext_Message_initialize failed." << '\n';
+            return DAL_RET_ERROR;
         }
         user_msg.user_data = ros_message;
         user_msg.serialized = false;

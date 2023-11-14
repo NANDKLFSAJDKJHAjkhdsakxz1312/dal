@@ -15,8 +15,8 @@ file(GLOB DAL_TYPESUPPORT_FASTDDS_SRCS
     "${PROJECT_SOURCE_DIR}/src/rosidl_typesupport/rosidl_typesupport_cpp/src/*.c"
     "${PROJECT_SOURCE_DIR}/src/rosidl_typesupport/rosidl_typesupport_cpp/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/rosidl_typesupport_fastrtps/rosidl_typesupport_fastrtps_cpp/src/*.cpp"
-    "${PROJECT_SOURCE_DIR}/src/rmw_fastrtps/rmw_fastrtps_cpp/src/*.cpp"
-    "${PROJECT_SOURCE_DIR}/src/rmw_fastrtps/rmw_fastrtps_cpp_shared/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/dal_fastrtps/dal_fastrtps_cpp/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/dal_fastrtps/dal_fastrtps_cpp_shared/src/*.cpp"
 )
 
 add_library(dal_typesupport_fastdds_depends SHARED ${DAL_TYPESUPPORT_FASTDDS_SRCS})
@@ -31,9 +31,9 @@ target_include_directories(dal_typesupport_fastdds_depends PUBLIC
     include/rosidl_typesupport_interface
     include/rosidl_typesupport_fastrtps
     include/rosidl_typesupport_introspection
-    include/rmw
-    include/rmw_fastrtps
-    include/rmw_fastrtps/rmw_fastrtps_cpp)
+    include/dal
+    include/dal_fastrtps
+    include/dal_fastrtps/dal_fastrtps_cpp)
 
 # cyclonedds
 file(GLOB DAL_TYPESUPPORT_CYCLONEDDS_SRCS
@@ -43,7 +43,7 @@ file(GLOB DAL_TYPESUPPORT_CYCLONEDDS_SRCS
     "${PROJECT_SOURCE_DIR}/src/rosidl/rosidl_typesupport_introspection_c/src/*.c"
     "${PROJECT_SOURCE_DIR}/src/rosidl/rosidl_typesupport_introspection_cpp/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/rosidl_typesupport/rosidl_typesupport_cpp/src/*.cpp"
-    "${PROJECT_SOURCE_DIR}/src/rmw_cyclonedds/rmw_cyclonedds_cpp/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/dal_cyclonedds/dal_cyclonedds_cpp/src/*.cpp"
 )
 
 add_library(dal_typesupport_cyclonedds_depends SHARED ${DAL_TYPESUPPORT_CYCLONEDDS_SRCS})
@@ -57,8 +57,8 @@ target_include_directories(dal_typesupport_cyclonedds_depends PUBLIC
     include/rosidl_typesupport
     include/rosidl_typesupport_interface
     include/rosidl_typesupport_introspection
-    include/rmw
-    include/rmw_cyclonedds/rmw_cyclonedds_cpp
+    include/dal
+    include/dal_cyclonedds/dal_cyclonedds_cpp
 )
 
 # rticonnextdds
@@ -77,11 +77,11 @@ file(GLOB DAL_TYPESUPPORT_RTICONNEXTDDS_SRCS
     "${PROJECT_SOURCE_DIR}/src/rosidl/rosidl_typesupport_introspection_cpp/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/rosidl_typesupport/rosidl_typesupport_cpp/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/rosidl_typesupport_fastrtps/*/src/*.cpp"
-    "${PROJECT_SOURCE_DIR}/src/rmw/src/*.c"
-    "${PROJECT_SOURCE_DIR}/src/rmw_dds_common/src/*.cpp"
-    "${PROJECT_SOURCE_DIR}/src/rmw_dds_common/src/msg/detail/*.c"
-    "${PROJECT_SOURCE_DIR}/src/rmw_dds_common/src/msg/detail/*.cpp"
-    "${PROJECT_SOURCE_DIR}/src/rmw_connextdds/rmw_connextdds_common/src/*/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/dal/src/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dal_dds_common/src/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/dal_dds_common/src/msg/detail/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dal_dds_common/src/msg/detail/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/dal_connextdds/dal_connextdds_common/src/*/*.cpp"
 )
 
 add_library(dal_typesupport_rticonnextdds_depends SHARED ${DAL_TYPESUPPORT_RTICONNEXTDDS_SRCS})
@@ -98,9 +98,9 @@ target_include_directories(dal_typesupport_rticonnextdds_depends PUBLIC
     include/rosidl_typesupport_interface
     include/rosidl_typesupport_fastrtps
     include/rosidl_typesupport_introspection
-    include/rmw
-    include/rmw_dds_common
-    include/rmw_connextdds/rmw_connextdds_common
+    include/dal
+    include/dal_dds_common
+    include/dal_connextdds/dal_connextdds_common
 )
 
 target_link_libraries(dal_typesupport_rticonnextdds_depends

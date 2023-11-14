@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Note: migrated from rmw/error_handling.c in 2017-04
+// Note: migrated from dal/error_handling.c in 2017-04
 
 #ifdef __cplusplus
 extern "C"

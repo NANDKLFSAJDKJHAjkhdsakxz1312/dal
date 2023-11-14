@@ -24,7 +24,7 @@
 #include "dal_utils/StrHelper.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
 
-#include "rmw_connextdds/dds_api.hpp"
+#include "dal_connextdds/dds_api.hpp"
 
 dal_type_support_t* dal_create_type_support(void* type_support)
 {
@@ -53,8 +53,8 @@ dal_type_support_t* dal_create_type_support(void* type_support)
         return nullptr;
     }
 
-    RMW_Connext_MessageTypeSupport* cxtMsgTs = new RMW_Connext_MessageTypeSupport(
-        RMW_CONNEXT_MESSAGE_USERDATA, ts_handles, nullptr, nullptr);
+    DAL_Connext_MessageTypeSupport* cxtMsgTs = new DAL_Connext_MessageTypeSupport(
+        DAL_CONNEXT_MESSAGE_USERDATA, ts_handles, nullptr, nullptr);
 
     RtiTypeSupportImpl* tsImpl = new RtiTypeSupportImpl();
     tsImpl->tsHandles_ = ts_handles;

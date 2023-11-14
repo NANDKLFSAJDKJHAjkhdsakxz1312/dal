@@ -15,7 +15,7 @@ TEMPLATE(
 
 @{
 header_files = [
-    'rmw/types.h',
+    'dal/types.h',
     'rosidl_typesupport_cpp/service_type_support.hpp',
     'rosidl_typesupport_interface/macros.h',
     package_name + '/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h',

@@ -56,9 +56,9 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/rosidl_typesupport_interface
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/rosidl_typesupport_fastrtps
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/rosidl_typesupport_introspection
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rmw
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rmw_fastrtps
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/rmw_fastrtps/rmw_fastrtps_cpp)
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)
 
 target_link_libraries(dal_fastdds PUBLIC 
     dal_typesupport_fastdds_depends dal_utils fastrtps tinyxml2 dl)

@@ -62,7 +62,7 @@ public:
 	{
 		void * ros_message = &mjtype;
 
-		rmw_fastrtps_shared_cpp::SerializedData data;
+		dal_fastrtps_shared_cpp::SerializedData data;
 		data.is_cdr_buffer = false;
 		data.data = ros_message;
 		data.impl = ts_callbacks_;

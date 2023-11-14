@@ -33,9 +33,9 @@
 #include "TypeSupport2.hpp"
 
 using MessageTypeSupport_c =
-    rmw_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_c__MessageMembers>;
+    dal_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_c__MessageMembers>;
 using MessageTypeSupport_cpp =
-    rmw_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_cpp::MessageMembers>;
+    dal_cyclonedds_cpp::MessageTypeSupport<rosidl_typesupport_introspection_cpp::MessageMembers>;
 
 static bool is_type_self_contained(const rosidl_message_type_support_t* type_supports)
 {
@@ -55,7 +55,7 @@ static bool is_type_self_contained(const rosidl_message_type_support_t* type_sup
             MessageTypeSupport_c mts(members);
             return mts.is_type_self_contained();
         } else {
-            RMW_SET_ERROR_MSG("Non supported type-supported");
+            DAL_SET_ERROR_MSG("Non supported type-supported");
             return false;
         }
     }
@@ -96,12 +96,12 @@ dal_type_support_t* dal_create_type_support(void* type_support)
     }
 
     bool is_fixed_type = is_type_self_contained(ts_handle);
-    uint32_t sample_size = static_cast<uint32_t>(rmw_cyclonedds_cpp::get_message_size(ts_handle));
+    uint32_t sample_size = static_cast<uint32_t>(dal_cyclonedds_cpp::get_message_size(ts_handle));
     auto sertype = create_sertype(
         ts_handle->typesupport_identifier,
         create_message_type_support(ts_handle->data, ts_handle->typesupport_identifier),
         false,
-        rmw_cyclonedds_cpp::make_message_value_type(ts_handles),
+        dal_cyclonedds_cpp::make_message_value_type(ts_handles),
         sample_size,
         is_fixed_type);
 
@@ -143,7 +143,7 @@ dal_ret_t dal_type_support_register_type(dal_type_support_t* ts,
         return DAL_RETCODE_BAD_PARAMETER;
 
     std::string type_name_str = std::string(type_name);
-    struct sertype_rmw* sertype = reinterpret_cast<struct sertype_rmw*>(ts->handle_);
+    struct sertype_dal* sertype = reinterpret_cast<struct sertype_dal*>(ts->handle_);
     dds_entity_t c_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
                                      ->CycloneddsDomainParticipant();
     TopicSertypeManager::GetInstance()->AddTopicSerType(c_participant, type_name_str, sertype);
@@ -248,7 +248,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
 
     // Update new sertype pointer because it may changed.
     TopicSertypeManager::GetInstance()->AddTopicSerType(
-        c_participant, type_name_str, (sertype_rmw*)p);
+        c_participant, type_name_str, (sertype_dal*)p);
 
     dds_delete_qos(c_qos);
     if (c_topic < 0) {
@@ -311,7 +311,7 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
     std::string topic_name = TopicSertypeManager::GetInstance()->GetTopicName(c_topic);
     std::string type_name = TopicSertypeManager::GetInstance()->GetTypeName(c_topic);
 
-    // sertype_rmw* sertype1 = TopicSertypeManager::GetInstance()->GetTopicSerType(c_participant,
+    // sertype_dal* sertype1 = TopicSertypeManager::GetInstance()->GetTopicSerType(c_participant,
     // type_name);
 
     c_ret = dds_delete(c_topic);
@@ -326,7 +326,7 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
     // cyclone's topic to undeleted_topic_map.
     // TopicSertypeManager::GetInstance()->AddUndeletedTopic(c_participant, c_topic);
 
-    // sertype_rmw* sertype2 = TopicSertypeManager::GetInstance()->GetTopicSerType(c_participant,
+    // sertype_dal* sertype2 = TopicSertypeManager::GetInstance()->GetTopicSerType(c_participant,
     // type_name);
 
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
