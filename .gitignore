@@ -2,3 +2,6 @@ build
 settings.json
 .vscode
 .VSCodeCounter
+dal_msg_gen/build
+*/__pycache__
+*/*/__pycache__
