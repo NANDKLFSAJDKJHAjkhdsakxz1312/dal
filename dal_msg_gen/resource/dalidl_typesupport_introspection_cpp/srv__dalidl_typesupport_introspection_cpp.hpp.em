@@ -15,7 +15,7 @@ TEMPLATE(
 
 @{
 header_files = [
-    'dalidl_runtime_c/service_type_support_struct.h',
+    'dal_msg/dalidl_runtime_c/service_type_support_struct.h',
     'dalidl_typesupport_interface/macros.h',
     'dalidl_typesupport_introspection_cpp/visibility_control.h',
 ]

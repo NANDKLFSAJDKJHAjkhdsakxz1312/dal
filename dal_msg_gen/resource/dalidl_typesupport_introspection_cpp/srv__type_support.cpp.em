@@ -20,7 +20,7 @@ include_parts = [package_name] + list(interface_path.parents[0].parts) + [
 include_base = '/'.join(include_parts)
 
 header_files = [
-    'dalidl_runtime_c/service_type_support_struct.h',
+    'dal_msg/dalidl_runtime_c/service_type_support_struct.h',
     'dalidl_typesupport_cpp/message_type_support.hpp',
     'dalidl_typesupport_cpp/service_type_support.hpp',
     'dalidl_typesupport_interface/macros.h',

@@ -21,6 +21,7 @@ target_include_directories(${PKG_NAME}__dalidl_typesupport_cpp PUBLIC
     ${INCLUDE_DIR}/dcutils
     ${INCLUDE_DIR}/dcpputils
     ${INCLUDE_DIR}/dalidl
+    ${INCLUDE_DIR}/dalidl/dalidl_runtime_c
     ${INCLUDE_DIR}/dalidl/dalidl_runtime_cpp
     ${INCLUDE_DIR}/dalidl_typesupport
     ${INCLUDE_DIR}/dalidl_typesupport_interface
@@ -42,6 +43,7 @@ target_include_directories(${PKG_NAME}__dalidl_typesupport_fastrtps_cpp PUBLIC
     ${INCLUDE_DIR}/dcutils
     ${INCLUDE_DIR}/dcpputils
     ${INCLUDE_DIR}/dalidl
+    ${INCLUDE_DIR}/dalidl/dalidl_runtime_c
     ${INCLUDE_DIR}/dalidl/dalidl_runtime_cpp
     ${INCLUDE_DIR}/dalidl_typesupport
     ${INCLUDE_DIR}/dalidl_typesupport_fastrtps
@@ -62,6 +64,7 @@ target_include_directories(${PKG_NAME}__dalidl_typesupport_introspection_cpp PUB
     ${INCLUDE_DIR}/dcutils
     ${INCLUDE_DIR}/dcpputils
     ${INCLUDE_DIR}/dalidl
+    ${INCLUDE_DIR}/dalidl/dalidl_runtime_c
     ${INCLUDE_DIR}/dalidl/dalidl_runtime_cpp
     ${INCLUDE_DIR}/dalidl_typesupport
     ${INCLUDE_DIR}/dalidl_typesupport_interface

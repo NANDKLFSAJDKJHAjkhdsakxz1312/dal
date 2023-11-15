@@ -7,7 +7,7 @@ include_base = '/'.join(include_parts)
 
 header_files = [
     'cstddef',
-    'dalidl_runtime_c/message_type_support_struct.h',
+    'dal_msg/dalidl_runtime_c/message_type_support_struct.h',
     include_base + '__struct.hpp',
 ]
 if len(type_supports) != 1:
