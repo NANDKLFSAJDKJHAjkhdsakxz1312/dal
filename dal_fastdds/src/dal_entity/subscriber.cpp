@@ -211,7 +211,6 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
     ReturnCode_t f_ret = f_participant->delete_subscriber(f_sub);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
-        dal_subscriber_free(sub);
         LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
         return d_ret;
     }
@@ -448,7 +447,6 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
     ReturnCode_t f_ret = f_sub->delete_datareader(f_reader);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
-        dal_datareader_free(reader);
         LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << LOG_ENDL;
         return d_ret;
     }

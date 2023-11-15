@@ -224,6 +224,7 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
 dal_ret_t QosConverter::ConvertParticipantQosFromDalToFastdds(dal_domain_participant_qos_t* d_qos,
                                                               DomainParticipantQos* f_qos)
 {
+    
     if (d_qos == DAL_PARTICIPANT_QOS_DEFAULT) {
         (*f_qos) = PARTICIPANT_QOS_DEFAULT;
         return DAL_RETCODE_OK;
@@ -246,8 +247,10 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToFastdds(dal_domain_partici
         f_qos->name(std::string(d_qos->participant_name));
     }
 
-    f_qos->transport().use_builtin_transports = false;
-
+    if (SIZE_SEQUENCE(dal_locator_t, &d_qos->unicast_locator_seq) > 0) {
+        f_qos->transport().use_builtin_transports = false;
+    }
+    
     if (DAL_RETCODE_OK !=
         SetMulticastLocatorsToFastddsParticipantQos(&d_qos->multicast_locator_seq, f_qos)) {
         return DAL_RETCODE_BAD_PARAMETER;

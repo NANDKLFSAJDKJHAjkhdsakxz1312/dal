@@ -192,7 +192,9 @@ TEST(delete_participant_when_pub_exists, test_publisher)
     ret = dal_delete_domain_participant(participant);
     EXPECT_NE(ret, DAL_RETCODE_OK);
 
-    dal_domain_participant_delete_publisher(participant, pub);
+    ret = dal_domain_participant_delete_publisher(participant, pub);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
     ret = dal_delete_domain_participant(participant);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 }

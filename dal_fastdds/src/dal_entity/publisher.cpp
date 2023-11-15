@@ -212,7 +212,6 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
     ReturnCode_t f_ret = f_participant->delete_publisher(f_pub);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
-        dal_publisher_free(pub);
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
         return d_ret;
     }
@@ -446,7 +445,6 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
     ReturnCode_t f_ret = f_pub->delete_datawriter(f_writer);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
-        dal_datawriter_free(writer);
         LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
         return d_ret;
     }

@@ -128,7 +128,7 @@ TEST(participant_qos_convert_with_locator, test_convert_qos)
 
     EXPECT_EQ(f_qos.name(), "DefinedParticipant");
 
-    EXPECT_EQ(f_qos.transport().use_builtin_transports, true);
+    EXPECT_EQ(f_qos.transport().use_builtin_transports, false);
 #ifdef __QNXNTO__
     EXPECT_EQ(f_qos.transport().user_transports.size(), 2);
 #else
