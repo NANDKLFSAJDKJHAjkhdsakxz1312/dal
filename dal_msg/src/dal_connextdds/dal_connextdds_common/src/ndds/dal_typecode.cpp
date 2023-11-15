@@ -937,7 +937,7 @@ dal_connextdds_convert_type_member(
 }
 
 template<typename MembersType>
-dal_ret_t
+dal_msg_ret_t
 dal_connextdds_convert_type_members(
   DAL_Connext_MessageTypeSupport * const type_support,
   DDS_TypeCodeFactory * const tc_factory,

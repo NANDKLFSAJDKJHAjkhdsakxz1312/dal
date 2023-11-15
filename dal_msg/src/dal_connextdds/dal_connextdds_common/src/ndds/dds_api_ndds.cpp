@@ -16,7 +16,7 @@
 #include <map>
 #include <vector>
 
-#include "dal/impl/cpp/key_value.hpp"
+#include "dal_msg/impl/cpp/key_value.hpp"
 
 #include "dal_connextdds/type_support.hpp"
 #include "dal_connextdds/dal_impl.hpp"
@@ -37,7 +37,7 @@ dal_connextdds_parse_map(uint8_t * const data, const DDS_Long data_len)
   return map;
 }
 
-static dal_ret_t
+static dal_msg_ret_t
 dal_connextdds_get_user_data_key(
   const DDS_ParticipantBuiltinTopicData * const data,
   const std::string key,

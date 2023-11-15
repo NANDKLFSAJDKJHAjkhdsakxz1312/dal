@@ -468,7 +468,7 @@ DAL_Connext_TypePlugin_serialize(
   data_buffer.buffer_capacity = data_buffer.buffer_length;
 
   if (!msg->serialized) {
-    dal_ret_t rc = msg->type_support->serialize(msg->user_data, &data_buffer);
+    dal_msg_ret_t rc = msg->type_support->serialize(msg->user_data, &data_buffer);
     if (DAL_RET_OK != rc) {
       return RTI_FALSE;
     }
@@ -749,7 +749,7 @@ DAL_Connext_TypePlugin_initialize(
  * Type registration API
  ******************************************************************************/
 
-dal_ret_t
+dal_msg_ret_t
 dal_connextdds_register_type_support(
   dal_context_impl_t * const ctx,
   const dalidl_message_type_support_t * const type_supports,
@@ -927,7 +927,7 @@ dal_connextdds_register_type_support(
   return DAL_RET_OK;
 }
 
-dal_ret_t
+dal_msg_ret_t
 dal_connextdds_unregister_type_support(
   dal_context_impl_t * const ctx,
   DDS_DomainParticipant * const participant,

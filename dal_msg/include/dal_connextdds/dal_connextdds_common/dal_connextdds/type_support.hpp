@@ -117,11 +117,11 @@ public:
     const void * const ros_msg,
     const bool include_encapsulation = true);
 
-  dal_ret_t serialize(
+  dal_msg_ret_t serialize(
     const void * const ros_msg,
     dcutils_uint8_array_t * const to_buffer);
 
-  dal_ret_t deserialize(
+  dal_msg_ret_t deserialize(
     void * const ros_msg,
     const dcutils_uint8_array_t * const from_buffer,
     size_t & size_out,
@@ -138,7 +138,7 @@ public:
     const bool intro_members_cpp,
     std::string * const type_name);
 
-  static dal_ret_t unregister_type_support(
+  static dal_msg_ret_t unregister_type_support(
     dal_context_impl_t * const ctx,
     DDS_DomainParticipant * const participant,
     const char * const type_name);
@@ -165,7 +165,7 @@ struct DAL_Connext_Message
   dcutils_uint8_array_t data_buffer;
 };
 
-dal_ret_t
+dal_msg_ret_t
 DAL_Connext_Message_initialize(
   DAL_Connext_Message * const self,
   DAL_Connext_MessageTypeSupport * const type_support,

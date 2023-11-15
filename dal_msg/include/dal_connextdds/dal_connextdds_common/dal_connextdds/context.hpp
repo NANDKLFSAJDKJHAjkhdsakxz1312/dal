@@ -32,7 +32,7 @@
 
 #include "dcpputils/scope_exit.hpp"
 
-#include "dal/serialized_message.h"
+#include "dal_msg/serialized_message.h"
 
 extern size_t DAL_Connext_gv_ContextCount;
 

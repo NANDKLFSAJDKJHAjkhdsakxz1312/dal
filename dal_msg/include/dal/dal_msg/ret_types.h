@@ -23,13 +23,13 @@ extern "C"
 #include <stdint.h>
 
 /// Return code for dal functions
-typedef int32_t dal_ret_t;
+typedef int32_t dal_msg_ret_t;
 /// The operation ran as expected
 #define DAL_RET_OK 0
 /// Generic error to indicate operation could not complete successfully
 #define DAL_RET_ERROR 1
 /// The operation was halted early because it exceeded its timeout critera
-#define DAL_RET_TIMEOUT 2
+#define dal_msg_ret_tIMEOUT 2
 /// The operation or event handling is not supported.
 #define DAL_RET_UNSUPPORTED 3
 

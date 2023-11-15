@@ -150,7 +150,7 @@ DAL_Connext_MessageTypeSupport::DAL_Connext_MessageTypeSupport(
     this->type_requestreply())
 }
 
-dal_ret_t DAL_Connext_MessageTypeSupport::serialize(
+dal_msg_ret_t DAL_Connext_MessageTypeSupport::serialize(
   const void * const ros_msg,
   dcutils_uint8_array_t * const to_buffer)
 {
@@ -194,7 +194,7 @@ dal_ret_t DAL_Connext_MessageTypeSupport::serialize(
     //   if (this->_ctx->request_reply_mapping == DAL_Connext_RequestReplyMapping::Basic) {
     //     // encode the request's sequence number and originator's guid as a
     //     // header to the data payload
-    //     dal_ret_t head_rc = DAL_Connext_RequestReplyMapping_Basic_serialize(
+    //     dal_msg_ret_t head_rc = DAL_Connext_RequestReplyMapping_Basic_serialize(
     //       this, cdr_stream, rr_msg);
     //     if (DAL_RET_OK != head_rc) {
     //       return head_rc;
@@ -242,7 +242,7 @@ dal_ret_t DAL_Connext_MessageTypeSupport::serialize(
   return DAL_RET_OK;
 }
 
-dal_ret_t
+dal_msg_ret_t
 DAL_Connext_MessageTypeSupport::deserialize(
   void * const ros_msg,
   const dcutils_uint8_array_t * const from_buffer,
@@ -301,7 +301,7 @@ DAL_Connext_MessageTypeSupport::deserialize(
     //   payload = reinterpret_cast<void *>(rr_msg->payload);
 
     //   if (this->_ctx->request_reply_mapping == DAL_Connext_RequestReplyMapping::Basic) {
-    //     dal_ret_t head_rc = DAL_Connext_RequestReplyMapping_Basic_deserialize(
+    //     dal_msg_ret_t head_rc = DAL_Connext_RequestReplyMapping_Basic_deserialize(
     //       this, cdr_stream, rr_msg);
     //     if (DAL_RET_OK != head_rc) {
     //       return head_rc;
@@ -509,7 +509,7 @@ void DAL_Connext_MessageTypeSupport::type_info(
 
 
 
-dal_ret_t
+dal_msg_ret_t
 DAL_Connext_Message_initialize(
   DAL_Connext_Message * const self,
   DAL_Connext_MessageTypeSupport * const type_support,

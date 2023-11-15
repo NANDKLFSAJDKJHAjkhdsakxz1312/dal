@@ -33,8 +33,8 @@
 #define DAL_CONNEXTDDS_PUBLIC
 
 // #include "dal/dal.h"
-#include "dal/ret_types.h"
-#include "dal/init.h"
+#include "dal_msg/ret_types.h"
+#include "dal_msg/init.h"
 
 #include "dalidl_typesupport_cpp/message_type_support.hpp"
 
