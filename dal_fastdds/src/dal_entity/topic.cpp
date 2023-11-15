@@ -26,12 +26,12 @@
 #include "dal_utils/StrHelper.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
 
-#include "rosidl_runtime_c/message_type_support_struct.h"
-#include "rosidl_typesupport_fastrtps_cpp/identifier.hpp"
-#include "rmw_fastrtps_cpp/type_support_common.hpp"
-#include "rosidl_runtime_cpp/traits.hpp"
-#include "rosidl_typesupport_cpp/message_type_support.hpp"
-#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
+#include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
+#include "dalidl_typesupport_fastrtps_cpp/identifier.hpp"
+#include "dal_fastrtps_cpp/type_support_common.hpp"
+#include "dal_msg/dalidl_runtime_cpp/traits.hpp"
+#include "dalidl_typesupport_cpp/message_type_support.hpp"
+#include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
 #include <fastdds/dds/topic/TypeSupport.hpp>
 
@@ -57,15 +57,15 @@ dal_type_support_t* dal_create_type_support(void* type_support)
         return nullptr;
     }
 
-    const rosidl_message_type_support_t* ts_handles =
-        reinterpret_cast<const rosidl_message_type_support_t* (*)()>(func)();
+    const dalidl_message_type_support_t* ts_handles =
+        reinterpret_cast<const dalidl_message_type_support_t* (*)()>(func)();
     if (!ts_handles) {
         LOG_ERROR() << "Get message type supports failed." << LOG_ENDL;
         return nullptr;
     }
 
-    const rosidl_message_type_support_t* ts_handle =
-        get_message_typesupport_handle(ts_handles, RMW_FASTRTPS_CPP_TYPESUPPORT_CPP);
+    const dalidl_message_type_support_t* ts_handle =
+        get_message_typesupport_handle(ts_handles, DAL_FASTRTPS_CPP_TYPESUPPORT_CPP);
     if (!ts_handle) {
         LOG_ERROR() << "Get message type support handle failed." << LOG_ENDL;
         return nullptr;

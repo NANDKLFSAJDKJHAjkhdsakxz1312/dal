@@ -26,8 +26,8 @@
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 
-#include "rmw_fastrtps_shared_cpp/TypeSupport.hpp"
-#include "rosidl_typesupport_fastrtps_cpp/message_type_support.h"
+#include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
+#include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
@@ -479,7 +479,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
     if (DAL_RETCODE_OK != d_ret)
         return d_ret;
 
-    rmw_fastrtps_shared_cpp::SerializedData sdata;
+    dal_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
     sdata.data = static_cast<void*>(data);
     sdata.impl = writer->type_support_impl_;
@@ -507,7 +507,7 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
 
     WriteParamsConverter::GetInstance()->ConvertWriteParamsFromDalToFastdds(write_params,
                                                                             &f_params);
-    rmw_fastrtps_shared_cpp::SerializedData sdata;
+    dal_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
     sdata.data = static_cast<void*>(data);
     sdata.impl = writer->type_support_impl_;

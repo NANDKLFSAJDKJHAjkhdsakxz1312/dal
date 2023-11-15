@@ -25,9 +25,9 @@
 #include "dal_rticonnextdds/type_support/RtiTypeSupportImpl.hpp"
 #include "dal_rticonnextdds/utils/EntityMappingManager.hpp"
 
-#include "rmw_connextdds/type_support.hpp"
-#include "rmw_connextdds/typecode.hpp"
-#include "rmw_connextdds/dds_api.hpp"
+#include "dal_connextdds/type_support.hpp"
+#include "dal_connextdds/typecode.hpp"
+#include "dal_connextdds/dds_api.hpp"
 
 // SUBSCRIBER
 dal_subscriber_listener_t*
@@ -310,7 +310,7 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     // if type is unbound set property to force allocation of samples from heap
     const RtiTypeSupportImpl* tsImpl =
         reinterpret_cast<const RtiTypeSupportImpl*>(d_reader->type_support_impl_);
-    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    DAL_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
     if (ts->unbounded()) {
         DDS_PropertyQosPolicyHelper_add_property(
             &r_qos->property,
@@ -405,7 +405,7 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
     // if type is unbound set property to force allocation of samples from heap
     const RtiTypeSupportImpl* tsImpl =
         reinterpret_cast<const RtiTypeSupportImpl*>(d_reader->type_support_impl_);
-    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    DAL_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
     if (ts->unbounded()) {
         DDS_PropertyQosPolicyHelper_add_property(
             &r_qos->property,
@@ -487,14 +487,14 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
 
     const RtiTypeSupportImpl* tsImpl =
         reinterpret_cast<const RtiTypeSupportImpl*>(reader->type_support_impl_);
-    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    DAL_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
 
     void* ros_message = data;
     void** data_buffer = nullptr;
     DDS_SampleInfoSeq loan_info = DDS_SEQUENCE_INITIALIZER;
     DDS_Boolean is_loan = DDS_BOOLEAN_TRUE;
     DDS_Long data_len = 0;
-    RMW_Connext_UntypedSampleSeq loan_data;
+    DAL_Connext_UntypedSampleSeq loan_data;
 
     DDS_ReturnCode_t r_ret = DDS_DataReader_read_or_take_instance_untypedI(r_reader,
                                                                            &is_loan,
@@ -522,11 +522,11 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
     }
 
     if (data_len > 0) {
-        RMW_Connext_MessagePtrSeq_loan_contiguous(
-            &loan_data, reinterpret_cast<RMW_Connext_Message**>(data_buffer), data_len, data_len);
+        DAL_Connext_MessagePtrSeq_loan_contiguous(
+            &loan_data, reinterpret_cast<DAL_Connext_Message**>(data_buffer), data_len, data_len);
     }
 
-    RMW_Connext_Message* msg = reinterpret_cast<RMW_Connext_Message*>(
+    DAL_Connext_Message* msg = reinterpret_cast<DAL_Connext_Message*>(
         DDS_UntypedSampleSeq_get_reference(&loan_data, static_cast<uint32_t>(0)));
     DDS_SampleInfo* r_sampleInfo =
         DDS_SampleInfoSeq_get_reference(&loan_info, static_cast<uint32_t>(0));
@@ -538,9 +538,9 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
 
     // return samples
     void** data_buffer_2 =
-        reinterpret_cast<void**>(RMW_Connext_MessagePtrSeq_get_contiguous_buffer(&loan_data));
-    const DDS_Long data_len_2 = RMW_Connext_MessagePtrSeq_get_length(&loan_data);
-    if (!RMW_Connext_MessagePtrSeq_unloan(&loan_data)) {
+        reinterpret_cast<void**>(DAL_Connext_MessagePtrSeq_get_contiguous_buffer(&loan_data));
+    const DDS_Long data_len_2 = DAL_Connext_MessagePtrSeq_get_length(&loan_data);
+    if (!DAL_Connext_MessagePtrSeq_unloan(&loan_data)) {
         LOG_ERROR_WITH_LOCATION() << "failed to unloan sample sequence." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
@@ -571,14 +571,14 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
     const RtiTypeSupportImpl* tsImpl =
         reinterpret_cast<const RtiTypeSupportImpl*>(reader->type_support_impl_);
-    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    DAL_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
 
     void* ros_message = data;
     void** data_buffer = nullptr;
     DDS_SampleInfoSeq loan_info = DDS_SEQUENCE_INITIALIZER;
     DDS_Boolean is_loan = DDS_BOOLEAN_TRUE;
     DDS_Long data_len = 0;
-    RMW_Connext_UntypedSampleSeq loan_data;
+    DAL_Connext_UntypedSampleSeq loan_data;
 
     DDS_ReturnCode_t r_ret = DDS_DataReader_read_or_take_instance_untypedI(r_reader,
                                                                            &is_loan,
@@ -606,11 +606,11 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
     }
 
     if (data_len > 0) {
-        RMW_Connext_MessagePtrSeq_loan_contiguous(
-            &loan_data, reinterpret_cast<RMW_Connext_Message**>(data_buffer), data_len, data_len);
+        DAL_Connext_MessagePtrSeq_loan_contiguous(
+            &loan_data, reinterpret_cast<DAL_Connext_Message**>(data_buffer), data_len, data_len);
     }
 
-    RMW_Connext_Message* msg = reinterpret_cast<RMW_Connext_Message*>(
+    DAL_Connext_Message* msg = reinterpret_cast<DAL_Connext_Message*>(
         DDS_UntypedSampleSeq_get_reference(&loan_data, static_cast<uint32_t>(0)));
     DDS_SampleInfo* r_sampleInfo =
         DDS_SampleInfoSeq_get_reference(&loan_info, static_cast<uint32_t>(0));
@@ -622,9 +622,9 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
     // return samples
     void** data_buffer_2 =
-        reinterpret_cast<void**>(RMW_Connext_MessagePtrSeq_get_contiguous_buffer(&loan_data));
-    const DDS_Long data_len_2 = RMW_Connext_MessagePtrSeq_get_length(&loan_data);
-    if (!RMW_Connext_MessagePtrSeq_unloan(&loan_data)) {
+        reinterpret_cast<void**>(DAL_Connext_MessagePtrSeq_get_contiguous_buffer(&loan_data));
+    const DDS_Long data_len_2 = DAL_Connext_MessagePtrSeq_get_length(&loan_data);
+    if (!DAL_Connext_MessagePtrSeq_unloan(&loan_data)) {
         LOG_ERROR_WITH_LOCATION() << "failed to unloan sample sequence." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }

@@ -32,10 +32,10 @@ public:
     // sertype CRUD
     void AddTopicSerType(const dds_entity_t& participant,
                          const std::string& type_name,
-                         struct sertype_rmw* sertype);
+                         struct sertype_dal* sertype);
     void RemoveTopicSerType(const dds_entity_t& participant, const std::string& type_name);
     void RemoveTopicSerTypeByTypeName(const std::string& type_name);
-    struct sertype_rmw* GetTopicSerType(const dds_entity_t& participant,
+    struct sertype_dal* GetTopicSerType(const dds_entity_t& participant,
                                         const std::string& type_name);
     void RemoveParticipant(const dds_entity_t& participant);
 
@@ -60,7 +60,7 @@ public:
 
 private:
     // key: participant, value: <key: type_name, value: sertype>
-    std::unordered_map<dds_entity_t, std::unordered_map<std::string, struct sertype_rmw*>>
+    std::unordered_map<dds_entity_t, std::unordered_map<std::string, struct sertype_dal*>>
         sertype_map_;
 
     // key: participant, value: topic_name

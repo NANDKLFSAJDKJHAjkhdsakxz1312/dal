@@ -1,8 +1,8 @@
 #include <iostream>
 #include <thread>
 
-#include "rosidl_runtime_c/message_type_support_struct.h"
-#include "rosidl_typesupport_introspection_cpp/identifier.hpp"
+#include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
+#include "dalidl_typesupport_introspection_cpp/identifier.hpp"
 #include "serdata.hpp"
 #include "TypeSupport2.hpp"
 
@@ -21,10 +21,10 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    const rosidl_message_type_support_t& type_supports =
+    const dalidl_message_type_support_t& type_supports =
         get_message_type_support_handle<mj_interfaces::msg::Mjtype>();
-    const rosidl_message_type_support_t* type_support = get_message_typesupport_handle(
-        &type_supports, rosidl_typesupport_introspection_cpp::typesupport_identifier);
+    const dalidl_message_type_support_t* type_support = get_message_typesupport_handle(
+        &type_supports, dalidl_typesupport_introspection_cpp::typesupport_identifier);
 
     if (!type_support) {
         std::cout << "type_support is null";
@@ -33,12 +33,12 @@ int main(int argc, char** argv)
 
     bool is_fixed_type = is_type_self_contained(type_support);
     uint32_t sample_size =
-        static_cast<uint32_t>(rmw_cyclonedds_cpp::get_message_size(type_support));
+        static_cast<uint32_t>(dal_cyclonedds_cpp::get_message_size(type_support));
     auto sertype = create_sertype(
         type_support->typesupport_identifier,
         create_message_type_support(type_support->data, type_support->typesupport_identifier),
         false,
-        rmw_cyclonedds_cpp::make_message_value_type(&type_supports),
+        dal_cyclonedds_cpp::make_message_value_type(&type_supports),
         sample_size,
         is_fixed_type);
 

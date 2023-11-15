@@ -11,7 +11,7 @@ bool MsgLibLoader::loadLibrary(const std::string& input)
         return false;
     }
 
-    std::string libraryName = "lib" + aa + "__rosidl_typesupport_cpp.so";
+    std::string libraryName = "lib" + aa + "__dalidl_typesupport_cpp.so";
     void* handle = dlopen(libraryName.c_str(), RTLD_LAZY);
     if (handle) {
         libraryMap_[input] = handle;
@@ -51,7 +51,7 @@ void* MsgLibLoader::getFunction(const std::string& input)
 
     void* handle = libraryMap_[input];
     std::string functionName =
-        "rosidl_typesupport_cpp__get_message_type_support_handle__" + aa + "__" + bb + "__" + cc;
+        "dalidl_typesupport_cpp__get_message_type_support_handle__" + aa + "__" + bb + "__" + cc;
     void* function = dlsym(handle, functionName.c_str());
     if (!function) {
         std::cerr << "Failed to load function: " << functionName << " - " << dlerror() << std::endl;
