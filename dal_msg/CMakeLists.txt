@@ -117,9 +117,9 @@ else()
 install(TARGETS dal_typesupport_fastdds_depends dal_typesupport_cyclonedds_depends
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 
-install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/rosidl/rosidl_runtime_c
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/dalidl/dalidl_runtime_c
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/rosidl/rosidl_runtime_cpp/rosidl_runtime_cpp
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/dalidl/dalidl_runtime_cpp/dalidl_runtime_cpp
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 endif()
