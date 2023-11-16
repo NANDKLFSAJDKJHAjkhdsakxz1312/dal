@@ -13,36 +13,36 @@
 #include <fastdds/dds/subscriber/qos/DataReaderQos.hpp>
 #include <fastdds/dds/subscriber/SampleInfo.hpp>
 
-#include "rosidl_runtime_c/message_type_support_struct.h"
-#include "rosidl_typesupport_fastrtps_cpp/identifier.hpp"
-#include "rmw_fastrtps_cpp/type_support_common.hpp"
+#include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
+#include "dalidl_typesupport_fastrtps_cpp/identifier.hpp"
+#include "dal_fastrtps_cpp/type_support_common.hpp"
 
 #include "mj_interfaces/msg/mjtype.hpp"
 #include "fastdds_pubsub.hpp"
 
 using namespace eprosima::fastdds::dds;
 
-#define RMW_FASTRTPS_CPP_TYPESUPPORT_CPP rosidl_typesupport_fastrtps_cpp::typesupport_identifier
+#define DAL_FASTRTPS_CPP_TYPESUPPORT_CPP dalidl_typesupport_fastrtps_cpp::typesupport_identifier
 
 extern "C" {
-extern const rosidl_message_type_support_t * 
-    rosidl_typesupport_cpp__get_message_type_support_handle__mj_interfaces__msg__Mjtype();
+extern const dalidl_message_type_support_t * 
+    dalidl_typesupport_cpp__get_message_type_support_handle__mj_interfaces__msg__Mjtype();
 }
 
-const rosidl_message_type_support_t *GetTypeSupport()
+const dalidl_message_type_support_t *GetTypeSupport()
 {
-    const rosidl_message_type_support_t &type_supports = get_message_type_support_handle<mj_interfaces::msg::Mjtype>();
-    const rosidl_message_type_support_t *type_support = get_message_typesupport_handle(
-        &type_supports, RMW_FASTRTPS_CPP_TYPESUPPORT_CPP);
+    const dalidl_message_type_support_t &type_supports = get_message_type_support_handle<mj_interfaces::msg::Mjtype>();
+    const dalidl_message_type_support_t *type_support = get_message_typesupport_handle(
+        &type_supports, DAL_FASTRTPS_CPP_TYPESUPPORT_CPP);
     return type_support;
 }
 
-const rosidl_message_type_support_t *GetTypeSupport2()
+const dalidl_message_type_support_t *GetTypeSupport2()
 {
-    const rosidl_message_type_support_t *type_supports = 
-        rosidl_typesupport_cpp__get_message_type_support_handle__mj_interfaces__msg__Mjtype();
-    const rosidl_message_type_support_t *type_support = get_message_typesupport_handle(
-        type_supports, RMW_FASTRTPS_CPP_TYPESUPPORT_CPP);
+    const dalidl_message_type_support_t *type_supports = 
+        dalidl_typesupport_cpp__get_message_type_support_handle__mj_interfaces__msg__Mjtype();
+    const dalidl_message_type_support_t *type_support = get_message_typesupport_handle(
+        type_supports, DAL_FASTRTPS_CPP_TYPESUPPORT_CPP);
     return type_support;
 }
 
@@ -70,7 +70,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    const rosidl_message_type_support_t *type_support = GetTypeSupport();
+    const dalidl_message_type_support_t *type_support = GetTypeSupport();
     if (!type_support)
     {
         std::cout << "type_support is null";
@@ -111,7 +111,7 @@ int main(int argc, char **argv)
 
 
     std::cout << typeid(mj_type).name() << std::endl;
-    rmw_fastrtps_shared_cpp::SerializedData data;
+    dal_fastrtps_shared_cpp::SerializedData data;
     data.is_cdr_buffer = false;
     data.data = static_cast<void *>(&mj_type);
     data.impl = callbacks;

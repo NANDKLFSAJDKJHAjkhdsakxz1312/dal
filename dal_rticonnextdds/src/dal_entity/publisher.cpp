@@ -258,21 +258,21 @@ dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
 static void optimize_datawriter_qos_for_large_data(DDS_DataWriterQos* qos)
 {
     qos->protocol.rtps_reliable_writer.min_send_window_size =
-        RMW_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MIN;
+        DAL_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MIN;
     qos->protocol.rtps_reliable_writer.max_send_window_size =
-        RMW_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MAX;
+        DAL_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MAX;
     qos->protocol.rtps_reliable_writer.heartbeats_per_max_samples =
-        RMW_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MAX;
+        DAL_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MAX;
 
-    qos->protocol.rtps_reliable_writer.heartbeat_period = RMW_CONNEXT_LARGE_DATA_HEARTBEAT_PERIOD;
+    qos->protocol.rtps_reliable_writer.heartbeat_period = DAL_CONNEXT_LARGE_DATA_HEARTBEAT_PERIOD;
     qos->protocol.rtps_reliable_writer.late_joiner_heartbeat_period =
-        RMW_CONNEXT_LARGE_DATA_HEARTBEAT_PERIOD_FAST;
+        DAL_CONNEXT_LARGE_DATA_HEARTBEAT_PERIOD_FAST;
     qos->protocol.rtps_reliable_writer.fast_heartbeat_period =
-        RMW_CONNEXT_LARGE_DATA_HEARTBEAT_PERIOD_FAST;
+        DAL_CONNEXT_LARGE_DATA_HEARTBEAT_PERIOD_FAST;
 
     qos->protocol.rtps_reliable_writer.max_nack_response_delay = DDS_DURATION_ZERO;
 
-    qos->protocol.rtps_reliable_writer.high_watermark = RMW_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MIN;
+    qos->protocol.rtps_reliable_writer.high_watermark = DAL_CONNEXT_LARGE_DATA_SEND_WINDOW_SIZE_MIN;
     qos->protocol.rtps_reliable_writer.low_watermark = 0;
 
     qos->protocol.rtps_reliable_writer.max_heartbeat_retries = 500;
@@ -326,7 +326,7 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     // if type is unbound set property to force allocation of samples from heap
     const RtiTypeSupportImpl* tsImpl =
         reinterpret_cast<const RtiTypeSupportImpl*>(d_writer->type_support_impl_);
-    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    DAL_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
     if (ts->unbounded()) {
         DDS_PropertyQosPolicyHelper_add_property(
             &r_qos->property,
@@ -422,7 +422,7 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
     // if type is unbound set property to force allocation of samples from heap
     const RtiTypeSupportImpl* tsImpl =
         reinterpret_cast<const RtiTypeSupportImpl*>(d_writer->type_support_impl_);
-    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    DAL_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
     if (ts->unbounded()) {
         DDS_PropertyQosPolicyHelper_add_property(
             &r_qos->property,
@@ -509,12 +509,12 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
 
     const RtiTypeSupportImpl* tsImpl =
         reinterpret_cast<const RtiTypeSupportImpl*>(writer->type_support_impl_);
-    RMW_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
+    DAL_Connext_MessageTypeSupport* ts = tsImpl->cxtMsgTs_;
     // {0，0，0，0} is bad.
     r_handle = DDS_HANDLE_NIL;
-    RMW_Connext_Message user_msg;
-    if (RMW_RET_OK != RMW_Connext_Message_initialize(&user_msg, ts, 0)) {
-        LOG_ERROR_WITH_LOCATION() << "RMW_Connext_Message_initialize failed." << LOG_ENDL;
+    DAL_Connext_Message user_msg;
+    if (DAL_RET_OK != DAL_Connext_Message_initialize(&user_msg, ts, 0)) {
+        LOG_ERROR_WITH_LOCATION() << "DAL_Connext_Message_initialize failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
     user_msg.user_data = data;

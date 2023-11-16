@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.5)
 
 project(dal-fastdds-test)
 
-include_directories(${PROJECT_SOURCE_DIR}/test_resource/rosidl_generator_cpp)
+include_directories(${PROJECT_SOURCE_DIR}/test_resource/dalidl_generator_cpp)
 
 add_executable(dal_fastdds_test_convert_statusmask
     test_convert_statusmask.cc)
@@ -52,7 +52,7 @@ add_executable(dal_fastdds_test_config_loader
     test_config_loader.cc)
 
 set(test_libs gtest gtest_main pthread)
-set(rosidl_libs dal_typesupport_fastdds_depends dal_utils)
+set(dalidl_libs dal_typesupport_fastdds_depends dal_utils)
 
 target_link_libraries(dal_fastdds_test_convert_statusmask ${test_libs} dal_fastdds)
 target_link_libraries(dal_fastdds_test_convert_status ${test_libs} dal_fastdds)
@@ -60,11 +60,11 @@ target_link_libraries(dal_fastdds_test_convert_qos ${test_libs} dal_fastdds tiny
 target_link_libraries(dal_fastdds_test_convert_ret_type ${test_libs} dal_fastdds)
 target_link_libraries(dal_fastdds_test_convert_instance_handle ${test_libs} dal_fastdds)
 target_link_libraries(dal_fastdds_test_convert_sample_info ${test_libs} dal_fastdds)
-target_link_libraries(dal_fastdds_test_convert_guid ${test_libs} dal_fastdds tinyxml2 ${rosidl_libs})
+target_link_libraries(dal_fastdds_test_convert_guid ${test_libs} dal_fastdds tinyxml2 ${dalidl_libs})
 target_link_libraries(dal_fastdds_test_convert_write_params ${test_libs} dal_fastdds)
-target_link_libraries(dal_fastdds_test_domain_participant ${test_libs} dal dal_fastdds fastcdr tinyxml2 ${rosidl_libs})
-target_link_libraries(dal_fastdds_test_publisher ${test_libs} dal dal_fastdds fastcdr tinyxml2 ${rosidl_libs})
-target_link_libraries(dal_fastdds_test_subscriber ${test_libs} dal dal_fastdds fastcdr tinyxml2 ${rosidl_libs})
+target_link_libraries(dal_fastdds_test_domain_participant ${test_libs} dal dal_fastdds fastcdr tinyxml2 ${dalidl_libs})
+target_link_libraries(dal_fastdds_test_publisher ${test_libs} dal dal_fastdds fastcdr tinyxml2 ${dalidl_libs})
+target_link_libraries(dal_fastdds_test_subscriber ${test_libs} dal dal_fastdds fastcdr tinyxml2 ${dalidl_libs})
 target_link_libraries(dal_fastdds_test_log ${test_libs})
 target_link_libraries(dal_fastdds_test_identifier ${test_libs} dal_fastdds)
 target_link_libraries(dal_fastdds_test_config_loader ${test_libs} dal dal_fastdds fastcdr tinyxml2)

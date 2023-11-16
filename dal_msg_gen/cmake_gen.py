@@ -2,9 +2,9 @@ import os
 import re
 from string import Template
 
-ROSIDL_TYPESUPPORT_CPP_ITEM_PATTERN = "${BUILD_DIR}/${PKG_NAME}/rosidl_typesupport_cpp/${PKG_NAME}/msg/"
-ROSIDL_TYPESUPPORT_FASTRTPS_CPP_ITEM_PATTERN = "${BUILD_DIR}/${PKG_NAME}/rosidl_typesupport_fastrtps_cpp/${PKG_NAME}/msg/detail/dds_fastrtps/"
-ROSIDL_TYPESUPPORT_INTROSPECTION_CPP_ITEM_PATTERN = "${BUILD_DIR}/${PKG_NAME}/rosidl_typesupport_introspection_cpp/${PKG_NAME}/msg/detail/"
+DALIDL_TYPESUPPORT_CPP_ITEM_PATTERN = "${BUILD_DIR}/${PKG_NAME}/dalidl_typesupport_cpp/${PKG_NAME}/msg/"
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_ITEM_PATTERN = "${BUILD_DIR}/${PKG_NAME}/dalidl_typesupport_fastrtps_cpp/${PKG_NAME}/msg/detail/dds_fastrtps/"
+DALIDL_TYPESUPPORT_INTROSPECTION_CPP_ITEM_PATTERN = "${BUILD_DIR}/${PKG_NAME}/dalidl_typesupport_introspection_cpp/${PKG_NAME}/msg/detail/"
 
 idl_filenames = []
 
@@ -43,26 +43,26 @@ def cmake_gen(path):
     template = Template(template_content)
     idl_filenames_underline = get_idl_filenames_underline(path)
 
-    # rosidl_typesupport_cpp
+    # dalidl_typesupport_cpp
     typesupport_items_files = []
     for filename in idl_filenames_underline:
-        typesupport_items_files.append(ROSIDL_TYPESUPPORT_CPP_ITEM_PATTERN + trans_to_underline(filename)[:-4] + "__type_support.cpp")
+        typesupport_items_files.append(DALIDL_TYPESUPPORT_CPP_ITEM_PATTERN + trans_to_underline(filename)[:-4] + "__type_support.cpp")
 
     typesupport_items = '\n    '.join(typesupport_items_files)
     # print(typesupport_items)
 
-    # rosidl_typesupport_fastrtps_cpp
+    # dalidl_typesupport_fastrtps_cpp
     fastrtps_items_files = []
     for filename in idl_filenames_underline:
-        fastrtps_items_files.append(ROSIDL_TYPESUPPORT_FASTRTPS_CPP_ITEM_PATTERN + trans_to_underline(filename)[:-4] + "__type_support.cpp")
+        fastrtps_items_files.append(DALIDL_TYPESUPPORT_FASTRTPS_CPP_ITEM_PATTERN + trans_to_underline(filename)[:-4] + "__type_support.cpp")
 
     fastrtps_items = '\n    '.join(fastrtps_items_files)
     # print(fastrtps_items)
 
-    # rosidl_typesupport_introspection_cpp
+    # dalidl_typesupport_introspection_cpp
     introspection_items_files = []
     for filename in idl_filenames_underline:
-        introspection_items_files.append(ROSIDL_TYPESUPPORT_INTROSPECTION_CPP_ITEM_PATTERN + trans_to_underline(filename)[:-4] + "__type_support.cpp")
+        introspection_items_files.append(DALIDL_TYPESUPPORT_INTROSPECTION_CPP_ITEM_PATTERN + trans_to_underline(filename)[:-4] + "__type_support.cpp")
 
     introspection_items = '\n    '.join(introspection_items_files)
     # print(introspection_items)
@@ -82,9 +82,9 @@ def cmake_gen(path):
     print("src_dir_abs: " + src_dir_abs)
 
     pkg_name = os.path.basename(path)
-    template_str1 = template.safe_substitute(ROSIDL_TYPESUPPORT_ITEMS=typesupport_items,
-                                   ROSIDL_TYPESUPPORT_FASTRTPS_ITEMS=fastrtps_items,
-                                   ROSIDL_TYPESUPPORT_INTROSPECTION_ITEMS=introspection_items)
+    template_str1 = template.safe_substitute(DALIDL_TYPESUPPORT_ITEMS=typesupport_items,
+                                   DALIDL_TYPESUPPORT_FASTRTPS_ITEMS=fastrtps_items,
+                                   DALIDL_TYPESUPPORT_INTROSPECTION_ITEMS=introspection_items)
     template_str2 = Template(template_str1).safe_substitute(BUILD_DIR=build_dir_abs,
                                                             PKG_NAME=pkg_name,
                                                             INCLUDE_DIR=include_dir_abs,

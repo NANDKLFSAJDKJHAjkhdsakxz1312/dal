@@ -25,11 +25,11 @@ TopicSertypeManager* TopicSertypeManager::GetInstance()
 
 void TopicSertypeManager::AddTopicSerType(const dds_entity_t& participant,
                                           const std::string& type_name,
-                                          struct sertype_rmw* descriptor_ptr)
+                                          struct sertype_dal* descriptor_ptr)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     if (sertype_map_.find(participant) == sertype_map_.end()) {
-        sertype_map_.insert({participant, std::unordered_map<std::string, struct sertype_rmw*>()});
+        sertype_map_.insert({participant, std::unordered_map<std::string, struct sertype_dal*>()});
     }
     sertype_map_[participant][type_name] = descriptor_ptr;
 }
@@ -53,7 +53,7 @@ void TopicSertypeManager::RemoveTopicSerTypeByTypeName(const std::string& type_n
     }
 }
 
-struct sertype_rmw* TopicSertypeManager::GetTopicSerType(const dds_entity_t& participant,
+struct sertype_dal* TopicSertypeManager::GetTopicSerType(const dds_entity_t& participant,
                                                          const std::string& type_name)
 {
     std::lock_guard<std::mutex> lkg(mutex_);

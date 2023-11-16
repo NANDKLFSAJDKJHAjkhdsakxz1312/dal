@@ -10,7 +10,7 @@ if __name__ == '__main__':
         print("Error! please provide package path.")
         sys.exit(1)
     
-    # use rosidl to generate msg class type files and typesupport files
+    # use dalidl to generate msg class type files and typesupport files
     ret = code_gen(path)
     if ret != 0:
         print("code_gen failed. stopped!" , end='\n', file=sys.stderr, flush=True)

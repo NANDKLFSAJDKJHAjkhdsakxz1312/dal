@@ -140,7 +140,7 @@ python3 main.py ${dir}/my_package
 
    1. 头文件
 
-      生成路径：`${dal项目路径}/dal_msg_fen/build/{package名}/rosidl_generator_cpp`
+      生成路径：`${dal项目路径}/dal_msg_fen/build/{package名}/dalidl_generator_cpp`
 
       一个package中定义的所有idl,都存放在以package命名的路径下：
 
@@ -155,9 +155,9 @@ python3 main.py ${dir}/my_package
       共享库包含3个：
 
       ```
-      lib${package名}__rosidl_typesupport_cpp.so
-      lib${package名}__rosidl_typesupport_fastrtps_cpp.so
-      lib${package名}__rosidl_typesupport_introspection_cpp.so
+      lib${package名}__dalidl_typesupport_cpp.so
+      lib${package名}__dalidl_typesupport_fastrtps_cpp.so
+      lib${package名}__dalidl_typesupport_introspection_cpp.so
       ```
 
       ![image-20230810173004362](./doc/images/gen_lib.png)
@@ -203,7 +203,7 @@ python3 main.py ${dir}/my_package
 
 源码目录位于：`${dal项目路径}/TestCases/HelloWorld`
 
-测试程序使用的消息类型的头文件的目录在：`${dal项目路径}/TestCases/HelloWorld/rosidl_generator_cpp`
+测试程序使用的消息类型的头文件的目录在：`${dal项目路径}/TestCases/HelloWorld/dalidl_generator_cpp`
 
 ![image-20230810175454462](./doc/images/testcase.png)
 
