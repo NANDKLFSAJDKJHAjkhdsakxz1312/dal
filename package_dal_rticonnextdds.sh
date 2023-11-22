@@ -35,9 +35,14 @@ cp build/dal_rticonnextdds/TestCases/ParticipantMonitor/dal_rticonnextdds_partic
 # 打包UnderlayMessage的共享库
 cd dal_msg_gen/cyber_script
 ./gen_lib.sh ../../usr/lib
-cd ../..
+
+# 打包dal/Testcases/Helloworld用到的my_package::msg::Alltype消息类型
+cd ../
+python3 main.py ./my_package
+cp build/my_package/build/libmy_package*.so ../usr/lib
 
 # 生成压缩包
+cd ../
 zip -r dal-rticonextdds-binary.zip ./usr
 
 echo "package_dal_rticonnextdds.sh 操作完成"
