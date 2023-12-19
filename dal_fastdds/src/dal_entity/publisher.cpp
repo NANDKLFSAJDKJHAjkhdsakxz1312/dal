@@ -422,7 +422,14 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
         return nullptr;
     }
 
-    EntityMappingAddDataWriter(f_writer, d_writer);
+    // d_writer could be created in on_publication_matched, check it first.
+    // EntityMappingAddDataWriter(f_writer, d_writer);
+    dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(f_writer, d_writer);
+    if (d_writer_tmp != d_writer) {
+        dal_datawriter_free(d_writer);
+        d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
+        d_writer = d_writer_tmp;
+    }
 
     d_writer->handle_ = new DalDataWriterImpl(f_writer, f_listener);
     return d_writer;

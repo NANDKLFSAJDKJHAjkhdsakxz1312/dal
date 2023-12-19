@@ -40,6 +40,7 @@ void EntityMappingAddDataWriter(DataWriter* key, dal_datawriter_t* value);
 void EntityMappingRemoveDataWriter(DataWriter* key);
 void EntityMappingUpdateDataWriter(DataWriter* key, dal_datawriter_t* value);
 dal_datawriter_t* EntityMappingGetDataWriter(DataWriter* key);
+dal_datawriter_t* EntityMappingGetOrAddDataWriter(DataWriter* f_writer, dal_datawriter_t* d_reader);
 
 void EntityMappingAddPublisher(Publisher* key, dal_publisher_t* value);
 void EntityMappingRemovePublisher(Publisher* key);
