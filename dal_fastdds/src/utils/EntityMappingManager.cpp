@@ -79,6 +79,17 @@ dal_datawriter_t* EntityMappingGetDataWriter(DataWriter* key)
     return nullptr;
 }
 
+dal_datawriter_t* EntityMappingGetOrAddDataWriter(DataWriter* f_writer, dal_datawriter_t* d_writer)
+{
+    std::unique_lock<std::shared_timed_mutex> lock(datawriterMtx);
+    auto it = datawriterMap.find(f_writer);
+    if (it != datawriterMap.end()) {
+        return it->second;
+    }
+    datawriterMap[f_writer] = d_writer;
+    return d_writer;
+}
+
 void EntityMappingAddPublisher(Publisher* key, dal_publisher_t* value)
 {
     std::unique_lock<std::shared_timed_mutex> lock(publisherMtx);

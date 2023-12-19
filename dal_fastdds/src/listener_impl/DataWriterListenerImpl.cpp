@@ -9,6 +9,7 @@
  maximum extent possible under the law.
 */
 
+#include "dal/allocator.h"
 #include "dal_fastdds/listener_impl/DataWriterListenerImpl.hpp"
 #include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
 #include "dal_fastdds/utils/log.hpp"
@@ -86,7 +87,11 @@ void DataWriterListenerImpl::on_publication_matched(DataWriter* writer,
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
     if (!dal_writer) {
-        return;
+        dal_datawriter_t* dal_writer_tmp = dal_datawriter_allocate();
+        dal_writer = EntityMappingGetOrAddDataWriter(writer, dal_writer_tmp);
+        if (dal_writer_tmp != dal_writer) {
+            dal_datawriter_free(dal_writer_tmp);
+        }
     }
 
     dal_publication_matched_status_t dal_status;
