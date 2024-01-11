@@ -454,7 +454,7 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToFastdds(dal_topic_qos_t* d_qos, 
             f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
             break;
         case DAL_KEEP_ALL_HISTORY_QOS:
-            f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
+            f_qos->history().kind = KEEP_ALL_HISTORY_QOS;
             break;
     }
     f_qos->history().depth = d_qos->history.depth;
@@ -574,7 +574,7 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToFastdds(dal_datawriter_qos_
             f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
             break;
         case DAL_KEEP_ALL_HISTORY_QOS:
-            f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
+            f_qos->history().kind = KEEP_ALL_HISTORY_QOS;
             break;
     }
     f_qos->history().depth = d_qos->history.depth;
@@ -696,7 +696,7 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToFastdds(dal_datareader_qos_
             f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
             break;
         case DAL_KEEP_ALL_HISTORY_QOS:
-            f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
+            f_qos->history().kind = KEEP_ALL_HISTORY_QOS;
             break;
     }
     f_qos->history().depth = d_qos->history.depth;
