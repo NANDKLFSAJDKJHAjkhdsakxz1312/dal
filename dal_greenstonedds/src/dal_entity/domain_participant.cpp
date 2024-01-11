@@ -147,7 +147,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
-    dal_guid_t guid = {0};
+    dal_guid_t guid = { };
     if (participant == nullptr || participant->handle_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Invalid domain participant." << LOG_ENDL;
         return guid;

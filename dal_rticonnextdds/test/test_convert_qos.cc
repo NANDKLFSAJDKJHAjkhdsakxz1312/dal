@@ -72,7 +72,7 @@ TEST(ConvertDataReaderQosFromDalToRtidds_default, QosConverter)
 TEST(ConvertParticipantQosFromDalToRtidds, QosConverter)
 {
     dal_ret_t ret;
-    dal_domain_participant_qos_t d_qos = {0};
+    dal_domain_participant_qos_t d_qos = { };
     DDS_DomainParticipantQos r_qos;
 
     INIT_SEQUENCE(octet, &d_qos.user_data.value);
@@ -87,7 +87,7 @@ TEST(ConvertParticipantQosFromDalToRtidds, QosConverter)
 
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     uint8_t d_value[2] = {11, 22};
-    uint8_t r_value[2] = {0};
+    uint8_t r_value[2] = { };
     // r_qos.user_data.value.to_array(r_value, 2);
     DDS_OctetSeq_to_array(&r_qos.user_data.value, r_value, 2);
     int result = memcmp(r_value, d_value, 2);
@@ -120,7 +120,7 @@ TEST(ConvertPublisherQosFromDalToRtidds, QosConverter)
     EXPECT_EQ(r_qos.presentation.ordered_access, DAL_TRUE);
 
     uint8_t d_value[2] = {11, 22};
-    uint8_t r_value[2]= {0};
+    uint8_t r_value[2]= { };
     // r_qos.group_data.value.to_array(r_value, 2);
     DDS_OctetSeq_to_array(&r_qos.group_data.value, r_value, 2);
     int result = memcmp(r_value, d_value, 2);
@@ -154,7 +154,7 @@ TEST(ConvertSubscriberQosFromDalToRtidds, QosConverter)
     EXPECT_EQ(r_qos.presentation.ordered_access, DAL_TRUE);
 
     uint8_t d_value[2] = {11, 22};
-    uint8_t r_value[2] = {0};
+    uint8_t r_value[2] = { };
     // r_qos.group_data.value.to_array(r_value, 2);
     DDS_OctetSeq_to_array(&r_qos.group_data.value, r_value, 2);
     int result = memcmp(r_value, d_value, 2);
@@ -206,7 +206,7 @@ TEST(ConvertTopicQosFromDalToRtidds, QosConverter)
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
     uint8_t d_value[2] = {11, 22};
-    uint8_t r_value[2] = {0};
+    uint8_t r_value[2] = { };
     // r_qos.topic_data.value.to_array(r_value, 2);
     DDS_OctetSeq_to_array(&r_qos.topic_data.value, r_value, 2);
     int result = memcmp(r_value, (uint8_t *)d_value, 2);
@@ -335,7 +335,7 @@ TEST(ConvertDataWriterQosFromDalToRtidds, QosConverter)
     EXPECT_EQ(r_qos.lifespan.duration.nanosec, 222);
 
     uint8_t d_value[2] = {11, 22};
-    uint8_t r_value[2] = {0};
+    uint8_t r_value[2] = { };
     // r_qos.user_data.value.to_array(r_value, 2);
     DDS_OctetSeq_to_array(&r_qos.user_data.value, r_value, 2);
     int result = memcmp(r_value, d_value, 2);
@@ -410,7 +410,7 @@ TEST(ConvertDataReaderQosFromDalToRtidds, QosConverter)
     EXPECT_EQ(r_qos.resource_limits.max_samples_per_instance, 888);
 
     uint8_t d_value[2] = {11, 22};
-    uint8_t r_value[2] = {0};
+    uint8_t r_value[2] = { };
     // r_qos.user_data.value.to_array(r_value, 2);
     DDS_OctetSeq_to_array(&r_qos.user_data.value, r_value, 2);
     int result = memcmp(r_value, d_value, 2);

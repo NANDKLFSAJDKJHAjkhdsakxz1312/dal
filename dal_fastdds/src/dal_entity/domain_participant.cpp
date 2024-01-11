@@ -236,7 +236,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
     if (!f_participant) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;

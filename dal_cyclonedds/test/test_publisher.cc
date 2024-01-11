@@ -19,7 +19,7 @@
 TEST(pub_create_and_delete, test_publisher)
 {
     dal_ret_t ret;
-    dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
 
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
@@ -27,7 +27,7 @@ TEST(pub_create_and_delete, test_publisher)
     dal_domain_participant_t* participant = dal_create_domain_participant(
         20, DAL_PARTICIPANT_QOS_DEFAULT, participant_listener, DAL_ANY_STATUS);
 
-    dal_publisher_listener_callbacks_t pub_callbacks = {0};
+    dal_publisher_listener_callbacks_t pub_callbacks = { };
 
     dal_publisher_listener_t* pub_listener = dal_create_publisher_listener(pub_callbacks);
 
@@ -77,7 +77,7 @@ TEST(datawriter_create_and_delete, test_publisher)
 {
     dal_ret_t ret;
 
-    dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
 
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
@@ -85,7 +85,7 @@ TEST(datawriter_create_and_delete, test_publisher)
     dal_domain_participant_t* participant = dal_create_domain_participant(
         20, DAL_PARTICIPANT_QOS_DEFAULT, participant_listener, DAL_ANY_STATUS);
 
-    dal_publisher_listener_callbacks_t pub_callbacks = {0};
+    dal_publisher_listener_callbacks_t pub_callbacks = { };
 
     dal_publisher_listener_t* pub_listener = dal_create_publisher_listener(pub_callbacks);
 
@@ -99,7 +99,7 @@ TEST(datawriter_create_and_delete, test_publisher)
     ret = dal_type_support_register_type(ts, participant, type_name);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    dal_topic_listener_callbacks_t topic_callbacks = {0};
+    dal_topic_listener_callbacks_t topic_callbacks = { };
 
     dal_topic_listener_t* topic_listener = dal_create_topic_listener(topic_callbacks);
 
@@ -110,7 +110,7 @@ TEST(datawriter_create_and_delete, test_publisher)
                                                              topic_listener,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_listener_callbacks_t writer_callbacks = {0};
+    dal_datawriter_listener_callbacks_t writer_callbacks = { };
 
     dal_datawriter_listener_t* writer_listener = dal_create_datawriter_listener(writer_callbacks);
 
@@ -198,7 +198,7 @@ TEST(datawriter_and_delete_twice, test_publisher)
     dal_domain_participant_t* participant =
         dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
 
-    dal_publisher_listener_callbacks_t pub_callbacks = {0};
+    dal_publisher_listener_callbacks_t pub_callbacks = { };
 
     dal_publisher_listener_t* pub_listener = dal_create_publisher_listener(pub_callbacks);
 
@@ -212,7 +212,7 @@ TEST(datawriter_and_delete_twice, test_publisher)
     ret = dal_type_support_register_type(ts, participant, type_name);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    dal_topic_listener_callbacks_t topic_callbacks = {0};
+    dal_topic_listener_callbacks_t topic_callbacks = { };
 
     dal_topic_listener_t* topic_listener = dal_create_topic_listener(topic_callbacks);
 
@@ -223,7 +223,7 @@ TEST(datawriter_and_delete_twice, test_publisher)
                                                              topic_listener,
                                                              DAL_ANY_STATUS);
 
-    dal_datawriter_listener_callbacks_t writer_callbacks = {0};
+    dal_datawriter_listener_callbacks_t writer_callbacks = { };
 
     dal_datawriter_listener_t* writer_listener = dal_create_datawriter_listener(writer_callbacks);
 

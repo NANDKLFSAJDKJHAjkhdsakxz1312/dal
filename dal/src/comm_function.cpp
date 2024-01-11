@@ -53,6 +53,8 @@ inline std::string get_plugin_path()
 
     #if defined (__x86_64__)
         std::string ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
+    #elif defined (__android_aarch64__)
+        std::string ddsImplPath = "/system/lib64/libdal_" + ddsImpl + ".so";
     #else
         std::string ddsImplPath = "./libdal_" + ddsImpl + ".so";
     #endif
@@ -64,6 +66,8 @@ inline std::string get_plugin_path()
     // search dal impl lib in /usr/lib.
     #if defined (__x86_64__)
         ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
+    #elif defined (__android_aarch64__)
+        ddsImplPath = "/system/lib64/libdal_" + ddsImpl + ".so";
     #else
         ddsImplPath = "/usr/lib/libdal_" + ddsImpl + ".so";
     #endif

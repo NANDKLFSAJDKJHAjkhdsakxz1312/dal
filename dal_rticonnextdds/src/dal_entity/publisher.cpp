@@ -527,7 +527,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
 
 dal_guid_t dal_datawriter_get_guid(dal_datawriter_t* writer)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
     DDS_GUID_t r_guid;
     DDS_InstanceHandle_t r_ins_handle;
 

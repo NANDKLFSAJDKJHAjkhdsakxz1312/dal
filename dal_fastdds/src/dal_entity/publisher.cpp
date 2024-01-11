@@ -525,7 +525,7 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
 
 dal_guid_t dal_datawriter_get_guid(dal_datawriter_t* writer)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
     DataWriter* f_writer = get_fastdds_datawriter(writer);
     if (!f_writer) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;

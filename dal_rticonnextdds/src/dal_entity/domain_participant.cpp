@@ -297,7 +297,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
     DDS_InstanceHandle_t r_ins_handle;
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
     if (!r_participant) {

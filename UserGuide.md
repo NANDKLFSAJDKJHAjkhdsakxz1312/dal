@@ -311,7 +311,7 @@ int main(int argc, char* argv[])
 ```c++
 ...
 // 创建datareader的listener callbacks对象，并初始化为0。
-dal_datareader_listener_callbacks_t reader_callbacks = {0};
+dal_datareader_listener_callbacks_t reader_callbacks = { };
 
 // 设置reader监听on_data_available事件的回调函数
 reader_callbacks.on_data_available = &on_data_available_callback;

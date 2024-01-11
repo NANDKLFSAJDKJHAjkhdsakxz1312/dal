@@ -22,30 +22,13 @@ extern "C" {
 #include "dal/instance_handle.h"
 #include "dal/string_sequence.h"
 #include "dal/participant_monitor.h"
+#include "dal/dds_entity.h"
 
 #define DAL_DOMAIN_ID_MAX 160
 
 #ifndef _DAL_BASE_TYPE_
 typedef struct dal_time_s dal_time_t;
 typedef struct dal_duration_s dal_duration_t;
-#endif
-
-#ifndef _DAL_TOPIC_H_
-typedef struct dal_topic_s dal_topic_t;
-typedef struct dal_topic_listener_s dal_topic_listener_t;
-typedef dal_topic_t dal_topic_description_t;
-#endif
-
-#ifndef _DAL_PUBLISHER_H_
-typedef struct dal_datawriter_s dal_datawriter_t;
-typedef struct dal_publisher_s dal_publisher_t;
-typedef struct dal_publisher_listener_s dal_publisher_listener_t;
-#endif
-
-#ifndef _DAL_SUBSCRIBER_H_
-typedef struct dal_subscriber_s dal_subscriber_t;
-typedef struct dal_datareader_s dal_datareader_t;
-typedef struct dal_subscriber_listener_s dal_subscriber_listener_t;
 #endif
 
 #ifndef _DAL_CONDITION_H_

@@ -39,6 +39,8 @@ int main(int argc, char* argv[])
 {
 #if defined (__x86_64__)
     std::string prefix = "/opt/cyber/usr/bin/";
+#elif defined (__android_aarch64__)
+    std::string prefix = "/system/lib64/";
 #else
     std::string prefix = "/usr/bin/";
 #endif
@@ -78,7 +80,7 @@ int main(int argc, char* argv[])
                                                          nullptr,
                                                          0);
 
-    dal_datareader_listener_callbacks_t reader_callbacks = {0};
+    dal_datareader_listener_callbacks_t reader_callbacks = { };
     reader_callbacks.on_data_available = &on_data_available_callback;
     dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);
 
@@ -91,7 +93,8 @@ int main(int argc, char* argv[])
                                                       reader_listener,
                                                       DAL_ANY_STATUS);
 
-    while (true) {
+    int counter = 90;
+    while (counter--) {
         sleep(1);
     }
 

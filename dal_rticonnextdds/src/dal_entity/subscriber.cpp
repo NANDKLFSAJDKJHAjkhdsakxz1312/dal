@@ -645,7 +645,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
 dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
     DDS_GUID_t r_guid;
 
     DDS_DataReader* r_reader = get_rtidds_datareader(reader);

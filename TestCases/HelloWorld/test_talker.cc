@@ -25,6 +25,8 @@ int main(int argc, char* argv[])
 {
 #if defined (__x86_64__)
     std::string prefix = "/opt/cyber/usr/bin/";
+#elif defined (__android_aarch64__)
+    std::string prefix = "/system/lib64/";
 #else
     std::string prefix = "/usr/bin/";
 #endif
@@ -89,7 +91,8 @@ int main(int argc, char* argv[])
     msg.under.name = "AllTypeUnder";
     msg.under.un_int_arr = std::vector<int32_t>(1, 8);
 
-    while (true) {
+    int counter = 90;
+    while (counter--) {
         auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
         std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str:" << msg.str
                   << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;

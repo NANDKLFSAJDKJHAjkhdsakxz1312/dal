@@ -15,7 +15,7 @@ bool HelloWorldTopicDataType::serialize(DdsCdr& cdr, void *data, std::shared_ptr
 	pData->serialize(cdr);
 /*
 	int errorno = 0;
-	char buf[1024] = {0};
+	char buf[1024] = { };
 	cdr.getLastErrorInfo(errorno,buf);
 	if (errorno != NO_ERROR)
 	{
@@ -33,7 +33,7 @@ bool HelloWorldTopicDataType::deserialize(DdsCdr& cdr, std::shared_ptr<Serialize
 	pData->deserialize(cdr);
 /*
 	int errorno = 0;
-	char buf[1024] = {0};
+	char buf[1024] = { };
 	cdr.getLastErrorInfo(errorno,buf);
 	if (errorno != NO_ERROR)
 	{

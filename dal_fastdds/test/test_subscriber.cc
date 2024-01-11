@@ -22,13 +22,13 @@ using namespace eprosima::fastdds::dds;
 TEST(sub_create_and_delete, test_domain_participant)
 {
     dal_ret_t ret;
-    dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
     dal_domain_participant_t* participant = dal_create_domain_participant(
         20, DAL_PARTICIPANT_QOS_DEFAULT, participant_listener, DAL_ANY_STATUS);
 
-    dal_subscriber_listener_callbacks_t sub_callbacks = {0};
+    dal_subscriber_listener_callbacks_t sub_callbacks = { };
     dal_subscriber_listener_t* sub_listener = dal_create_subscriber_listener(sub_callbacks);
     dal_subscriber_t* sub = dal_domain_participant_create_subscriber(
         participant, DAL_SUBSCRIBER_QOS_DEFAULT, sub_listener, DAL_ANY_STATUS);
@@ -48,13 +48,13 @@ TEST(sub_create_and_delete, test_domain_participant)
 TEST(datareader_create_and_delete, test_subscriber)
 {
     dal_ret_t ret;
-    dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
     dal_domain_participant_t* participant = dal_create_domain_participant(
         20, DAL_PARTICIPANT_QOS_DEFAULT, participant_listener, DAL_ANY_STATUS);
 
-    dal_subscriber_listener_callbacks_t sub_callbacks = {0};
+    dal_subscriber_listener_callbacks_t sub_callbacks = { };
     dal_subscriber_listener_t* sub_listener = dal_create_subscriber_listener(sub_callbacks);
     dal_subscriber_t* sub = dal_domain_participant_create_subscriber(
         participant, DAL_SUBSCRIBER_QOS_DEFAULT, sub_listener, DAL_ANY_STATUS);
@@ -63,7 +63,7 @@ TEST(datareader_create_and_delete, test_subscriber)
         dal_create_type_support((void*)(mj_interfaces::msg::Mjtype::FullyQualifiedName()));
     ret = dal_type_support_register_type(ts, participant, dal_type_support_get_type_name(ts));
 
-    dal_topic_listener_callbacks_t topic_callbacks = {0};
+    dal_topic_listener_callbacks_t topic_callbacks = { };
     dal_topic_listener_t* topic_listener = dal_create_topic_listener(topic_callbacks);
     dal_topic_t* topic = dal_domain_participant_create_topic(participant,
                                                              "HelloWorldTopic",
@@ -72,7 +72,7 @@ TEST(datareader_create_and_delete, test_subscriber)
                                                              topic_listener,
                                                              DAL_ANY_STATUS);
 
-    dal_datareader_listener_callbacks_t reader_callbacks = {0};
+    dal_datareader_listener_callbacks_t reader_callbacks = { };
     memset(&reader_callbacks, 0, sizeof(reader_callbacks));
 
     dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);

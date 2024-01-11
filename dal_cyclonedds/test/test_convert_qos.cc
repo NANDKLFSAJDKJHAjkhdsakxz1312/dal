@@ -86,7 +86,7 @@ TEST(ConvertDataReaderQosFromDalToCyclonedds_default, QosConverter)
 TEST(ConvertParticipantQosFromDalToCyclonedds, QosConverter)
 {
     dal_ret_t ret;
-    dal_domain_participant_qos_t d_qos = {0};
+    dal_domain_participant_qos_t d_qos = { };
     dds_qos_t *c_qos = dds_create_qos();
 
     INIT_SEQUENCE(octet, &d_qos.user_data.value);
