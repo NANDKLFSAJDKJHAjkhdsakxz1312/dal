@@ -39,15 +39,10 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 
 int main(int argc, char* argv[])
 {
-#if defined (__x86_64__)
-    std::string prefix = "/opt/cyber/usr/bin/";
-#else
-    std::string prefix = "/usr/bin/";
-#endif
-    std::string fastdds_conf_path = prefix + "dal/TestCases/Helloworld/conf/dal_fastdds_profiles.xml";
-    std::string gsdds_conf_path = prefix + "dal/TestCases/Helloworld/conf/greenstonedds_config.json";
-    std::string cyclonedds_conf_path = prefix + "dal/TestCases/Helloworld/conf/dal_cyclonedds_config.xml";
-    std::string rtidds_conf_path = prefix + "dal/TestCases/Helloworld/conf/DAL_RTI_USER_QOS_PROFILES.xml";
+    std::string fastdds_conf_path = "./conf/dal_fastdds_profiles.xml";
+    std::string gsdds_conf_path = "./conf/greenstonedds_config.json";
+    std::string cyclonedds_conf_path = "./conf/dal_cyclonedds_config.xml";
+    std::string rtidds_conf_path = "./conf/DAL_RTI_USER_QOS_PROFILES.xml";
 
     std::unordered_map<std::string, const char*> conf_file_path_map = {
         {DAL_FASTDDS_IDENTIFIER, fastdds_conf_path.c_str()},

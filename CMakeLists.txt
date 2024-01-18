@@ -29,6 +29,10 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64" OR CMAKE_HOST_SYSTEM_PROCESSOR  MATCH
     link_directories(${CMAKE_LIBRARY_PATH})
 endif()
 
+# used for dal demo build
+include_directories(${PROJECT_SOURCE_DIR}/dal_msg/include/dalidl/dalidl_runtime_c)
+include_directories(${PROJECT_SOURCE_DIR}/dal_msg/include/dalidl/dalidl_runtime_cpp)
+
 add_subdirectory(dal)
 add_subdirectory(dal_utils)
 add_subdirectory(dal_msg)
