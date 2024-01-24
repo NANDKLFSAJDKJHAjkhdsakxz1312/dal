@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#
+# Copyright 2024, Black Sesame Technologies
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
 
 import sys
 

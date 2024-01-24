@@ -1,3 +1,8 @@
+/*
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
 
 #ifndef DAL_UTILS__STRDUP_H_
 #define DAL_UTILS__STRDUP_H_

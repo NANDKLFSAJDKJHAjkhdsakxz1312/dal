@@ -1,3 +1,9 @@
+/*
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
 #ifndef _DAL_FASTDDS_ENTITY_MAPPING_MANAGER_HPP_
 #define _DAL_FASTDDS_ENTITY_MAPPING_MANAGER_HPP_
 

@@ -1,3 +1,9 @@
+/*
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
 #include <iostream>
 #include <thread>
 #include <chrono>
