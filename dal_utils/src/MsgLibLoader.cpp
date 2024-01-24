@@ -1,3 +1,9 @@
+/*
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
 #include "dal_utils/MsgLibLoader.hpp"
 
 std::unordered_map<std::string, void*> MsgLibLoader::libraryMap_;

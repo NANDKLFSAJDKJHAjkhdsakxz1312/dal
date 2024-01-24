@@ -1,3 +1,9 @@
+#
+# Copyright 2024, Black Sesame Technologies
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+
 import os
 
 IDL_TUPLE_PATTERN = "${PKG_PARENT_DIR}/${PKG_NAME}:msg/"

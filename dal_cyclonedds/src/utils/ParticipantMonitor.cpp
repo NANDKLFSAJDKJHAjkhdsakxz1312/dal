@@ -1,3 +1,9 @@
+/*
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
 #include "dal_cyclonedds/utils/ParticipantMonitor.hpp"
 #include "dal_cyclonedds/utils/ParticipantGuidMap.hpp"
 
