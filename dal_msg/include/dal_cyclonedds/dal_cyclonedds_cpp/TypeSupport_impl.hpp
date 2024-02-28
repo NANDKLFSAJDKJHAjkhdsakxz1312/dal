@@ -21,7 +21,7 @@
 #include <string>
 #include <vector>
 
-#include "TypeSupport.hpp"
+// #include "TypeSupport.hpp"
 #include "macros.hpp"
 #include "dal_msg/error_handling.h"
 #include "dalidl_typesupport_introspection_cpp/field_types.hpp"
