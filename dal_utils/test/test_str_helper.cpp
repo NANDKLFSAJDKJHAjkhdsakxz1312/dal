@@ -10,6 +10,7 @@
 TEST(strdup_test, test_dal_utils)
 {
     std::string src = "123456789";
-    const char* des = dal_strdup(src.c_str());
+    char* des = dal_strdup(src.c_str());
     EXPECT_STREQ(src.c_str(), des);
+    dal_strfree(des);
 }

@@ -59,6 +59,7 @@ dal_ret_t QosConverter::SetMulticastLocatorsToFastddsParticipantQos(SEQUENCE_BAS
         auto ips = Split(ip_str, '.');
         if (ips.size() != 4) {
             LOG_ERROR_WITH_LOCATION() << "multicast_locator invalid address: " << LOG_ENDL;
+            free(d_locator);
             return DAL_RETCODE_BAD_PARAMETER;
         }
 
@@ -95,6 +96,7 @@ dal_ret_t QosConverter::SetUnicastLocatorsToFastddsParticipantQos(SEQUENCE_BASE*
         auto ips = Split(ip_str, '.');
         if (ips.size() != 4) {
             LOG_ERROR_WITH_LOCATION() << "unicast_locator invalid address: " << LOG_ENDL;
+            free(d_locator);
             return DAL_RETCODE_BAD_PARAMETER;
         }
 
@@ -132,6 +134,7 @@ void QosConverter::AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParti
     auto shm_transport = std::make_shared<eprosima::fastdds::rtps::SharedMemTransportDescriptor>();
     f_qos->transport().user_transports.push_back(shm_transport);
 #endif
+    free(d_locator);
 }
 
 inline std::string GetFlowControlProfilePathFromFastddsProfilePath(const std::string& path)

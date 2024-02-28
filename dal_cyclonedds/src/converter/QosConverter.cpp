@@ -126,6 +126,7 @@ dal_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(dal_domain_particip
         if (ips.size() != 4) {
             LOG_ERROR_WITH_LOCATION() << "unicast_locator invalid address: " << ip_str << LOG_ENDL;
             config_str.clear();
+            free(d_locator);
             return DAL_RETCODE_BAD_PARAMETER;
         }
 
@@ -179,6 +180,7 @@ dal_ret_t QosConverter::SetMulticastToCycloneddsParticipantQos(dal_domain_partic
             LOG_ERROR_WITH_LOCATION()
                 << "multicast_locator invalid address: " << ip_str << LOG_ENDL;
             config_str.clear();
+            free(d_locator);
             return DAL_RETCODE_BAD_PARAMETER;
         }
         config_str.append("<Peer address=\"" + ip_str + "\" />");

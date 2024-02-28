@@ -47,6 +47,8 @@ TEST(config_loader_api_takes_effect, config_loader)
 
     EXPECT_EQ(dds_delete(participant), DDS_RETCODE_OK);
     EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
+
+    dds_delete_qos(p_qos);
 }
 
 TEST(config_file_env_take_effect, config_loader)
@@ -84,6 +86,8 @@ TEST(config_file_env_take_effect, config_loader)
 
     EXPECT_EQ(dds_delete(participant), DDS_RETCODE_OK);
     EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
+
+    dds_delete_qos(p_qos);
 }
 
 TEST(config_loader_not_takes_effect, config_loader)
@@ -122,4 +126,6 @@ TEST(config_loader_not_takes_effect, config_loader)
 
     EXPECT_EQ(dds_delete(participant), DDS_RETCODE_OK);
     EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
+
+    dds_delete_qos(p_qos);
 }
