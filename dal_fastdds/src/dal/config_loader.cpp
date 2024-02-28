@@ -13,8 +13,6 @@ using namespace eprosima::fastdds::dds;
 
 dal_ret_t dal_load_config_from_path(const char* path, void* config)
 {
-    (void*)config;
-
     do {
         if (path == nullptr) {
             LOG_INFO() << "[configloader - api mode] path is invalid." << LOG_ENDL;
