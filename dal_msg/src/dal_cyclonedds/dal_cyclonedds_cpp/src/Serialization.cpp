@@ -286,14 +286,14 @@ protected:
         eversion_byte = '\0';
         break;
       case EncodingVersion::CDR1:
-        eversion_byte = '\1';
+        eversion_byte = (char)1; // is '\1'
         break;
       default:
         unreachable();
     }
     std::array<char, 4> rtps_header{{eversion_byte,
       // encoding format = PLAIN_CDR
-      (native_endian() == endian::little) ? '\1' : '\0',
+      (native_endian() == endian::little) ? (char)1 : '\0', // (char)1 is '\1'
       // options
       '\0', '\0'}};
     cursor->put_bytes(rtps_header.data(), rtps_header.size());
