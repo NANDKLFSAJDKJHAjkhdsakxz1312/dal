@@ -221,7 +221,6 @@ TEST(delete_type_support, test_domain_participant)
 
 void monitor_callback(dal_participant_monitor_info_t* monitor_info, void* data)
 {
-    (void*)data;
     int i;
     std::string participant_name;
     if (monitor_info->participant_name.length) {
