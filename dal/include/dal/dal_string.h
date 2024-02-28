@@ -40,6 +40,7 @@ typedef struct dal_string_s
         }                                                                                          \
         (obj)->str = (char*)malloc((len) + 1);                                                     \
         memcpy((obj)->str, (tmp_c_str), (len));                                                    \
+        (obj)->str[len] = '\0'
         (obj)->length = (len);                                                                     \
     }
 
