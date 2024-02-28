@@ -143,9 +143,12 @@ dcutils_load_shared_library(
   if (env_enable && strcmp(env_enable, "true") == 0 &&
       env_msg_type && strcmp(env_msg_type, "UnderlayMessage") == 0 &&
       (!env_impl || (env_impl && strcmp(env_impl, "fastdds") == 0))) {
-   
     const char* library_path_compatible = replaceSuffix(library_path);
     lib->lib_pointer = dlopen(library_path_compatible, RTLD_LAZY);
+    // free allocated buffer.
+    if (library_path_compatible != library_path) {
+      free(library_path_compatible);
+    }
   } else {
     lib->lib_pointer = dlopen(library_path, RTLD_LAZY);
   }
