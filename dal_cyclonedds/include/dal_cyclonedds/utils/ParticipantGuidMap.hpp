@@ -29,6 +29,13 @@ struct DalGuidForMap
         memcpy(data, other.data, sizeof(data));
     }
 
+    DalGuidForMap& operator=(const DalGuidForMap& other) {
+    if (this != &other) {
+        memcpy(data, other.data, sizeof(data));
+    }
+    return *this;
+}
+
     bool operator==(const DalGuidForMap& other) const
     {
         for (int i = 0; i < GUID_SIZE; ++i) {
