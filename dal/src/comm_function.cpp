@@ -19,7 +19,8 @@ inline bool icasecompare(const std::string& a, const std::string& b)
 {
     if (a.length() == b.length()) {
         return std::equal(
-            a.begin(), a.end(), b.begin(), [](char a, char b) { return tolower(a) == tolower(b); });
+            a.begin(), a.end(), b.begin(), [](char ch_a, char ch_b) 
+                { return tolower(ch_a) == tolower(ch_b); });
     } else {
         return false;
     }
