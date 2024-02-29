@@ -18,6 +18,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+#include <float.h>
 
 #include <dcutils/allocator.h>
 
@@ -105,11 +107,104 @@
     return true; \
   }
 
+#define DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS_COMPLEX(STRUCT_NAME, TYPE_NAME) \
+  bool dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence__init( \
+    dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence * sequence, size_t size) \
+  { \
+    if (!sequence) { \
+      return false; \
+    } \
+    TYPE_NAME * data = NULL; \
+    if (size) { \
+      dcutils_allocator_t allocator = dcutils_get_default_allocator(); \
+      data = allocator.allocate(sizeof(TYPE_NAME) * size, allocator.state); \
+      if (!data) { \
+        return false; \
+      } \
+    } \
+    sequence->data = data; \
+    sequence->size = size; \
+    sequence->capacity = size; \
+    return true; \
+  } \
+ \
+  void dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence__fini( \
+    dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence * sequence) \
+  { \
+    if (!sequence) { \
+      return; \
+    } \
+    if (sequence->data) { \
+      /* ensure that data and capacity values are consistent */ \
+      assert(sequence->capacity > 0); \
+      dcutils_allocator_t allocator = dcutils_get_default_allocator(); \
+      allocator.deallocate(sequence->data, allocator.state); \
+      sequence->data = NULL; \
+      sequence->size = 0; \
+      sequence->capacity = 0; \
+    } else { \
+      /* ensure that data, size, and capacity values are consistent */ \
+      assert(0 == sequence->size); \
+      assert(0 == sequence->capacity); \
+    } \
+  } \
+ \
+  bool dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence__are_equal( \
+    const dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence * lhs, \
+    const dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence * rhs) \
+  { \
+    if (!lhs || !rhs) { \
+      return false; \
+    } \
+    if (lhs->size != rhs->size) { \
+      return false; \
+    } \
+    for (size_t i = 0; i < lhs->size; ++i) { \
+      if (strcmp(#STRUCT_NAME, "float")) { \
+        if (fabs(lhs->data[i] - rhs->data[i]) >= FLT_EPSILON) { \
+          return false; \
+        } \
+      } else if (strcmp(#STRUCT_NAME, "double")) { \
+        if (fabs(lhs->data[i] - rhs->data[i]) >= DBL_EPSILON) { \
+          return false; \
+        } \
+      } else if (strcmp(#STRUCT_NAME, "long_double")) { \
+        if (fabs(lhs->data[i] - rhs->data[i]) >= LDBL_EPSILON) { \
+          return false; \
+        } \
+      } else { \
+        return false; \
+      } \
+    } \
+    return true; \
+  } \
+ \
+  bool dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence__copy( \
+    const dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence * input, \
+    dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence * output) \
+  { \
+    if (!input || !output) { \
+      return false; \
+    } \
+    if (output->capacity < input->size) { \
+      dcutils_allocator_t allocator = dcutils_get_default_allocator(); \
+      TYPE_NAME * data = (TYPE_NAME *)allocator.reallocate( \
+        output->data, sizeof(TYPE_NAME) * input->size, allocator.state); \
+      if (!data) { \
+        return false; \
+      } \
+      output->data = data; \
+      output->capacity = input->size; \
+    } \
+    memcpy(output->data, input->data, sizeof(TYPE_NAME) * input->size); \
+    output->size = input->size; \
+    return true; \
+  }
 
 // array functions for all basic types
-DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS(float, float)
-DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS(double, double)
-DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS(long_double, long double)
+DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS_COMPLEX(float, float)
+DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS_COMPLEX(double, double)
+DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS_COMPLEX(long_double, long double)
 DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS(char, signed char)
 DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS(wchar, uint16_t)
 DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS(boolean, bool)
