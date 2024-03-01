@@ -40,7 +40,7 @@ int main(int argc, char* argv[])
 #if defined (__x86_64__)
     std::string prefix = "/opt/cyber/usr/bin/";
 #elif defined (__android_aarch64__)
-    std::string prefix = "/system/lib64/";
+    std::string prefix = "/vendor/lib64/";
 #else
     std::string prefix = "/usr/bin/";
 #endif

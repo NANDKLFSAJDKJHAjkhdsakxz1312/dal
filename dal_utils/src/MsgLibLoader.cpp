@@ -21,7 +21,7 @@ bool MsgLibLoader::loadLibrary(const std::string& input)
 #if defined (__x86_64__)
     std::string prefix = "/opt/cyber/usr/lib/";
 #elif defined (__android_aarch64__)
-    std::string prefix = "/system/lib64/";
+    std::string prefix = "/vendor/lib64/";
 #else
     std::string prefix = "/usr/lib/";
 #endif
