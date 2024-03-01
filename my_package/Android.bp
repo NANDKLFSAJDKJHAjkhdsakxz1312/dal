@@ -1,0 +1,113 @@
+/*
+cc_defaults {
+    name:"my_package_compile_conf",
+    c_std:"c11",
+    cpp_std:"c++14",
+    cflags:[
+        //for macro define
+        "-Wall",
+        "-Werror",
+        "-Wunused",
+        "-Wunreachable-code",
+        "-Wno-unknown-pragmas",
+        "-Wno-unused-parameter",
+        "-Wno-non-virtual-dtor",
+        "-Wno-macro-redefined",
+        "-Wno-unused-lambda-capture",
+        "-Wno-implicit-fallthrough",
+        "-Wno-delete-non-abstract-non-virtual-dtor",
+        "-Wno-overloaded-virtual",
+        "-Wno-unused-value",
+        "-Wno-parentheses",
+        "-Wno-unused-variable",
+        "-Wno-user-defined-warnings",
+        "-Wno-reorder-ctor",
+        "-fexceptions",
+        "-fPIE",
+        "-fPIC",
+    ],
+}
+
+cc_library_shared {
+    name:"libmy_package__dalidl_typesupport_cpp",
+    defaults:["my_package_compile_conf"],
+    srcs:[
+        "dal_msg/src/dcutils/src/strdup.c",
+        "dal_msg/src/dcutils/src/snprintf.c",
+        "dal_msg/src/dcutils/src/allocator.c",
+        "dal_msg/src/dcutils/src/shared_library.c",
+        "dal_msg/src/dcutils/src/error_handling.c",
+        "dal_msg/src/dcpputils/src/shared_library.cpp",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/identifier.cpp",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/message_type_support_dispatch.cpp",
+        "my_package/dalidl_typesupport_cpp/my_package/msg/all_type_under__type_support.cpp",
+        "my_package/dalidl_typesupport_cpp/my_package/msg/all_type__type_support.cpp",
+    ],
+    include_dirs:[
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dcutils",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dcpputils",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl/dalidl_runtime_c",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl/dalidl_runtime_cpp",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl_typesupport",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl_typesupport_interface",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/my_package/dalidl_generator_cpp",
+    ],
+}
+
+cc_library_shared {
+    name:"libmy_package__dalidl_typesupport_fastrtps_cpp",
+    defaults:["my_package_compile_conf"],
+    srcs:[
+        "dal_msg/src/dcutils/src/strdup.c",
+        "dal_msg/src/dalidl/dalidl_runtime_c/src/message_type_support.c",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/identifier.cpp",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/message_type_support_dispatch.cpp",
+        "dal_msg/src/dalidl_typesupport_fastrtps/dalidl_typesupport_fastrtps_cpp/src/identifier.cpp",
+        "my_package/dalidl_typesupport_fastrtps_cpp/my_package/msg/detail/dds_fastrtps/all_type_under__type_support.cpp",
+        "my_package/dalidl_typesupport_fastrtps_cpp/my_package/msg/detail/dds_fastrtps/all_type__type_support.cpp",
+    ],
+    include_dirs:[
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dcutils",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dcpputils",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl/dalidl_runtime_c",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl/dalidl_runtime_cpp",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl_typesupport",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl_typesupport_fastrtps",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl_typesupport_interface",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/my_package/dalidl_generator_cpp",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/my_package/dalidl_typesupport_fastrtps_cpp",
+        "packages/services/Car/cpp/evs/apps/default/adas",
+    ],
+    shared_libs:[
+        "libcyberfastrtps",
+        "libcyberfastcdr",
+    ],
+}
+
+cc_library_shared {
+    name:"libmy_package__dalidl_typesupport_introspection_cpp",
+    defaults:["my_package_compile_conf"],
+    srcs:[
+        "dal_msg/src/dalidl/dalidl_runtime_c/src/message_type_support.c",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/identifier.cpp",
+        "dal_msg/src/dalidl/dalidl_typesupport_introspection_cpp/src/identifier.cpp",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/message_type_support_dispatch.cpp",
+        "my_package/dalidl_typesupport_introspection_cpp/my_package/msg/detail/all_type_under__type_support.cpp",
+        "my_package/dalidl_typesupport_introspection_cpp/my_package/msg/detail/all_type__type_support.cpp",
+    ],
+    include_dirs:[
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dcutils",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dcpputils",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl/dalidl_runtime_c",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl/dalidl_runtime_cpp",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl_typesupport",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl_typesupport_interface",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/dal_msg/include/dalidl_typesupport_introspection",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/my_package/dalidl_generator_cpp",
+        "packages/services/Car/cpp/evs/apps/default/adas/adsp-dal/my_package/dalidl_typesupport_introspection_cpp",
+    ],
+}
+*/
