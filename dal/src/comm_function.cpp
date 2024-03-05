@@ -395,6 +395,7 @@ COMM_FUNCTION_ARG_1(dal_delete_type_support, dal_type_support_t*, dal_ret_t)
 COMM_FUNCTION_ARG_1(dal_domain_participant_delete_contained_entities,
                     dal_domain_participant_t*,
                     dal_ret_t)
+COMM_FUNCTION_ARG_1(dal_datawriter_get_guid, dal_datawriter_t*, dal_guid_t)
 
 #ifdef __cplusplus
 }
