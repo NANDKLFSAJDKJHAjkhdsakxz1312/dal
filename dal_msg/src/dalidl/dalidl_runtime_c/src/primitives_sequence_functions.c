@@ -25,6 +25,22 @@
 
 #include "dal_msg/dalidl_runtime_c/primitives_sequence_functions.h"
 
+float fabs_float(float a, float b) {
+  float ret = a - b;
+  return (ret >= 0) ? ret : (-1 * ret);
+}
+
+double fabs_double(double a, double b) {
+  double ret = a - b;
+  return (ret >= 0) ? ret : (-1 * ret);
+}
+
+long double fabs_long_double(long double a, long double b) {
+  long double ret = a - b;
+  return (ret >= 0) ? ret : (-1 * ret);
+}
+
+
 #define DALIDL_GENERATOR_C__DEFINE_PRIMITIVE_SEQUENCE_FUNCTIONS(STRUCT_NAME, TYPE_NAME) \
   bool dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence__init( \
     dalidl_runtime_c__ ## STRUCT_NAME ## __Sequence * sequence, size_t size) \
@@ -161,15 +177,15 @@
     } \
     for (size_t i = 0; i < lhs->size; ++i) { \
       if (strcmp(#STRUCT_NAME, "float")) { \
-        if (fabs(lhs->data[i] - rhs->data[i]) >= FLT_EPSILON) { \
+        if (fabs_float(lhs->data[i] - rhs->data[i]) >= FLT_EPSILON) { \
           return false; \
         } \
       } else if (strcmp(#STRUCT_NAME, "double")) { \
-        if (fabs(lhs->data[i] - rhs->data[i]) >= DBL_EPSILON) { \
+        if (fabs_double(lhs->data[i] - rhs->data[i]) >= DBL_EPSILON) { \
           return false; \
         } \
       } else if (strcmp(#STRUCT_NAME, "long_double")) { \
-        if (fabs(lhs->data[i] - rhs->data[i]) >= LDBL_EPSILON) { \
+        if (fabs_long_double(lhs->data[i] - rhs->data[i]) >= LDBL_EPSILON) { \
           return false; \
         } \
       } else { \
