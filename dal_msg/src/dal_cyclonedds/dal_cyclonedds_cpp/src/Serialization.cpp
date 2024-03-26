@@ -1,5 +1,7 @@
 // Copyright 2019 Rover Robotics via Dan Rose
 //
+// Copyleft 2024, Black Sesame Technologies
+//
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -284,14 +286,14 @@ protected:
         eversion_byte = '\0';
         break;
       case EncodingVersion::CDR1:
-        eversion_byte = '\1';
+        eversion_byte = (char)1; // is '\1'
         break;
       default:
         unreachable();
     }
     std::array<char, 4> rtps_header{{eversion_byte,
       // encoding format = PLAIN_CDR
-      (native_endian() == endian::little) ? '\1' : '\0',
+      (native_endian() == endian::little) ? (char)1 : '\0', // (char)1 is '\1'
       // options
       '\0', '\0'}};
     cursor->put_bytes(rtps_header.data(), rtps_header.size());

@@ -1,3 +1,9 @@
+#
+# Copyright 2024, Black Sesame Technologies
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+
 import sys
 from code_gen import code_gen
 from cmake_gen import cmake_gen

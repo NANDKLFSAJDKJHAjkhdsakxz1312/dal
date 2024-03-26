@@ -1,5 +1,7 @@
 // Copyright 2020 Open Source Robotics Foundation, Inc.
 //
+// Copyleft 2024, Black Sesame Technologies
+//
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -64,37 +66,45 @@ dcutils_get_zero_initialized_shared_library(void)
   return zero_initialized_shared_library;
 }
 
-static const char *replaceSuffix(const char *str) {
+static char *replaceSuffix(const char *str) {
   const char *fastrtps_suffix = "dalidl_typesupport_fastrtps_cpp.so";
   const char *introspection_suffix = "dalidl_typesupport_introspection_cpp.so";
-  
+  const char *fastrtps_suffix_compatible = "dalidl_typesupport_fastrtps_cpp_compatible.so";
+  const char *introspection_suffix_compatible = "dalidl_typesupport_introspection_cpp_compatible.so";
+
   size_t str_len = strlen(str);
   size_t fastrtps_suffix_len = strlen(fastrtps_suffix);
   size_t introspection_suffix_len = strlen(introspection_suffix);
+  size_t fastrtps_suffix_compatible_len = strlen(fastrtps_suffix_compatible);
+  size_t introspection_suffix_compatible_len = strlen(introspection_suffix_compatible);
 
   if (str_len >= fastrtps_suffix_len && 
     strcmp(str + str_len - fastrtps_suffix_len, fastrtps_suffix) == 0) {
     // Replace with "dalidl_typesupport_fastrtps_cpp_compatible.so"
-    char *str2 = malloc(str_len - fastrtps_suffix_len + strlen("dalidl_typesupport_fastrtps_cpp_compatible.so") + 1);
+    size_t new_str_len = str_len - fastrtps_suffix_len + fastrtps_suffix_compatible_len;
+    char *str2 = malloc(new_str_len + 1);
     if (str2 == NULL) {
         return NULL; // Memory allocation failed
     }
-    strncpy(str2, str, str_len - fastrtps_suffix_len);
-    strcpy(str2 + str_len - fastrtps_suffix_len, "dalidl_typesupport_fastrtps_cpp_compatible.so");
+    memcpy(str2, str, str_len - fastrtps_suffix_len);
+    memcpy(str2 + str_len - fastrtps_suffix_len, fastrtps_suffix_compatible, fastrtps_suffix_compatible_len);
+    str2[new_str_len] = '\0';
     return str2;
   } else if (str_len >= introspection_suffix_len &&
             strcmp(str + str_len - introspection_suffix_len, introspection_suffix) == 0) {
     // Replace with "dalidl_typesupport_introspection_cpp_compatible.so"
-    char *str2 = malloc(str_len - introspection_suffix_len + strlen("dalidl_typesupport_introspection_cpp_compatible.so") + 1);
+    size_t new_str_len = str_len - introspection_suffix_len + introspection_suffix_compatible_len;
+    char *str2 = malloc(new_str_len + 1);
     if (str2 == NULL) {
         return NULL; // Memory allocation failed
     }
-    strncpy(str2, str, str_len - introspection_suffix_len);
-    strcpy(str2 + str_len - introspection_suffix_len, "dalidl_typesupport_introspection_cpp_compatible.so");
+    memcpy(str2, str, str_len - introspection_suffix_len);
+    memcpy(str2 + str_len - introspection_suffix_len, introspection_suffix_compatible, introspection_suffix_compatible_len);
+    str2[new_str_len] = '\0';
     return str2;
   } else {
       // No replacement needed, return the original string
-    return str;
+    return (char*)str;
   }
 }
 
@@ -141,9 +151,12 @@ dcutils_load_shared_library(
   if (env_enable && strcmp(env_enable, "true") == 0 &&
       env_msg_type && strcmp(env_msg_type, "UnderlayMessage") == 0 &&
       (!env_impl || (env_impl && strcmp(env_impl, "fastdds") == 0))) {
-   
-    const char* library_path_compatible = replaceSuffix(library_path);
+    char* library_path_compatible = replaceSuffix(library_path);
     lib->lib_pointer = dlopen(library_path_compatible, RTLD_LAZY);
+    // free allocated buffer.
+    if (library_path_compatible != library_path) {
+      free(library_path_compatible);
+    }
   } else {
     lib->lib_pointer = dlopen(library_path, RTLD_LAZY);
   }

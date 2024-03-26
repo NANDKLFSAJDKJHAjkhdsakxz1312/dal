@@ -1,13 +1,8 @@
 /*
-  © 2022 BLACK SESAME TECHNOLOGIES
- All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
- This computer software is protected by copyright law and international treaties.
- Use, reproduction, or distribution of this software is subject to the license agreement between you
- and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
- portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
- maximum extent possible under the law.
-*/
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
 
 #include <cstdlib>
 #include <gtest/gtest.h>
@@ -52,6 +47,8 @@ TEST(config_loader_api_takes_effect, config_loader)
 
     EXPECT_EQ(dds_delete(participant), DDS_RETCODE_OK);
     EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
+
+    dds_delete_qos(p_qos);
 }
 
 TEST(config_file_env_take_effect, config_loader)
@@ -89,6 +86,8 @@ TEST(config_file_env_take_effect, config_loader)
 
     EXPECT_EQ(dds_delete(participant), DDS_RETCODE_OK);
     EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
+
+    dds_delete_qos(p_qos);
 }
 
 TEST(config_loader_not_takes_effect, config_loader)
@@ -127,4 +126,6 @@ TEST(config_loader_not_takes_effect, config_loader)
 
     EXPECT_EQ(dds_delete(participant), DDS_RETCODE_OK);
     EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
+
+    dds_delete_qos(p_qos);
 }

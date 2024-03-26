@@ -1,3 +1,8 @@
+/*
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
 
 #include <type_traits>
 #include "dal_msg/dalidl_runtime_cpp/traits.hpp"

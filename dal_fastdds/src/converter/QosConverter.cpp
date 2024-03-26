@@ -1,13 +1,8 @@
 /*
-  © 2022 BLACK SESAME TECHNOLOGIES
- All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
- This computer software is protected by copyright law and international treaties.
- Use, reproduction, or distribution of this software is subject to the license agreement between you
- and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
- portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
- maximum extent possible under the law.
-*/
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
 
 #include <tinyxml2.h>
 
@@ -64,6 +59,7 @@ dal_ret_t QosConverter::SetMulticastLocatorsToFastddsParticipantQos(SEQUENCE_BAS
         auto ips = Split(ip_str, '.');
         if (ips.size() != 4) {
             LOG_ERROR_WITH_LOCATION() << "multicast_locator invalid address: " << LOG_ENDL;
+            free(d_locator);
             return DAL_RETCODE_BAD_PARAMETER;
         }
 
@@ -100,6 +96,7 @@ dal_ret_t QosConverter::SetUnicastLocatorsToFastddsParticipantQos(SEQUENCE_BASE*
         auto ips = Split(ip_str, '.');
         if (ips.size() != 4) {
             LOG_ERROR_WITH_LOCATION() << "unicast_locator invalid address: " << LOG_ENDL;
+            free(d_locator);
             return DAL_RETCODE_BAD_PARAMETER;
         }
 
@@ -137,6 +134,7 @@ void QosConverter::AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParti
     auto shm_transport = std::make_shared<eprosima::fastdds::rtps::SharedMemTransportDescriptor>();
     f_qos->transport().user_transports.push_back(shm_transport);
 #endif
+    free(d_locator);
 }
 
 inline std::string GetFlowControlProfilePathFromFastddsProfilePath(const std::string& path)
@@ -454,7 +452,7 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToFastdds(dal_topic_qos_t* d_qos, 
             f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
             break;
         case DAL_KEEP_ALL_HISTORY_QOS:
-            f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
+            f_qos->history().kind = KEEP_ALL_HISTORY_QOS;
             break;
     }
     f_qos->history().depth = d_qos->history.depth;
@@ -574,7 +572,7 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToFastdds(dal_datawriter_qos_
             f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
             break;
         case DAL_KEEP_ALL_HISTORY_QOS:
-            f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
+            f_qos->history().kind = KEEP_ALL_HISTORY_QOS;
             break;
     }
     f_qos->history().depth = d_qos->history.depth;
@@ -696,7 +694,7 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToFastdds(dal_datareader_qos_
             f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
             break;
         case DAL_KEEP_ALL_HISTORY_QOS:
-            f_qos->history().kind = KEEP_LAST_HISTORY_QOS;
+            f_qos->history().kind = KEEP_ALL_HISTORY_QOS;
             break;
     }
     f_qos->history().depth = d_qos->history.depth;

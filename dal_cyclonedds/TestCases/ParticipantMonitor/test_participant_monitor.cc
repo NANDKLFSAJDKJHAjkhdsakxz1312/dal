@@ -1,3 +1,8 @@
+/*
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
 
 #include <unistd.h>
 #include <iostream>

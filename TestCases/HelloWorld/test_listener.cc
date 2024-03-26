@@ -1,13 +1,8 @@
 /*
-  © 2022 BLACK SESAME TECHNOLOGIES
- All rights reserved.
- (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
- This computer software is protected by copyright law and international treaties.
- Use, reproduction, or distribution of this software is subject to the license agreement between you
- and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
- portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
- maximum extent possible under the law.
-*/
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
 
 #include <thread>
 #include <iostream>
@@ -38,20 +33,18 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 int main(int argc, char* argv[])
 {
 #if defined (__x86_64__)
-    std::string prefix = "/opt/cyber/usr/bin/";
+    std::string prefix = "/opt/cyber/usr/bin/dal/TestCases/Helloworld/conf/";
 #elif defined (__android_aarch64__)
-    std::string prefix = "/vendor/lib64/";
+    std::string prefix = "/vendor/etc/dal/conf/";
 #else
-    std::string prefix = "/usr/bin/";
+    std::string prefix = "/usr/bin/autoplt/demos/bst-hanhai-dal-demo/HelloWorld/conf/";
 #endif
-    std::string fastdds_conf_path = prefix + "dal/TestCases/Helloworld/conf/dal_fastdds_profiles.xml";
-    std::string gsdds_conf_path = prefix + "dal/TestCases/Helloworld/conf/greenstonedds_config.json";
-    std::string cyclonedds_conf_path = prefix + "dal/TestCases/Helloworld/conf/dal_cyclonedds_config.xml";
-    std::string rtidds_conf_path = prefix + "dal/TestCases/Helloworld/conf/DAL_RTI_USER_QOS_PROFILES.xml";
+    std::string fastdds_conf_path = prefix + "dal_fastdds_profiles.xml";
+    std::string cyclonedds_conf_path = prefix + "dal_cyclonedds_config.xml";
+    std::string rtidds_conf_path = prefix + "DAL_RTI_USER_QOS_PROFILES.xml";
 
     std::unordered_map<std::string, const char*> conf_file_path_map = {
         {DAL_FASTDDS_IDENTIFIER, fastdds_conf_path.c_str()},
-        {DAL_GREENSTONEDDS_IDENTIFIER, gsdds_conf_path.c_str()},
         {DAL_CYCLONEDDS_IDENTIFIER, cyclonedds_conf_path.c_str()},
         {DAL_RTICONNEXTDDS_IDENTIFIER, rtidds_conf_path.c_str()}
     };

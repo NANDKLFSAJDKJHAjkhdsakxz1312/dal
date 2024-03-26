@@ -1,5 +1,7 @@
 // Copyright 2018 to 2019 ADLINK Technology
 //
+// Copyleft 2024, Black Sesame Technologies
+// 
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -47,7 +49,7 @@ protected:
 #elif (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 5))
   __builtin_unreachable();
 #endif
-  throw std::logic_error("This code should be unreachable.");
+  throw std::runtime_error("This code should be unreachable.");
 }
 }  // namespace dal_cyclonedds_cpp
 

@@ -20,51 +20,18 @@ message(warning ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp)
 
 target_include_directories(dal_testcase_talker PUBLIC 
     ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcutils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcpputils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_fastrtps
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_introspection
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)
+)
     
 target_include_directories(dal_testcase_listener PUBLIC 
     ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcutils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcpputils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_fastrtps
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_introspection
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)
+)
 
 target_include_directories(dal_testcase_inner_proc_pubsub PUBLIC
     ${PROJECT_SOURCE_DIR}/dalidl_generator_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcutils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcpputils
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_fastrtps
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_introspection
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps
-    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)
+)
 
 install(TARGETS
         dal_testcase_talker dal_testcase_listener dal_testcase_inner_proc_pubsub
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/dal/TestCases/Helloworld)
-install(DIRECTORY ./conf/
-        DESTINATION ${CMAKE_INSTALL_BINDIR}/dal/TestCases/Helloworld/conf)
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/examples/bst-hanhai-dal-demo)
+install(DIRECTORY ./conf
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/examples/bst-hanhai-dal-demo)

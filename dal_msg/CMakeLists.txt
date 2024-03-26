@@ -116,10 +116,10 @@ install(TARGETS dal_typesupport_fastdds_depends dal_typesupport_cyclonedds_depen
 else()
 install(TARGETS dal_typesupport_fastdds_depends dal_typesupport_cyclonedds_depends
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+endif()
 
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/dalidl/dalidl_runtime_c/dal_msg
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/dalidl/dalidl_runtime_cpp/dal_msg
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-endif()

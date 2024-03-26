@@ -1,3 +1,9 @@
+/*
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
 #ifndef DAL_UTILS_MSG_LIB_LOADER_HPP
 #define DAL_UTILS_MSG_LIB_LOADER_HPP
 
