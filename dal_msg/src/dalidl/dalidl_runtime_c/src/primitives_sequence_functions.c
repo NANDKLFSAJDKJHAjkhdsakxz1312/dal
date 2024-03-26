@@ -25,19 +25,16 @@
 
 #include "dal_msg/dalidl_runtime_c/primitives_sequence_functions.h"
 
-float fabs_float(float a, float b) {
-  float ret = a - b;
-  return (ret >= 0) ? ret : (-1 * ret);
+float fabs_float(float a) {
+  return (a >= 0) ? a : (-1 * a);
 }
 
-double fabs_double(double a, double b) {
-  double ret = a - b;
-  return (ret >= 0) ? ret : (-1 * ret);
+double fabs_double(double a) {
+  return (a >= 0) ? a : (-1 * a);
 }
 
-long double fabs_long_double(long double a, long double b) {
-  long double ret = a - b;
-  return (ret >= 0) ? ret : (-1 * ret);
+long double fabs_long_double(long double a) {
+  return (a >= 0) ? a : (-1 * a);
 }
 
 
