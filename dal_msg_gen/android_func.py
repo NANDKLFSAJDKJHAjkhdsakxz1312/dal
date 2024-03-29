@@ -5,9 +5,10 @@
 #
 
 import os
+import subprocess
 from string import Template
 
-def backup_bp():
+def backup_android_bp():
     parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     original_file = os.path.join(parent_dir, "Android.bp")
     backup_file = os.path.join(parent_dir, "Android.bp.bk")
@@ -43,11 +44,23 @@ def append_android_bp(pkg_name):
     target_file_path = '../Android.bp'
     with open(target_file_path, 'a') as target_file:
         target_file.write(replaced_content)
+    
+    print("new Android.bp is generated. origin file is renamed to 'Android.bp.bk'")
+    print("you can run 'mm' to compile to get package[" + pkg_name + "] libraries.")
+    print("After compiling please remember to recover origin Android.bp")
+
+def recover_android_bp():
+    parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    original_file = os.path.join(parent_dir, "Android.bp")
+    backup_file = os.path.join(parent_dir, "Android.bp.bk")
+    if os.path.exists(backup_file) and os.path.exists(original_file):
+        os.remove(original_file)
+        os.rename(backup_file, original_file)
 
 # 1. 备份bp文件 2. 提取pkgname 3. 填充模板 4. 拼接bp 5. mm 6. 删除bp
-def modify_android_bp(path):
+def android_func(path):
     try:
-        backup_bp()
+        backup_android_bp()
     except FileNotFoundError:
         return 1
     

@@ -8,7 +8,8 @@ import sys
 from code_gen import code_gen
 from cmake_gen import cmake_gen
 from package import package
-from modify_android_bp import modify_android_bp
+from android_func import android_func
+
 
 if __name__ == '__main__':
     if len(sys.argv) > 1:
@@ -24,7 +25,7 @@ if __name__ == '__main__':
         sys.exit(1)
     
     # modify Andriod.bp
-    ret = modify_android_bp(path)
+    ret = android_func(path)
     if ret != 0:
-        print("modify_android_bp failed. stopped!" , end='\n', file=sys.stderr, flush=True)
+        print("android_func failed. stopped!" , end='\n', file=sys.stderr, flush=True)
         sys.exit(1)
