@@ -1,0 +1,50 @@
+/*
+ * Copyright 2024, Black Sesame Technologies
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+#ifndef _DAL_DMABUFHEAP_
+#define _DAL_DMABUFHEAP_
+
+#include <atomic>
+#include <string>
+#include <cstdint>
+
+namespace dal {
+
+class DmaBufHeap {
+public:
+    struct Block {
+        void* ptr = nullptr;
+        uint32_t size = 0;
+        int dmabuf_fd = -1;
+        int global_fd = -1;
+    };
+
+public:
+    DmaBufHeap(DmaBufHeap& other) = delete;
+    void operator=(const DmaBufHeap&) = delete;
+    static DmaBufHeap* GetInstance();
+
+    bool CreateBlock(uint32_t size, Block* block);
+    bool GetMappedBlock(Block* block);
+    bool DestroyBlock(Block* block);
+    bool WriteAndSyncBlock(Block* block, uint32_t pos, void* data, uint32_t size);
+    bool SyncAndReadBlock(Block* block, uint32_t pos, void* data, uint32_t size);
+
+    const std::string device_path_ = "ipc"; 
+
+private:
+    DmaBufHeap();
+    ~DmaBufHeap();
+    static DmaBufHeap* instance_;
+    
+private:
+    std::atomic<bool> is_work_; // if there is no device, don't work.
+    int heap_fd_;
+};
+
+} // dal
+
+#endif  // _DAL_DMABUFHEAP_
