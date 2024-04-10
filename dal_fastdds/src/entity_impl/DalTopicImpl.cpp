@@ -24,3 +24,13 @@ Topic*& DalTopicImpl::FastddsTopic()
 {
     return fastdds_topic_;
 }
+
+DomainParticipant*& DalTopicImpl::FastddsDomainParticipant()
+{
+    return fastdds_participant_;
+}
+
+void DalTopicImpl::SetFastddsDomainParticipant(DomainParticipant*& participant)
+{
+    fastdds_participant_ = participant;
+}

@@ -5,7 +5,7 @@
 #include <iostream>
 #include <linux/dma-buf.h>
 #include "libdmabufheap/dmabuf_heap.h"
-#include "dmabufheap.hpp"
+#include "dal_dmabufheap/dmabufheap.hpp"
 
 
 namespace dal {

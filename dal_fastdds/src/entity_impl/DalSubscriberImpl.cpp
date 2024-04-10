@@ -24,3 +24,13 @@ Subscriber*& DalSubscriberImpl::FastddsSubscriber()
 {
     return fastdds_sub_;
 }
+
+DomainParticipant*& DalSubscriberImpl::FastddsDomainParticipant()
+{
+    return fastdds_participant_;
+}
+
+void DalSubscriberImpl::SetFastddsDomainParticipant(DomainParticipant*& participant)
+{
+    fastdds_participant_ = participant;
+}

@@ -24,3 +24,13 @@ Publisher*& DalPublisherImpl::FastddsPublisher()
 {
     return fastdds_pub_;
 }
+
+DomainParticipant*& DalPublisherImpl::FastddsDomainParticipant()
+{
+    return fastdds_participant_;
+}
+
+void DalPublisherImpl::SetFastddsDomainParticipant(DomainParticipant*& participant)
+{
+    fastdds_participant_ = participant;
+}

@@ -115,7 +115,9 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
 
     EntityMappingAddSubscriber(f_sub, d_sub);
 
-    d_sub->handle_ = new DalSubscriberImpl(f_sub, f_listener);
+    DalSubscriberImpl* handle_ = new DalSubscriberImpl(f_sub, f_listener);
+    handle_->SetFastddsDomainParticipant(f_participant);
+    d_sub->handle_ = handle_;
     return d_sub;
 }
 
@@ -184,7 +186,9 @@ dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* 
 
     EntityMappingAddSubscriber(f_sub, d_sub);
 
-    d_sub->handle_ = new DalSubscriberImpl(f_sub, f_listener);
+    DalSubscriberImpl* handle_ = new DalSubscriberImpl(f_sub, f_listener);
+    handle_->SetFastddsDomainParticipant(f_participant);
+    d_sub->handle_ = handle_;
     return d_sub;
 }
 
@@ -330,7 +334,11 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
         d_reader = d_reader_tmp;
     }
 
-    d_reader->handle_ = new DalDataReaderImpl(f_reader, f_listener);
+    DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(f_reader, f_listener);
+    DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+    reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
+    reader_handle_->SetFastddsSubscriber(f_sub);
+    d_reader->handle_ = reader_handle_;
     return d_reader;
 }
 
@@ -421,7 +429,11 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
         d_reader = d_reader_tmp;
     }
 
-    d_reader->handle_ = new DalDataReaderImpl(f_reader, f_listener);
+    DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(f_reader, f_listener);
+    DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+    reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
+    reader_handle_->SetFastddsSubscriber(f_sub);
+    d_reader->handle_ = reader_handle_;
     return d_reader;
 }
 

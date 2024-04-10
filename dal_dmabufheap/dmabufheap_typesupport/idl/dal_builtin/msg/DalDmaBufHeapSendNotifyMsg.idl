@@ -1,0 +1,11 @@
+module dal_builtin {
+  module msg {
+    struct DalDmaBufHeapSendNotifyMsg {
+      int32 global_fd;
+      uint32 offset;
+      uint32 size;
+      uint32 index;
+      uint8 uuid[8];
+    };
+  };
+};
