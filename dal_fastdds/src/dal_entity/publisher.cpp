@@ -513,17 +513,25 @@ dal_datawriter_t* dal_publisher_create_datawriter_dmabufheap(dal_publisher_t* pu
         return nullptr;
     }
 
-    EntityMappingAddDataWriter(f_writer, d_writer);
+    // d_writer could be created in on_publication_matched, check it first.
+    // EntityMappingAddDataWriter(f_writer, d_writer);
+    dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(f_writer, d_writer);
+    if (d_writer_tmp != d_writer) {
+        dal_datawriter_free(d_writer);
+        d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
+        d_writer = d_writer_tmp;
+    }
 
-    d_writer->handle_ = new DalDataWriterImpl(f_writer, f_listener);
-    ((DalDataWriterImpl*)d_writer->handle_)->is_dbh_.store(true);
-    if (!((DalDataWriterImpl*)d_writer->handle_)->CreateDbhBuiltinEntities(f_topic->get_name())) {
+    DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(f_writer, f_listener);
+    writer_handle_->is_dbh_.store(true);
+    if (!writer_handle_->CreateDbhBuiltinEntities(f_topic->get_name())) {
         LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
         delete (DalDataWriterImpl*)d_writer->handle_;
         dal_datawriter_free(d_writer);
         return nullptr;
     }
 
+    d_writer->handle_ = writer_handle_;
     return d_writer;
 }
 
