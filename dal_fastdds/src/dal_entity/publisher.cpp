@@ -340,12 +340,10 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
                                                   dal_datawriter_listener_t* listener,
                                                   dal_status_mask_t mask)
 {
-    // !TODO test
     char* env_value = std::getenv("DAL_DMABUFHEAP_TEST");
     if (env_value != nullptr && std::atoi(env_value) == 1) {
         return dal_publisher_create_datawriter_dmabufheap(pub, topic, qos, listener, mask);
     }
-
 
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
@@ -556,10 +554,42 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
     return DAL_RETCODE_OK;
 }
 
+dal_ret_t dal_datawriter_write_dmabufheap(dal_datawriter_t* writer,
+                                          dal_data data,
+                                          dal_instance_handle_t handle = DAL_HANDLE_NIL)
+{
+    InstanceHandle_t f_handle;
+    ReturnCode_t f_ret = DAL_RETCODE_OK;
+
+    DataWriter* f_writer = get_fastdds_datawriter(writer);
+    if (!f_writer) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    dal_ret_t d_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToFastdds(
+        &handle, &f_handle);
+    if (DAL_RETCODE_OK != d_ret)
+        return d_ret;
+
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = static_cast<void*>(data);
+    sdata.impl = writer->type_support_impl_;
+
+    f_ret = f_writer->write(&sdata, f_handle);
+    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+}
+
 dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
                                dal_data data,
                                dal_instance_handle_t handle = DAL_HANDLE_NIL)
 {
+    char* env_value = std::getenv("DAL_DMABUFHEAP_TEST");
+    if (env_value != nullptr && std::atoi(env_value) == 1) {
+        return dal_datawriter_write_dmabufheap(writer, data, handle);
+    }
+
     InstanceHandle_t f_handle;
     ReturnCode_t f_ret = DAL_RETCODE_OK;
 
