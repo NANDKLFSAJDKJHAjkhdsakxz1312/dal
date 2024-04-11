@@ -53,15 +53,7 @@ dal_ret_t dal_delete_subscriber_listener(dal_subscriber_listener_t* listener)
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    SubscriberListenerImpl* listener_impl =
-        reinterpret_cast<SubscriberListenerImpl*>(listener->handle_);
-    if (listener_impl->ref_count_.Get() > 0) {
-        LOG_ERROR() << "can't delete subscriber listener because it's entity still exist."
-                    << LOG_ENDL;
-        return DAL_RETCODE_PRECONDITION_NOT_MET;
-    }
-
-    delete listener_impl;
+    delete reinterpret_cast<SubscriberListenerImpl*>(listener->handle_);
     dal_subscriber_listener_free(listener);
     reinterpret_cast<dal_subscriber_listener_t*>(listener)->handle_ = nullptr;
 
@@ -210,7 +202,7 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
     ReturnCode_t f_ret = f_participant->delete_subscriber(f_sub);
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
-        LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "delete subscriber failed." << d_ret << LOG_ENDL;
         return d_ret;
     }
 
@@ -249,15 +241,7 @@ dal_ret_t dal_delete_datareader_listener(dal_datareader_listener_t* listener)
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    DataReaderListenerImpl* listener_impl =
-        reinterpret_cast<DataReaderListenerImpl*>(listener->handle_);
-    if (listener_impl->ref_count_.Get() > 0) {
-        LOG_ERROR() << "can't delete datareader listener because it's entity still exist."
-                    << LOG_ENDL;
-        return DAL_RETCODE_PRECONDITION_NOT_MET;
-    }
-
-    delete listener_impl;
+    delete reinterpret_cast<DataReaderListenerImpl*>(listener->handle_);
     dal_datareader_listener_free(listener);
     reinterpret_cast<dal_datareader_listener_t*>(listener)->handle_ = nullptr;
 
@@ -318,22 +302,6 @@ dal_datareader_t* dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* 
     DataReaderListenerImpl* f_listener =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
-    if (!f_reader) {
-        LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
-        dal_datareader_free(d_reader);
-        return nullptr;
-    }
-
-    // d_reader could be created in on_subscription_matched, check it first.
-    // EntityMappingAddDataReader(f_reader, d_reader);
-    dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(f_reader, d_reader);
-    if (d_reader_tmp != d_reader) {
-        dal_datareader_free(d_reader);
-        d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
-        d_reader = d_reader_tmp;
-    }
-
     DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
     DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
     reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
@@ -346,6 +314,16 @@ dal_datareader_t* dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* 
         delete reader_handle_;
         dal_datareader_free(d_reader);
         return nullptr;
+    }
+
+    // d_reader could be created in on_subscription_matched, check it first.
+    // EntityMappingAddDataReader(f_reader, d_reader);
+    dal_datareader_t* d_reader_tmp =
+        EntityMappingGetOrAddDataReader(reader_handle_->GetDbhSendNotifyReader(), d_reader);
+    if (d_reader_tmp != d_reader) {
+        dal_datareader_free(d_reader);
+        d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
+        d_reader = d_reader_tmp;
     }
 
     d_reader->handle_ = reader_handle_;

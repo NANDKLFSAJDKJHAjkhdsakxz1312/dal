@@ -64,8 +64,6 @@ public:
 
     void set_participant_monitor_callback_data(void* data);
 
-    ReferenceCount ref_count_;
-
 private:
     dal_domain_participant_listener_callbacks_t callbacks_;
     dal_participant_monitor_callback participant_monitor_callback_;

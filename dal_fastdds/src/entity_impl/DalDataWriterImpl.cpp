@@ -14,8 +14,6 @@ DalDataWriterImpl::DalDataWriterImpl(DataWriter* fastdds_datawriter,
 {
     fastdds_datawriter_ = fastdds_datawriter;
     listener_ = listener;
-    if (listener_)
-        listener_->ref_count_.Increase();
 
     char* env_value = std::getenv("DAL_DMABUFHEAP_TEST");
     if (env_value != nullptr && std::atoi(env_value) == 1) {
@@ -25,9 +23,6 @@ DalDataWriterImpl::DalDataWriterImpl(DataWriter* fastdds_datawriter,
 
 DalDataWriterImpl::~DalDataWriterImpl()
 {
-    if (listener_)
-        listener_->ref_count_.Decrease();
-
     if (is_dbh_.load()) {
         // fastdds_pub_->delete_datawriter(dbh_send_notify_writer_);
         dbh_recv_notify_subscriber_->delete_datareader(dbh_recv_notify_reader_);
@@ -80,8 +75,6 @@ dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__m
 void DalDataWriterImpl::SetDbhSendNotifyWriterListener(DataWriterListenerImpl* listener)
 {
     dbh_send_notify_writer_listener_ = listener;
-    if (dbh_send_notify_writer_listener_)
-        dbh_send_notify_writer_listener_->ref_count_.Increase();
 }
 
 void DalDataWriterImpl::SetDbhSendNotifyWriterQos(DataWriterQos* qos)

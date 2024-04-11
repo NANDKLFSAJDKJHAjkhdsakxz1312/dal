@@ -54,15 +54,7 @@ dal_ret_t dal_delete_publisher_listener(dal_publisher_listener_t* listener)
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    PublisherListenerImpl* listener_impl =
-        reinterpret_cast<PublisherListenerImpl*>(listener->handle_);
-    if (listener_impl->ref_count_.Get() > 0) {
-        LOG_ERROR() << "can't delete publisher listener because it's entity still exist."
-                    << LOG_ENDL;
-        return DAL_RETCODE_PRECONDITION_NOT_MET;
-    }
-
-    delete listener_impl;
+    delete reinterpret_cast<PublisherListenerImpl*>(listener->handle_);
     dal_publisher_listener_free(listener);
     reinterpret_cast<dal_publisher_listener_t*>(listener)->handle_ = nullptr;
 
@@ -250,15 +242,7 @@ dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    DataWriterListenerImpl* listener_impl =
-        reinterpret_cast<DataWriterListenerImpl*>(listener->handle_);
-    if (listener_impl->ref_count_.Get() > 0) {
-        LOG_ERROR() << "can't delete datawriter listener because it's entity still exist."
-                    << LOG_ENDL;
-        return DAL_RETCODE_PRECONDITION_NOT_MET;
-    }
-
-    delete listener_impl;
+    delete reinterpret_cast<DataWriterListenerImpl*>(listener->handle_);
     dal_datawriter_listener_free(listener);
     reinterpret_cast<dal_datawriter_listener_t*>(listener)->handle_ = nullptr;
 

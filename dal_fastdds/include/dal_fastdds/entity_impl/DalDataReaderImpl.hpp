@@ -35,6 +35,7 @@ public:
     void SetDbhSendNotifyReaderQos(DataReaderQos* qos);
     void SetDbhSendNotifyReaderStatusMask(const StatusMask& mask);
     bool CreateDbhBuiltinEntities(const std::string& topic_name);
+    DataReader* GetDbhSendNotifyReader();
     std::atomic<bool> is_dbh_{false};
 
 private:

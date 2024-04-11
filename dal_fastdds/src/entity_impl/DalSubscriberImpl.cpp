@@ -10,14 +10,10 @@ DalSubscriberImpl::DalSubscriberImpl(Subscriber* fastdds_sub, SubscriberListener
 {
     fastdds_sub_ = fastdds_sub;
     listener_ = listener;
-    if (listener_)
-        listener_->ref_count_.Increase();
 }
 
 DalSubscriberImpl::~DalSubscriberImpl()
 {
-    if (listener_)
-        listener_->ref_count_.Decrease();
 }
 
 Subscriber*& DalSubscriberImpl::FastddsSubscriber()

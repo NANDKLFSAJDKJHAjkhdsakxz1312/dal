@@ -10,14 +10,10 @@ DalTopicImpl::DalTopicImpl(Topic* fastdds_topic, TopicListenerImpl* listener)
 {
     fastdds_topic_ = fastdds_topic;
     listener_ = listener;
-    if (listener_)
-        listener_->ref_count_.Increase();
 }
 
 DalTopicImpl::~DalTopicImpl()
 {
-    if (listener_)
-        listener_->ref_count_.Decrease();
 }
 
 Topic*& DalTopicImpl::FastddsTopic()

@@ -11,14 +11,10 @@ DalDomainParticipantImpl::DalDomainParticipantImpl(DomainParticipant* fastdds_pa
 {
     fastdds_participant_ = fastdds_participant;
     listener_ = listener;
-    if (listener_)
-        listener_->ref_count_.Increase();
 }
 
 DalDomainParticipantImpl::~DalDomainParticipantImpl()
 {
-    if (listener_)
-        listener_->ref_count_.Decrease();
 }
 
 DomainParticipant*& DalDomainParticipantImpl::FastddsDomainParticipant()
