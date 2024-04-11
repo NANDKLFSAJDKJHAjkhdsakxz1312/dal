@@ -7,16 +7,14 @@
 #include "libdmabufheap/dmabuf_heap.h"
 #include "dal_dmabufheap/dmabufheap.hpp"
 
-
 namespace dal {
 
 DmaBufHeap* DmaBufHeap::instance_ = nullptr;
 
 DmaBufHeap::DmaBufHeap()
 {
-
     heap_fd_ = -1;
-    std::cout <<device_path_ << std::endl;
+    std::cout << device_path_ << std::endl;
     if (0 != dmabuf_heap_open(const_cast<char*>(device_path_.c_str()), &heap_fd_)) {
         is_work_.store(false);
         return;
@@ -50,12 +48,12 @@ bool DmaBufHeap::CreateBlock(uint32_t size, Block* block)
         return false;
     }
 
-    std::cout << "heap_fd = " << heap_fd_ << std::endl;
     if (0 != dmabuf_heap_alloc(heap_fd_, size, DMA_HEAP_VALID_HEAP_FLAGS, &block->dmabuf_fd)) {
         std::cout << "[DmaBufHeap::CreateBlock] dmabuf_heap_alloc failed." << std::endl;
         return false;
     }
-    auto p = mmap(NULL, size, PROT_READ|PROT_WRITE, MAP_SHARED|MAP_POPULATE, block->dmabuf_fd, 0);
+    auto p =
+        mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_POPULATE, block->dmabuf_fd, 0);
     if (p == MAP_FAILED) {
         std::cout << "[DmaBufHeap::CreateBlock] mmap failed." << std::endl;
         return false;
@@ -87,12 +85,14 @@ bool DmaBufHeap::GetMappedBlock(Block* block)
         return false;
     }
 
-    if (0 != dmabuf_heap_import_global_fd(heap_fd_, block->global_fd, O_CLOEXEC|O_RDONLY, &block->dmabuf_fd)) {
-        std::cout << "[DmaBufHeap::GetMappedBlock] dmabuf_heap_import_global_fd failed." << std::endl;
+    if (0 != dmabuf_heap_import_global_fd(
+                 heap_fd_, block->global_fd, O_CLOEXEC | O_RDONLY, &block->dmabuf_fd)) {
+        std::cout << "[DmaBufHeap::GetMappedBlock] dmabuf_heap_import_global_fd failed."
+                  << std::endl;
         return false;
     }
 
-    auto p = mmap(NULL, block->size, PROT_READ, MAP_SHARED|MAP_POPULATE, block->dmabuf_fd, 0);
+    auto p = mmap(NULL, block->size, PROT_READ, MAP_SHARED | MAP_POPULATE, block->dmabuf_fd, 0);
     if (p == MAP_FAILED) {
         std::cout << "[DmaBufHeap::GetMappedBlock] mmap failed." << std::endl;
         return false;
@@ -116,7 +116,7 @@ bool DmaBufHeap::DestroyBlock(Block* block)
     if (block->ptr != MAP_FAILED) {
         munmap(block->ptr, block->size);
     }
-    
+
     if (block->dmabuf_fd >= 0) {
         close(block->dmabuf_fd);
     }
@@ -152,7 +152,7 @@ bool DmaBufHeap::WriteAndSyncBlock(Block* block, uint32_t pos, void* data, uint3
 
     memcpy(reinterpret_cast<char*>(block->ptr) + pos, data, size);
     dmabuf_heap_sync_cache_clean(reinterpret_cast<char*>(block->ptr),
-        reinterpret_cast<char*>(block->ptr) + block->size);
+                                 reinterpret_cast<char*>(block->ptr) + block->size);
 
     return true;
 }
@@ -184,9 +184,9 @@ bool DmaBufHeap::SyncAndReadBlock(Block* block, uint32_t pos, void* data, uint32
     }
 
     dmabuf_heap_sync_cache_inval(reinterpret_cast<char*>(block->ptr),
-        reinterpret_cast<char*>(block->ptr) + block->size);
+                                 reinterpret_cast<char*>(block->ptr) + block->size);
     memcpy(data, reinterpret_cast<char*>(block->ptr) + pos, size);
 
     return true;
 }
-} // dal
+}  // namespace dal

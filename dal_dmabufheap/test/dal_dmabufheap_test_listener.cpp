@@ -1,7 +1,8 @@
 #include <iostream>
 #include "dal_dmabufheap/dmabufheap.hpp"
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[])
+{
     if (argc != 3) {
         std::cerr << "Usage: " << argv[0] << " <size> <global_fd>" << std::endl;
         return 1;
@@ -9,7 +10,7 @@ int main(int argc, char *argv[]) {
 
     bool ret;
     int size = std::stoi(argv[1]);
-    int global_fd = std::stoi(argv[1]);
+    int global_fd = std::stoi(argv[2]);
 
     dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
     dal::DmaBufHeap::Block* b = new dal::DmaBufHeap::Block();
@@ -45,4 +46,5 @@ int main(int argc, char *argv[]) {
         std::cout << end[i];
     }
     std::cout << std::endl;
+    h->DestroyBlock(b);
 }
