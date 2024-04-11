@@ -31,6 +31,9 @@ public:
     void SetFastddsDomainParticipant(DomainParticipant*& participant);
 
     // used for dmabufheap transfer
+    void SetDbhSendNotifyReaderListener(DataReaderListenerImpl* listener);
+    void SetDbhSendNotifyReaderQos(DataReaderQos* qos);
+    void SetDbhSendNotifyReaderStatusMask(const StatusMask& mask);
     bool CreateDbhBuiltinEntities(const std::string& topic_name);
     std::atomic<bool> is_dbh_{false};
 
@@ -46,13 +49,19 @@ private:
     DomainParticipant* fastdds_participant_ = nullptr;
 
     // used for dmabufheap transfer
-    DataWriter* dbh_recv_notify_writer_ = nullptr;
     DataReader* dbh_send_notify_reader_ = nullptr;
     Topic* dbh_send_notify_topic_ = nullptr;
-    Topic* dbh_recv_notify_topic_ = nullptr;
-    dal::DmaBufHeap::Block block_;
     std::string dbh_send_notify_topic_name_;
+    DataReaderListenerImpl* dbh_send_notify_reader_listener_ = nullptr;
+    DataReaderQos* dbh_send_notify_reader_qos_ = nullptr;
+    StatusMask dbh_send_notify_reader_status_mask_;
+
+    DataWriter* dbh_recv_notify_writer_ = nullptr;
+    Topic* dbh_recv_notify_topic_ = nullptr;
+    Publisher* dbh_recv_notify_publisher_ = nullptr;
     std::string dbh_recv_notify_topic_name_;
+
+    dal::DmaBufHeap::Block block_;
 };
 
 #endif  // _DAL_FASTDDS_DAL_DATAREADER_IMPL_HPP_
