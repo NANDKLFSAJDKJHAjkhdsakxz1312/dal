@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
+#include <unistd.h>
 #include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
-#include "dal_fastrtps_cpp/type_support_common.hpp"
 #include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 
@@ -85,6 +85,13 @@ void DalDataWriterImpl::SetDbhSendNotifyWriterQos(DataWriterQos* qos)
 void DalDataWriterImpl::SetDbhSendNotifyWriterStatusMask(const StatusMask& mask)
 {
     dbh_send_notify_writer_status_mask_ = mask;
+}
+
+void DalDataWriterImpl::SetTypeSupport(const void* ts)
+{
+    if (!ts)
+        return;
+    msg_ts_callbacks_ = static_cast<const message_type_support_callbacks_t*>(ts);
 }
 
 bool DalDataWriterImpl::CreateDbhTopic(const std::string& topic_name)
@@ -170,4 +177,54 @@ bool DalDataWriterImpl::CreateDbhRecvNotifyReader()
 DataWriter* DalDataWriterImpl::GetDbhSendNotifyWriter()
 {
     return dbh_send_notify_writer_;
+}
+
+uint32_t DalDataWriterImpl::GetDbhBlockSize(uint32_t msg_size)
+{
+    long page_size = sysconf(_SC_PAGE_SIZE);
+    if (page_size == -1) {
+        return 0;
+    }
+
+    uint32_t num_pages = (msg_size + page_size - 1) / page_size;
+    return num_pages * page_size;
+}
+
+bool DalDataWriterImpl::WriteMsgToDbhBlock(void* msg)
+{
+    if (!is_dbh_.load())
+        return false;
+
+    // create block when first write msg.
+    if (is_first_write_.load()) {
+        dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
+        block_ = new dal::DmaBufHeap::Block();
+        msg_ts_ = new MessageTypeSupport_cpp(msg_ts_callbacks_);
+        auto estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
+        auto block_size = GetDbhBlockSize(estimated_size);
+        if (!h->CreateBlock(block_size, block_)) {
+            std::cerr << "[DalDataWriterImpl::WriteMsgToDbhBlock] CreateBlock failed" << std::endl;
+            return false;
+        }
+        is_first_write_.store(false);
+    }
+
+    // serialize msg to block without extra copy.
+    eprosima::fastrtps::rtps::SerializedPayload_t payload;
+    payload.max_size = block_->size;
+    payload.data = reinterpret_cast<uint8_t*>(block_->ptr);
+    eprosima::fastcdr::FastBuffer fastbuffer(reinterpret_cast<char*>(payload.data),
+                                             payload.max_size);
+    eprosima::fastcdr::Cdr ser(
+        fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
+    if (msg_ts_->serializeROSmessage(msg, ser, msg_ts_callbacks_)) {
+        payload.encapsulation =
+            ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS ? CDR_BE : CDR_LE;
+        payload.length = (uint32_t)ser.getSerializedDataLength();
+
+        std::cout << "serialize msg size: " << payload.length << std::endl;
+    }
+
+    payload.data = nullptr; // avoid segfault when SerializedPayload_t destructor is called.
+    return true;
 }

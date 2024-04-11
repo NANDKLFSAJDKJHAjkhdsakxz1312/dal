@@ -16,6 +16,8 @@
 #include <fastdds/dds/publisher/DataWriter.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
+#include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
+#include "dal_fastrtps_cpp/type_support_common.hpp"
 using namespace eprosima::fastdds::dds;
 
 class DalDataWriterImpl
@@ -34,20 +36,26 @@ public:
     void SetDbhSendNotifyWriterListener(DataWriterListenerImpl* listener);
     void SetDbhSendNotifyWriterQos(DataWriterQos* qos);
     void SetDbhSendNotifyWriterStatusMask(const StatusMask& mask);
+    void SetTypeSupport(const void* ts);
     bool CreateDbhBuiltinEntities(const std::string& topic_name);
     DataWriter* GetDbhSendNotifyWriter();
+    bool WriteMsgToDbhBlock(void* msg);
     std::atomic<bool> is_dbh_{false};
+    std::atomic<bool> is_first_write_{true};
 
 private:
     bool CreateDbhTopic(const std::string& topic_name);
     bool CreateDbhSendNotifyWriter();
     bool CreateDbhRecvNotifyReader();
+    uint32_t GetDbhBlockSize(uint32_t msg_size);
 
 private:
     DataWriterListenerImpl* listener_ = nullptr;
     DataWriter* fastdds_datawriter_ = nullptr;
     Publisher* fastdds_pub_ = nullptr;
     DomainParticipant* fastdds_participant_ = nullptr;
+    const message_type_support_callbacks_t* msg_ts_callbacks_ = nullptr;
+    MessageTypeSupport_cpp* msg_ts_ = nullptr;
 
     // used for dmabufheap transfer
     DataWriter* dbh_send_notify_writer_ = nullptr;
@@ -62,7 +70,7 @@ private:
     Subscriber* dbh_recv_notify_subscriber_ = nullptr;
     std::string dbh_recv_notify_topic_name_;
 
-    dal::DmaBufHeap::Block block_;
+    dal::DmaBufHeap::Block* block_;
 };
 
 #endif  // _DAL_FASTDDS_DAL_DATAWRITER_IMPL_HPP_

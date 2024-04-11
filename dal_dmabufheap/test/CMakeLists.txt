@@ -5,15 +5,15 @@ project(dal_dmabufheap_test)
 include_directories("$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/hanhai")
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
-add_executable(dal_dmabufheap_test_talker
+add_executable(dal_dmabufheap_mem_test_talker
     ../src/dmabufheap.cpp
-    dal_dmabufheap_test_talker.cpp
+    dal_dmabufheap_mem_test_talker.cpp
 )
 
-add_executable(dal_dmabufheap_test_listener
+add_executable(dal_dmabufheap_mem_test_listener
 ../src/dmabufheap.cpp
-    dal_dmabufheap_test_listener.cpp
+    dal_dmabufheap_mem_test_listener.cpp
 )
 
-target_link_libraries(dal_dmabufheap_test_talker dmabufheap)
-target_link_libraries(dal_dmabufheap_test_listener dmabufheap)
+target_link_libraries(dal_dmabufheap_mem_test_talker dmabufheap)
+target_link_libraries(dal_dmabufheap_mem_test_listener dmabufheap)

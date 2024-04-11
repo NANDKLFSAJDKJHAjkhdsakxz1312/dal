@@ -313,6 +313,7 @@ dal_datawriter_t* dal_publisher_create_datawriter_dmabufheap(dal_publisher_t* pu
     writer_handle_->SetDbhSendNotifyWriterListener(f_listener);
     writer_handle_->SetDbhSendNotifyWriterQos(&f_qos);
     writer_handle_->SetDbhSendNotifyWriterStatusMask(f_mask);
+    writer_handle_->SetTypeSupport(topic->type_support_impl_);
     if (!writer_handle_->CreateDbhBuiltinEntities(f_topic->get_name())) {
         LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
         delete writer_handle_;
@@ -558,27 +559,13 @@ dal_ret_t dal_datawriter_write_dmabufheap(dal_datawriter_t* writer,
                                           dal_data data,
                                           dal_instance_handle_t handle = DAL_HANDLE_NIL)
 {
-    InstanceHandle_t f_handle;
-    ReturnCode_t f_ret = DAL_RETCODE_OK;
-
-    DataWriter* f_writer = get_fastdds_datawriter(writer);
-    if (!f_writer) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
-        return DAL_RETCODE_BAD_PARAMETER;
+    DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
+    if (!writer_impl->WriteMsgToDbhBlock(data)) {
+        LOG_ERROR_WITH_LOCATION() << "WriteMsgToDbhBlock failed." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
     }
 
-    dal_ret_t d_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToFastdds(
-        &handle, &f_handle);
-    if (DAL_RETCODE_OK != d_ret)
-        return d_ret;
-
-    dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
-    sdata.data = static_cast<void*>(data);
-    sdata.impl = writer->type_support_impl_;
-
-    f_ret = f_writer->write(&sdata, f_handle);
-    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+    return DAL_RETCODE_OK;
 }
 
 dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,

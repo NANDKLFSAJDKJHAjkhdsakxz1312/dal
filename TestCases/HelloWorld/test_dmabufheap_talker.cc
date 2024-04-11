@@ -92,7 +92,7 @@ int main(int argc, char* argv[])
 
     int cnt = 10;
     while (cnt--) {
-        // auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
+        auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
         std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str:" << msg.str
                   << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
         msg.i16 += 1;
