@@ -18,6 +18,18 @@ DalDataWriterImpl::DalDataWriterImpl(DataWriter* fastdds_datawriter,
     char* env_value = std::getenv("DAL_DMABUFHEAP_TEST");
     if (env_value != nullptr && std::atoi(env_value) == 1) {
         is_dbh_.store(true);
+
+        dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
+        block_ = new dal::DmaBufHeap::Block();
+
+        dbh_send_notify_msg_.global_fd = -1;
+        dbh_send_notify_msg_.offset = 0;
+        dbh_send_notify_msg_.mmap_size = 0;
+        dbh_send_notify_msg_.msg_size = 0;
+        dbh_send_notify_msg_.index = 0;
+        for (auto& ch : dbh_send_notify_msg_.uuid) {
+            ch = 0;
+        }
     }
 }
 
@@ -92,6 +104,9 @@ void DalDataWriterImpl::SetTypeSupport(const void* ts)
     if (!ts)
         return;
     msg_ts_callbacks_ = static_cast<const message_type_support_callbacks_t*>(ts);
+    if (!msg_ts_) {
+        msg_ts_ = new (std::nothrow) MessageTypeSupport_cpp(msg_ts_callbacks_);
+    }
 }
 
 bool DalDataWriterImpl::CreateDbhTopic(const std::string& topic_name)
@@ -105,10 +120,10 @@ bool DalDataWriterImpl::CreateDbhTopic(const std::string& topic_name)
     // We don't load lib but call func directly.
     const dalidl_message_type_support_t* send_notify_ts_handle =
         dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapSendNotifyMsg();
-    auto send_notify_callbacks =
+    dbh_send_notify_msg_ts_callbacks_ =
         static_cast<const message_type_support_callbacks_t*>(send_notify_ts_handle->data);
-    std::string send_notify_type_name = _create_type_name(send_notify_callbacks);
-    auto send_notify_tsupport = new (std::nothrow) MessageTypeSupport_cpp(send_notify_callbacks);
+    std::string send_notify_type_name = _create_type_name(dbh_send_notify_msg_ts_callbacks_);
+    auto send_notify_tsupport = new (std::nothrow) MessageTypeSupport_cpp(dbh_send_notify_msg_ts_callbacks_);
     auto send_notify_ts = new TypeSupport(send_notify_tsupport);
     send_notify_ts->register_type(participant);
     dbh_send_notify_topic_ = participant->create_topic(
@@ -198,14 +213,14 @@ bool DalDataWriterImpl::WriteMsgToDbhBlock(void* msg)
     // create block when first write msg.
     if (is_first_write_.load()) {
         dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
-        block_ = new dal::DmaBufHeap::Block();
-        msg_ts_ = new MessageTypeSupport_cpp(msg_ts_callbacks_);
         auto estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         auto block_size = GetDbhBlockSize(estimated_size);
         if (!h->CreateBlock(block_size, block_)) {
             std::cerr << "[DalDataWriterImpl::WriteMsgToDbhBlock] CreateBlock failed" << std::endl;
             return false;
         }
+
+        dbh_send_notify_msg_.msg_size = estimated_size;
         is_first_write_.store(false);
     }
 
@@ -225,6 +240,28 @@ bool DalDataWriterImpl::WriteMsgToDbhBlock(void* msg)
         std::cout << "serialize msg size: " << payload.length << std::endl;
     }
 
-    payload.data = nullptr; // avoid segfault when SerializedPayload_t destructor is called.
+    payload.data = nullptr; // avoid segment fault when SerializedPayload_t destructor is called.
+    return true;
+}
+
+bool DalDataWriterImpl::SendSendNotifyMsg()
+{
+    if (!is_dbh_.load())
+        return false;
+
+    dbh_send_notify_msg_.global_fd = block_->global_fd;
+    dbh_send_notify_msg_.mmap_size = block_->size;
+
+    InstanceHandle_t f_handle;
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = static_cast<void*>(&dbh_send_notify_msg_);
+    sdata.impl = dbh_send_notify_msg_ts_callbacks_;
+
+    if (DAL_RETCODE_OK != dbh_send_notify_writer_->write(&sdata, f_handle))
+    {
+        return false;
+    }
+
     return true;
 }

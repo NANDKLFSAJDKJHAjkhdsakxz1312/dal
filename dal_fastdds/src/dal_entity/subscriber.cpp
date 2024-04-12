@@ -309,6 +309,7 @@ dal_datareader_t* dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* 
     reader_handle_->SetDbhSendNotifyReaderListener(f_listener);
     reader_handle_->SetDbhSendNotifyReaderQos(&f_qos);
     reader_handle_->SetDbhSendNotifyReaderStatusMask(f_mask);
+    reader_handle_->SetTypeSupport(topic_desc->type_support_impl_);
     if (!reader_handle_->CreateDbhBuiltinEntities(f_topic->get_name())) {
         LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
         delete reader_handle_;
@@ -566,10 +567,38 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
 }
 
+dal_ret_t dal_datareader_take_next_sample_dmabufheap(dal_datareader_t* reader,
+                                                     dal_data data,
+                                                     dal_sample_info_t* d_sample_info)
+{
+    SampleInfoSeq info_seq{1};
+    DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
+    if (!reader_impl->RecvDbhSendNotifyMsg(info_seq)) {
+        if (d_sample_info) {
+            d_sample_info->valid_data = false;
+        }
+        return DAL_RETCODE_ERROR;
+    }
+    SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
+                                                                          &(info_seq[0]));
+
+    reader_impl->ParseDbhSendNotifyMsg();
+    if (!reader_impl->GetMsgFromDbhBlock(data)) {
+        return DAL_RETCODE_ERROR;
+    }
+
+    return DAL_RETCODE_OK;
+}
+
 dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
                                           dal_data data,
                                           dal_sample_info_t* d_sample_info)
 {
+    char* env_value = std::getenv("DAL_DMABUFHEAP_TEST");
+    if (env_value != nullptr && std::atoi(env_value) == 1) {
+        return dal_datareader_take_next_sample_dmabufheap(reader, data, d_sample_info);
+    }
+
     DataReader* f_reader = get_fastdds_datareader(reader);
     if (!f_reader) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;

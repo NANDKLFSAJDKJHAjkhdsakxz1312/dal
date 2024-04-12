@@ -75,7 +75,7 @@ void assign_function__DalDmaBufHeapSendNotifyMsg__uuid(
   item = value;
 }
 
-static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeapSendNotifyMsg_message_member_array[5] = {
+static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeapSendNotifyMsg_message_member_array[6] = {
   {
     "global_fd",  // name
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32,  // type
@@ -111,14 +111,31 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeap
     nullptr  // resize(index) function pointer
   },
   {
-    "size",  // name
+    "mmap_size",  // name
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
     false,  // is array
     0,  // array size
     false,  // is upper bound
-    offsetof(dal_builtin::msg::DalDmaBufHeapSendNotifyMsg, size),  // bytes offset in struct
+    offsetof(dal_builtin::msg::DalDmaBufHeapSendNotifyMsg, mmap_size),  // bytes offset in struct
+    nullptr,  // default value
+    nullptr,  // size() function pointer
+    nullptr,  // get_const(index) function pointer
+    nullptr,  // get(index) function pointer
+    nullptr,  // fetch(index, &value) function pointer
+    nullptr,  // assign(index, value) function pointer
+    nullptr  // resize(index) function pointer
+  },
+  {
+    "msg_size",  // name
+    ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32,  // type
+    0,  // upper bound of string
+    nullptr,  // members of sub message
+    false,  // is array
+    0,  // array size
+    false,  // is upper bound
+    offsetof(dal_builtin::msg::DalDmaBufHeapSendNotifyMsg, msg_size),  // bytes offset in struct
     nullptr,  // default value
     nullptr,  // size() function pointer
     nullptr,  // get_const(index) function pointer
@@ -166,7 +183,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeap
 static const ::dalidl_typesupport_introspection_cpp::MessageMembers DalDmaBufHeapSendNotifyMsg_message_members = {
   "dal_builtin::msg",  // message namespace
   "DalDmaBufHeapSendNotifyMsg",  // message name
-  5,  // number of fields
+  6,  // number of fields
   sizeof(dal_builtin::msg::DalDmaBufHeapSendNotifyMsg),
   DalDmaBufHeapSendNotifyMsg_message_member_array,  // message members
   DalDmaBufHeapSendNotifyMsg_init_function,  // function to initialize message memory (memory has to be allocated)

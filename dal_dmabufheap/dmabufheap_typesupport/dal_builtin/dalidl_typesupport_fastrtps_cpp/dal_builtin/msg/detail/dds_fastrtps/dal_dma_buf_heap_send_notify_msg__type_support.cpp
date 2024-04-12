@@ -36,8 +36,10 @@ cdr_serialize(
   cdr << ros_message.global_fd;
   // Member: offset
   cdr << ros_message.offset;
-  // Member: size
-  cdr << ros_message.size;
+  // Member: mmap_size
+  cdr << ros_message.mmap_size;
+  // Member: msg_size
+  cdr << ros_message.msg_size;
   // Member: index
   cdr << ros_message.index;
   // Member: uuid
@@ -59,8 +61,11 @@ cdr_deserialize(
   // Member: offset
   cdr >> ros_message.offset;
 
-  // Member: size
-  cdr >> ros_message.size;
+  // Member: mmap_size
+  cdr >> ros_message.mmap_size;
+
+  // Member: msg_size
+  cdr >> ros_message.msg_size;
 
   // Member: index
   cdr >> ros_message.index;
@@ -98,9 +103,15 @@ get_serialized_size(
     current_alignment += item_size +
       eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
   }
-  // Member: size
+  // Member: mmap_size
   {
-    size_t item_size = sizeof(ros_message.size);
+    size_t item_size = sizeof(ros_message.mmap_size);
+    current_alignment += item_size +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
+  }
+  // Member: msg_size
+  {
+    size_t item_size = sizeof(ros_message.msg_size);
     current_alignment += item_size +
       eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
   }
@@ -155,7 +166,15 @@ max_serialized_size_DalDmaBufHeapSendNotifyMsg(
       eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
   }
 
-  // Member: size
+  // Member: mmap_size
+  {
+    size_t array_size = 1;
+
+    current_alignment += array_size * sizeof(uint32_t) +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
+  }
+
+  // Member: msg_size
   {
     size_t array_size = 1;
 

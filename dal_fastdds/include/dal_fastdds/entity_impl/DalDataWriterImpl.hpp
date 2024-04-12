@@ -16,8 +16,10 @@
 #include <fastdds/dds/publisher/DataWriter.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
+#include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 #include "dal_fastrtps_cpp/type_support_common.hpp"
+
 using namespace eprosima::fastdds::dds;
 
 class DalDataWriterImpl
@@ -40,6 +42,7 @@ public:
     bool CreateDbhBuiltinEntities(const std::string& topic_name);
     DataWriter* GetDbhSendNotifyWriter();
     bool WriteMsgToDbhBlock(void* msg);
+    bool SendSendNotifyMsg();
     std::atomic<bool> is_dbh_{false};
     std::atomic<bool> is_first_write_{true};
 
@@ -64,6 +67,8 @@ private:
     DataWriterListenerImpl* dbh_send_notify_writer_listener_ = nullptr;
     DataWriterQos* dbh_send_notify_writer_qos_ = nullptr;
     StatusMask dbh_send_notify_writer_status_mask_;
+    dal_builtin::msg::DalDmaBufHeapSendNotifyMsg dbh_send_notify_msg_;
+    const message_type_support_callbacks_t* dbh_send_notify_msg_ts_callbacks_ = nullptr;
 
     DataReader* dbh_recv_notify_reader_ = nullptr;
     Topic* dbh_recv_notify_topic_ = nullptr;

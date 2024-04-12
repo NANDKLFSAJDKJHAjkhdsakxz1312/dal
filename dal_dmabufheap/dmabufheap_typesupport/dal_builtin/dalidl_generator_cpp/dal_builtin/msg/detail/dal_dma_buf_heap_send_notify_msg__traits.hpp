@@ -39,10 +39,17 @@ inline void to_flow_style_yaml(
     out << ", ";
   }
 
-  // member: size
+  // member: mmap_size
   {
-    out << "size: ";
-    dalidl_generator_traits::value_to_yaml(msg.size, out);
+    out << "mmap_size: ";
+    dalidl_generator_traits::value_to_yaml(msg.mmap_size, out);
+    out << ", ";
+  }
+
+  // member: msg_size
+  {
+    out << "msg_size: ";
+    dalidl_generator_traits::value_to_yaml(msg.msg_size, out);
     out << ", ";
   }
 
@@ -96,13 +103,23 @@ inline void to_block_style_yaml(
     out << "\n";
   }
 
-  // member: size
+  // member: mmap_size
   {
     if (indentation > 0) {
       out << std::string(indentation, ' ');
     }
-    out << "size: ";
-    dalidl_generator_traits::value_to_yaml(msg.size, out);
+    out << "mmap_size: ";
+    dalidl_generator_traits::value_to_yaml(msg.mmap_size, out);
+    out << "\n";
+  }
+
+  // member: msg_size
+  {
+    if (indentation > 0) {
+      out << std::string(indentation, ' ');
+    }
+    out << "msg_size: ";
+    dalidl_generator_traits::value_to_yaml(msg.msg_size, out);
     out << "\n";
   }
 

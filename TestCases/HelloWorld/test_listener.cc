@@ -22,11 +22,11 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 
     if (dal_datareader_take_next_sample(reader, &msg, &info) == DAL_RETCODE_OK) {
         if (info.valid_data == 1) {
-            std::cout << "[lisener]: recv msg, i16: " << msg.i16 << ", str: " << msg.str
+            std::cout << "[listener]: recv msg, i16: " << msg.i16 << ", str: " << msg.str
                       << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
         }
     } else {
-        std::cout << "[lisener]: recv msg failed" << std::endl;
+        std::cout << "[listener]: recv msg failed" << std::endl;
     }
 }
 

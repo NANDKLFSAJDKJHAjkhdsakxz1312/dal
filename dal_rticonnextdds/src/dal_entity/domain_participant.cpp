@@ -10,7 +10,6 @@
 #include "ndds/ndds_c.h"
 #include "ndds/dds_c/dds_c_infrastructure_impl.h"
 #include "dal/allocator.h"
-#include "dal/error_handling.h"
 #include "dal/config_loader.h"
 #include "dal_rticonnextdds/converter/StatusConverter.hpp"
 #include "dal_rticonnextdds/converter/StatusMaskConverter.hpp"

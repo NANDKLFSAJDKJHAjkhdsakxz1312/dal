@@ -24,6 +24,8 @@
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
+#include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
+
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
 
@@ -562,6 +564,11 @@ dal_ret_t dal_datawriter_write_dmabufheap(dal_datawriter_t* writer,
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
     if (!writer_impl->WriteMsgToDbhBlock(data)) {
         LOG_ERROR_WITH_LOCATION() << "WriteMsgToDbhBlock failed." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
+    if (!writer_impl->SendSendNotifyMsg()) {
+        LOG_ERROR_WITH_LOCATION() << "SendSendNotifyMsg failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
 

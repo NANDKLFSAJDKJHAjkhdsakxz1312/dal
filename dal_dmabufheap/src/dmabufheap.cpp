@@ -189,4 +189,31 @@ bool DmaBufHeap::SyncAndReadBlock(Block* block, uint32_t pos, void* data, uint32
 
     return true;
 }
+
+bool DmaBufHeap::SyncBlockReadMode(Block* block)
+{
+    if (!is_work_.load()) {
+        return false;
+    }
+
+    if (nullptr == block) {
+        std::cout << "[DmaBufHeap::SyncAndReadBlock] block is nullptr." << std::endl;
+        return false;
+    }
+
+    if (block->dmabuf_fd < 0) {
+        std::cout << "[DmaBufHeap::SyncAndReadBlock] dmabuf_fd < 0." << std::endl;
+        return false;
+    }
+
+    if (block->ptr == MAP_FAILED) {
+        std::cout << "[DmaBufHeap::SyncAndReadBlock] block->ptr == MAP_FAILED." << std::endl;
+        return false;
+    }
+
+    dmabuf_heap_sync_cache_inval(reinterpret_cast<char*>(block->ptr),
+                                 reinterpret_cast<char*>(block->ptr) + block->size);
+
+    return true;
+}
 }  // namespace dal

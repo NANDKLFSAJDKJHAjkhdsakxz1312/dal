@@ -40,7 +40,8 @@ struct DalDmaBufHeapSendNotifyMsg_
     {
       this->global_fd = 0l;
       this->offset = 0ul;
-      this->size = 0ul;
+      this->mmap_size = 0ul;
+      this->msg_size = 0ul;
       this->index = 0ul;
       std::fill<typename std::array<uint8_t, 8>::iterator, uint8_t>(this->uuid.begin(), this->uuid.end(), 0);
     }
@@ -54,7 +55,8 @@ struct DalDmaBufHeapSendNotifyMsg_
     {
       this->global_fd = 0l;
       this->offset = 0ul;
-      this->size = 0ul;
+      this->mmap_size = 0ul;
+      this->msg_size = 0ul;
       this->index = 0ul;
       std::fill<typename std::array<uint8_t, 8>::iterator, uint8_t>(this->uuid.begin(), this->uuid.end(), 0);
     }
@@ -67,9 +69,12 @@ struct DalDmaBufHeapSendNotifyMsg_
   using _offset_type =
     uint32_t;
   _offset_type offset;
-  using _size_type =
+  using _mmap_size_type =
     uint32_t;
-  _size_type size;
+  _mmap_size_type mmap_size;
+  using _msg_size_type =
+    uint32_t;
+  _msg_size_type msg_size;
   using _index_type =
     uint32_t;
   _index_type index;
@@ -90,10 +95,16 @@ struct DalDmaBufHeapSendNotifyMsg_
     this->offset = _arg;
     return *this;
   }
-  Type & set__size(
+  Type & set__mmap_size(
     const uint32_t & _arg)
   {
-    this->size = _arg;
+    this->mmap_size = _arg;
+    return *this;
+  }
+  Type & set__msg_size(
+    const uint32_t & _arg)
+  {
+    this->msg_size = _arg;
     return *this;
   }
   Type & set__index(
@@ -157,7 +168,10 @@ struct DalDmaBufHeapSendNotifyMsg_
     if (this->offset != other.offset) {
       return false;
     }
-    if (this->size != other.size) {
+    if (this->mmap_size != other.mmap_size) {
+      return false;
+    }
+    if (this->msg_size != other.msg_size) {
       return false;
     }
     if (this->index != other.index) {

@@ -8,7 +8,6 @@
 #include <dlfcn.h>
 #include <gnu/lib-names.h>
 #include "dal/allocator.h"
-#include "dal/error_handling.h"
 #include "dal/config_loader.h"
 
 #include "dal_cyclonedds/converter/StatusConverter.hpp"

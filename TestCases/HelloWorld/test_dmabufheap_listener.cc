@@ -22,21 +22,21 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 
     if (dal_datareader_take_next_sample(reader, &msg, &info) == DAL_RETCODE_OK) {
         if (info.valid_data == 1) {
-            std::cout << "[lisener]: recv msg, i16: " << msg.i16 << ", str: " << msg.str
+            std::cout << "[listener]: recv msg, i16: " << msg.i16 << ", str: " << msg.str
                       << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
         }
     } else {
-        std::cout << "[lisener]: recv msg failed" << std::endl;
+        std::cout << "[listener]: recv msg failed" << std::endl;
     }
 }
 
 void on_subscription_matched_callback(dal_datareader_t* reader, dal_subscription_matched_status_t* status, void* data)
 {
-    std::cout << "[lisener]: subscription matched callback, total_cnt = " << status->total_count
-              << "total_cnt change = " << status->total_count_change
-              << "curr_cnt = " << status->current_count 
-              << "curr_cnt_change = " << status->current_count_change
-              << "last_pub_handle = " << status->last_publication_handle.segment_0_ << " " 
+    std::cout << "[listener]: subscription matched callback, total_cnt = " << status->total_count
+              << " total_cnt change = " << status->total_count_change
+              << " curr_cnt = " << status->current_count 
+              << " curr_cnt_change = " << status->current_count_change
+              << " last_pub_handle = " << status->last_publication_handle.segment_0_ << " " 
               << status->last_publication_handle.segment_1_ << " " 
               << status->last_publication_handle.segment_2_ << " " 
               << status->last_publication_handle.segment_3_

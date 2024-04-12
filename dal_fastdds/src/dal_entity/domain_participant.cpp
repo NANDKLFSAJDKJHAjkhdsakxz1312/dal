@@ -6,7 +6,6 @@
 
 #include <iostream>
 #include "dal/allocator.h"
-#include "dal/error_handling.h"
 #include "dal/config_loader.h"
 #include "dal_fastdds/converter/StatusConverter.hpp"
 #include "dal_fastdds/converter/StatusMaskConverter.hpp"

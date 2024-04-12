@@ -19,10 +19,10 @@
 void on_publication_matched(dal_datawriter_t* writer, dal_publication_matched_status_t* status, void* data)
 {
     std::cout << "[talker]: publication matched callback, total_cnt = " << status->total_count
-              << "total_cnt change = " << status->total_count_change
-              << "curr_cnt = " << status->current_count 
-              << "curr_cnt_change = " << status->current_count_change
-              << "last_sub_handle = " << status->last_subscription_handle.segment_0_ << " " 
+              << " total_cnt change = " << status->total_count_change
+              << " curr_cnt = " << status->current_count 
+              << " curr_cnt_change = " << status->current_count_change
+              << " last_sub_handle = " << status->last_subscription_handle.segment_0_ << " " 
               << status->last_subscription_handle.segment_1_ << " " 
               << status->last_subscription_handle.segment_2_ << " " 
               << status->last_subscription_handle.segment_3_

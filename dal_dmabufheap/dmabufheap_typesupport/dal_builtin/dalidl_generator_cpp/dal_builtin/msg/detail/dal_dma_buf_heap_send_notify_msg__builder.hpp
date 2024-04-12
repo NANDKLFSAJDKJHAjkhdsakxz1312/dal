@@ -53,16 +53,32 @@ private:
   ::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg msg_;
 };
 
-class Init_DalDmaBufHeapSendNotifyMsg_size
+class Init_DalDmaBufHeapSendNotifyMsg_msg_size
 {
 public:
-  explicit Init_DalDmaBufHeapSendNotifyMsg_size(::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg & msg)
+  explicit Init_DalDmaBufHeapSendNotifyMsg_msg_size(::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg & msg)
   : msg_(msg)
   {}
-  Init_DalDmaBufHeapSendNotifyMsg_index size(::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg::_size_type arg)
+  Init_DalDmaBufHeapSendNotifyMsg_index msg_size(::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg::_msg_size_type arg)
   {
-    msg_.size = std::move(arg);
+    msg_.msg_size = std::move(arg);
     return Init_DalDmaBufHeapSendNotifyMsg_index(msg_);
+  }
+
+private:
+  ::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg msg_;
+};
+
+class Init_DalDmaBufHeapSendNotifyMsg_mmap_size
+{
+public:
+  explicit Init_DalDmaBufHeapSendNotifyMsg_mmap_size(::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg & msg)
+  : msg_(msg)
+  {}
+  Init_DalDmaBufHeapSendNotifyMsg_msg_size mmap_size(::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg::_mmap_size_type arg)
+  {
+    msg_.mmap_size = std::move(arg);
+    return Init_DalDmaBufHeapSendNotifyMsg_msg_size(msg_);
   }
 
 private:
@@ -75,10 +91,10 @@ public:
   explicit Init_DalDmaBufHeapSendNotifyMsg_offset(::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg & msg)
   : msg_(msg)
   {}
-  Init_DalDmaBufHeapSendNotifyMsg_size offset(::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg::_offset_type arg)
+  Init_DalDmaBufHeapSendNotifyMsg_mmap_size offset(::dal_builtin::msg::DalDmaBufHeapSendNotifyMsg::_offset_type arg)
   {
     msg_.offset = std::move(arg);
-    return Init_DalDmaBufHeapSendNotifyMsg_size(msg_);
+    return Init_DalDmaBufHeapSendNotifyMsg_mmap_size(msg_);
   }
 
 private:
