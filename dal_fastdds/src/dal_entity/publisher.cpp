@@ -20,6 +20,8 @@
 #include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
+#include "dal_fastdds/dbh/DalDbhWriter.hpp"
+#include "dal_fastdds/dbh/DalDbhBestEffortWriter.hpp"
 
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
@@ -310,23 +312,35 @@ dal_datawriter_t* dal_publisher_create_datawriter_dmabufheap(dal_publisher_t* pu
 
     DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(nullptr, nullptr);
     DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
-    writer_handle_->SetFastddsDomainParticipant(pub_handle_->FastddsDomainParticipant());
-    writer_handle_->SetFastddsPublisher(f_pub);
-    writer_handle_->SetDbhSendNotifyWriterListener(f_listener);
-    writer_handle_->SetDbhSendNotifyWriterQos(&f_qos);
-    writer_handle_->SetDbhSendNotifyWriterStatusMask(f_mask);
-    writer_handle_->SetTypeSupport(topic->type_support_impl_);
-    if (!writer_handle_->CreateDbhBuiltinEntities(f_topic->get_name())) {
+
+    if (qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS) {
+        writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
+    } else {
+        writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
+    }
+
+    writer_handle_->dbh_writer_->SetFastddsDomainParticipant(
+        pub_handle_->FastddsDomainParticipant());
+    writer_handle_->dbh_writer_->SetFastddsPublisher(f_pub);
+    writer_handle_->dbh_writer_->SetDbhSendNotifyWriterListener(f_listener);
+    writer_handle_->dbh_writer_->SetDbhSendNotifyWriterQos(&f_qos);
+    writer_handle_->dbh_writer_->SetDbhSendNotifyWriterStatusMask(f_mask);
+    writer_handle_->dbh_writer_->SetTypeSupport(topic->type_support_impl_);
+    writer_handle_->dbh_writer_->SetOriginTopicName(f_topic->get_name());
+
+    if (!writer_handle_->dbh_writer_->CreateDbhBuiltinEntities()) {
         LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
         delete writer_handle_;
         dal_datawriter_free(d_writer);
         return nullptr;
     }
 
+    writer_handle_->SetFastddsDataWriter(writer_handle_->dbh_writer_->GetDbhSendNotifyWriter());
+
     // d_writer could be created in on_publication_matched, check it first.
     // EntityMappingAddDataWriter(f_writer, d_writer);
     dal_datawriter_t* d_writer_tmp =
-        EntityMappingGetOrAddDataWriter(writer_handle_->GetDbhSendNotifyWriter(), d_writer);
+        EntityMappingGetOrAddDataWriter(writer_handle_->FastddsDataWriter(), d_writer);
     if (d_writer_tmp != d_writer) {
         dal_datawriter_free(d_writer);
         d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
@@ -420,8 +434,6 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
 
     DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(f_writer, f_listener);
     DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
-    writer_handle_->SetFastddsDomainParticipant(pub_handle_->FastddsDomainParticipant());
-    writer_handle_->SetFastddsPublisher(f_pub);
     d_writer->handle_ = writer_handle_;
     return d_writer;
 }
@@ -520,8 +532,6 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
 
     DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(f_writer, f_listener);
     DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
-    writer_handle_->SetFastddsDomainParticipant(pub_handle_->FastddsDomainParticipant());
-    writer_handle_->SetFastddsPublisher(f_pub);
     d_writer->handle_ = writer_handle_;
     return d_writer;
 }
@@ -562,13 +572,8 @@ dal_ret_t dal_datawriter_write_dmabufheap(dal_datawriter_t* writer,
                                           dal_instance_handle_t handle = DAL_HANDLE_NIL)
 {
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
-    if (!writer_impl->WriteMsgToDbhBlock(data)) {
-        LOG_ERROR_WITH_LOCATION() << "WriteMsgToDbhBlock failed." << LOG_ENDL;
-        return DAL_RETCODE_ERROR;
-    }
-
-    if (!writer_impl->SendSendNotifyMsg()) {
-        LOG_ERROR_WITH_LOCATION() << "SendSendNotifyMsg failed." << LOG_ENDL;
+    if (!writer_impl->dbh_writer_->Write(data)) {
+        LOG_ERROR_WITH_LOCATION() << "dbh_writer Write failed." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
 
