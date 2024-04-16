@@ -45,8 +45,8 @@ public:
 
 protected:
     bool CreateDbhTopic();
-    bool CreateDbhSendNotifyReader();
-    bool CreateDbhRecvNotifyWriter();
+    virtual bool CreateDbhSendNotifyReader() = 0;
+    virtual bool CreateDbhRecvNotifyWriter() = 0;
 
 protected:
     std::string origin_topic_name_;

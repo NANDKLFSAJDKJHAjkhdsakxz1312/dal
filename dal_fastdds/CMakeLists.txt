@@ -47,8 +47,10 @@ add_library(dal_fastdds SHARED
     src/rtps/GuidUtils.cpp
     src/dbh/DalDbhWriter.cpp
     src/dbh/DalDbhBestEffortWriter.cpp
+    src/dbh/DalDbhReliableWriter.cpp
     src/dbh/DalDbhReader.cpp
     src/dbh/DalDbhBestEffortReader.cpp
+    src/dbh/DalDbhReliableReader.cpp
     src/config_manager/ConfigManager.cpp
     ../dal_dmabufheap/src/dmabufheap.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_recv_notify_msg__type_support.cpp

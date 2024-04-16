@@ -9,18 +9,16 @@
 
 #include "dal_fastdds/dbh/DalDbhReader.hpp"
 
+using namespace eprosima::fastdds::dds;
+
 class DalDbhBestEffortReader : public DalDbhReader
 {
 public:
     DalDbhBestEffortReader();
     ~DalDbhBestEffortReader();
-    
-
 protected:
-    
-
-protected:
-   
+    bool CreateDbhSendNotifyReader() override;
+    bool CreateDbhRecvNotifyWriter() override;
 };
 
 #endif  // _DAL_FASTDDS_DBH_BEST_EFFORT_READER_HPP_

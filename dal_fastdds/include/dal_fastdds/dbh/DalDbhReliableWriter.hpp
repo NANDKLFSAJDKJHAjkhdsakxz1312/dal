@@ -27,8 +27,8 @@ public:
     bool Write(void* msg) override;
 
 private:
-    // bool WriteMsgToDbhBlock(void* msg);
-    // bool SendSendNotifyMsg();
+    bool WriteMsgToDbhBlock(void* msg);
+    bool SendSendNotifyMsg();
 
 private:
 };

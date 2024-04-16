@@ -20,8 +20,8 @@
 #include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
-#include "dal_fastdds/dbh/DalDbhWriter.hpp"
 #include "dal_fastdds/dbh/DalDbhBestEffortWriter.hpp"
+#include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
 
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
@@ -316,7 +316,7 @@ dal_datawriter_t* dal_publisher_create_datawriter_dmabufheap(dal_publisher_t* pu
     if (f_qos.reliability().kind = BEST_EFFORT_RELIABILITY_QOS) {
         writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
     } else {
-        writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
+        writer_handle_->dbh_writer_ = new DalDbhReliableWriter();
     }
 
     writer_handle_->dbh_writer_->SetFastddsDomainParticipant(

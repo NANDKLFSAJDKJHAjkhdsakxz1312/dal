@@ -21,6 +21,7 @@
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #include "dal_fastdds/dbh/DalDbhBestEffortReader.hpp"
+#include "dal_fastdds/dbh/DalDbhReliableReader.hpp"
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
@@ -308,7 +309,7 @@ dal_datareader_t* dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* 
     if (f_qos.reliability().kind = BEST_EFFORT_RELIABILITY_QOS) {
         reader_handle_->dbh_reader_ = new DalDbhBestEffortReader();
     } else {
-        reader_handle_->dbh_reader_ = new DalDbhBestEffortReader();
+        reader_handle_->dbh_reader_ = new DalDbhReliableReader();
     }
 
     reader_handle_->dbh_reader_->SetFastddsDomainParticipant(
