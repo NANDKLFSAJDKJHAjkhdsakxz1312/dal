@@ -29,3 +29,23 @@ void DalDataWriterImpl::SetFastddsDataWriter(DataWriter* fastdds_datawriter)
 {
     fastdds_datawriter_ = fastdds_datawriter;
 }
+
+Publisher*& DalDataWriterImpl::FastddsPublisher()
+{
+    return fastdds_pub_;
+}
+
+void DalDataWriterImpl::SetFastddsPublisher(Publisher*& publisher)
+{
+    fastdds_pub_ = publisher;
+}
+
+DomainParticipant*& DalDataWriterImpl::FastddsDomainParticipant()
+{
+    return fastdds_participant_;
+}
+
+void DalDataWriterImpl::SetFastddsDomainParticipant(DomainParticipant*& participant)
+{
+    fastdds_participant_ = participant;
+}

@@ -9,6 +9,7 @@
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/publisher/DataWriter.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
@@ -46,7 +47,7 @@ public:
     std::atomic<bool> is_first_write_{true};
 
 protected:
-    bool CreateDbhTopic(const std::string& topic_name);
+    bool CreateDbhTopic();
     uint32_t GetDbhBlockSize(uint32_t msg_size);
 
 protected:

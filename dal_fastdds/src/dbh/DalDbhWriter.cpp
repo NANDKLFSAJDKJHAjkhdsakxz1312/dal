@@ -15,7 +15,13 @@ DalDbhWriter::DalDbhWriter()
     }
 }
 
-DalDbhWriter::~DalDbhWriter() {}
+DalDbhWriter::~DalDbhWriter()
+{
+    dbh_recv_notify_subscriber_->delete_datareader(dbh_recv_notify_reader_);
+    fastdds_participant_->delete_subscriber(dbh_recv_notify_subscriber_);
+    fastdds_participant_->delete_topic(dbh_send_notify_topic_);
+    fastdds_participant_->delete_topic(dbh_recv_notify_topic_);
+}
 
 void DalDbhWriter::SetFastddsPublisher(Publisher*& publisher)
 {
@@ -64,8 +70,7 @@ DataWriter* DalDbhWriter::GetDbhSendNotifyWriter()
 
 bool DalDbhWriter::CreateDbhBuiltinEntities()
 {
-    return CreateDbhTopic(origin_topic_name_) && CreateDbhSendNotifyWriter() &&
-           CreateDbhRecvNotifyReader();
+    return CreateDbhTopic() && CreateDbhSendNotifyWriter() && CreateDbhRecvNotifyReader();
 }
 
 extern "C" {
@@ -75,12 +80,15 @@ extern const dalidl_message_type_support_t*
 dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapRecvNotifyMsg();
 }
 
-bool DalDbhWriter::CreateDbhTopic(const std::string& topic_name)
+bool DalDbhWriter::CreateDbhTopic()
 {
+    if (origin_topic_name_.length() == 0 || origin_topic_name_ == "") {
+        std::cerr << "origin topic name is empty" << std::endl;
+        return false;
+    }
     // !TODO more complex, use hash
-    origin_topic_name_ = topic_name;
-    dbh_send_notify_topic_name_ = topic_name + "_dbh_send_notify";
-    dbh_recv_notify_topic_name_ = topic_name + "_dbh_recv_notify";
+    dbh_send_notify_topic_name_ = origin_topic_name_ + "_dbh_send_notify";
+    dbh_recv_notify_topic_name_ = origin_topic_name_ + "_dbh_recv_notify";
 
     if (!fastdds_participant_) {
         return false;

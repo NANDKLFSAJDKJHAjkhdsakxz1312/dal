@@ -313,7 +313,7 @@ dal_datawriter_t* dal_publisher_create_datawriter_dmabufheap(dal_publisher_t* pu
     DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(nullptr, nullptr);
     DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
 
-    if (qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS) {
+    if (f_qos.reliability().kind = BEST_EFFORT_RELIABILITY_QOS) {
         writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
     } else {
         writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
@@ -327,7 +327,6 @@ dal_datawriter_t* dal_publisher_create_datawriter_dmabufheap(dal_publisher_t* pu
     writer_handle_->dbh_writer_->SetDbhSendNotifyWriterStatusMask(f_mask);
     writer_handle_->dbh_writer_->SetTypeSupport(topic->type_support_impl_);
     writer_handle_->dbh_writer_->SetOriginTopicName(f_topic->get_name());
-
     if (!writer_handle_->dbh_writer_->CreateDbhBuiltinEntities()) {
         LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
         delete writer_handle_;
