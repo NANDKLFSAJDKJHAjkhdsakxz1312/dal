@@ -67,7 +67,7 @@ bool DalDbhBestEffortWriter::SendSendNotifyMsg()
 bool DalDbhBestEffortWriter::CreateDbhSendNotifyWriter()
 {
     DataWriterQos f_qos;
-    f_qos.reliability().kind = BEST_EFFORT_RELIABILITY_QOS;
+    f_qos.reliability().kind = RELIABLE_RELIABILITY_QOS;
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
 
@@ -83,18 +83,7 @@ bool DalDbhBestEffortWriter::CreateDbhSendNotifyWriter()
 
 bool DalDbhBestEffortWriter::CreateDbhRecvNotifyReader()
 {
-    dbh_recv_notify_subscriber_ = fastdds_participant_->create_subscriber(SUBSCRIBER_QOS_DEFAULT);
-
-    DataReaderQos f_qos;
-    f_qos.reliability().kind = RELIABLE_RELIABILITY_QOS;
-    f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
-    f_qos.history().depth = 5;
-
-    dbh_recv_notify_reader_ = dbh_recv_notify_subscriber_->create_datareader(
-        dbh_recv_notify_topic_, f_qos, nullptr, StatusMask::all());
-    if (dbh_recv_notify_reader_)
-        return true;
-    return false;
+    return true;
 }
 
 bool DalDbhBestEffortWriter::Write(void* msg)

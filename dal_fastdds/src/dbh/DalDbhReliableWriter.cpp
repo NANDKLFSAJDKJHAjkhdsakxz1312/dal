@@ -67,7 +67,6 @@ bool DalDbhReliableWriter::SendSendNotifyMsg()
 bool DalDbhReliableWriter::CreateDbhSendNotifyWriter()
 {
     DataWriterQos f_qos;
-    f_qos.durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS;
     f_qos.reliability().kind = RELIABLE_RELIABILITY_QOS;
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
@@ -88,7 +87,6 @@ bool DalDbhReliableWriter::CreateDbhRecvNotifyReader()
     dbh_recv_notify_subscriber_ = fastdds_participant_->create_subscriber(SUBSCRIBER_QOS_DEFAULT);
 
     DataReaderQos f_qos;
-    f_qos.durability().kind = TRANSIENT_LOCAL_DURABILITY_QOS;
     f_qos.reliability().kind = RELIABLE_RELIABILITY_QOS;
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;

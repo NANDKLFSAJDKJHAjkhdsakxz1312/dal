@@ -37,7 +37,6 @@ public:
     void SetOriginTopicName(const std::string& origin_topic_name);
 
     DataWriter* GetDbhSendNotifyWriter();
-
     bool CreateDbhBuiltinEntities();
 
     virtual bool CreateDbhSendNotifyWriter() = 0;

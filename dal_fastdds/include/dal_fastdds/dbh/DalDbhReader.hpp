@@ -35,8 +35,10 @@ public:
     void SetDbhSendNotifyReaderStatusMask(const StatusMask& mask);
     void SetTypeSupport(const void* ts);
     void SetOriginTopicName(const std::string& origin_topic_name);
+
     bool CreateDbhBuiltinEntities();
     DataReader* GetDbhSendNotifyReader();
+
     bool RecvDbhSendNotifyMsg(eprosima::fastdds::dds::SampleInfoSeq& info_seq);
     void ParseDbhSendNotifyMsg();
     bool GetMsgFromDbhBlock(void* msg);

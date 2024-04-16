@@ -9,13 +9,6 @@
 
 #include "dal_fastdds/dbh/DalDbhWriter.hpp"
 
-#include <fastdds/dds/domain/DomainParticipant.hpp>
-#include <fastdds/dds/publisher/Publisher.hpp>
-#include <fastdds/dds/publisher/DataWriter.hpp>
-#include <fastdds/dds/subscriber/DataReader.hpp>
-
-using namespace eprosima::fastdds::dds;
-
 class DalDbhBestEffortWriter : public DalDbhWriter
 {
 public:
