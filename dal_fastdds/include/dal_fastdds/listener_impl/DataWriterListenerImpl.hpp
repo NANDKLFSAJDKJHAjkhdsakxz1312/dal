@@ -31,7 +31,9 @@ public:
 
     void on_publication_matched(DataWriter* writer, const PublicationMatchedStatus& info) override;
 
-private:
+    dal_datawriter_listener_callbacks_t GetCallbacks();
+
+protected:
     dal_datawriter_listener_callbacks_t callbacks_;
 };
 

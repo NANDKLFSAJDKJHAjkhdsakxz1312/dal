@@ -8,6 +8,7 @@
 #define _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_
 
 #include "dal_fastdds/dbh/DalDbhWriter.hpp"
+#include "dal_fastdds/listener_impl/DataWriterListenerImplDbhExtend.hpp"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
@@ -31,6 +32,8 @@ private:
     bool SendSendNotifyMsg();
 
 private:
+    DataWriterListenerImplDbhExtend* writer_dbh_listener_ = nullptr;
+
 };
 
 #endif  // _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_

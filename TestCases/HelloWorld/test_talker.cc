@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
+#include <csignal>
 #include <thread>
 #include <iostream>
 #include <unistd.h>
@@ -16,8 +17,16 @@
 #include "dal/config_loader.h"
 #include "my_package/msg/all_type.hpp"
 
+volatile sig_atomic_t g_signal_received = false;
+
+void signal_handler(int signal) {
+    g_signal_received = true;
+}
+
 int main(int argc, char* argv[])
 {
+    std::signal(SIGINT, signal_handler);
+
     std::string fastdds_conf_path = "./conf/dal_fastdds_profiles.xml";
     std::string gsdds_conf_path = "./conf/greenstonedds_config.json";
     std::string cyclonedds_conf_path = "./conf/dal_cyclonedds_config.xml";
@@ -79,7 +88,7 @@ int main(int argc, char* argv[])
     msg.under.name = "AllTypeUnder";
     msg.under.un_int_arr = std::vector<int32_t>(1, 8);
 
-    while (true) {
+    while (true && !g_signal_received) {
         auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
         std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str:" << msg.str
                   << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;

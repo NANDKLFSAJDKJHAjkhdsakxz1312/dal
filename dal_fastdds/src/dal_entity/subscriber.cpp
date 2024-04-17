@@ -306,7 +306,7 @@ dal_datareader_t* dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* 
     DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
     DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
 
-    if (f_qos.reliability().kind = BEST_EFFORT_RELIABILITY_QOS) {
+    if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
         reader_handle_->dbh_reader_ = new DalDbhBestEffortReader();
     } else {
         reader_handle_->dbh_reader_ = new DalDbhReliableReader();

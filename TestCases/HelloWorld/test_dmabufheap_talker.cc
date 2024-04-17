@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
+#include <csignal>
 #include <thread>
 #include <iostream>
 #include <unistd.h>
@@ -16,21 +17,30 @@
 #include "dal/config_loader.h"
 #include "my_package/msg/all_type.hpp"
 
-void on_publication_matched(dal_datawriter_t* writer, dal_publication_matched_status_t* status, void* data)
+volatile sig_atomic_t g_signal_received = false;
+
+void signal_handler(int signal) {
+    g_signal_received = true;
+}
+
+void on_publication_matched(dal_datawriter_t* writer,
+                            dal_publication_matched_status_t* status,
+                            void* data)
 {
     std::cout << "[talker]: publication matched callback, total_cnt = " << status->total_count
               << " total_cnt change = " << status->total_count_change
-              << " curr_cnt = " << status->current_count 
+              << " curr_cnt = " << status->current_count
               << " curr_cnt_change = " << status->current_count_change
-              << " last_sub_handle = " << status->last_subscription_handle.segment_0_ << " " 
-              << status->last_subscription_handle.segment_1_ << " " 
-              << status->last_subscription_handle.segment_2_ << " " 
-              << status->last_subscription_handle.segment_3_
-              << std::endl;
+              << " last_sub_handle = " << status->last_subscription_handle.segment_0_ << " "
+              << status->last_subscription_handle.segment_1_ << " "
+              << status->last_subscription_handle.segment_2_ << " "
+              << status->last_subscription_handle.segment_3_ << std::endl;
 }
 
 int main(int argc, char* argv[])
 {
+    std::signal(SIGINT, signal_handler);
+
     std::string fastdds_conf_path = "./conf/dal_fastdds_profiles.xml";
     std::string gsdds_conf_path = "./conf/greenstonedds_config.json";
     std::string cyclonedds_conf_path = "./conf/dal_cyclonedds_config.xml";
@@ -69,10 +79,17 @@ int main(int argc, char* argv[])
     dal_datawriter_listener_callbacks_t writer_callbacks = {0};
     writer_callbacks.on_publication_matched = on_publication_matched;
     dal_datawriter_listener_t* writer_listener = dal_create_datawriter_listener(writer_callbacks);
-    
+
+    dal_datawriter_qos_t* qos = dal_create_default_datawriter_qos();
+    // d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    // d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
+    // d_qos->history.depth = 10;
+    qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    // d_qos->reliability.max_blocking_time = {10, 0};
+
     // create data writer
-    dal_datawriter_t* writer = dal_publisher_create_datawriter(
-        pub, topic, DAL_DATAWRITER_QOS_DEFAULT, writer_listener, DAL_ANY_STATUS);
+    dal_datawriter_t* writer =
+        dal_publisher_create_datawriter(pub, topic, qos, writer_listener, DAL_ANY_STATUS);
 
     int data_size = 1024;
     if (argc >= 2) {
@@ -91,7 +108,7 @@ int main(int argc, char* argv[])
     msg.under.un_int_arr = std::vector<int32_t>(1, 8);
 
     int cnt = 10;
-    while (cnt--) {
+    while (cnt-- && !g_signal_received) {
         auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
         std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str:" << msg.str
                   << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;

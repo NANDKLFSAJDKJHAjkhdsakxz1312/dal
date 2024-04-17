@@ -17,6 +17,11 @@ DataWriterListenerImpl::DataWriterListenerImpl(dal_datawriter_listener_callbacks
 
 DataWriterListenerImpl::~DataWriterListenerImpl() {}
 
+dal_datawriter_listener_callbacks_t DataWriterListenerImpl::GetCallbacks()
+{
+    return callbacks_;
+}
+
 void DataWriterListenerImpl::on_liveliness_lost(DataWriter* writer,
                                                 const LivelinessLostStatus& status)
 {

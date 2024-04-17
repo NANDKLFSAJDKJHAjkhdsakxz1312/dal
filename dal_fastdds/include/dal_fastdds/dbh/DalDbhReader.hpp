@@ -24,7 +24,7 @@ class DalDbhReader
 {
 public:
     DalDbhReader();
-    ~DalDbhReader();
+    virtual ~DalDbhReader();
 
     void SetFastddsSubscriber(Subscriber*& subscriber);
     void SetFastddsDomainParticipant(DomainParticipant*& participant);

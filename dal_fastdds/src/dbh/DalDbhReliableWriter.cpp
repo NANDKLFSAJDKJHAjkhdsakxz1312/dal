@@ -1,10 +1,10 @@
-#include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
-
-#include "dal_dmabufheap/dmabufheap.hpp"
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
+
+#include "dal_dmabufheap/dmabufheap.hpp"
+#include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
 
 DalDbhReliableWriter::DalDbhReliableWriter() {}
 
@@ -71,11 +71,19 @@ bool DalDbhReliableWriter::CreateDbhSendNotifyWriter()
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
 
+    if (dbh_send_notify_writer_listener_) {
+        writer_dbh_listener_ = new DataWriterListenerImplDbhExtend(
+            dbh_send_notify_writer_listener_->GetCallbacks(), dbh_send_notify_writer_status_mask_);
+    } else {
+        dal_datawriter_listener_callbacks_t callbacks_;
+        memset(&callbacks_, 0, sizeof(dal_datawriter_listener_callbacks_t));
+        writer_dbh_listener_ =
+            new DataWriterListenerImplDbhExtend(callbacks_, dbh_send_notify_writer_status_mask_);
+    }
+
     // !TODO listener
-    dbh_send_notify_writer_ = fastdds_pub_->create_datawriter(dbh_send_notify_topic_,
-                                                              f_qos,
-                                                              dbh_send_notify_writer_listener_,
-                                                              dbh_send_notify_writer_status_mask_);
+    dbh_send_notify_writer_ = fastdds_pub_->create_datawriter(
+        dbh_send_notify_topic_, f_qos, writer_dbh_listener_, dbh_send_notify_writer_status_mask_);
     if (dbh_send_notify_writer_) {
         return true;
     }
