@@ -124,6 +124,11 @@ int main(int argc, char* argv[])
                   << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
         msg.i16 += 1;
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
+
+        // test resize dbh_block
+        if (cnt == 5) {
+            msg.unbound_u8_arr.resize(5500, 0);
+        }
     }
 
     dal_publisher_delete_datawriter(pub, writer);

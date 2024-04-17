@@ -66,6 +66,13 @@ bool DmaBufHeap::CreateBlock(uint32_t size, Block* block)
         return false;
     }
 
+    // std::cout << "[DmaBufHeap::CreateBlock] succeed, " 
+    //           << "  - dmabuf_fd: " << block->dmabuf_fd
+    //           << "  - global_fd: " << block->global_fd
+    //           << "  - size: " << block->size
+    //           << "  - ptr: " << block->ptr
+    //           << std::endl;
+
     return true;
 }
 
@@ -122,6 +129,11 @@ bool DmaBufHeap::DestroyBlock(Block* block)
     }
 
     return true;
+}
+
+bool DmaBufHeap::ResizeBlock(uint32_t size, Block* block)
+{
+    return DestroyBlock(block) && CreateBlock(size, block);
 }
 
 bool DmaBufHeap::WriteAndSyncBlock(Block* block, uint32_t pos, void* data, uint32_t size)

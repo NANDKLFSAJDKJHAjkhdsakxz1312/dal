@@ -29,6 +29,7 @@ public:
 
     bool CreateBlock(uint32_t size, Block* block);
     bool GetMappedBlock(Block* block);
+    bool ResizeBlock(uint32_t size, Block* block);
     bool DestroyBlock(Block* block);
     bool WriteAndSyncBlock(Block* block, uint32_t pos, void* data, uint32_t size);
     bool SyncAndReadBlock(Block* block, uint32_t pos, void* data, uint32_t size);

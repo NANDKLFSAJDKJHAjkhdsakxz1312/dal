@@ -8,6 +8,7 @@
 #define _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_
 
 #include "dal_fastdds/dbh/DalDbhWriter.hpp"
+#include "dal_dmabufheap/BufferDescriptorRingBuffer.hpp"
 #include "dal_fastdds/listener_impl/DataWriterListenerImplDbhExtend.hpp"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
@@ -20,6 +21,8 @@ using namespace eprosima::fastdds::dds;
 class DalDbhReliableWriter : public DalDbhWriter
 {
 public:
+    const static uint32_t RINGBUFFER_LEN = 5;
+
     DalDbhReliableWriter();
     ~DalDbhReliableWriter();
 
@@ -28,12 +31,9 @@ public:
     bool Write(void* msg) override;
 
 private:
-    bool WriteMsgToDbhBlock(void* msg);
-    bool SendSendNotifyMsg();
-
-private:
     DataWriterListenerImplDbhExtend* writer_dbh_listener_ = nullptr;
-
+    dal::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;
+    std::mutex write_mutex_;
 };
 
 #endif  // _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_
