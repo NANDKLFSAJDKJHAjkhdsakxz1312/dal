@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
+#include <csignal>
 #include <thread>
 #include <iostream>
 #include <unistd.h>
@@ -16,6 +17,22 @@
 #include "dal/subscriber.h"
 #include "dal/config_loader.h"
 #include "my_package/msg/all_type.hpp"
+
+volatile sig_atomic_t g_signal_received = false;
+
+void signal_handler(int signal) {
+    g_signal_received = true;
+}
+
+static void reg_sigs()
+{
+    std::signal(SIGINT, signal_handler);
+    std::signal(SIGILL, signal_handler);
+    std::signal(SIGABRT, signal_handler);
+    std::signal(SIGSEGV, signal_handler);
+    std::signal(SIGTERM, signal_handler);
+    std::signal(SIGBUS, signal_handler);
+}
 
 void on_data_available_callback(dal_datareader_t* reader, void* data)
 {
@@ -34,6 +51,8 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 
 int main(int argc, char* argv[])
 {
+    reg_sigs();
+
     std::string fastdds_conf_path = "./conf/dal_fastdds_profiles.xml";
     std::string gsdds_conf_path = "./conf/greenstonedds_config.json";
     std::string cyclonedds_conf_path = "./conf/dal_cyclonedds_config.xml";
@@ -88,15 +107,15 @@ int main(int argc, char* argv[])
     reader_callbacks.on_data_available = &on_data_available_callback;
     dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);
 
-    dal_datareader_qos_t* d_qos = dal_create_default_datareader_qos();
-    d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
-    d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
-    d_qos->history.depth = 10;
-    d_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
-    d_qos->reliability.max_blocking_time = {10, 0};
+    dal_datareader_qos_t* reader_qos = dal_create_default_datareader_qos();
+    reader_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
+    reader_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
+    reader_qos->history.depth = 10;
+    reader_qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    reader_qos->reliability.max_blocking_time = {10, 0};
 
     dal_datareader_t* reader =
-        dal_subscriber_create_datareader(sub, topic, d_qos, reader_listener, DAL_ANY_STATUS);
+        dal_subscriber_create_datareader(sub, topic, reader_qos, reader_listener, DAL_ANY_STATUS);
 
     int data_size = 1024;
     if (argc >= 2) {
@@ -114,7 +133,7 @@ int main(int argc, char* argv[])
     msg.under.name = "AllTypeUnder";
     msg.under.un_int_arr = std::vector<int32_t>(1, 8);
 
-    while (true) {
+    while (!g_signal_received) {
         auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
         std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str:" << msg.str
                   << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
@@ -123,9 +142,13 @@ int main(int argc, char* argv[])
     }
 
     dal_delete_datawriter_qos(writer_qos);
+    dal_delete_datareader_qos(reader_qos);
     dal_publisher_delete_datawriter(pub, writer);
+    dal_subscriber_delete_datareader(sub, reader);
+    dal_delete_datareader_listener(reader_listener);
     dal_domain_participant_delete_topic(part, topic);
     dal_delete_type_support(ts);
     dal_domain_participant_delete_publisher(part, pub);
+    dal_domain_participant_delete_subscriber(part, sub);
     dal_delete_domain_participant(part);
 }

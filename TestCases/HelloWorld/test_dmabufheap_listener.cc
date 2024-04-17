@@ -22,6 +22,16 @@ void signal_handler(int signal) {
     g_signal_received = true;
 }
 
+static void reg_sigs()
+{
+    std::signal(SIGINT, signal_handler);
+    std::signal(SIGILL, signal_handler);
+    std::signal(SIGABRT, signal_handler);
+    std::signal(SIGSEGV, signal_handler);
+    std::signal(SIGTERM, signal_handler);
+    std::signal(SIGBUS, signal_handler);
+}
+
 void on_data_available_callback(dal_datareader_t* reader, void* data)
 {
     dal_sample_info_t info;
@@ -53,7 +63,7 @@ void on_subscription_matched_callback(dal_datareader_t* reader,
 
 int main(int argc, char* argv[])
 {
-    std::signal(SIGINT, signal_handler);
+    reg_sigs();
 
     std::string fastdds_conf_path = "./conf/dal_fastdds_profiles.xml";
     std::string gsdds_conf_path = "./conf/greenstonedds_config.json";

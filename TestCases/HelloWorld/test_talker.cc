@@ -23,9 +23,19 @@ void signal_handler(int signal) {
     g_signal_received = true;
 }
 
-int main(int argc, char* argv[])
+static void reg_sigs()
 {
     std::signal(SIGINT, signal_handler);
+    std::signal(SIGILL, signal_handler);
+    std::signal(SIGABRT, signal_handler);
+    std::signal(SIGSEGV, signal_handler);
+    std::signal(SIGTERM, signal_handler);
+    std::signal(SIGBUS, signal_handler);
+}
+
+int main(int argc, char* argv[])
+{
+    reg_sigs();
 
     std::string fastdds_conf_path = "./conf/dal_fastdds_profiles.xml";
     std::string gsdds_conf_path = "./conf/greenstonedds_config.json";
