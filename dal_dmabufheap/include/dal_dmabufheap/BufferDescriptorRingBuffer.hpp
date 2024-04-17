@@ -11,7 +11,8 @@
 
 namespace dal {
 
-class BufferDescriptor {
+class BufferDescriptor
+{
 public:
     BufferDescriptor()
     {
@@ -21,6 +22,7 @@ public:
     }
 
     ~BufferDescriptor() {}
+
 public:
     const static uint32_t UUID_LEN = 8;
 
@@ -30,57 +32,53 @@ public:
     uint8_t uuid_[UUID_LEN];
 };
 
-class BufferDescriptorRingBuffer {
+class BufferDescriptorRingBuffer
+{
 public:
-    explicit BufferDescriptorRingBuffer(size_t capacity) : capacity_(capacity), writer_p_(0), reader_p_(0)
+    explicit BufferDescriptorRingBuffer(size_t capacity)
+        : capacity_(capacity), writer_p_(0), reader_p_(0)
     {
         buffer_.resize(capacity);
     }
 
-    uint64_t GetWriteIndex() const {
+    ~BufferDescriptorRingBuffer()
+    {
+        if (!Destroty())
+            std::cout << "BufferDescriptorRingBuffer Destroty failed" << std::endl;
+    }
+
+    uint64_t GetWriteIndex() const
+    {
         return writer_p_ % capacity_;
     }
 
-    uint64_t GetReadIndex() const {
+    uint64_t GetReadIndex() const
+    {
         return reader_p_ % capacity_;
     }
 
-    // bool Push(const BufferDescriptor& item) {
-    //     // std::unique_lock<std::mutex> lock(mutex_);
-    //     // size_t next_writer_p = (writer_p_ + 1) % capacity_;
-    //     // if (next_writer_p == reader_p_) {
-    //     //     return false; // Buffer is full
-    //     // }
-    //     // buffer_[writer_p_] = item;
-    //     // writer_p_ = next_writer_p;
-    //     // lock.unlock();
-    //     // condition_.notify_one();
-    //     return true;
-    // }
-
-    // bool Pop(BufferDescriptor& item) {
-    //     // std::unique_lock<std::mutex> lock(mutex_);
-    //     // if (writer_p_ == reader_p_) {
-    //     //     return false; // Buffer is empty
-    //     // }
-    //     // item = buffer_[reader_p_];
-    //     // reader_p_ = (reader_p_ + 1) % capacity_;
-    //     // lock.unlock();
-    //     // condition_.notify_one();
-    //     return true;
-    // }
-
-    bool Init(uint32_t block_size) {
+    bool Init(uint32_t block_size)
+    {
         if (inited_.load()) {
             return true;
         }
 
         dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
         for (int i = 0; i < capacity_; i++) {
-            if (!h->CreateBlock(block_size, &(buffer_[i].dbh_block_)))
+            if (!h->CreateBlock(block_size, &buffer_[i].dbh_block_))
                 return false;
         }
         inited_.store(true);
+        return true;
+    }
+
+    bool Destroty()
+    {
+        dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
+        for (int i = 0; i < capacity_; i++) {
+            if (!h->DestroyBlock(&buffer_[i].dbh_block_))
+                return false;
+        }
         return true;
     }
 
@@ -94,5 +92,5 @@ public:
     std::condition_variable condition_;
 };
 
-} // dal
+}  // namespace dal
 #endif /* __DAL_FASTDDS_BUFFER_DESCRIPTOR_HPP__ */

@@ -7,12 +7,16 @@
 #include "dal_dmabufheap/dmabufheap.hpp"
 #include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
 
-DalDbhReliableWriter::DalDbhReliableWriter()
+DalDbhReliableWriter::DalDbhReliableWriter() {}
+
+DalDbhReliableWriter::~DalDbhReliableWriter()
 {
-
+    if (writer_dbh_listener_)
+        delete writer_dbh_listener_;
+    if (ringbuffer_) {
+        delete ringbuffer_;
+    }
 }
-
-DalDbhReliableWriter::~DalDbhReliableWriter() {}
 
 bool DalDbhReliableWriter::CreateDbhSendNotifyWriter()
 {
@@ -65,7 +69,7 @@ bool DalDbhReliableWriter::Write(void* msg)
         estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         auto block_size = GetDbhBlockSize(estimated_size);
         // !TODO: cap is qos's depth.
-        ringbuffer_ = new dal::BufferDescriptorRingBuffer(5);
+        ringbuffer_ = new dal::BufferDescriptorRingBuffer(RINGBUFFER_LEN);
         if (!ringbuffer_->Init(block_size)) {
             std::cerr << "[DalDbhReliableWriter::Write] ringbuffer init failed" << std::endl;
             return false;
@@ -95,7 +99,7 @@ bool DalDbhReliableWriter::Write(void* msg)
         payload.max_size = block_tmp_.size;
         payload.data = reinterpret_cast<uint8_t*>(block_tmp_.ptr);
         eprosima::fastcdr::FastBuffer fastbuffer(reinterpret_cast<char*>(payload.data),
-                                                    payload.max_size);
+                                                 payload.max_size);
         eprosima::fastcdr::Cdr ser(
             fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
         if (msg_ts_->serializeROSmessage(msg, ser, msg_ts_callbacks_)) {
@@ -103,7 +107,8 @@ bool DalDbhReliableWriter::Write(void* msg)
                 ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS ? CDR_BE : CDR_LE;
             payload.length = (uint32_t)ser.getSerializedDataLength();
         }
-        payload.data = nullptr;  // avoid segment fault when SerializedPayload_t destructor is called.
+        payload.data =
+            nullptr;  // avoid segment fault when SerializedPayload_t destructor is called.
 
         // send notify msg.
         dbh_send_notify_msg_.msg_size = estimated_size;

@@ -13,9 +13,11 @@
 
 namespace dal {
 
-class DmaBufHeap {
+class DmaBufHeap
+{
 public:
-    struct Block {
+    struct Block
+    {
         void* ptr = nullptr;
         uint32_t size = 0;
         int dmabuf_fd = -1;
@@ -35,18 +37,18 @@ public:
     bool SyncAndReadBlock(Block* block, uint32_t pos, void* data, uint32_t size);
     bool SyncBlockReadMode(Block* block);
 
-    const std::string device_path_ = "ipc"; 
+    const std::string device_path_ = "ipc";
 
 private:
     DmaBufHeap();
     ~DmaBufHeap();
     static DmaBufHeap* instance_;
-    
+
 private:
-    std::atomic<bool> is_work_; // if there is no device, don't work.
+    std::atomic<bool> is_work_;  // if there is no device, don't work.
     int heap_fd_;
 };
 
-} // dal
+}  // namespace dal
 
 #endif  // _DAL_DMABUFHEAP_
