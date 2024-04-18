@@ -44,3 +44,21 @@ bool DalDbhReliableReader::CreateDbhSendNotifyReader()
     }
     return false;
 }
+
+void DalDbhReliableReader::SetDbhRecvNotifyMsg()
+{
+    memcpy(dbh_recv_notify_msg_.uuid.data(), dbh_send_notify_msg_.uuid.data(), UUID_LEN);
+}
+
+bool DalDbhReliableReader::SendDbhRecvNotifyMsg()
+{
+    InstanceHandle_t f_handle;
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = static_cast<void*>(&dbh_recv_notify_msg_);
+    sdata.impl = dbh_recv_notify_msg_ts_callbacks_;
+    if (DAL_RETCODE_OK != dbh_recv_notify_writer_->write(&sdata, f_handle)) {
+        return false;
+    }
+    return true;
+}

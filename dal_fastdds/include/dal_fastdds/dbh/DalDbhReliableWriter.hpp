@@ -10,6 +10,7 @@
 #include "dal_fastdds/dbh/DalDbhWriter.hpp"
 #include "dal_dmabufheap/BufferDescriptorRingBuffer.hpp"
 #include "dal_fastdds/listener_impl/DataWriterListenerImplDbhExtend.hpp"
+#include "dal_fastdds/listener_impl/DataReaderListenerImplDbhExtend.hpp"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
@@ -35,6 +36,7 @@ private:
 
 private:
     DataWriterListenerImplDbhExtend* writer_dbh_listener_ = nullptr;
+    DataReaderListenerImplDbhExtend* reader_dbh_listener_ = nullptr;
     dal::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;
     std::mutex write_mutex_;
 };

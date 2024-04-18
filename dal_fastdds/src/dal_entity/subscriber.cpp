@@ -595,10 +595,16 @@ dal_ret_t dal_datareader_take_next_sample_dmabufheap(dal_datareader_t* reader,
                                                                           &(info_seq[0]));
 
     reader_impl->dbh_reader_->ParseDbhSendNotifyMsg();
+    reader_impl->dbh_reader_->SetDbhRecvNotifyMsg();
     // if (!reader_impl->dbh_reader_->GetMsgFromDbhBlock(data)) {
     //     return DAL_RETCODE_ERROR;
     // }
 
+    if (!reader_impl->dbh_reader_->SendDbhRecvNotifyMsg()) {
+        return DAL_RETCODE_ERROR;
+    }
+
+    // std::cout << "dal_datareader_take_next_sample_dmabufheap succeed" << std::endl;
     return DAL_RETCODE_OK;
 }
 

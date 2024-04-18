@@ -88,6 +88,26 @@ public:
         return true;
     }
 
+    int GetIndexByUUID(const uint8_t* uuid)
+    {
+        for (int i = 0; i < capacity_; i++) {
+            if (memcmp(uuid, buffer_[i].uuid_, UUID_LEN) == 0)
+                return i;
+        }
+        return -1;
+    }
+
+    void DecreaseByUUID(const uint8_t* uuid)
+    {
+        int index = GetIndexByUUID(uuid);
+        if (index != -1) {
+            buffer_[index].ref_cnt_.fetch_sub(1);
+        }
+
+        std::cout << "DecreaseByUUID index = " << index
+                  << ", ref_cnt = " << buffer_[index].ref_cnt_.load() << std::endl;
+    }
+
 public:
     std::vector<BufferDescriptor> buffer_;
     size_t capacity_;

@@ -70,6 +70,7 @@ protected:
     Topic* dbh_recv_notify_topic_ = nullptr;
     Subscriber* dbh_recv_notify_subscriber_ = nullptr;
     std::string dbh_recv_notify_topic_name_;
+    const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
     dal::DmaBufHeap::Block* block_;
 };

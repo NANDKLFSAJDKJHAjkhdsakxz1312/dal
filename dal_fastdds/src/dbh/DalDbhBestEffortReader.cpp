@@ -34,3 +34,13 @@ bool DalDbhBestEffortReader::CreateDbhSendNotifyReader()
     }
     return false;
 }
+
+bool DalDbhBestEffortReader::SendDbhRecvNotifyMsg()
+{
+    return true;
+}
+
+void DalDbhBestEffortReader::SetDbhRecvNotifyMsg()
+{
+    return;
+}

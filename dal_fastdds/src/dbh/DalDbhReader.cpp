@@ -100,10 +100,10 @@ bool DalDbhReader::CreateDbhTopic()
     // We don't load lib but call func directly.
     const dalidl_message_type_support_t* recv_notify_ts_handle =
         dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapRecvNotifyMsg();
-    auto recv_notify_callbacks =
+    dbh_recv_notify_msg_ts_callbacks_ =
         static_cast<const message_type_support_callbacks_t*>(recv_notify_ts_handle->data);
-    std::string recv_notify_type_name = _create_type_name(recv_notify_callbacks);
-    auto recv_notify_tsupport = new (std::nothrow) MessageTypeSupport_cpp(recv_notify_callbacks);
+    std::string recv_notify_type_name = _create_type_name(dbh_recv_notify_msg_ts_callbacks_);
+    auto recv_notify_tsupport = new (std::nothrow) MessageTypeSupport_cpp(dbh_recv_notify_msg_ts_callbacks_);
     auto recv_notify_ts = new TypeSupport(recv_notify_tsupport);
     recv_notify_ts->register_type(fastdds_participant_);
     dbh_recv_notify_topic_ = fastdds_participant_->create_topic(
@@ -154,7 +154,7 @@ void DalDbhReader::ParseDbhSendNotifyMsg()
 
     std::cout << "UUID: ";
     for (const auto& byte : dbh_send_notify_msg_.uuid) {
-        std::cout << std::hex << +byte << " "; // 将每个字节转换为十六进制表示并打印
+        std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
     }
     std::cout << std::endl;
 }
@@ -169,7 +169,6 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
     block_->global_fd = dbh_send_notify_global_fd;
     block_->size = dbh_send_notify_mmap_size;
     dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
-
 
     ret = h->GetMappedBlock(block_);
     if (!ret) {

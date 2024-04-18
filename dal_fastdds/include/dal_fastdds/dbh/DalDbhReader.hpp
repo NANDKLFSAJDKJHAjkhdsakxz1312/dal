@@ -14,6 +14,7 @@
 
 #include "dal_dmabufheap/dmabufheap.hpp"
 #include "dal_fastdds/listener_impl/DataReaderListenerImpl.hpp"
+#include "dal_fastdds/utils/Uuid.hpp"
 #include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 #include "dal_fastrtps_cpp/type_support_common.hpp"
@@ -43,10 +44,15 @@ public:
     void ParseDbhSendNotifyMsg();
     bool GetMsgFromDbhBlock(void* msg);
 
+    virtual bool SendDbhRecvNotifyMsg() = 0;
+    virtual void SetDbhRecvNotifyMsg() = 0;
+    
+
 protected:
     bool CreateDbhTopic();
     virtual bool CreateDbhSendNotifyReader() = 0;
     virtual bool CreateDbhRecvNotifyWriter() = 0;
+
 
 protected:
     std::string origin_topic_name_;
@@ -70,12 +76,13 @@ protected:
     uint32_t dbh_send_notify_mmap_size = 0;
     uint32_t dbh_send_notify_msg_size = 0;
     uint32_t dbh_send_notify_index = 0;
-    uint8_t dbh_send_notify_uuid[8] = {0};
+    uint8_t dbh_send_notify_uuid[UUID_LEN] = {0};
 
     DataWriter* dbh_recv_notify_writer_ = nullptr;
     Topic* dbh_recv_notify_topic_ = nullptr;
     Publisher* dbh_recv_notify_publisher_ = nullptr;
     std::string dbh_recv_notify_topic_name_;
+    const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
     dal::DmaBufHeap::Block* block_;
 };

@@ -36,6 +36,7 @@ add_library(dal_fastdds SHARED
     src/listener_impl/DataWriterListenerImpl.cpp
     src/listener_impl/DataReaderListenerImpl.cpp
     src/listener_impl/DataWriterListenerImplDbhExtend.cpp
+    src/listener_impl/DataReaderListenerImplDbhExtend.cpp
     src/entity_impl/DalDomainParticipantImpl.cpp
     src/entity_impl/DalPublisherImpl.cpp
     src/entity_impl/DalSubscriberImpl.cpp

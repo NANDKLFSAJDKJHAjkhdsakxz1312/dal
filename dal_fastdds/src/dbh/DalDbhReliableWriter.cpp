@@ -55,9 +55,15 @@ bool DalDbhReliableWriter::CreateDbhRecvNotifyReader()
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
 
-    // !TODO listener
+    // !TODO: cap is qos's depth.
+    if (!ringbuffer_) {
+        ringbuffer_ = new dal::BufferDescriptorRingBuffer(RINGBUFFER_LEN);
+    }
+    reader_dbh_listener_ =
+        new DataReaderListenerImplDbhExtend(dbh_recv_notify_msg_ts_callbacks_, ringbuffer_);
+
     dbh_recv_notify_reader_ = dbh_recv_notify_subscriber_->create_datareader(
-        dbh_recv_notify_topic_, f_qos, nullptr, StatusMask::all());
+        dbh_recv_notify_topic_, f_qos, reader_dbh_listener_, StatusMask::data_available());
     if (dbh_recv_notify_reader_)
         return true;
     return false;
@@ -70,8 +76,9 @@ bool DalDbhReliableWriter::Write(void* msg)
         dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
         estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         auto block_size = GetDbhBlockSize(estimated_size);
-        // !TODO: cap is qos's depth.
-        ringbuffer_ = new dal::BufferDescriptorRingBuffer(RINGBUFFER_LEN);
+        if (!ringbuffer_) {
+            ringbuffer_ = new dal::BufferDescriptorRingBuffer(RINGBUFFER_LEN);
+        }
         if (!ringbuffer_->Init(block_size)) {
             std::cerr << "[DalDbhReliableWriter::Write] ringbuffer init failed" << std::endl;
             return false;
@@ -112,7 +119,6 @@ bool DalDbhReliableWriter::Write(void* msg)
         payload.data =
             nullptr;  // avoid segment fault when SerializedPayload_t destructor is called.
 
-        
         uint8_t uuid[UUID_LEN];
         GenUUID(uuid);
 
@@ -131,7 +137,7 @@ bool DalDbhReliableWriter::Write(void* msg)
 
         std::cout << "UUID: ";
         for (const auto& byte : dbh_send_notify_msg_.uuid) {
-            std::cout << std::hex << +byte << " "; // 将每个字节转换为十六进制表示并打印
+            std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
         }
         std::cout << std::endl;
 

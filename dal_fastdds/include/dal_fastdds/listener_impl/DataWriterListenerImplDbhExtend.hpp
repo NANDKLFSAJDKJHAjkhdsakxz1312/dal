@@ -29,8 +29,6 @@ public:
 
     void on_publication_matched(DataWriter* writer, const PublicationMatchedStatus& info) override;
 
-    uint32_t GetMatchedReaderCount();
-
     GuidCountMap matched_readers_cnt_map_;
 private:
     StatusMask mask_;

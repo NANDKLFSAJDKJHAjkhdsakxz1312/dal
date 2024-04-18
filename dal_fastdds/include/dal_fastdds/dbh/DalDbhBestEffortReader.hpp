@@ -19,6 +19,8 @@ public:
 protected:
     bool CreateDbhSendNotifyReader() override;
     bool CreateDbhRecvNotifyWriter() override;
+    bool SendDbhRecvNotifyMsg() override;
+    void SetDbhRecvNotifyMsg() override;
 };
 
 #endif  // _DAL_FASTDDS_DBH_BEST_EFFORT_READER_HPP_
