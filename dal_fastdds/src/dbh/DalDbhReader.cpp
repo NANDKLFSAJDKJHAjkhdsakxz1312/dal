@@ -1,5 +1,6 @@
 // #include <unistd.h>
 #include "dal_fastdds/dbh/DalDbhReader.hpp"
+#include "dal_fastdds/utils/Uuid.hpp"
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
@@ -147,9 +148,15 @@ void DalDbhReader::ParseDbhSendNotifyMsg()
     dbh_send_notify_mmap_size = dbh_send_notify_msg_.mmap_size;
     dbh_send_notify_msg_size = dbh_send_notify_msg_.msg_size;
     dbh_send_notify_index = dbh_send_notify_msg_.index;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < UUID_LEN; i++) {
         dbh_send_notify_uuid[i] = dbh_send_notify_msg_.uuid[i];
     }
+
+    std::cout << "UUID: ";
+    for (const auto& byte : dbh_send_notify_msg_.uuid) {
+        std::cout << std::hex << +byte << " "; // 将每个字节转换为十六进制表示并打印
+    }
+    std::cout << std::endl;
 }
 
 bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
@@ -162,6 +169,8 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
     block_->global_fd = dbh_send_notify_global_fd;
     block_->size = dbh_send_notify_mmap_size;
     dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
+
+
     ret = h->GetMappedBlock(block_);
     if (!ret) {
         std::cout << "[DalDataReaderImpl::GetMsgFromDbhBlock] GetMappedBlock failed" << std::endl;

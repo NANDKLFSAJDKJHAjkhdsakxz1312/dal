@@ -6,7 +6,7 @@ module dal_builtin {
       uint32 mmap_size;
       uint32 msg_size;
       uint32 index;
-      uint8 uuid[8];
+      uint8 uuid[16];
     };
   };
 };

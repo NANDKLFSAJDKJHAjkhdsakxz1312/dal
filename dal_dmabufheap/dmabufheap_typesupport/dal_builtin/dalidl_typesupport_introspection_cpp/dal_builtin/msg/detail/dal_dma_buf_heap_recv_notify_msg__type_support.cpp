@@ -40,20 +40,20 @@ void DalDmaBufHeapRecvNotifyMsg_fini_function(void * message_memory)
 size_t size_function__DalDmaBufHeapRecvNotifyMsg__uuid(const void * untyped_member)
 {
   (void)untyped_member;
-  return 8;
+  return 16;
 }
 
 const void * get_const_function__DalDmaBufHeapRecvNotifyMsg__uuid(const void * untyped_member, size_t index)
 {
   const auto & member =
-    *reinterpret_cast<const std::array<uint8_t, 8> *>(untyped_member);
+    *reinterpret_cast<const std::array<uint8_t, 16> *>(untyped_member);
   return &member[index];
 }
 
 void * get_function__DalDmaBufHeapRecvNotifyMsg__uuid(void * untyped_member, size_t index)
 {
   auto & member =
-    *reinterpret_cast<std::array<uint8_t, 8> *>(untyped_member);
+    *reinterpret_cast<std::array<uint8_t, 16> *>(untyped_member);
   return &member[index];
 }
 
@@ -99,7 +99,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeap
     0,  // upper bound of string
     nullptr,  // members of sub message
     true,  // is array
-    8,  // array size
+    16,  // array size
     false,  // is upper bound
     offsetof(dal_builtin::msg::DalDmaBufHeapRecvNotifyMsg, uuid),  // bytes offset in struct
     nullptr,  // default value

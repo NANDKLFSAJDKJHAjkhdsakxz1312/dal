@@ -8,6 +8,7 @@
 #include <mutex>
 #include <condition_variable>
 #include "dal_dmabufheap/dmabufheap.hpp"
+#include "dal_fastdds/utils/Uuid.hpp"
 
 namespace dal {
 
@@ -17,18 +18,23 @@ public:
     BufferDescriptor()
     {
         msg_size_ = 0;
-        ref_cnt_ = 0;
         memset(uuid_, 0, UUID_LEN);
+    }
+
+    BufferDescriptor(const BufferDescriptor& bd)
+    {
+        dbh_block_ = bd.dbh_block_;
+        msg_size_ = bd.msg_size_;
+        ref_cnt_.store(bd.ref_cnt_.load());
+        memcpy(uuid_, bd.uuid_, UUID_LEN);
     }
 
     ~BufferDescriptor() {}
 
 public:
-    const static uint32_t UUID_LEN = 8;
-
     DmaBufHeap::Block dbh_block_;
     uint32_t msg_size_;
-    uint32_t ref_cnt_;
+    std::atomic<uint32_t> ref_cnt_ = {0};
     uint8_t uuid_[UUID_LEN];
 };
 

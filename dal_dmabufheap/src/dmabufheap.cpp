@@ -78,6 +78,8 @@ bool DmaBufHeap::CreateBlock(uint32_t size, Block* block)
 
 bool DmaBufHeap::GetMappedBlock(Block* block)
 {
+    // std::cout << "[DmaBufHeap::GetMappedBlock] start" << std::endl;
+
     if (!is_work_.load()) {
         return false;
     }
@@ -106,6 +108,14 @@ bool DmaBufHeap::GetMappedBlock(Block* block)
     }
 
     block->ptr = p;
+
+
+    // std::cout << "[DmaBufHeap::GetMappedBlock] succeed, "
+    //     << "  - dmabuf_fd: " << block->dmabuf_fd
+    //     << "  - global_fd: " << block->global_fd
+    //     << "  - size: " << block->size
+    //     << "  - ptr: " << block->ptr
+    //     << std::endl;
     return true;
 }
 
@@ -181,6 +191,16 @@ bool DmaBufHeap::SyncAndReadBlock(Block* block, uint32_t pos, void* data, uint32
         return false;
     }
 
+    // std::cout << "[DmaBufHeap::SyncAndReadBlock] start, "
+    //     << "  - dmabuf_fd: " << block->dmabuf_fd
+    //     << "  - global_fd: " << block->global_fd
+    //     << "  - size: " << block->size
+    //     << "  - ptr: " << block->ptr
+    //     << "  - data : " << data
+    //     << "  - pos : " << pos
+    //     << "  - size : " << size
+    //     << std::endl;
+
     if (nullptr == block) {
         std::cout << "[DmaBufHeap::SyncAndReadBlock] block is nullptr." << std::endl;
         return false;
@@ -205,11 +225,28 @@ bool DmaBufHeap::SyncAndReadBlock(Block* block, uint32_t pos, void* data, uint32
                                  reinterpret_cast<char*>(block->ptr) + block->size);
     memcpy(data, reinterpret_cast<char*>(block->ptr) + pos, size);
 
+    // std::cout << "[DmaBufHeap::SyncAndReadBlock] end, "
+    // << "  - dmabuf_fd: " << block->dmabuf_fd
+    // << "  - global_fd: " << block->global_fd
+    // << "  - size: " << block->size
+    // << "  - ptr: " << block->ptr
+    // << "  - data : " << data
+    // << "  - pos : " << pos
+    // << "  - size : " << size
+    // << std::endl;
+
     return true;
 }
 
 bool DmaBufHeap::SyncBlockReadMode(Block* block)
 {
+    // std::cout << "[DmaBufHeap::SyncBlockReadMode] start, "
+    // << "  - dmabuf_fd: " << block->dmabuf_fd
+    // << "  - global_fd: " << block->global_fd
+    // << "  - size: " << block->size
+    // << "  - ptr: " << block->ptr
+    // << std::endl;
+
     if (!is_work_.load()) {
         return false;
     }
@@ -229,8 +266,16 @@ bool DmaBufHeap::SyncBlockReadMode(Block* block)
         return false;
     }
 
+    std::cout << "[DmaBufHeap::SyncBlockReadMode] 111 " << std::endl;
     dmabuf_heap_sync_cache_inval(reinterpret_cast<char*>(block->ptr),
                                  reinterpret_cast<char*>(block->ptr) + block->size);
+
+    // std::cout << "[DmaBufHeap::SyncBlockReadMode] end, "
+    // << "  - dmabuf_fd: " << block->dmabuf_fd
+    // << "  - global_fd: " << block->global_fd
+    // << "  - size: " << block->size
+    // << "  - ptr: " << block->ptr
+    // << std::endl;
 
     return true;
 }

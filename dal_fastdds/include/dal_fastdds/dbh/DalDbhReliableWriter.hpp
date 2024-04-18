@@ -31,6 +31,9 @@ public:
     bool Write(void* msg) override;
 
 private:
+    void GenUUID(uint8_t* ptr);
+
+private:
     DataWriterListenerImplDbhExtend* writer_dbh_listener_ = nullptr;
     dal::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;
     std::mutex write_mutex_;

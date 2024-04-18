@@ -79,7 +79,7 @@ get_serialized_size(
   }
   // Member: uuid
   {
-    size_t array_size = 8;
+    size_t array_size = 16;
     size_t item_size = sizeof(ros_message.uuid[0]);
     current_alignment += array_size * item_size +
       eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
@@ -116,7 +116,7 @@ max_serialized_size_DalDmaBufHeapRecvNotifyMsg(
 
   // Member: uuid
   {
-    size_t array_size = 8;
+    size_t array_size = 16;
 
     current_alignment += array_size * sizeof(uint8_t);
   }

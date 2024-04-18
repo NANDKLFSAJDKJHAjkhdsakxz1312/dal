@@ -1,11 +1,13 @@
 #include <mutex>
+#include <random>
+#include <cstdint>
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
-
 #include "dal_dmabufheap/dmabufheap.hpp"
 #include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
+#include "dal_fastdds/utils/Uuid.hpp"
 
 DalDbhReliableWriter::DalDbhReliableWriter() {}
 
@@ -80,7 +82,7 @@ bool DalDbhReliableWriter::Write(void* msg)
     {
         std::lock_guard<std::mutex> lock(write_mutex_);
 
-        // get a dbh_block in ringbuffer[writer_p]
+        auto& buffer_desc_ = ringbuffer_->buffer_[ringbuffer_->GetWriteIndex()];
         auto& block_tmp_ = ringbuffer_->buffer_[ringbuffer_->GetWriteIndex()].dbh_block_;
 
         // resize block if msg size is larger than block size.
@@ -110,10 +112,28 @@ bool DalDbhReliableWriter::Write(void* msg)
         payload.data =
             nullptr;  // avoid segment fault when SerializedPayload_t destructor is called.
 
+        
+        uint8_t uuid[UUID_LEN];
+        GenUUID(uuid);
+
+        // set BufferDescriptor
+        buffer_desc_.ref_cnt_.store(
+            writer_dbh_listener_->matched_readers_cnt_map_.Get(dbh_send_notify_writer_->guid()));
+        memcpy(buffer_desc_.uuid_, uuid, UUID_LEN);
+
+        std::cout << "cnt" << buffer_desc_.ref_cnt_.load() << std::endl;
+
         // send notify msg.
         dbh_send_notify_msg_.msg_size = estimated_size;
         dbh_send_notify_msg_.global_fd = block_tmp_.global_fd;
         dbh_send_notify_msg_.mmap_size = block_tmp_.size;
+        memcpy(dbh_send_notify_msg_.uuid.data(), uuid, UUID_LEN);
+
+        std::cout << "UUID: ";
+        for (const auto& byte : dbh_send_notify_msg_.uuid) {
+            std::cout << std::hex << +byte << " "; // 将每个字节转换为十六进制表示并打印
+        }
+        std::cout << std::endl;
 
         InstanceHandle_t f_handle;
         dal_fastrtps_shared_cpp::SerializedData sdata;
@@ -129,4 +149,15 @@ bool DalDbhReliableWriter::Write(void* msg)
     }
 
     return true;
+}
+
+void DalDbhReliableWriter::GenUUID(uint8_t* ptr)
+{
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<uint8_t> dis(0, 255);
+
+    for (int i = 0; i < UUID_LEN; ++i) {
+        ptr[i] = dis(gen);
+    }
 }

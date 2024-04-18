@@ -39,7 +39,7 @@ struct DalDmaBufHeapRecvNotifyMsg_
       dalidl_runtime_cpp::MessageInitialization::ZERO == _init)
     {
       this->index = 0ul;
-      std::fill<typename std::array<uint8_t, 8>::iterator, uint8_t>(this->uuid.begin(), this->uuid.end(), 0);
+      std::fill<typename std::array<uint8_t, 16>::iterator, uint8_t>(this->uuid.begin(), this->uuid.end(), 0);
     }
   }
 
@@ -50,7 +50,7 @@ struct DalDmaBufHeapRecvNotifyMsg_
       dalidl_runtime_cpp::MessageInitialization::ZERO == _init)
     {
       this->index = 0ul;
-      std::fill<typename std::array<uint8_t, 8>::iterator, uint8_t>(this->uuid.begin(), this->uuid.end(), 0);
+      std::fill<typename std::array<uint8_t, 16>::iterator, uint8_t>(this->uuid.begin(), this->uuid.end(), 0);
     }
   }
 
@@ -59,7 +59,7 @@ struct DalDmaBufHeapRecvNotifyMsg_
     uint32_t;
   _index_type index;
   using _uuid_type =
-    std::array<uint8_t, 8>;
+    std::array<uint8_t, 16>;
   _uuid_type uuid;
 
   // setters for named parameter idiom
@@ -70,7 +70,7 @@ struct DalDmaBufHeapRecvNotifyMsg_
     return *this;
   }
   Type & set__uuid(
-    const std::array<uint8_t, 8> & _arg)
+    const std::array<uint8_t, 16> & _arg)
   {
     this->uuid = _arg;
     return *this;
