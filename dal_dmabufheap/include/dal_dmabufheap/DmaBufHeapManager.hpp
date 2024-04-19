@@ -4,14 +4,14 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
-#ifndef _DAL_DMABUFHEAP_
-#define _DAL_DMABUFHEAP_
+#ifndef _DAL_DMABUFHEAP_MANAGER_
+#define _DAL_DMABUFHEAP_MANAGER_
 
 #include <atomic>
 #include <string>
 #include <cstdint>
 
-namespace dal {
+namespace dal_dmabufheap {
 
 class DmaBufHeapManager
 {
@@ -49,6 +49,6 @@ private:
     int heap_fd_;
 };
 
-}  // namespace dal
+}  // namespace dal_dmabufheap
 
-#endif  // _DAL_DMABUFHEAP_
+#endif  // _DAL_DMABUFHEAP_MANAGER_

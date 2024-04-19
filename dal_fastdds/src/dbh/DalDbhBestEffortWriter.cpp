@@ -14,7 +14,7 @@ bool DalDbhBestEffortWriter::WriteMsgToDbhBlock(void* msg)
 {
     // create block when first write msg.
     if (is_first_write_.load()) {
-        dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
+        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
         auto estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         auto block_size = GetDbhBlockSize(estimated_size);
         if (!h->CreateBlock(block_size, block_)) {

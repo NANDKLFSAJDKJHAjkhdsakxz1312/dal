@@ -84,7 +84,7 @@ protected:
     std::string dbh_recv_notify_topic_name_;
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
-    dal::DmaBufHeapManager::Block* block_;
+    dal_dmabufheap::DmaBufHeapManager::Block* block_;
 };
 
 #endif  // _DAL_FASTDDS_DBH_READER_HPP_

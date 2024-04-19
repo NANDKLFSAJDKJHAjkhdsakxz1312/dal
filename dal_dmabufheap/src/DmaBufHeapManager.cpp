@@ -7,7 +7,7 @@
 #include "libdmabufheap/dmabuf_heap.h"
 #include "dal_dmabufheap/DmaBufHeapManager.hpp"
 
-namespace dal {
+namespace dal_dmabufheap {
 
 DmaBufHeapManager* DmaBufHeapManager::instance_ = nullptr;
 
@@ -279,4 +279,4 @@ bool DmaBufHeapManager::SyncBlockReadMode(Block* block)
 
     return true;
 }
-}  // namespace dal
+}  // namespace dal_dmabufheap

@@ -17,9 +17,10 @@ DalDbhReliableWriter::~DalDbhReliableWriter()
 {
     if (writer_dbh_listener_)
         delete writer_dbh_listener_;
-    if (ringbuffer_) {
+    if (reader_dbh_listener_)
+        delete reader_dbh_listener_;
+    if (ringbuffer_)
         delete ringbuffer_;
-    }
 }
 
 bool DalDbhReliableWriter::CreateDbhSendNotifyWriter()
@@ -75,7 +76,7 @@ bool DalDbhReliableWriter::Write(void* msg)
 {
     uint32_t estimated_size = 0;
     if (is_first_write_.load()) {
-        dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
+        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
         estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         auto block_size = GetDbhBlockSize(estimated_size);
         if (!ringbuffer_) {
@@ -97,7 +98,7 @@ bool DalDbhReliableWriter::Write(void* msg)
         // resize block if msg size is larger than block size.
         estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         if (estimated_size > block_tmp_.size) {
-            dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
+            dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
             auto block_size = GetDbhBlockSize(estimated_size);
             if (!h->ResizeBlock(block_size, &block_tmp_)) {
                 std::cerr << "[DalDbhReliableWriter::Write] resize block failed" << std::endl;
@@ -130,7 +131,7 @@ bool DalDbhReliableWriter::Write(void* msg)
         buffer_desc_.ref_cnt_initial_ = buffer_desc_.ref_cnt_.load();
         memcpy(buffer_desc_.uuid_, uuid, UUID_LEN);
 
-        std::cout << "cnt" << buffer_desc_.ref_cnt_.load() << std::endl;
+        std::cout << "[send notify writer ------>] initial matched reader cnt: " << buffer_desc_.ref_cnt_.load() << std::endl;
 
         // set send notify msg.
         dbh_send_notify_msg_.msg_size = estimated_size;
@@ -138,7 +139,7 @@ bool DalDbhReliableWriter::Write(void* msg)
         dbh_send_notify_msg_.mmap_size = block_tmp_.size;
         memcpy(dbh_send_notify_msg_.uuid.data(), uuid, UUID_LEN);
 
-        std::cout << "UUID: ";
+        std::cout << "[send notify writer ------>] UUID: ";
         for (const auto& byte : dbh_send_notify_msg_.uuid) {
             std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
         }

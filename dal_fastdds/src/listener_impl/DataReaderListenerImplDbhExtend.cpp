@@ -37,8 +37,7 @@ void DataReaderListenerImplDbhExtend::on_data_available(DataReader* reader)
         }
 
         if (ret == ReturnCode_t::RETCODE_OK) {
-            std::cout << "Received data" << std::endl;
-            std::cout << "UUID: ";
+            std::cout << "[recv notify reader <------] UUID: ";
             for (const auto& byte : dbh_recv_notify_msg_.uuid) {
                 std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
             }

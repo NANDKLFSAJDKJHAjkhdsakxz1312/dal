@@ -22,6 +22,7 @@
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #include "dal_fastdds/dbh/DalDbhBestEffortReader.hpp"
 #include "dal_fastdds/dbh/DalDbhReliableReader.hpp"
+#include "dal_dmabufheap/DmaBufHeapTopicSelector.hpp"
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
@@ -249,62 +250,17 @@ dal_ret_t dal_delete_datareader_listener(dal_datareader_listener_t* listener)
     return DAL_RETCODE_OK;
 }
 
-dal_datareader_t* dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* sub,
-                                                              dal_topic_description_t* topic_desc,
-                                                              dal_datareader_qos_t* qos,
-                                                              dal_datareader_listener_t* listener,
-                                                              dal_status_mask_t mask)
+static dal_datareader_t*
+dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* sub,
+                                            const void* ts,
+                                            const std::string& topic_name,
+                                            DataReaderQos& f_qos,
+                                            DataReaderListenerImpl* f_listener,
+                                            StatusMask& f_mask)
 {
-    dal_ret_t d_ret = DAL_RETCODE_OK;
-
-    Subscriber* f_sub = get_fastdds_subscriber(sub);
-    if (!f_sub) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds subscriber failed." << LOG_ENDL;
-        return nullptr;
-    }
-
-    auto f_topic = get_fastdds_topic_desc(topic_desc);
-    if (!f_topic) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds topic description failed." << LOG_ENDL;
-        return nullptr;
-    }
-
-    dal_datareader_t* d_reader = dal_datareader_allocate();
-    if (!d_reader) {
-        LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
-        return nullptr;
-    }
-
-    if (!topic_desc->type_support_impl_) {
-        LOG_ERROR_WITH_LOCATION() << "topic description type support is nullptr." << LOG_ENDL;
-        dal_datareader_free(d_reader);
-        return nullptr;
-    }
-    d_reader->type_support_impl_ = topic_desc->type_support_impl_;
-
-    DataReaderQos f_qos;
-    d_ret = QosConverter::GetInstance()->ConvertDataReaderQosFromDalToFastdds(qos, &f_qos);
-    if (DAL_RETCODE_OK != d_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert datareader qos failed." << LOG_ENDL;
-        dal_datareader_free(d_reader);
-        return nullptr;
-    }
-    f_qos.endpoint().history_memory_policy =
-        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
-
-    StatusMask f_mask;
-    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
-    if (DAL_RETCODE_OK != d_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert datareader statusmask failed." << LOG_ENDL;
-        dal_datareader_free(d_reader);
-        return nullptr;
-    }
-
-    DataReaderListenerImpl* f_listener =
-        listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
-
     DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
     DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+    Subscriber* f_sub = get_fastdds_subscriber(sub);
 
     if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
         reader_handle_->dbh_reader_ = new DalDbhBestEffortReader();
@@ -318,12 +274,11 @@ dal_datareader_t* dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* 
     reader_handle_->dbh_reader_->SetDbhSendNotifyReaderListener(f_listener);
     reader_handle_->dbh_reader_->SetDbhSendNotifyReaderQos(&f_qos);
     reader_handle_->dbh_reader_->SetDbhSendNotifyReaderStatusMask(f_mask);
-    reader_handle_->dbh_reader_->SetTypeSupport(topic_desc->type_support_impl_);
-    reader_handle_->dbh_reader_->SetOriginTopicName(f_topic->get_name());
+    reader_handle_->dbh_reader_->SetTypeSupport(ts);
+    reader_handle_->dbh_reader_->SetOriginTopicName(topic_name);
     if (!reader_handle_->dbh_reader_->CreateDbhBuiltinEntities()) {
         LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
-        delete reader_handle_;
-        dal_datareader_free(d_reader);
+        // !TODO:1111
         return nullptr;
     }
 
@@ -349,12 +304,6 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
                                                    dal_datareader_listener_t* listener,
                                                    dal_status_mask_t mask)
 {
-    // !TODO test
-    char* env_value = std::getenv("DAL_DMABUFHEAP_TEST");
-    if (env_value != nullptr && std::atoi(env_value) == 1) {
-        return dal_subscriber_create_datareader_dmabufheap(sub, topic_desc, qos, listener, mask);
-    }
-
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
     Subscriber* f_sub = get_fastdds_subscriber(sub);
@@ -402,6 +351,16 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
 
     DataReaderListenerImpl* f_listener =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
+
+    using namespace dal_dmabufheap;
+
+    DmaBufHeapTopicSelector* topic_selector = DmaBufHeapTopicSelector::GetInstance();
+    if (topic_selector->IsDbhTopic(f_topic->get_name())) {
+        return dal_subscriber_create_datareader_dmabufheap(
+            sub, topic_desc->type_support_impl_, f_topic->get_name(), &f_qos, f_listener, f_mask);
+    } else if (topic_selector->IsMixedTopic(f_topic->get_name())) {
+    } else {
+    }
 
     auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
     if (!f_reader) {

@@ -7,7 +7,7 @@
 
 DalDbhReader::DalDbhReader()
 {
-    block_ = new dal::DmaBufHeapManager::Block();
+    block_ = new dal_dmabufheap::DmaBufHeapManager::Block();
 }
 
 DalDbhReader::~DalDbhReader()
@@ -152,7 +152,7 @@ void DalDbhReader::ParseDbhSendNotifyMsg()
         dbh_send_notify_uuid[i] = dbh_send_notify_msg_.uuid[i];
     }
 
-    std::cout << "UUID: ";
+    std::cout << "[send notify reader <------] UUID: ";
     for (const auto& byte : dbh_send_notify_msg_.uuid) {
         std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
     }
@@ -168,7 +168,7 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
 
     block_->global_fd = dbh_send_notify_global_fd;
     block_->size = dbh_send_notify_mmap_size;
-    dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
+    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
 
     ret = h->GetMappedBlock(block_);
     if (!ret) {

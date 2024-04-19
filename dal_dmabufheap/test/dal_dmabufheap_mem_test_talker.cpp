@@ -12,8 +12,8 @@ int main(int argc, char* argv[])
     bool ret;
     int size = std::stoi(argv[1]);
 
-    dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
-    dal::DmaBufHeapManager::Block* b = new dal::DmaBufHeapManager::Block();
+    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+    dal_dmabufheap::DmaBufHeapManager::Block* b = new dal_dmabufheap::DmaBufHeapManager::Block();
 
     ret = h->CreateBlock(size, b);
     if (!ret) {

@@ -12,8 +12,8 @@ int main(int argc, char* argv[])
     int size = std::stoi(argv[1]);
     int global_fd = std::stoi(argv[2]);
 
-    dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
-    dal::DmaBufHeapManager::Block* b = new dal::DmaBufHeapManager::Block();
+    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+    dal_dmabufheap::DmaBufHeapManager::Block* b = new dal_dmabufheap::DmaBufHeapManager::Block();
     b->global_fd = global_fd;
     b->size = size;
 

@@ -1,5 +1,5 @@
-#ifndef __DAL_FASTDDS_BUFFER_DESCRIPTOR_HPP__
-#define __DAL_FASTDDS_BUFFER_DESCRIPTOR_HPP__
+#ifndef __DAL_DMABUFHEAP_BUFFER_DESCRIPTOR_HPP__
+#define __DAL_DMABUFHEAP_BUFFER_DESCRIPTOR_HPP__
 
 #include <atomic>
 #include <cstdint>
@@ -34,7 +34,7 @@ public:
     ~BufferDescriptor() {}
 
 public:
-    dal::DmaBufHeapManager::Block dbh_block_;
+    dal_dmabufheap::DmaBufHeapManager::Block dbh_block_;
     uint32_t msg_size_;
     uint32_t ref_cnt_initial_;
     std::atomic<uint32_t> ref_cnt_ = {0};
@@ -72,7 +72,7 @@ public:
             return true;
         }
 
-        dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
+        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
         for (int i = 0; i < capacity_; i++) {
             if (!h->CreateBlock(block_size, &buffer_[i].dbh_block_))
                 return false;
@@ -83,7 +83,7 @@ public:
 
     bool Destroty()
     {
-        dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
+        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
         for (int i = 0; i < capacity_; i++) {
             if (!h->DestroyBlock(&buffer_[i].dbh_block_))
                 return false;
@@ -107,7 +107,7 @@ public:
             buffer_[index].ref_cnt_.fetch_sub(1);
         }
 
-        std::cout << "DecreaseByUUID index = " << index
+        std::cout << "[recv notify reader <------] DecreaseByUUID index = " << index
                   << ", ref_cnt = " << buffer_[index].ref_cnt_.load() << std::endl;
     }
 
@@ -122,4 +122,4 @@ public:
 };
 
 }  // namespace dal_dmabufheap
-#endif /* __DAL_FASTDDS_BUFFER_DESCRIPTOR_HPP__ */
+#endif /* __DAL_DMABUFHEAP_BUFFER_DESCRIPTOR_HPP__ */
