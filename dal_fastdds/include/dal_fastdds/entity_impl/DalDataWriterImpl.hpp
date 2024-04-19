@@ -17,6 +17,14 @@ using namespace eprosima::fastdds::dds;
 class DalDataWriterImpl
 {
 public:
+enum class WriterType
+{
+    DDS_WRITER,
+    DBH_WRITER,
+    MIX_WRITER
+};
+
+public:
     explicit DalDataWriterImpl(DataWriter* fastdds_datawriter, DataWriterListenerImpl* listener);
     ~DalDataWriterImpl();
 
@@ -28,6 +36,8 @@ public:
 
     DomainParticipant*& FastddsDomainParticipant();
     void SetFastddsDomainParticipant(DomainParticipant*& participant);
+
+    WriterType type_ = WriterType::DDS_WRITER;
 
     // used for dmabufheap transfer
     DalDbhWriter* dbh_writer_ = nullptr;

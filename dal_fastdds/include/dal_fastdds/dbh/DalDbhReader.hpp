@@ -9,6 +9,7 @@
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/publisher/DataWriter.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
@@ -32,7 +33,7 @@ public:
 
     // used for dmabufheap transfer
     void SetDbhSendNotifyReaderListener(DataReaderListenerImpl* listener);
-    void SetDbhSendNotifyReaderQos(DataReaderQos* qos);
+    void SetDbhSendNotifyReaderQos(const DataReaderQos& qos);
     void SetDbhSendNotifyReaderStatusMask(const StatusMask& mask);
     void SetTypeSupport(const void* ts);
     void SetOriginTopicName(const std::string& origin_topic_name);
@@ -66,7 +67,7 @@ protected:
     Topic* dbh_send_notify_topic_ = nullptr;
     std::string dbh_send_notify_topic_name_;
     DataReaderListenerImpl* dbh_send_notify_reader_listener_ = nullptr;
-    DataReaderQos* dbh_send_notify_reader_qos_ = nullptr;
+    DataReaderQos dbh_send_notify_reader_qos_;
     StatusMask dbh_send_notify_reader_status_mask_;
     dal_builtin::msg::DalDmaBufHeapSendNotifyMsg dbh_send_notify_msg_;
     const message_type_support_callbacks_t* dbh_send_notify_msg_ts_callbacks_ = nullptr;

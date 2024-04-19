@@ -17,6 +17,7 @@ DalDbhWriter::DalDbhWriter()
 
 DalDbhWriter::~DalDbhWriter()
 {
+    fastdds_pub_->delete_datawriter(dbh_send_notify_writer_);
     dbh_recv_notify_subscriber_->delete_datareader(dbh_recv_notify_reader_);
     fastdds_participant_->delete_subscriber(dbh_recv_notify_subscriber_);
     fastdds_participant_->delete_topic(dbh_send_notify_topic_);
@@ -38,7 +39,7 @@ void DalDbhWriter::SetDbhSendNotifyWriterListener(DataWriterListenerImpl* listen
     dbh_send_notify_writer_listener_ = listener;
 }
 
-void DalDbhWriter::SetDbhSendNotifyWriterQos(DataWriterQos* qos)
+void DalDbhWriter::SetDbhSendNotifyWriterQos(const DataWriterQos& qos)
 {
     dbh_send_notify_writer_qos_ = qos;
 }

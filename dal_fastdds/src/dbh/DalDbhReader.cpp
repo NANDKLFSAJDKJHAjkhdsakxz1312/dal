@@ -12,7 +12,7 @@ DalDbhReader::DalDbhReader()
 
 DalDbhReader::~DalDbhReader()
 {
-    // fastdds_sub_->delete_datareader(dbh_send_notify_reader_);
+    fastdds_sub_->delete_datareader(dbh_send_notify_reader_);
     dbh_recv_notify_publisher_->delete_datawriter(dbh_recv_notify_writer_);
     fastdds_participant_->delete_publisher(dbh_recv_notify_publisher_);
     fastdds_participant_->delete_topic(dbh_send_notify_topic_);
@@ -46,7 +46,7 @@ void DalDbhReader::SetDbhSendNotifyReaderListener(DataReaderListenerImpl* listen
     dbh_send_notify_reader_listener_ = listener;
 }
 
-void DalDbhReader::SetDbhSendNotifyReaderQos(DataReaderQos* qos)
+void DalDbhReader::SetDbhSendNotifyReaderQos(const DataReaderQos& qos)
 {
     dbh_send_notify_reader_qos_ = qos;
 }

@@ -250,53 +250,53 @@ dal_ret_t dal_delete_datareader_listener(dal_datareader_listener_t* listener)
     return DAL_RETCODE_OK;
 }
 
-static dal_datareader_t*
-dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* sub,
-                                            const void* ts,
-                                            const std::string& topic_name,
-                                            DataReaderQos& f_qos,
-                                            DataReaderListenerImpl* f_listener,
-                                            StatusMask& f_mask)
-{
-    DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
-    DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
-    Subscriber* f_sub = get_fastdds_subscriber(sub);
+// static dal_datareader_t*
+// dal_subscriber_create_datareader_dmabufheap(dal_subscriber_t* sub,
+//                                             const void* ts,
+//                                             const std::string& topic_name,
+//                                             DataReaderQos& f_qos,
+//                                             DataReaderListenerImpl* f_listener,
+//                                             StatusMask& f_mask)
+// {
+//     DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
+//     DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+//     Subscriber* f_sub = get_fastdds_subscriber(sub);
 
-    if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
-        reader_handle_->dbh_reader_ = new DalDbhBestEffortReader();
-    } else {
-        reader_handle_->dbh_reader_ = new DalDbhReliableReader();
-    }
+//     if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
+//         reader_handle_->dbh_reader_ = new DalDbhBestEffortReader();
+//     } else {
+//         reader_handle_->dbh_reader_ = new DalDbhReliableReader();
+//     }
 
-    reader_handle_->dbh_reader_->SetFastddsDomainParticipant(
-        sub_handle_->FastddsDomainParticipant());
-    reader_handle_->dbh_reader_->SetFastddsSubscriber(f_sub);
-    reader_handle_->dbh_reader_->SetDbhSendNotifyReaderListener(f_listener);
-    reader_handle_->dbh_reader_->SetDbhSendNotifyReaderQos(&f_qos);
-    reader_handle_->dbh_reader_->SetDbhSendNotifyReaderStatusMask(f_mask);
-    reader_handle_->dbh_reader_->SetTypeSupport(ts);
-    reader_handle_->dbh_reader_->SetOriginTopicName(topic_name);
-    if (!reader_handle_->dbh_reader_->CreateDbhBuiltinEntities()) {
-        LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
-        // !TODO:1111
-        return nullptr;
-    }
+//     reader_handle_->dbh_reader_->SetFastddsDomainParticipant(
+//         sub_handle_->FastddsDomainParticipant());
+//     reader_handle_->dbh_reader_->SetFastddsSubscriber(f_sub);
+//     reader_handle_->dbh_reader_->SetDbhSendNotifyReaderListener(f_listener);
+//     reader_handle_->dbh_reader_->SetDbhSendNotifyReaderQos(&f_qos);
+//     reader_handle_->dbh_reader_->SetDbhSendNotifyReaderStatusMask(f_mask);
+//     reader_handle_->dbh_reader_->SetTypeSupport(ts);
+//     reader_handle_->dbh_reader_->SetOriginTopicName(topic_name);
+//     if (!reader_handle_->dbh_reader_->CreateDbhBuiltinEntities()) {
+//         LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
+//         // !TODO:1111
+//         return nullptr;
+//     }
 
-    reader_handle_->SetFastddsDataReader(reader_handle_->dbh_reader_->GetDbhSendNotifyReader());
+//     reader_handle_->SetFastddsDataReader(reader_handle_->dbh_reader_->GetDbhSendNotifyReader());
 
-    // d_reader could be created in on_subscription_matched, check it first.
-    // EntityMappingAddDataReader(f_reader, d_reader);
-    dal_datareader_t* d_reader_tmp =
-        EntityMappingGetOrAddDataReader(reader_handle_->FastddsDataReader(), d_reader);
-    if (d_reader_tmp != d_reader) {
-        dal_datareader_free(d_reader);
-        d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
-        d_reader = d_reader_tmp;
-    }
+//     // d_reader could be created in on_subscription_matched, check it first.
+//     // EntityMappingAddDataReader(f_reader, d_reader);
+//     dal_datareader_t* d_reader_tmp =
+//         EntityMappingGetOrAddDataReader(reader_handle_->FastddsDataReader(), d_reader);
+//     if (d_reader_tmp != d_reader) {
+//         dal_datareader_free(d_reader);
+//         d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
+//         d_reader = d_reader_tmp;
+//     }
 
-    d_reader->handle_ = reader_handle_;
-    return d_reader;
-}
+//     d_reader->handle_ = reader_handle_;
+//     return d_reader;
+// }
 
 dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
                                                    dal_topic_description_t* topic_desc,
@@ -356,34 +356,73 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
 
     DmaBufHeapTopicSelector* topic_selector = DmaBufHeapTopicSelector::GetInstance();
     if (topic_selector->IsDbhTopic(f_topic->get_name())) {
-        return dal_subscriber_create_datareader_dmabufheap(
-            sub, topic_desc->type_support_impl_, f_topic->get_name(), &f_qos, f_listener, f_mask);
+        DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
+        DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+
+        if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
+            reader_handle_->dbh_reader_ = new DalDbhBestEffortReader();
+        } else {
+            reader_handle_->dbh_reader_ = new DalDbhReliableReader();
+        }
+
+        reader_handle_->dbh_reader_->SetFastddsDomainParticipant(
+            sub_handle_->FastddsDomainParticipant());
+        reader_handle_->dbh_reader_->SetFastddsSubscriber(f_sub);
+        reader_handle_->dbh_reader_->SetDbhSendNotifyReaderListener(f_listener);
+        reader_handle_->dbh_reader_->SetDbhSendNotifyReaderQos(f_qos);
+        reader_handle_->dbh_reader_->SetDbhSendNotifyReaderStatusMask(f_mask);
+        reader_handle_->dbh_reader_->SetTypeSupport(d_reader->type_support_impl_);
+        reader_handle_->dbh_reader_->SetOriginTopicName(f_topic->get_name());
+        if (!reader_handle_->dbh_reader_->CreateDbhBuiltinEntities()) {
+            LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
+            delete reader_handle_;
+            dal_datareader_free(d_reader);
+            return nullptr;
+        }
+
+        // d_reader could be created in on_subscription_matched, check it first.
+        // EntityMappingAddDataReader(f_reader, d_reader);
+        dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(
+            reader_handle_->dbh_reader_->GetDbhSendNotifyReader(), d_reader);
+        if (d_reader_tmp != d_reader) {
+            dal_datareader_free(d_reader);
+            d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
+            d_reader = d_reader_tmp;
+        }
+
+        reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
+        reader_handle_->SetFastddsSubscriber(f_sub);
+        reader_handle_->type_ = DalDataReaderImpl::ReaderType::DBH_READER;
+        d_reader->handle_ = reader_handle_;
+        return d_reader;
     } else if (topic_selector->IsMixedTopic(f_topic->get_name())) {
     } else {
+        auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
+        if (!f_reader) {
+            LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
+            dal_datareader_free(d_reader);
+            return nullptr;
+        }
+
+        // d_reader could be created in on_subscription_matched, check it first.
+        // EntityMappingAddDataReader(f_reader, d_reader);
+        dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(f_reader, d_reader);
+        if (d_reader_tmp != d_reader) {
+            dal_datareader_free(d_reader);
+            d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
+            d_reader = d_reader_tmp;
+        }
+
+        DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(f_reader, f_listener);
+        DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+        reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
+        reader_handle_->SetFastddsSubscriber(f_sub);
+        reader_handle_->type_ = DalDataReaderImpl::ReaderType::DDS_READER;
+        d_reader->handle_ = reader_handle_;
+        return d_reader;
     }
 
-    auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
-    if (!f_reader) {
-        LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
-        dal_datareader_free(d_reader);
-        return nullptr;
-    }
-
-    // d_reader could be created in on_subscription_matched, check it first.
-    // EntityMappingAddDataReader(f_reader, d_reader);
-    dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(f_reader, d_reader);
-    if (d_reader_tmp != d_reader) {
-        dal_datareader_free(d_reader);
-        d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
-        d_reader = d_reader_tmp;
-    }
-
-    DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(f_reader, f_listener);
-    DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
-    reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
-    reader_handle_->SetFastddsSubscriber(f_sub);
-    d_reader->handle_ = reader_handle_;
-    return d_reader;
+    return nullptr;
 }
 
 dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t* sub,
@@ -457,59 +496,126 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
     DataReaderListenerImpl* f_listener =
         listener ? reinterpret_cast<DataReaderListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
-    if (!f_reader) {
-        LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
-        dal_datareader_free(d_reader);
+    using namespace dal_dmabufheap;
+
+    DmaBufHeapTopicSelector* topic_selector = DmaBufHeapTopicSelector::GetInstance();
+    if (topic_selector->IsDbhTopic(f_topic->get_name())) {
+        DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
+        DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+
+        if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
+            reader_handle_->dbh_reader_ = new DalDbhBestEffortReader();
+        } else {
+            reader_handle_->dbh_reader_ = new DalDbhReliableReader();
+        }
+
+        reader_handle_->dbh_reader_->SetFastddsDomainParticipant(
+            sub_handle_->FastddsDomainParticipant());
+        reader_handle_->dbh_reader_->SetFastddsSubscriber(f_sub);
+        reader_handle_->dbh_reader_->SetDbhSendNotifyReaderListener(f_listener);
+        reader_handle_->dbh_reader_->SetDbhSendNotifyReaderQos(f_qos);
+        reader_handle_->dbh_reader_->SetDbhSendNotifyReaderStatusMask(f_mask);
+        reader_handle_->dbh_reader_->SetTypeSupport(d_reader->type_support_impl_);
+        reader_handle_->dbh_reader_->SetOriginTopicName(f_topic->get_name());
+        if (!reader_handle_->dbh_reader_->CreateDbhBuiltinEntities()) {
+            LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
+            delete reader_handle_;
+            dal_datareader_free(d_reader);
+            return nullptr;
+        }
+
+        // d_reader could be created in on_subscription_matched, check it first.
+        // EntityMappingAddDataReader(f_reader, d_reader);
+        dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(
+            reader_handle_->dbh_reader_->GetDbhSendNotifyReader(), d_reader);
+        if (d_reader_tmp != d_reader) {
+            dal_datareader_free(d_reader);
+            d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
+            d_reader = d_reader_tmp;
+        }
+
+        reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
+        reader_handle_->SetFastddsSubscriber(f_sub);
+        reader_handle_->type_ = DalDataReaderImpl::ReaderType::DBH_READER;
+        d_reader->handle_ = reader_handle_;
+        return d_reader;
+    } else if (topic_selector->IsMixedTopic(f_topic->get_name())) {
+        std::cout << "mixed topic" << std::endl;
         return nullptr;
-    }
+    } else {
+        auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
+        if (!f_reader) {
+            LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
+            dal_datareader_free(d_reader);
+            return nullptr;
+        }
 
-    // d_reader could be created in on_subscription_matched, check it first.
-    // EntityMappingAddDataReader(f_reader, d_reader);
-    dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(f_reader, d_reader);
-    if (d_reader_tmp != d_reader) {
-        dal_datareader_free(d_reader);
-        d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
-        d_reader = d_reader_tmp;
-    }
+        // d_reader could be created in on_subscription_matched, check it first.
+        // EntityMappingAddDataReader(f_reader, d_reader);
+        dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(f_reader, d_reader);
+        if (d_reader_tmp != d_reader) {
+            dal_datareader_free(d_reader);
+            d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
+            d_reader = d_reader_tmp;
+        }
 
-    DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(f_reader, f_listener);
-    DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
-    reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
-    reader_handle_->SetFastddsSubscriber(f_sub);
-    d_reader->handle_ = reader_handle_;
-    return d_reader;
+        DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(f_reader, f_listener);
+        DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+        reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
+        reader_handle_->SetFastddsSubscriber(f_sub);
+        reader_handle_->type_ = DalDataReaderImpl::ReaderType::DDS_READER;
+        d_reader->handle_ = reader_handle_;
+        return d_reader;
+    }
 }
 
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
 {
-    Subscriber* f_sub = get_fastdds_subscriber(sub);
-    if (!f_sub) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds subscriber failed." << LOG_ENDL;
-        return DAL_RETCODE_BAD_PARAMETER;
-    }
-
-    DataReader* f_reader = get_fastdds_datareader(reader);
-    if (!f_reader) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
-        return DAL_RETCODE_BAD_PARAMETER;
-    }
-
-    ReturnCode_t f_ret = f_sub->delete_datareader(f_reader);
-    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
-    if (DAL_RETCODE_OK != d_ret) {
-        LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << LOG_ENDL;
-        return d_ret;
-    }
-
-    EntityMappingRemoveDataReader(f_reader);
-
     DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
-    delete reader_impl;
-    dal_datareader_free(reader);
-    reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
 
-    return DAL_RETCODE_OK;
+    if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DDS_READER) {
+        Subscriber* f_sub = get_fastdds_subscriber(sub);
+        if (!f_sub) {
+            LOG_ERROR_WITH_LOCATION() << "get fastdds subscriber failed." << LOG_ENDL;
+            return DAL_RETCODE_BAD_PARAMETER;
+        }
+
+        DataReader* f_reader = get_fastdds_datareader(reader);
+        if (!f_reader) {
+            LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
+            return DAL_RETCODE_BAD_PARAMETER;
+        }
+
+        ReturnCode_t f_ret = f_sub->delete_datareader(f_reader);
+        dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+        if (DAL_RETCODE_OK != d_ret) {
+            LOG_ERROR_WITH_LOCATION() << "delete datareader failed." << LOG_ENDL;
+            return d_ret;
+        }
+
+        EntityMappingRemoveDataReader(f_reader);
+
+        DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
+        delete reader_impl;
+        dal_datareader_free(reader);
+        reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
+
+        return DAL_RETCODE_OK;
+
+    } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
+        DataReader* f_reader = get_fastdds_datareader(reader);
+        EntityMappingRemoveDataReader(f_reader);
+    
+        delete reader_impl;
+        dal_datareader_free(reader);
+        reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
+
+    } else {
+        LOG_ERROR_WITH_LOCATION() << "reader type is invalid." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    return DAL_RETCODE_ERROR;
 }
 
 dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
@@ -538,64 +644,62 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
     return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
 }
 
-dal_ret_t dal_datareader_take_next_sample_dmabufheap(dal_datareader_t* reader,
-                                                     dal_data data,
-                                                     dal_sample_info_t* d_sample_info)
-{
-    SampleInfoSeq info_seq{1};
-    DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
-    if (!reader_impl->dbh_reader_->RecvDbhSendNotifyMsg(info_seq)) {
-        if (d_sample_info) {
-            d_sample_info->valid_data = false;
-        }
-        return DAL_RETCODE_ERROR;
-    }
-    SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
-                                                                          &(info_seq[0]));
-
-    reader_impl->dbh_reader_->ParseDbhSendNotifyMsg();
-    reader_impl->dbh_reader_->SetDbhRecvNotifyMsg();
-    // if (!reader_impl->dbh_reader_->GetMsgFromDbhBlock(data)) {
-    //     return DAL_RETCODE_ERROR;
-    // }
-
-    if (!reader_impl->dbh_reader_->SendDbhRecvNotifyMsg()) {
-        return DAL_RETCODE_ERROR;
-    }
-
-    // std::cout << "dal_datareader_take_next_sample_dmabufheap succeed" << std::endl;
-    return DAL_RETCODE_OK;
-}
-
 dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
                                           dal_data data,
                                           dal_sample_info_t* d_sample_info)
 {
-    char* env_value = std::getenv("DAL_DMABUFHEAP_TEST");
-    if (env_value != nullptr && std::atoi(env_value) == 1) {
-        return dal_datareader_take_next_sample_dmabufheap(reader, data, d_sample_info);
+    DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
+    if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DDS_READER) {
+        DataReader* f_reader = get_fastdds_datareader(reader);
+        if (!f_reader) {
+            LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
+            return DAL_RETCODE_BAD_PARAMETER;
+        }
+
+        dal_fastrtps_shared_cpp::SerializedData sdata;
+        sdata.is_cdr_buffer = false;
+        sdata.data = data;
+        sdata.impl = reader->type_support_impl_;
+
+        StackAllocatedSequence<void*, 1> data_values;
+        const_cast<void**>(data_values.buffer())[0] = &sdata;
+        SampleInfoSeq info_seq{1};
+        ReturnCode_t f_ret = f_reader->take(data_values, info_seq, 1);
+        if (ReturnCode_t::RETCODE_OK == f_ret) {
+            return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(
+                d_sample_info, &(info_seq[0]));
+        }
+        return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+
+    } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
+        SampleInfoSeq info_seq{1};
+        DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
+        if (!reader_impl->dbh_reader_->RecvDbhSendNotifyMsg(info_seq)) {
+            if (d_sample_info) {
+                d_sample_info->valid_data = false;
+            }
+            return DAL_RETCODE_ERROR;
+        }
+        SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
+                                                                            &(info_seq[0]));
+
+        reader_impl->dbh_reader_->ParseDbhSendNotifyMsg();
+        reader_impl->dbh_reader_->SetDbhRecvNotifyMsg();
+        // if (!reader_impl->dbh_reader_->GetMsgFromDbhBlock(data)) {
+        //     return DAL_RETCODE_ERROR;
+        // }
+
+        if (!reader_impl->dbh_reader_->SendDbhRecvNotifyMsg()) {
+            return DAL_RETCODE_ERROR;
+        }
+
+        // std::cout << "dal_datareader_take_next_sample_dmabufheap succeed" << std::endl;
+        return DAL_RETCODE_OK;
+    } else {
+        std::cout << "reader type is invalid." << std::endl;
     }
 
-    DataReader* f_reader = get_fastdds_datareader(reader);
-    if (!f_reader) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
-        return DAL_RETCODE_BAD_PARAMETER;
-    }
-
-    dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
-    sdata.data = data;
-    sdata.impl = reader->type_support_impl_;
-
-    StackAllocatedSequence<void*, 1> data_values;
-    const_cast<void**>(data_values.buffer())[0] = &sdata;
-    SampleInfoSeq info_seq{1};
-    ReturnCode_t f_ret = f_reader->take(data_values, info_seq, 1);
-    if (ReturnCode_t::RETCODE_OK == f_ret) {
-        return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(
-            d_sample_info, &(info_seq[0]));
-    }
-    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+    return DAL_RETCODE_ERROR;
 }
 
 dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)

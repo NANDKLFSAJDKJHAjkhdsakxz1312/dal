@@ -31,7 +31,7 @@ public:
     void SetFastddsDomainParticipant(DomainParticipant*& participant);
 
     void SetDbhSendNotifyWriterListener(DataWriterListenerImpl* listener);
-    void SetDbhSendNotifyWriterQos(DataWriterQos* qos);
+    void SetDbhSendNotifyWriterQos(const DataWriterQos& qos);
     void SetDbhSendNotifyWriterStatusMask(const StatusMask& mask);
     void SetTypeSupport(const void* ts);
     void SetOriginTopicName(const std::string& origin_topic_name);
@@ -61,7 +61,7 @@ protected:
     Topic* dbh_send_notify_topic_ = nullptr;
     std::string dbh_send_notify_topic_name_;
     DataWriterListenerImpl* dbh_send_notify_writer_listener_ = nullptr;
-    DataWriterQos* dbh_send_notify_writer_qos_ = nullptr;
+    DataWriterQos dbh_send_notify_writer_qos_;
     StatusMask dbh_send_notify_writer_status_mask_;
     dal_builtin::msg::DalDmaBufHeapSendNotifyMsg dbh_send_notify_msg_;
     const message_type_support_callbacks_t* dbh_send_notify_msg_ts_callbacks_ = nullptr;

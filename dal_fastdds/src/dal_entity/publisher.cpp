@@ -253,54 +253,6 @@ dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
     return DAL_RETCODE_OK;
 }
 
-static dal_datawriter_t*
-dal_publisher_create_datawriter_dmabufheap(dal_publisher_t* pub,
-                                           const void* ts,
-                                           const std::string& topic_name,
-                                           DataWriterQos& f_qos,
-                                           DataWriterListenerImpl* f_listener,
-                                           StatusMask& f_mask)
-{
-    DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(nullptr, nullptr);
-    DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
-    Publisher* f_pub = get_fastdds_publisher(pub);
-
-    if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
-        writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
-    } else {
-        writer_handle_->dbh_writer_ = new DalDbhReliableWriter();
-    }
-
-    writer_handle_->dbh_writer_->SetFastddsDomainParticipant(
-        pub_handle_->FastddsDomainParticipant());
-    writer_handle_->dbh_writer_->SetFastddsPublisher(f_pub);
-    writer_handle_->dbh_writer_->SetDbhSendNotifyWriterListener(f_listener);
-    writer_handle_->dbh_writer_->SetDbhSendNotifyWriterQos(&f_qos);
-    writer_handle_->dbh_writer_->SetDbhSendNotifyWriterStatusMask(f_mask);
-    writer_handle_->dbh_writer_->SetTypeSupport(ts);
-    writer_handle_->dbh_writer_->SetOriginTopicName(topic_name);
-    if (!writer_handle_->dbh_writer_->CreateDbhBuiltinEntities()) {
-        LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
-        // !TODO:1111
-        return nullptr;
-    }
-
-    writer_handle_->SetFastddsDataWriter(writer_handle_->dbh_writer_->GetDbhSendNotifyWriter());
-
-    // d_writer could be created in on_publication_matched, check it first.
-    // EntityMappingAddDataWriter(f_writer, d_writer);
-    dal_datawriter_t* d_writer_tmp =
-        EntityMappingGetOrAddDataWriter(writer_handle_->FastddsDataWriter(), d_writer);
-    if (d_writer_tmp != d_writer) {
-        dal_datawriter_free(d_writer);
-        d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
-        d_writer = d_writer_tmp;
-    }
-
-    d_writer->handle_ = writer_handle_;
-    return d_writer;
-}
-
 dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
                                                   dal_topic_t* topic,
                                                   dal_datawriter_qos_t* qos,
@@ -364,33 +316,76 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     using namespace dal_dmabufheap;
 
     DmaBufHeapTopicSelector* topic_selector = DmaBufHeapTopicSelector::GetInstance();
+
     if (topic_selector->IsDbhTopic(f_topic->get_name())) {
-        return dal_publisher_create_datawriter_dmabufheap(
-            pub, topic->type_support_impl_, f_topic->get_name(), f_qos, f_listener, f_mask);
+        DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(nullptr, nullptr);
+        DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
+
+        if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
+            writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
+        } else {
+            writer_handle_->dbh_writer_ = new DalDbhReliableWriter();
+        }
+
+        writer_handle_->dbh_writer_->SetFastddsDomainParticipant(
+            pub_handle_->FastddsDomainParticipant());
+        writer_handle_->dbh_writer_->SetFastddsPublisher(f_pub);
+        writer_handle_->dbh_writer_->SetDbhSendNotifyWriterListener(f_listener);
+        writer_handle_->dbh_writer_->SetDbhSendNotifyWriterQos(f_qos);
+        writer_handle_->dbh_writer_->SetDbhSendNotifyWriterStatusMask(f_mask);
+        writer_handle_->dbh_writer_->SetTypeSupport(d_writer->type_support_impl_);
+        writer_handle_->dbh_writer_->SetOriginTopicName(f_topic->get_name());
+        if (!writer_handle_->dbh_writer_->CreateDbhBuiltinEntities()) {
+            LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
+            delete writer_handle_;
+            dal_datawriter_free(d_writer);
+            return nullptr;
+        }
+
+        // d_writer could be created in on_publication_matched, check it first.
+        // EntityMappingAddDataWriter(f_writer, d_writer);
+        dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(
+            writer_handle_->dbh_writer_->GetDbhSendNotifyWriter(), d_writer);
+        if (d_writer_tmp != d_writer) {
+            dal_datawriter_free(d_writer);
+            d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
+            d_writer = d_writer_tmp;
+        }
+
+        writer_handle_->SetFastddsDomainParticipant(pub_handle_->FastddsDomainParticipant());
+        writer_handle_->SetFastddsPublisher(f_pub);
+        writer_handle_->type_ = DalDataWriterImpl::WriterType::DBH_WRITER;
+        d_writer->handle_ = writer_handle_;
+        return d_writer;
     } else if (topic_selector->IsMixedTopic(f_topic->get_name())) {
-    } else {
-    }
-
-    auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
-    if (!f_writer) {
-        LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
-        dal_datawriter_free(d_writer);
+        std::cout << "mixed topic is not supported yet." << std::endl;
         return nullptr;
-    }
+    } else {
+        auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
+        if (!f_writer) {
+            LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
+            dal_datawriter_free(d_writer);
+            return nullptr;
+        }
 
-    // d_writer could be created in on_publication_matched, check it first.
-    // EntityMappingAddDataWriter(f_writer, d_writer);
-    dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(f_writer, d_writer);
-    if (d_writer_tmp != d_writer) {
-        dal_datawriter_free(d_writer);
-        d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
-        d_writer = d_writer_tmp;
-    }
+        // d_writer could be created in on_publication_matched, check it first.
+        // EntityMappingAddDataWriter(f_writer, d_writer);
+        dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(f_writer, d_writer);
+        if (d_writer_tmp != d_writer) {
+            dal_datawriter_free(d_writer);
+            d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
+            d_writer = d_writer_tmp;
+        }
 
-    DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(f_writer, f_listener);
-    DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
-    d_writer->handle_ = writer_handle_;
-    return d_writer;
+        DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(f_writer, f_listener);
+        DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
+        writer_handle_->SetFastddsDomainParticipant(pub_handle_->FastddsDomainParticipant());
+        writer_handle_->SetFastddsPublisher(f_pub);
+        writer_handle_->type_ = DalDataWriterImpl::WriterType::DDS_WRITER;
+        d_writer->handle_ = writer_handle_;
+
+        return d_writer;
+    }
 }
 
 dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* pub,
@@ -469,67 +464,122 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
     DataWriterListenerImpl* f_listener =
         listener ? reinterpret_cast<DataWriterListenerImpl*>(listener->handle_) : nullptr;
 
-    auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
-    if (!f_writer) {
-        LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
-        dal_datawriter_free(d_writer);
+    using namespace dal_dmabufheap;
+
+    DmaBufHeapTopicSelector* topic_selector = DmaBufHeapTopicSelector::GetInstance();
+
+    if (topic_selector->IsDbhTopic(f_topic->get_name())) {
+        DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(nullptr, nullptr);
+        DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
+
+        if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
+            writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
+        } else {
+            writer_handle_->dbh_writer_ = new DalDbhReliableWriter();
+        }
+
+        writer_handle_->dbh_writer_->SetFastddsDomainParticipant(
+            pub_handle_->FastddsDomainParticipant());
+        writer_handle_->dbh_writer_->SetFastddsPublisher(f_pub);
+        writer_handle_->dbh_writer_->SetDbhSendNotifyWriterListener(f_listener);
+        writer_handle_->dbh_writer_->SetDbhSendNotifyWriterQos(f_qos);
+        writer_handle_->dbh_writer_->SetDbhSendNotifyWriterStatusMask(f_mask);
+        writer_handle_->dbh_writer_->SetTypeSupport(d_writer->type_support_impl_);
+        writer_handle_->dbh_writer_->SetOriginTopicName(f_topic->get_name());
+        if (!writer_handle_->dbh_writer_->CreateDbhBuiltinEntities()) {
+            LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
+            delete writer_handle_;
+            dal_datawriter_free(d_writer);
+            return nullptr;
+        }
+
+        // d_writer could be created in on_publication_matched, check it first.
+        // EntityMappingAddDataWriter(f_writer, d_writer);
+        dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(
+            writer_handle_->dbh_writer_->GetDbhSendNotifyWriter(), d_writer);
+        if (d_writer_tmp != d_writer) {
+            dal_datawriter_free(d_writer);
+            d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
+            d_writer = d_writer_tmp;
+        }
+
+        writer_handle_->SetFastddsDomainParticipant(pub_handle_->FastddsDomainParticipant());
+        writer_handle_->SetFastddsPublisher(f_pub);
+        writer_handle_->type_ = DalDataWriterImpl::WriterType::DBH_WRITER;
+        d_writer->handle_ = writer_handle_;
+        return d_writer;
+    } else if (topic_selector->IsMixedTopic(f_topic->get_name())) {
+        std::cout << "mixed topic is not supported yet." << std::endl;
         return nullptr;
-    }
+    } else {
+        auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
+        if (!f_writer) {
+            LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
+            dal_datawriter_free(d_writer);
+            return nullptr;
+        }
 
-    // d_writer could be created in on_publication_matched, check it first.
-    // EntityMappingAddDataWriter(f_writer, d_writer);
-    dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(f_writer, d_writer);
-    if (d_writer_tmp != d_writer) {
-        dal_datawriter_free(d_writer);
-        d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
-        d_writer = d_writer_tmp;
-    }
+        // d_writer could be created in on_publication_matched, check it first.
+        // EntityMappingAddDataWriter(f_writer, d_writer);
+        dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(f_writer, d_writer);
+        if (d_writer_tmp != d_writer) {
+            dal_datawriter_free(d_writer);
+            d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
+            d_writer = d_writer_tmp;
+        }
 
-    DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(f_writer, f_listener);
-    DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
-    d_writer->handle_ = writer_handle_;
-    return d_writer;
+        DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(f_writer, f_listener);
+        DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
+        writer_handle_->SetFastddsDomainParticipant(pub_handle_->FastddsDomainParticipant());
+        writer_handle_->SetFastddsPublisher(f_pub);
+        writer_handle_->type_ = DalDataWriterImpl::WriterType::DDS_WRITER;
+        d_writer->handle_ = writer_handle_;
+
+        return d_writer;
+    }
 }
 
 dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t* writer)
 {
-    Publisher* f_pub = get_fastdds_publisher(pub);
-    if (!f_pub) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
-        return DAL_RETCODE_BAD_PARAMETER;
-    }
-
-    DataWriter* f_writer = get_fastdds_datawriter(writer);
-    if (!f_writer) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
-        return DAL_RETCODE_BAD_PARAMETER;
-    }
-
-    ReturnCode_t f_ret = f_pub->delete_datawriter(f_writer);
-    dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
-    if (DAL_RETCODE_OK != d_ret) {
-        LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
-        return d_ret;
-    }
-
-    EntityMappingRemoveDataWriter(f_writer);
-
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
-    delete writer_impl;
-    dal_datawriter_free(writer);
-    reinterpret_cast<dal_datawriter_t*>(writer)->handle_ = nullptr;
 
-    return DAL_RETCODE_OK;
-}
+    if (writer_impl->type_ == DalDataWriterImpl::WriterType::DDS_WRITER) {
+        Publisher* f_pub = get_fastdds_publisher(pub);
+        if (!f_pub) {
+            LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
+            return DAL_RETCODE_BAD_PARAMETER;
+        }
 
-dal_ret_t dal_datawriter_write_dmabufheap(dal_datawriter_t* writer,
-                                          dal_data data,
-                                          dal_instance_handle_t handle = DAL_HANDLE_NIL)
-{
-    DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
-    if (!writer_impl->dbh_writer_->Write(data)) {
-        LOG_ERROR_WITH_LOCATION() << "dbh_writer Write failed." << LOG_ENDL;
-        return DAL_RETCODE_ERROR;
+        DataWriter* f_writer = get_fastdds_datawriter(writer);
+        if (!f_writer) {
+            LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
+            return DAL_RETCODE_BAD_PARAMETER;
+        }
+
+        ReturnCode_t f_ret = f_pub->delete_datawriter(f_writer);
+        dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+        if (DAL_RETCODE_OK != d_ret) {
+            LOG_ERROR_WITH_LOCATION() << "delete publisher failed." << LOG_ENDL;
+            return d_ret;
+        }
+
+        EntityMappingRemoveDataWriter(f_writer);
+
+        
+        delete writer_impl;
+        dal_datawriter_free(writer);
+        reinterpret_cast<dal_datawriter_t*>(writer)->handle_ = nullptr;
+
+        return DAL_RETCODE_OK;
+    } else if (writer_impl->type_ == DalDataWriterImpl::WriterType::DBH_WRITER) {
+        DataWriter* f_writer = writer_impl->dbh_writer_->GetDbhSendNotifyWriter();
+        EntityMappingRemoveDataWriter(f_writer);
+
+        delete writer_impl;
+        dal_datawriter_free(writer);
+        reinterpret_cast<dal_datawriter_t*>(writer)->handle_ = nullptr;
+    } else {
+        std::cout << "unsupported writer type." << std::endl;
     }
 
     return DAL_RETCODE_OK;
@@ -539,32 +589,42 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
                                dal_data data,
                                dal_instance_handle_t handle = DAL_HANDLE_NIL)
 {
-    char* env_value = std::getenv("DAL_DMABUFHEAP_TEST");
-    if (env_value != nullptr && std::atoi(env_value) == 1) {
-        return dal_datawriter_write_dmabufheap(writer, data, handle);
+    DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
+
+    if (writer_impl->type_ == DalDataWriterImpl::WriterType::DDS_WRITER) {
+        InstanceHandle_t f_handle;
+        ReturnCode_t f_ret = DAL_RETCODE_OK;
+
+        DataWriter* f_writer = get_fastdds_datawriter(writer);
+        if (!f_writer) {
+            LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
+            return DAL_RETCODE_BAD_PARAMETER;
+        }
+
+        dal_ret_t d_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToFastdds(
+            &handle, &f_handle);
+        if (DAL_RETCODE_OK != d_ret)
+            return d_ret;
+
+        dal_fastrtps_shared_cpp::SerializedData sdata;
+        sdata.is_cdr_buffer = false;
+        sdata.data = static_cast<void*>(data);
+        sdata.impl = writer->type_support_impl_;
+
+        f_ret = f_writer->write(&sdata, f_handle);
+        return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+    } else if (writer_impl->type_ == DalDataWriterImpl::WriterType::DBH_WRITER) {
+        if (!writer_impl->dbh_writer_->Write(data)) {
+            LOG_ERROR_WITH_LOCATION() << "dbh_writer Write failed." << LOG_ENDL;
+            return DAL_RETCODE_ERROR;
+        }
+
+        return DAL_RETCODE_OK;
+    } else {
+        std::cout << "unsupported writer type." << std::endl;
     }
 
-    InstanceHandle_t f_handle;
-    ReturnCode_t f_ret = DAL_RETCODE_OK;
-
-    DataWriter* f_writer = get_fastdds_datawriter(writer);
-    if (!f_writer) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
-        return DAL_RETCODE_BAD_PARAMETER;
-    }
-
-    dal_ret_t d_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToFastdds(
-        &handle, &f_handle);
-    if (DAL_RETCODE_OK != d_ret)
-        return d_ret;
-
-    dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
-    sdata.data = static_cast<void*>(data);
-    sdata.impl = writer->type_support_impl_;
-
-    f_ret = f_writer->write(&sdata, f_handle);
-    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+    return DAL_RETCODE_ERROR;
 }
 
 dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,

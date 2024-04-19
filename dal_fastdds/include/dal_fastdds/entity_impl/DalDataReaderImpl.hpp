@@ -16,6 +16,13 @@ using namespace eprosima::fastdds::dds;
 class DalDataReaderImpl
 {
 public:
+enum class ReaderType
+{
+    DDS_READER,
+    DBH_READER,
+    MIX_READER
+};
+public:
     explicit DalDataReaderImpl(DataReader* fastdds_datareader, DataReaderListenerImpl* listener);
     ~DalDataReaderImpl();
 
@@ -27,6 +34,8 @@ public:
 
     DomainParticipant*& FastddsDomainParticipant();
     void SetFastddsDomainParticipant(DomainParticipant*& participant);
+
+    ReaderType type_ = ReaderType::DDS_READER;
 
     // used for dmabufheap transfer
     DalDbhReader* dbh_reader_ = nullptr;
