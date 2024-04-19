@@ -367,6 +367,8 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
         return d_reader;
     }
 
+    LOG_ERROR_WITH_LOCATION() << "TopicType invalid." << LOG_ENDL;
+    dal_datareader_free(d_reader);
     return nullptr;
 }
 
@@ -488,6 +490,7 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
     return DAL_RETCODE_ERROR;
 }
 
+// !TODO:
 dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
                                           dal_data data,
                                           dal_sample_info_t* d_sample_info)
@@ -555,6 +558,8 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
         reader_impl->dbh_reader_->ParseDbhSendNotifyMsg();
         reader_impl->dbh_reader_->SetDbhRecvNotifyMsg();
+
+        // !TODO:
         // if (!reader_impl->dbh_reader_->GetMsgFromDbhBlock(data)) {
         //     return DAL_RETCODE_ERROR;
         // }
@@ -563,7 +568,6 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
             return DAL_RETCODE_ERROR;
         }
 
-        // std::cout << "dal_datareader_take_next_sample_dmabufheap succeed" << std::endl;
         return DAL_RETCODE_OK;
     } else {
         std::cout << "reader type is invalid." << std::endl;

@@ -369,6 +369,9 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
 
         return d_writer;
     }
+
+    LOG_ERROR_WITH_LOCATION() << "TopicType invalid." << LOG_ENDL;
+    dal_datawriter_free(d_writer);
 }
 
 dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
