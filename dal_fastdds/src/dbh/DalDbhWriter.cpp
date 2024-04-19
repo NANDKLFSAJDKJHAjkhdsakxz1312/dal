@@ -3,7 +3,7 @@
 
 DalDbhWriter::DalDbhWriter()
 {
-    block_ = new dal::DmaBufHeap::Block();
+    block_ = new dal::DmaBufHeapManager::Block();
 
     dbh_send_notify_msg_.global_fd = -1;
     dbh_send_notify_msg_.offset = 0;

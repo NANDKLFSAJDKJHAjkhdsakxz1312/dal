@@ -13,7 +13,7 @@
 
 namespace dal {
 
-class DmaBufHeap
+class DmaBufHeapManager
 {
 public:
     struct Block
@@ -25,9 +25,9 @@ public:
     };
 
 public:
-    DmaBufHeap(DmaBufHeap& other) = delete;
-    void operator=(const DmaBufHeap&) = delete;
-    static DmaBufHeap* GetInstance();
+    DmaBufHeapManager(DmaBufHeapManager& other) = delete;
+    void operator=(const DmaBufHeapManager&) = delete;
+    static DmaBufHeapManager* GetInstance();
 
     bool CreateBlock(uint32_t size, Block* block);
     bool GetMappedBlock(Block* block);
@@ -40,9 +40,9 @@ public:
     const std::string device_path_ = "ipc";
 
 private:
-    DmaBufHeap();
-    ~DmaBufHeap();
-    static DmaBufHeap* instance_;
+    DmaBufHeapManager();
+    ~DmaBufHeapManager();
+    static DmaBufHeapManager* instance_;
 
 private:
     std::atomic<bool> is_work_;  // if there is no device, don't work.

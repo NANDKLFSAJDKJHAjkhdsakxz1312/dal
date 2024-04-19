@@ -13,6 +13,8 @@
 
 using namespace eprosima::fastrtps::rtps;
 
+namespace dal_fastdds {
+
 class GuidCountMap
 {
 public:
@@ -52,5 +54,7 @@ private:
     std::map<GUID_t, uint32_t> guid_cnt_map_;
     std::mutex guid_cnt_map_mutex_;
 };
+
+}  // namespace dal_fastdds
 
 #endif  // _DAL_FASTDDS_GUID_COUNT_MAP_HPP_

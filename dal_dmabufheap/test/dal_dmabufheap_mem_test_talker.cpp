@@ -1,6 +1,6 @@
 #include <unistd.h>
 #include <iostream>
-#include "dal_dmabufheap/dmabufheap.hpp"
+#include "dal_dmabufheap/DmaBufHeapManager.hpp"
 
 int main(int argc, char* argv[])
 {
@@ -12,8 +12,8 @@ int main(int argc, char* argv[])
     bool ret;
     int size = std::stoi(argv[1]);
 
-    dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
-    dal::DmaBufHeap::Block* b = new dal::DmaBufHeap::Block();
+    dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
+    dal::DmaBufHeapManager::Block* b = new dal::DmaBufHeapManager::Block();
 
     ret = h->CreateBlock(size, b);
     if (!ret) {

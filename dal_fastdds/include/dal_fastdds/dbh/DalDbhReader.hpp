@@ -12,7 +12,7 @@
 #include <fastdds/dds/publisher/DataWriter.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
-#include "dal_dmabufheap/dmabufheap.hpp"
+#include "dal_dmabufheap/DmaBufHeapManager.hpp"
 #include "dal_fastdds/listener_impl/DataReaderListenerImpl.hpp"
 #include "dal_fastdds/utils/Uuid.hpp"
 #include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
@@ -84,7 +84,7 @@ protected:
     std::string dbh_recv_notify_topic_name_;
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
-    dal::DmaBufHeap::Block* block_;
+    dal::DmaBufHeapManager::Block* block_;
 };
 
 #endif  // _DAL_FASTDDS_DBH_READER_HPP_

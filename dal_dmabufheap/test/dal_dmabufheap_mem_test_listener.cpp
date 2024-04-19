@@ -1,5 +1,5 @@
 #include <iostream>
-#include "dal_dmabufheap/dmabufheap.hpp"
+#include "dal_dmabufheap/DmaBufHeapManager.hpp"
 
 int main(int argc, char* argv[])
 {
@@ -12,8 +12,8 @@ int main(int argc, char* argv[])
     int size = std::stoi(argv[1]);
     int global_fd = std::stoi(argv[2]);
 
-    dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
-    dal::DmaBufHeap::Block* b = new dal::DmaBufHeap::Block();
+    dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
+    dal::DmaBufHeapManager::Block* b = new dal::DmaBufHeapManager::Block();
     b->global_fd = global_fd;
     b->size = size;
 

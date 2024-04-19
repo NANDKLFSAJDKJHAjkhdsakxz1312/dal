@@ -12,7 +12,7 @@
 
 DataReaderListenerImplDbhExtend::DataReaderListenerImplDbhExtend(
     const message_type_support_callbacks_t* ts_callbacks_,
-    dal::BufferDescriptorRingBuffer* ringbuffer)
+    dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer)
     : dbh_recv_notify_msg_ts_callbacks_(ts_callbacks_), ringbuffer_(ringbuffer)
 {
 }
@@ -43,9 +43,8 @@ void DataReaderListenerImplDbhExtend::on_data_available(DataReader* reader)
                 std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
             }
             std::cout << std::endl;
-
-
             if (ringbuffer_) {
+                std::lock_guard<std::mutex> lock(ringbuffer_->ringbuffer_mutex_);
                 ringbuffer_->DecreaseByUUID(dbh_recv_notify_msg_.uuid.data());
             }
 

@@ -23,6 +23,7 @@ class DalDbhReliableWriter : public DalDbhWriter
 {
 public:
     const static uint32_t RINGBUFFER_LEN = 5;
+    const static uint32_t WRITE_TIMEOUT = 100;
 
     DalDbhReliableWriter();
     ~DalDbhReliableWriter();
@@ -37,8 +38,7 @@ private:
 private:
     DataWriterListenerImplDbhExtend* writer_dbh_listener_ = nullptr;
     DataReaderListenerImplDbhExtend* reader_dbh_listener_ = nullptr;
-    dal::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;
-    std::mutex write_mutex_;
+    dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;
 };
 
 #endif  // _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_

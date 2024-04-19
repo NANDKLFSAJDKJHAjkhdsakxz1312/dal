@@ -7,10 +7,10 @@
 #include <vector>
 #include <mutex>
 #include <condition_variable>
-#include "dal_dmabufheap/dmabufheap.hpp"
+#include "dal_dmabufheap/DmaBufHeapManager.hpp"
 #include "dal_fastdds/utils/Uuid.hpp"
 
-namespace dal {
+namespace dal_dmabufheap {
 
 class BufferDescriptor
 {
@@ -18,6 +18,7 @@ public:
     BufferDescriptor()
     {
         msg_size_ = 0;
+        ref_cnt_initial_ = 0;
         memset(uuid_, 0, UUID_LEN);
     }
 
@@ -25,6 +26,7 @@ public:
     {
         dbh_block_ = bd.dbh_block_;
         msg_size_ = bd.msg_size_;
+        ref_cnt_initial_ = bd.ref_cnt_initial_;
         ref_cnt_.store(bd.ref_cnt_.load());
         memcpy(uuid_, bd.uuid_, UUID_LEN);
     }
@@ -32,8 +34,9 @@ public:
     ~BufferDescriptor() {}
 
 public:
-    DmaBufHeap::Block dbh_block_;
+    dal::DmaBufHeapManager::Block dbh_block_;
     uint32_t msg_size_;
+    uint32_t ref_cnt_initial_;
     std::atomic<uint32_t> ref_cnt_ = {0};
     uint8_t uuid_[UUID_LEN];
 };
@@ -69,7 +72,7 @@ public:
             return true;
         }
 
-        dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
+        dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
         for (int i = 0; i < capacity_; i++) {
             if (!h->CreateBlock(block_size, &buffer_[i].dbh_block_))
                 return false;
@@ -80,7 +83,7 @@ public:
 
     bool Destroty()
     {
-        dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
+        dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
         for (int i = 0; i < capacity_; i++) {
             if (!h->DestroyBlock(&buffer_[i].dbh_block_))
                 return false;
@@ -114,9 +117,9 @@ public:
     std::atomic<bool> inited_ = {false};
     uint32_t writer_p_;
     uint32_t reader_p_;
-    std::mutex mutex_;
+    std::mutex ringbuffer_mutex_;
     std::condition_variable condition_;
 };
 
-}  // namespace dal
+}  // namespace dal_dmabufheap
 #endif /* __DAL_FASTDDS_BUFFER_DESCRIPTOR_HPP__ */

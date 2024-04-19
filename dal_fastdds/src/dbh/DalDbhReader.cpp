@@ -7,7 +7,7 @@
 
 DalDbhReader::DalDbhReader()
 {
-    block_ = new dal::DmaBufHeap::Block();
+    block_ = new dal::DmaBufHeapManager::Block();
 }
 
 DalDbhReader::~DalDbhReader()
@@ -168,7 +168,7 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
 
     block_->global_fd = dbh_send_notify_global_fd;
     block_->size = dbh_send_notify_mmap_size;
-    dal::DmaBufHeap* h = dal::DmaBufHeap::GetInstance();
+    dal::DmaBufHeapManager* h = dal::DmaBufHeapManager::GetInstance();
 
     ret = h->GetMappedBlock(block_);
     if (!ret) {
