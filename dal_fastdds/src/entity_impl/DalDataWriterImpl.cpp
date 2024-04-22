@@ -49,3 +49,26 @@ void DalDataWriterImpl::SetFastddsDomainParticipant(DomainParticipant*& particip
 {
     fastdds_participant_ = participant;
 }
+
+void DalDataWriterImpl::SetTypeSupport(const void* type_support)
+{
+    type_support_ = type_support;
+}
+
+ReturnCode_t DalDataWriterImpl::DDSWrite(void* data, const InstanceHandle_t& instance_handle)
+{
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = static_cast<void*>(data);
+    sdata.impl = type_support_;
+
+    return fastdds_datawriter_->write(&sdata, instance_handle);
+}
+
+ReturnCode_t DalDataWriterImpl::DBHWrite(void* data, const InstanceHandle_t& instance_handle)
+{
+    if (!dbh_writer_ || !dbh_writer_->Write(data))
+        return ReturnCode_t::RETCODE_ERROR;
+    
+    return ReturnCode_t::RETCODE_OK;
+}

@@ -67,8 +67,6 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
                                                            dal_subscriber_listener_t* listener,
                                                            dal_status_mask_t mask)
 {
-    dal_ret_t ret = DAL_RETCODE_OK;
-
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
     if (!f_participant) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
@@ -82,20 +80,10 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     }
 
     SubscriberQos f_qos;
-    ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToFastdds(qos, &f_qos);
-    if (DAL_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
-        dal_subscriber_free(d_sub);
-        return nullptr;
-    }
+    QosConverter::GetInstance()->ConvertSubscriberQosFromDalToFastdds(qos, &f_qos);
 
     StatusMask f_mask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
-    if (DAL_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert subscriber statusmask failed." << LOG_ENDL;
-        dal_subscriber_free(d_sub);
-        return nullptr;
-    }
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
 
     SubscriberListenerImpl* f_listener =
         listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
@@ -126,8 +114,6 @@ dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* 
         return dal_domain_participant_create_subscriber(participant, qos, listener, mask);
     }
 
-    dal_ret_t ret = DAL_RETCODE_OK;
-
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
     if (!f_participant) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
@@ -152,21 +138,11 @@ dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* 
             return nullptr;
         }
     } else {
-        ret = QosConverter::GetInstance()->ConvertSubscriberQosFromDalToFastdds(qos, &f_qos);
-        if (DAL_RETCODE_OK != ret) {
-            LOG_ERROR_WITH_LOCATION() << "convert subscriber qos failed." << LOG_ENDL;
-            dal_subscriber_free(d_sub);
-            return nullptr;
-        }
+        QosConverter::GetInstance()->ConvertSubscriberQosFromDalToFastdds(qos, &f_qos);
     }
 
     StatusMask f_mask;
-    ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
-    if (DAL_RETCODE_OK != ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert subscriber statusmask failed." << LOG_ENDL;
-        dal_subscriber_free(d_sub);
-        return nullptr;
-    }
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
 
     SubscriberListenerImpl* f_listener =
         listener ? reinterpret_cast<SubscriberListenerImpl*>(listener->handle_) : nullptr;
@@ -441,8 +417,28 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
     return DalCreateDataReaderByTopicType(sub, topic_desc, f_qos, f_listener, f_mask);
 }
 
+static bool DalDeleteDataReaderParaCheck(dal_subscriber_t* sub, dal_datareader_t* reader)
+{
+    if (!sub || !sub->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "param sub invalid." << LOG_ENDL;
+        return false;
+    }
+
+    if (!reader || !reader->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "param reader invalid." << LOG_ENDL;
+        return false;
+    }
+
+    return true;
+}
+
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
 {
+    if (!DalDeleteDataReaderParaCheck(sub, reader)) {
+        LOG_ERROR_WITH_LOCATION() << "param check failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
 
     if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DDS_READER) {
@@ -467,27 +463,20 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
 
         EntityMappingRemoveDataReader(f_reader);
 
-        DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
-        delete reader_impl;
-        dal_datareader_free(reader);
-        reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
-
-        return DAL_RETCODE_OK;
-
     } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
         DataReader* f_reader = get_fastdds_datareader(reader);
         EntityMappingRemoveDataReader(f_reader);
-
-        delete reader_impl;
-        dal_datareader_free(reader);
-        reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
 
     } else {
         LOG_ERROR_WITH_LOCATION() << "reader type is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    return DAL_RETCODE_ERROR;
+    delete reader_impl;
+    dal_datareader_free(reader);
+    reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
+
+    return DAL_RETCODE_OK;
 }
 
 // !TODO:

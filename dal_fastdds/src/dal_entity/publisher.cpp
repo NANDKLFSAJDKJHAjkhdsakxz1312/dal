@@ -70,8 +70,6 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
                                                          dal_publisher_listener_t* listener,
                                                          dal_status_mask_t mask)
 {
-    dal_ret_t d_ret = DAL_RETCODE_OK;
-
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
     if (!f_participant) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
@@ -85,20 +83,10 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
     }
 
     PublisherQos f_qos;
-    d_ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToFastdds(qos, &f_qos);
-    if (DAL_RETCODE_OK != d_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
-        dal_publisher_free(d_pub);
-        return nullptr;
-    }
+    QosConverter::GetInstance()->ConvertPublisherQosFromDalToFastdds(qos, &f_qos);
 
     StatusMask f_mask;
-    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
-    if (DAL_RETCODE_OK != d_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
-        dal_publisher_free(d_pub);
-        return nullptr;
-    }
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
 
     PublisherListenerImpl* f_listener =
         listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
@@ -129,8 +117,6 @@ dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* p
         return dal_domain_participant_create_publisher(participant, qos, listener, mask);
     }
 
-    dal_ret_t d_ret = DAL_RETCODE_OK;
-
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
     if (!f_participant) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
@@ -155,21 +141,11 @@ dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* p
             return nullptr;
         }
     } else {
-        d_ret = QosConverter::GetInstance()->ConvertPublisherQosFromDalToFastdds(qos, &f_qos);
-        if (DAL_RETCODE_OK != d_ret) {
-            LOG_ERROR_WITH_LOCATION() << "convert publisher qos failed." << LOG_ENDL;
-            dal_publisher_free(d_pub);
-            return nullptr;
-        }
+        QosConverter::GetInstance()->ConvertPublisherQosFromDalToFastdds(qos, &f_qos);
     }
 
     StatusMask f_mask;
-    d_ret = StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
-    if (DAL_RETCODE_OK != d_ret) {
-        LOG_ERROR_WITH_LOCATION() << "convert publisher statusmask failed." << LOG_ENDL;
-        dal_publisher_free(d_pub);
-        return nullptr;
-    }
+    StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
 
     PublisherListenerImpl* f_listener =
         listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
@@ -364,6 +340,7 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
         DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
         writer_handle_->SetFastddsDomainParticipant(pub_handle_->FastddsDomainParticipant());
         writer_handle_->SetFastddsPublisher(f_pub);
+        writer_handle_->SetTypeSupport(d_writer->type_support_impl_);
         writer_handle_->type_ = DalDataWriterImpl::WriterType::DDS_WRITER;
         d_writer->handle_ = writer_handle_;
 
@@ -442,8 +419,28 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
     return DalCreateDataWriterByTopicType(pub, topic, f_qos, f_listener, f_mask);
 }
 
+static bool DalDeleteDataWriterParaCheck(dal_publisher_t* pub, dal_datawriter_t* writer)
+{
+    if (!pub || !pub->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "param pub invalid." << LOG_ENDL;
+        return false;
+    }
+
+    if (!writer || !writer->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "param writer invalid." << LOG_ENDL;
+        return false;
+    }
+
+    return true;
+}
+
 dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t* writer)
 {
+    if (!DalDeleteDataWriterParaCheck(pub, writer)) {
+        LOG_ERROR_WITH_LOCATION() << "param check failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
 
     if (writer_impl->type_ == DalDataWriterImpl::WriterType::DDS_WRITER) {
@@ -468,61 +465,70 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
 
         EntityMappingRemoveDataWriter(f_writer);
 
-        delete writer_impl;
-        dal_datawriter_free(writer);
-        reinterpret_cast<dal_datawriter_t*>(writer)->handle_ = nullptr;
-
-        return DAL_RETCODE_OK;
     } else if (writer_impl->type_ == DalDataWriterImpl::WriterType::DBH_WRITER) {
         DataWriter* f_writer = writer_impl->dbh_writer_->GetDbhSendNotifyWriter();
         EntityMappingRemoveDataWriter(f_writer);
 
-        delete writer_impl;
-        dal_datawriter_free(writer);
-        reinterpret_cast<dal_datawriter_t*>(writer)->handle_ = nullptr;
     } else {
         std::cout << "unsupported writer type." << std::endl;
     }
 
+    delete writer_impl;
+    dal_datawriter_free(writer);
+    reinterpret_cast<dal_datawriter_t*>(writer)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
+}
+
+static bool DalWriteParaCheck(dal_datawriter_t* writer, dal_data data)
+{
+    if (!writer || !writer->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "param writer invalid." << LOG_ENDL;
+        return false;
+    }
+
+    if (!data) {
+        LOG_ERROR_WITH_LOCATION() << "param data invalid." << LOG_ENDL;
+        return false;
+    }
+
+    return true;
 }
 
 dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
                                dal_data data,
                                dal_instance_handle_t handle = DAL_HANDLE_NIL)
 {
+    if (!DalWriteParaCheck(writer, data)) {
+        LOG_ERROR_WITH_LOCATION() << "param check failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    InstanceHandle_t f_handle;
+    dal_ret_t d_ret = InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToFastdds(
+        &handle, &f_handle);
+    if (DAL_RETCODE_OK != d_ret)
+        return d_ret;
+
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
 
     if (writer_impl->type_ == DalDataWriterImpl::WriterType::DDS_WRITER) {
-        InstanceHandle_t f_handle;
-        ReturnCode_t f_ret = DAL_RETCODE_OK;
-
         DataWriter* f_writer = get_fastdds_datawriter(writer);
         if (!f_writer) {
             LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
             return DAL_RETCODE_BAD_PARAMETER;
         }
 
-        dal_ret_t d_ret =
-            InstanceHandleConverter::GetInstance()->ConvertInstanceHandleFromDalToFastdds(
-                &handle, &f_handle);
-        if (DAL_RETCODE_OK != d_ret)
-            return d_ret;
-
-        dal_fastrtps_shared_cpp::SerializedData sdata;
-        sdata.is_cdr_buffer = false;
-        sdata.data = static_cast<void*>(data);
-        sdata.impl = writer->type_support_impl_;
-
-        f_ret = f_writer->write(&sdata, f_handle);
+        ReturnCode_t f_ret = writer_impl->DDSWrite(data, f_handle);
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     } else if (writer_impl->type_ == DalDataWriterImpl::WriterType::DBH_WRITER) {
-        if (!writer_impl->dbh_writer_->Write(data)) {
-            LOG_ERROR_WITH_LOCATION() << "dbh_writer Write failed." << LOG_ENDL;
+        if (!writer_impl->dbh_writer_) {
+            LOG_ERROR_WITH_LOCATION() << "dbh_writer_ is nullptr." << LOG_ENDL;
             return DAL_RETCODE_ERROR;
         }
 
-        return DAL_RETCODE_OK;
+        ReturnCode_t f_ret = writer_impl->DBHWrite(data, f_handle);
+        return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     } else {
         std::cout << "unsupported writer type." << std::endl;
     }

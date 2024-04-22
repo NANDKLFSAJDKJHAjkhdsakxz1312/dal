@@ -73,6 +73,8 @@ protected:
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
     dal_dmabufheap::DmaBufHeapManager::Block* block_;
+
+    bool is_debug_print_enabled_ = false;
 };
 
 #endif  // _DAL_FASTDDS_DBH_WRITER_HPP_
