@@ -49,3 +49,52 @@ void DalDataReaderImpl::SetFastddsDomainParticipant(DomainParticipant*& particip
 {
     fastdds_participant_ = participant;
 }
+
+void DalDataReaderImpl::SetTypeSupport(const void* type_support)
+{
+    type_support_ = type_support;
+}
+
+ReturnCode_t DalDataReaderImpl::DDSTake(void* data, SampleInfoSeq& info)
+{
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = data;
+    sdata.impl = type_support_;
+
+    StackAllocatedSequence<void*, 1> data_values;
+    const_cast<void**>(data_values.buffer())[0] = &sdata;
+
+    return fastdds_datareader_->take(data_values, info, 1);
+}
+
+ReturnCode_t DalDataReaderImpl::DDSRead(void* data, SampleInfoSeq& info)
+{
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = data;
+    sdata.impl = type_support_;
+
+    StackAllocatedSequence<void*, 1> data_values;
+    const_cast<void**>(data_values.buffer())[0] = &sdata;
+
+    return fastdds_datareader_->read(data_values, info, 1);
+}
+
+ReturnCode_t DalDataReaderImpl::DBHTake(void* data, SampleInfoSeq& info)
+{
+    if (!dbh_reader_->RecvDbhSendNotifyMsg(info)) {
+        return ReturnCode_t::RETCODE_ERROR;
+    }
+    dbh_reader_->ParseDbhSendNotifyMsg();
+    dbh_reader_->SetDbhRecvNotifyMsg();
+    if (!dbh_reader_->GetMsgFromDbhBlock(data)) {
+        return ReturnCode_t::RETCODE_ERROR;
+    }
+    if (!dbh_reader_->SendDbhRecvNotifyMsg()) {
+        return ReturnCode_t::RETCODE_ERROR;
+    }
+
+    return ReturnCode_t::RETCODE_OK;
+}
+

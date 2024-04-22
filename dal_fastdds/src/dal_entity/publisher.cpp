@@ -511,7 +511,6 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
         return d_ret;
 
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
-
     if (writer_impl->type_ == DalDataWriterImpl::WriterType::DDS_WRITER) {
         DataWriter* f_writer = get_fastdds_datawriter(writer);
         if (!f_writer) {
@@ -523,7 +522,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     } else if (writer_impl->type_ == DalDataWriterImpl::WriterType::DBH_WRITER) {
         if (!writer_impl->dbh_writer_) {
-            LOG_ERROR_WITH_LOCATION() << "dbh_writer_ is nullptr." << LOG_ENDL;
+            LOG_ERROR_WITH_LOCATION() << "dbh_writer is nullptr." << LOG_ENDL;
             return DAL_RETCODE_ERROR;
         }
 

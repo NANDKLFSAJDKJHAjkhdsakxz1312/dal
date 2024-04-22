@@ -26,8 +26,6 @@
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
-#include "fastdds/dds/core/StackAllocatedSequence.hpp"
-
 using namespace eprosima::fastdds::dds;
 
 // SUBSCRIBER
@@ -338,6 +336,7 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
         DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
         reader_handle_->SetFastddsDomainParticipant(sub_handle_->FastddsDomainParticipant());
         reader_handle_->SetFastddsSubscriber(f_sub);
+        reader_handle_->SetTypeSupport(d_reader->type_support_impl_);
         reader_handle_->type_ = DalDataReaderImpl::ReaderType::DDS_READER;
         d_reader->handle_ = reader_handle_;
         return d_reader;
@@ -479,37 +478,32 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
     return DAL_RETCODE_OK;
 }
 
-// !TODO:
+static bool DalReadAndTakeParaCheck(dal_datareader_t* reader, dal_data data)
+{
+    if (!reader || !reader->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "param reader invalid." << LOG_ENDL;
+        return false;
+    }
+
+    if (!data) {
+        LOG_ERROR_WITH_LOCATION() << "param data invalid." << LOG_ENDL;
+        return false;
+    }
+
+    return true;
+}
+
 dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
                                           dal_data data,
                                           dal_sample_info_t* d_sample_info)
 {
-    DataReader* f_reader = get_fastdds_datareader(reader);
-    if (!f_reader) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
+    if (!DalReadAndTakeParaCheck(reader, data)) {
+        LOG_ERROR_WITH_LOCATION() << "param check failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
-    sdata.data = data;
-    sdata.impl = reader->type_support_impl_;
-
-    StackAllocatedSequence<void*, 1> data_values;
-    const_cast<void**>(data_values.buffer())[0] = &sdata;
     SampleInfoSeq info_seq{1};
-    ReturnCode_t f_ret = f_reader->read(data_values, info_seq, 1);
-    if (ReturnCode_t::RETCODE_OK == f_ret) {
-        return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(
-            d_sample_info, &(info_seq[0]));
-    }
-    return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
-}
-
-dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
-                                          dal_data data,
-                                          dal_sample_info_t* d_sample_info)
-{
+    ReturnCode_t f_ret = ReturnCode_t::RETCODE_OK;
     DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
     if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DDS_READER) {
         DataReader* f_reader = get_fastdds_datareader(reader);
@@ -518,46 +512,77 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
             return DAL_RETCODE_BAD_PARAMETER;
         }
 
-        dal_fastrtps_shared_cpp::SerializedData sdata;
-        sdata.is_cdr_buffer = false;
-        sdata.data = data;
-        sdata.impl = reader->type_support_impl_;
-
-        StackAllocatedSequence<void*, 1> data_values;
-        const_cast<void**>(data_values.buffer())[0] = &sdata;
-        SampleInfoSeq info_seq{1};
-        ReturnCode_t f_ret = f_reader->take(data_values, info_seq, 1);
-        if (ReturnCode_t::RETCODE_OK == f_ret) {
-            return SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(
-                d_sample_info, &(info_seq[0]));
+        f_ret = reader_impl->DDSRead(data, info_seq);
+        if (d_sample_info) {
+            SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
+                                                                                  &(info_seq[0]));
         }
+
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
 
     } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
-        SampleInfoSeq info_seq{1};
-        DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
-        if (!reader_impl->dbh_reader_->RecvDbhSendNotifyMsg(info_seq)) {
-            if (d_sample_info) {
-                d_sample_info->valid_data = false;
-            }
-            return DAL_RETCODE_ERROR;
-        }
-        SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
-                                                                              &(info_seq[0]));
-
-        reader_impl->dbh_reader_->ParseDbhSendNotifyMsg();
-        reader_impl->dbh_reader_->SetDbhRecvNotifyMsg();
-
-        // !TODO:
-        if (!reader_impl->dbh_reader_->GetMsgFromDbhBlock(data)) {
+        if (!reader_impl->dbh_reader_) {
+            LOG_ERROR_WITH_LOCATION() << "dbh_reader is nullptr." << LOG_ENDL;
             return DAL_RETCODE_ERROR;
         }
 
-        if (!reader_impl->dbh_reader_->SendDbhRecvNotifyMsg()) {
+        LOG_INFO() << "in dmabufheap mode, dal_datareader_read_next_sample is not supported, dal "
+                      "call dal_datareader_take_next_sample instead."
+                   << LOG_ENDL;
+        f_ret = reader_impl->DBHTake(data, info_seq);
+        if (d_sample_info) {
+            SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
+                                                                                  &(info_seq[0]));
+        }
+
+        return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+    } else {
+        std::cout << "reader type is invalid." << std::endl;
+    }
+
+    return DAL_RETCODE_ERROR;
+}
+
+dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
+                                          dal_data data,
+                                          dal_sample_info_t* d_sample_info)
+{
+    if (!DalReadAndTakeParaCheck(reader, data)) {
+        LOG_ERROR_WITH_LOCATION() << "param check failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    SampleInfoSeq info_seq{1};
+    ReturnCode_t f_ret = ReturnCode_t::RETCODE_OK;
+    DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
+    if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DDS_READER) {
+        DataReader* f_reader = get_fastdds_datareader(reader);
+        if (!f_reader) {
+            LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
+            return DAL_RETCODE_BAD_PARAMETER;
+        }
+
+        f_ret = reader_impl->DDSTake(data, info_seq);
+        if (d_sample_info) {
+            SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
+                                                                                  &(info_seq[0]));
+        }
+
+        return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+
+    } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
+        if (!reader_impl->dbh_reader_) {
+            LOG_ERROR_WITH_LOCATION() << "dbh_reader is nullptr." << LOG_ENDL;
             return DAL_RETCODE_ERROR;
         }
 
-        return DAL_RETCODE_OK;
+        f_ret = reader_impl->DBHTake(data, info_seq);
+        if (d_sample_info) {
+            SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
+                                                                                  &(info_seq[0]));
+        }
+
+        return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     } else {
         std::cout << "reader type is invalid." << std::endl;
     }

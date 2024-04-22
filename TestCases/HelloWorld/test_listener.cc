@@ -53,10 +53,10 @@ void on_subscription_matched_callback(dal_datareader_t* reader,
                                       void* data)
 {
     std::cout << "[listener]: subscription matched callback, total_cnt = " << status->total_count
-              << " total_cnt change = " << status->total_count_change
-              << " curr_cnt = " << status->current_count
-              << " curr_cnt_change = " << status->current_count_change
-              << " last_pub_handle = " << status->last_publication_handle.segment_0_ << " "
+              << ", total_cnt change = " << status->total_count_change
+              << ", curr_cnt = " << status->current_count
+              << ", curr_cnt_change = " << status->current_count_change
+              << ", last_pub_handle = " << status->last_publication_handle.segment_0_ << " "
               << status->last_publication_handle.segment_1_ << " "
               << status->last_publication_handle.segment_2_ << " "
               << status->last_publication_handle.segment_3_ << std::endl;
@@ -116,7 +116,7 @@ int main(int argc, char* argv[])
                                                       DAL_ANY_STATUS);
 
     while (!g_signal_received) {
-        sleep(1);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
     }
 
     dal_subscriber_delete_datareader(sub, reader);
