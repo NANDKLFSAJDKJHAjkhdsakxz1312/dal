@@ -313,7 +313,7 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
         d_reader->handle_ = reader_handle_;
         return d_reader;
     } else if (topic_selector->IsMixedTopic(f_topic->get_name())) {
-        std::cout << "invalid topic type" << std::endl;
+        std::cout << "mixed topic is not supported yet." << std::endl;
         return nullptr;
     } else {
         auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
@@ -467,7 +467,7 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
         EntityMappingRemoveDataReader(f_reader);
 
     } else {
-        LOG_ERROR_WITH_LOCATION() << "reader type is invalid." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "mixed topic is not supported yet." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -537,7 +537,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
 
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     } else {
-        std::cout << "reader type is invalid." << std::endl;
+        std::cout << "mixed topic is not supported yet." << std::endl;
     }
 
     return DAL_RETCODE_ERROR;
@@ -584,7 +584,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     } else {
-        std::cout << "reader type is invalid." << std::endl;
+        std::cout << "mixed topic is not supported yet." << std::endl;
     }
 
     return DAL_RETCODE_ERROR;

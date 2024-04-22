@@ -470,7 +470,7 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
         EntityMappingRemoveDataWriter(f_writer);
 
     } else {
-        std::cout << "unsupported writer type." << std::endl;
+        std::cout << "mixed topic is not supported yet." << std::endl;
     }
 
     delete writer_impl;
@@ -529,7 +529,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
         ReturnCode_t f_ret = writer_impl->DBHWrite(data, f_handle);
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     } else {
-        std::cout << "unsupported writer type." << std::endl;
+        std::cout << "mixed topic is not supported yet." << std::endl;
     }
 
     return DAL_RETCODE_ERROR;
