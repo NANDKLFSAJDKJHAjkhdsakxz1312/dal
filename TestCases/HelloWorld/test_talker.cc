@@ -19,7 +19,8 @@
 
 volatile sig_atomic_t g_signal_received = false;
 
-void signal_handler(int signal) {
+void signal_handler(int signal)
+{
     g_signal_received = true;
 }
 
@@ -31,6 +32,20 @@ static void reg_sigs()
     std::signal(SIGSEGV, signal_handler);
     std::signal(SIGTERM, signal_handler);
     std::signal(SIGBUS, signal_handler);
+}
+
+void on_publication_matched(dal_datawriter_t* writer,
+                            dal_publication_matched_status_t* status,
+                            void* data)
+{
+    std::cout << "[talker]: publication matched callback, total_cnt = " << status->total_count
+              << " total_cnt change = " << status->total_count_change
+              << " curr_cnt = " << status->current_count
+              << " curr_cnt_change = " << status->current_count_change
+              << " last_sub_handle = " << status->last_subscription_handle.segment_0_ << " "
+              << status->last_subscription_handle.segment_1_ << " "
+              << status->last_subscription_handle.segment_2_ << " "
+              << status->last_subscription_handle.segment_3_ << std::endl;
 }
 
 int main(int argc, char* argv[])
@@ -46,8 +61,7 @@ int main(int argc, char* argv[])
         {DAL_FASTDDS_IDENTIFIER, fastdds_conf_path.c_str()},
         {DAL_GREENSTONEDDS_IDENTIFIER, gsdds_conf_path.c_str()},
         {DAL_CYCLONEDDS_IDENTIFIER, cyclonedds_conf_path.c_str()},
-        {DAL_RTICONNEXTDDS_IDENTIFIER, rtidds_conf_path.c_str()}
-    };
+        {DAL_RTICONNEXTDDS_IDENTIFIER, rtidds_conf_path.c_str()}};
 
     dal_load_config_from_path(conf_file_path_map.at(dal_get_identifier()), nullptr);
     // create participant
@@ -74,12 +88,16 @@ int main(int argc, char* argv[])
                                                          0);
 
     // create data writer
+    dal_datawriter_listener_callbacks_t writer_callbacks = {0};
+    writer_callbacks.on_publication_matched = on_publication_matched;
+    dal_datawriter_listener_t* writer_listener = dal_create_datawriter_listener(writer_callbacks);
+
     dal_datawriter_t* writer =
         dal_publisher_create_datawriter_with_profile(pub,
                                                      topic,
                                                      DAL_DATAWRITER_QOS_DEFAULT,
                                                      "dal_testcase_datawriter_profile",
-                                                     NULL,
+                                                     writer_listener,
                                                      DAL_ANY_STATUS);
 
     int data_size = 1024;
@@ -98,9 +116,9 @@ int main(int argc, char* argv[])
     msg.under.name = "AllTypeUnder";
     msg.under.un_int_arr = std::vector<int32_t>(1, 8);
 
-    while (true && !g_signal_received) {
+    while (!g_signal_received) {
         auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
-        std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str:" << msg.str
+        std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str: " << msg.str
                   << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
         msg.i16 += 1;
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));

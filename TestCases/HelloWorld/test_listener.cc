@@ -18,7 +18,8 @@
 
 volatile sig_atomic_t g_signal_received = false;
 
-void signal_handler(int signal) {
+void signal_handler(int signal)
+{
     g_signal_received = true;
 }
 
@@ -47,6 +48,20 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
     }
 }
 
+void on_subscription_matched_callback(dal_datareader_t* reader,
+                                      dal_subscription_matched_status_t* status,
+                                      void* data)
+{
+    std::cout << "[listener]: subscription matched callback, total_cnt = " << status->total_count
+              << " total_cnt change = " << status->total_count_change
+              << " curr_cnt = " << status->current_count
+              << " curr_cnt_change = " << status->current_count_change
+              << " last_pub_handle = " << status->last_publication_handle.segment_0_ << " "
+              << status->last_publication_handle.segment_1_ << " "
+              << status->last_publication_handle.segment_2_ << " "
+              << status->last_publication_handle.segment_3_ << std::endl;
+}
+
 int main(int argc, char* argv[])
 {
     reg_sigs();
@@ -60,8 +75,7 @@ int main(int argc, char* argv[])
         {DAL_FASTDDS_IDENTIFIER, fastdds_conf_path.c_str()},
         {DAL_GREENSTONEDDS_IDENTIFIER, gsdds_conf_path.c_str()},
         {DAL_CYCLONEDDS_IDENTIFIER, cyclonedds_conf_path.c_str()},
-        {DAL_RTICONNEXTDDS_IDENTIFIER, rtidds_conf_path.c_str()}
-    };
+        {DAL_RTICONNEXTDDS_IDENTIFIER, rtidds_conf_path.c_str()}};
 
     dal_load_config_from_path(conf_file_path_map.at(dal_get_identifier()), nullptr);
     // create participant
@@ -89,6 +103,7 @@ int main(int argc, char* argv[])
 
     dal_datareader_listener_callbacks_t reader_callbacks = {0};
     reader_callbacks.on_data_available = &on_data_available_callback;
+    reader_callbacks.on_subscription_matched = &on_subscription_matched_callback;
     dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);
 
     // create data reader

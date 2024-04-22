@@ -20,7 +20,6 @@ void DataWriterListenerImplDbhExtend::on_publication_matched(DataWriter* writer,
                                                              const PublicationMatchedStatus& info)
 {
     matched_readers_cnt_map_.Update(writer->guid(), info.current_count);
-    std::cout << "[DataWriterListenerImplDbhExtend] cur_cnt = " << info.current_count << std::endl;
 
     if (!mask_.is_active(StatusMask::subscription_matched()))
         return;
