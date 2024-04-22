@@ -14,6 +14,7 @@
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
 #include "dal_dmabufheap/DmaBufHeapManager.hpp"
+#include "dal_dmabufheap/BufferDescriptorRingBuffer.hpp"
 #include "dal_fastdds/listener_impl/DataWriterListenerImpl.hpp"
 #include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
@@ -44,6 +45,7 @@ public:
     virtual bool Write(void* msg) = 0;
 
     std::atomic<bool> is_first_write_{true};
+    const static uint32_t RINGBUFFER_LEN = 5;
 
 protected:
     bool CreateDbhTopic();
@@ -72,7 +74,7 @@ protected:
     std::string dbh_recv_notify_topic_name_;
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
-    dal_dmabufheap::DmaBufHeapManager::Block* block_;
+    dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;
 
     bool is_debug_print_enabled_ = false;
 };

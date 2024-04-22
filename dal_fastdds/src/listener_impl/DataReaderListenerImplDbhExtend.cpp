@@ -15,6 +15,10 @@ DataReaderListenerImplDbhExtend::DataReaderListenerImplDbhExtend(
     dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer)
     : dbh_recv_notify_msg_ts_callbacks_(ts_callbacks_), ringbuffer_(ringbuffer)
 {
+    const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
+    if (env_var_value != nullptr && std::atoi(env_var_value) == 1) {
+        is_debug_print_enabled_ = true;
+    }
 }
 
 DataReaderListenerImplDbhExtend::~DataReaderListenerImplDbhExtend() {}
@@ -36,22 +40,37 @@ void DataReaderListenerImplDbhExtend::on_data_available(DataReader* reader)
             break;
         }
 
-        if (ret == ReturnCode_t::RETCODE_OK) {
-            std::cout << "[recv notify reader <------] UUID: ";
+        if (ret != ReturnCode_t::RETCODE_OK) {
+            std::cerr << "Error reading data from datareader ret = " << ret() << std::endl;
+            return;
+        }
+
+        if (is_debug_print_enabled_) {
+            std::cout << "[recv notify reader <------]"
+                      << "  topic = " << reader->get_topicdescription()->get_name()
+                      << ", UUID = ";
             for (const auto& byte : dbh_recv_notify_msg_.uuid) {
                 std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
             }
-            std::cout << std::endl;
-            if (ringbuffer_) {
-                std::lock_guard<std::mutex> lock(ringbuffer_->ringbuffer_mutex_);
-                ringbuffer_->DecreaseByUUID(dbh_recv_notify_msg_.uuid.data());
-            }
-
-            continue;
-            
+            std::cout << std::dec;
         }
 
-        std::cerr << "Error reading data from datareader ret = " << ret() << std::endl;
-        return;
+        if (ringbuffer_) {
+            std::lock_guard<std::mutex> lock(ringbuffer_->ringbuffer_mutex_);
+            ringbuffer_->DecreaseByUUID(dbh_recv_notify_msg_.uuid.data());
+
+            if (is_debug_print_enabled_) {
+                std::cout << ", ringbuffer index = "
+                          << ringbuffer_->GetIndexByUUID(dbh_recv_notify_msg_.uuid.data())
+                          << ", ref_cnt = "
+                          << ringbuffer_->GetRefCntByUUID(dbh_recv_notify_msg_.uuid.data());
+            }
+        }
+
+        if (is_debug_print_enabled_) {
+            std::cout << std::endl;
+        }
+
+        continue;
     }
 }

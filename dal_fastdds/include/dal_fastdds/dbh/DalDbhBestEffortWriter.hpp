@@ -18,12 +18,6 @@ public:
     bool CreateDbhSendNotifyWriter() override;
     bool CreateDbhRecvNotifyReader() override;
     bool Write(void* msg) override;
-
-private:
-    bool WriteMsgToDbhBlock(void* msg);
-    bool SendSendNotifyMsg();
-
-private:
 };
 
 #endif  // _DAL_FASTDDS_DBH_BEST_EFFORT_WRITER_HPP_

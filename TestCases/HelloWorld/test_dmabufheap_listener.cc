@@ -109,13 +109,13 @@ int main(int argc, char* argv[])
     // d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
     // d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
     // d_qos->history.depth = 10;
-    qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    // qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS;
     // create data reader
     dal_datareader_t* reader =
         dal_subscriber_create_datareader(sub, topic, qos, reader_listener, DAL_ANY_STATUS);
 
-    int cnt = 20;
-    while (cnt-- && !g_signal_received) {
+    while (!g_signal_received) {
         sleep(1);
     }
 

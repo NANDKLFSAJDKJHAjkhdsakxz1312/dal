@@ -94,7 +94,8 @@ int main(int argc, char* argv[])
     // d_qos->durability.kind = DAL_TRANSIENT_LOCAL_DURABILITY_QOS;
     // d_qos->history.kind = DAL_KEEP_ALL_HISTORY_QOS;
     // d_qos->history.depth = 10;
-    qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    // qos->reliability.kind = DAL_RELIABLE_RELIABILITY_QOS;
+    qos->reliability.kind = DAL_BEST_EFFORT_RELIABILITY_QOS;
     // d_qos->reliability.max_blocking_time = {10, 0};
 
     // create data writer
@@ -117,8 +118,7 @@ int main(int argc, char* argv[])
     msg.under.name = "AllTypeUnder";
     msg.under.un_int_arr = std::vector<int32_t>(1, 8);
 
-    int cnt = 10;
-    while (cnt-- && !g_signal_received) {
+    while (!g_signal_received) {
         auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
         std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str:" << msg.str
                   << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
@@ -126,9 +126,9 @@ int main(int argc, char* argv[])
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
 
         // test resize dbh_block
-        if (cnt == 5) {
-            msg.unbound_u8_arr.resize(5500, 0);
-        }
+        // if (cnt == 5) {
+        //     msg.unbound_u8_arr.resize(5500, 0);
+        // }
     }
 
     dal_publisher_delete_datawriter(pub, writer);

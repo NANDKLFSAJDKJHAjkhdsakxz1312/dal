@@ -3,15 +3,9 @@
 
 #include "dal_fastdds/dbh/DalDbhBestEffortReader.hpp"
 
-DalDbhBestEffortReader::DalDbhBestEffortReader()
-{
+DalDbhBestEffortReader::DalDbhBestEffortReader() {}
 
-}
-
-DalDbhBestEffortReader::~DalDbhBestEffortReader()
-{
-
-}
+DalDbhBestEffortReader::~DalDbhBestEffortReader() {}
 
 bool DalDbhBestEffortReader::CreateDbhRecvNotifyWriter()
 {

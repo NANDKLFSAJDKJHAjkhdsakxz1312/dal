@@ -3,15 +3,9 @@
 
 #include "dal_fastdds/dbh/DalDbhReliableReader.hpp"
 
-DalDbhReliableReader::DalDbhReliableReader()
-{
+DalDbhReliableReader::DalDbhReliableReader() {}
 
-}
-
-DalDbhReliableReader::~DalDbhReliableReader()
-{
-
-}
+DalDbhReliableReader::~DalDbhReliableReader() {}
 
 bool DalDbhReliableReader::CreateDbhRecvNotifyWriter()
 {

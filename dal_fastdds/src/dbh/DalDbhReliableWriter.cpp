@@ -131,19 +131,11 @@ bool DalDbhReliableWriter::Write(void* msg)
         buffer_desc_.ref_cnt_initial_ = buffer_desc_.ref_cnt_.load();
         memcpy(buffer_desc_.uuid_, uuid, UUID_LEN);
 
-        std::cout << "[send notify writer ------>] initial matched reader cnt: " << buffer_desc_.ref_cnt_.load() << std::endl;
-
         // set send notify msg.
         dbh_send_notify_msg_.msg_size = estimated_size;
         dbh_send_notify_msg_.global_fd = block_tmp_.global_fd;
         dbh_send_notify_msg_.mmap_size = block_tmp_.size;
         memcpy(dbh_send_notify_msg_.uuid.data(), uuid, UUID_LEN);
-
-        std::cout << "[send notify writer ------>] UUID: ";
-        for (const auto& byte : dbh_send_notify_msg_.uuid) {
-            std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
-        }
-        std::cout << std::endl;
 
         // send send notify msg.
         InstanceHandle_t f_handle;
@@ -154,6 +146,20 @@ bool DalDbhReliableWriter::Write(void* msg)
 
         if (DAL_RETCODE_OK != dbh_send_notify_writer_->write(&sdata, f_handle)) {
             return false;
+        }
+        // for debug
+        if (is_debug_print_enabled_) {
+            std::cout << "[send notify writer ------>]"
+                      << "  topic = " << dbh_send_notify_topic_name_
+                      << ", initial matched reader cnt = " << buffer_desc_.ref_cnt_.load()
+                      << ", global_fd = " << dbh_send_notify_msg_.global_fd
+                      << ", mmap_size = " << dbh_send_notify_msg_.mmap_size
+                      << ", msg_size = " << dbh_send_notify_msg_.msg_size
+                      << ", index = " << dbh_send_notify_msg_.index << ", UUID = ";
+            for (const auto& byte : dbh_send_notify_msg_.uuid) {
+                std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
+            }
+            std::cout << std::dec << std::endl;
         }
     }
 

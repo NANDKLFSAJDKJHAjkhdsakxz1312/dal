@@ -8,13 +8,25 @@
 DalDbhReader::DalDbhReader()
 {
     block_ = new dal_dmabufheap::DmaBufHeapManager::Block();
+
+    const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
+    if(env_var_value != nullptr && std::atoi(env_var_value) == 1) {
+        is_debug_print_enabled_ = true;
+    }
 }
 
 DalDbhReader::~DalDbhReader()
 {
+    if (block_ && block_->global_fd != -1) {
+        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+        h->DestroyBlock(block_);
+    }
+
     fastdds_sub_->delete_datareader(dbh_send_notify_reader_);
-    dbh_recv_notify_publisher_->delete_datawriter(dbh_recv_notify_writer_);
-    fastdds_participant_->delete_publisher(dbh_recv_notify_publisher_);
+    if (dbh_recv_notify_writer_)
+        dbh_recv_notify_publisher_->delete_datawriter(dbh_recv_notify_writer_);
+    if (dbh_recv_notify_publisher_)
+        fastdds_participant_->delete_publisher(dbh_recv_notify_publisher_);
     fastdds_participant_->delete_topic(dbh_send_notify_topic_);
     fastdds_participant_->delete_topic(dbh_recv_notify_topic_);
 }
@@ -132,11 +144,20 @@ bool DalDbhReader::RecvDbhSendNotifyMsg(eprosima::fastdds::dds::SampleInfoSeq& i
     }
 
     // for debug
-    // std::cout << "[RecvDbhSendNotifyMsg] global_fd = " << dbh_send_notify_msg_.global_fd
-    //           << ", mmap_size = " << dbh_send_notify_msg_.mmap_size
-    //           << ", msg_size = " << dbh_send_notify_msg_.msg_size
-    //           << ", index = " << dbh_send_notify_msg_.index
-    //           << std::endl;
+    if (is_debug_print_enabled_) {
+        std::cout << "[send notify reader <------]"
+                << "  topic = " << dbh_send_notify_topic_name_
+                << ", global_fd = " << dbh_send_notify_msg_.global_fd
+                << ", mmap_size = " << dbh_send_notify_msg_.mmap_size
+                << ", msg_size = " << dbh_send_notify_msg_.msg_size
+                << ", index = " << dbh_send_notify_msg_.index
+                << ", UUID = ";
+        for (const auto& byte : dbh_send_notify_msg_.uuid) {
+            std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
+        }
+        std::cout << std::dec << std::endl;
+    }
+
 
     return true;
 }
@@ -151,12 +172,6 @@ void DalDbhReader::ParseDbhSendNotifyMsg()
     for (int i = 0; i < UUID_LEN; i++) {
         dbh_send_notify_uuid[i] = dbh_send_notify_msg_.uuid[i];
     }
-
-    std::cout << "[send notify reader <------] UUID: ";
-    for (const auto& byte : dbh_send_notify_msg_.uuid) {
-        std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
-    }
-    std::cout << std::endl;
 }
 
 bool DalDbhReader::GetMsgFromDbhBlock(void* msg)

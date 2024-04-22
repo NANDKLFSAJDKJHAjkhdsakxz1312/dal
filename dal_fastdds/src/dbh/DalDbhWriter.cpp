@@ -3,8 +3,6 @@
 
 DalDbhWriter::DalDbhWriter()
 {
-    block_ = new dal_dmabufheap::DmaBufHeapManager::Block();
-
     dbh_send_notify_msg_.global_fd = -1;
     dbh_send_notify_msg_.offset = 0;
     dbh_send_notify_msg_.mmap_size = 0;
@@ -13,13 +11,20 @@ DalDbhWriter::DalDbhWriter()
     for (auto& ch : dbh_send_notify_msg_.uuid) {
         ch = 0;
     }
+
+    const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
+    if(env_var_value != nullptr && std::atoi(env_var_value) == 1) {
+        is_debug_print_enabled_ = true;
+    }
 }
 
 DalDbhWriter::~DalDbhWriter()
 {
     fastdds_pub_->delete_datawriter(dbh_send_notify_writer_);
-    dbh_recv_notify_subscriber_->delete_datareader(dbh_recv_notify_reader_);
-    fastdds_participant_->delete_subscriber(dbh_recv_notify_subscriber_);
+    if (dbh_recv_notify_reader_)
+        dbh_recv_notify_subscriber_->delete_datareader(dbh_recv_notify_reader_);
+    if (dbh_recv_notify_subscriber_)
+        fastdds_participant_->delete_subscriber(dbh_recv_notify_subscriber_);
     fastdds_participant_->delete_topic(dbh_send_notify_topic_);
     fastdds_participant_->delete_topic(dbh_recv_notify_topic_);
 }

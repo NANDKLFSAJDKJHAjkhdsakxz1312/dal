@@ -266,7 +266,6 @@ bool DmaBufHeapManager::SyncBlockReadMode(Block* block)
         return false;
     }
 
-    std::cout << "[DmaBufHeapManager::SyncBlockReadMode] 111 " << std::endl;
     dmabuf_heap_sync_cache_inval(reinterpret_cast<char*>(block->ptr),
                                  reinterpret_cast<char*>(block->ptr) + block->size);
 

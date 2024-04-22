@@ -464,7 +464,7 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
         EntityMappingRemoveDataReader(f_reader);
 
     } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
-        DataReader* f_reader = get_fastdds_datareader(reader);
+        DataReader* f_reader = reader_impl->dbh_reader_->GetDbhSendNotifyReader();
         EntityMappingRemoveDataReader(f_reader);
 
     } else {
@@ -549,9 +549,9 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
         reader_impl->dbh_reader_->SetDbhRecvNotifyMsg();
 
         // !TODO:
-        // if (!reader_impl->dbh_reader_->GetMsgFromDbhBlock(data)) {
-        //     return DAL_RETCODE_ERROR;
-        // }
+        if (!reader_impl->dbh_reader_->GetMsgFromDbhBlock(data)) {
+            return DAL_RETCODE_ERROR;
+        }
 
         if (!reader_impl->dbh_reader_->SendDbhRecvNotifyMsg()) {
             return DAL_RETCODE_ERROR;

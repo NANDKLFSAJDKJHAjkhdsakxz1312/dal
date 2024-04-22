@@ -106,9 +106,15 @@ public:
         if (index != -1) {
             buffer_[index].ref_cnt_.fetch_sub(1);
         }
+    }
 
-        std::cout << "[recv notify reader <------] DecreaseByUUID index = " << index
-                  << ", ref_cnt = " << buffer_[index].ref_cnt_.load() << std::endl;
+    int GetRefCntByUUID(const uint8_t* uuid)
+    {
+        int index = GetIndexByUUID(uuid);
+        if (index != -1) {
+            return buffer_[index].ref_cnt_.load();
+        }
+        return -1;
     }
 
 public:
