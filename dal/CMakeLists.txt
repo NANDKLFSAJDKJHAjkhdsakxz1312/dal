@@ -24,8 +24,9 @@ install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 get_property( dal_version GLOBAL PROPERTY dal_version )
-set_property(
-    TARGET dal
-    PROPERTY VERSION ${dal_version}
-)
+get_property( dal_version_major GLOBAL PROPERTY dal_version_major )
+set_target_properties( dal PROPERTIES
+    VERSION ${dal_version}
+    SOVERSION ${dal_version_major})
+
 target_compile_definitions(dal PRIVATE LIB_VERSION=\"Version:${dal_version}\")

@@ -54,8 +54,9 @@ typedef SEQUENCE(dal_data) DataSeq;
 typedef SEQUENCE(DataReader) DataReaderSeq;
 typedef UNDEFINED_TYPE_NATIVE dal_status_condition;
 
-typedef UNDEFINED_TYPE_NATIVE ReadCondition;
-typedef UNDEFINED_TYPE_NATIVE QueryCondition;
+typedef UNDEFINED_TYPE_NATIVE dal_readcondition;
+typedef UNDEFINED_TYPE_NATIVE dal_querycondition;
+typedef SEQUENCE(dal_sample_info_t) dal_sample_info_seq_t;
 
 #ifdef __cplusplus
 }

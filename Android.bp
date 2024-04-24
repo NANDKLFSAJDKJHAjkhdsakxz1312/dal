@@ -35,7 +35,7 @@ cc_defaults {
         "-DLIB_VERSION=\"1.0.0\"",
         "-DGIT_VERSION=\"1\"",
     ],
-    host_supported: true,
+  //host_supported: true,
 }
 
 cc_library_shared {
@@ -55,7 +55,9 @@ cc_library_shared {
     export_include_dirs: [
         "dal/include"
     ],
-    required: []
+    required: [],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_library_shared {
@@ -71,6 +73,11 @@ cc_library_shared {
         "dal_fastdds/src/utils/*.cpp",
         "dal_fastdds/src/rtps/*.cpp",
         "dal_fastdds/src/config_manager/*.cpp",
+        "dal_fastdds/src/dbh/*.cpp",
+        "dal_dmabufheap/src/*.cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/*.cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/*.cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/*.cpp",
     ],
     defaults:[
         "dal_compile_flags"
@@ -91,16 +98,28 @@ cc_library_shared {
         "dal_msg/include/dal",
         "dal_msg/include/dal_fastrtps",
         "dal_msg/include/dal_fastrtps/dal_fastrtps_cpp",
+        "dal_dmabufheap/include",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_generator_cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp",
+        "thirdpart/json/include"
     ],
     shared_libs:[
         "libdal_typesupport_fastdds_depends",
         "libfastrtps",
+        // "libcyberfastrtps",
         "libfastcdr",
         "libdal_utils",
-        "libtinyxml2"
+        "libtinyxml2",
+        "libdmabufheap_bst",
+    ],
+    cppflags: [
+        "-DDAL_FASTDDS_DATA_SHARING_DISABLED"
     ],
     export_include_dirs: ["."],
-    required: []
+    required: [],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_library_shared {
@@ -117,7 +136,9 @@ cc_library_shared {
         "dal_utils/include",
     ],
     shared_libs:[],
-    required: []
+    required: [],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_library_shared {
@@ -159,12 +180,15 @@ cc_library_shared {
     shared_libs:[
         "libfastcdr",
         "libfastrtps",
+        // "libcyberfastrtps",
     ],
     export_include_dirs: [        
         "dal_msg/include/dalidl/dalidl_runtime_c",
         "dal_msg/include/dalidl/dalidl_runtime_cpp",
     ],
-    required:[]
+    required:[],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_defaults {
@@ -196,7 +220,7 @@ cc_defaults {
         "-DLIB_VERSION=\"1.0.0\"",
         "-DGIT_VERSION=\"1\"",
     ],
-    host_supported: true,
+    // host_supported: true,
 }
 
 cc_binary {
@@ -215,6 +239,8 @@ cc_binary {
     shared_libs:[
         "libdal"
     ],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_binary {
@@ -233,6 +259,8 @@ cc_binary {
     shared_libs:[
         "libdal"
     ],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_binary {
@@ -251,6 +279,8 @@ cc_binary {
     shared_libs:[
         "libdal"
     ],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_defaults {
@@ -280,7 +310,7 @@ cc_defaults {
         "-fPIE",
         "-fPIC",
     ],
-    host_supported: true,
+    // host_supported: true,
 }
 
 cc_library_shared {
@@ -306,6 +336,8 @@ cc_library_shared {
         "dal_msg/include/dalidl_typesupport_interface",
         "TestCases/HelloWorld/my_package/dalidl_generator_cpp",
     ],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_library_shared {
@@ -337,8 +369,11 @@ cc_library_shared {
     ],
     shared_libs:[
         "libfastrtps",
+        // "libcyberfastrtps",
         "libfastcdr",
     ],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_library_shared {
@@ -368,4 +403,6 @@ cc_library_shared {
         "TestCases/HelloWorld/my_package/dalidl_generator_cpp",
         "TestCases/HelloWorld/my_package/dalidl_typesupport_introspection_cpp",
     ],
+    vendor: true,
+    compile_multilib: "64",
 }

@@ -24,8 +24,6 @@ public:
 
     void on_inconsistent_topic(Topic* topic, InconsistentTopicStatus status) override;
 
-    ReferenceCount ref_count_;
-
 private:
     dal_topic_listener_callbacks_t callbacks_;
 };

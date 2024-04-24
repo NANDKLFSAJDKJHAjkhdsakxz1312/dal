@@ -10,17 +10,23 @@ DalSubscriberImpl::DalSubscriberImpl(Subscriber* fastdds_sub, SubscriberListener
 {
     fastdds_sub_ = fastdds_sub;
     listener_ = listener;
-    if (listener_)
-        listener_->ref_count_.Increase();
 }
 
 DalSubscriberImpl::~DalSubscriberImpl()
 {
-    if (listener_)
-        listener_->ref_count_.Decrease();
 }
 
 Subscriber*& DalSubscriberImpl::FastddsSubscriber()
 {
     return fastdds_sub_;
+}
+
+DomainParticipant*& DalSubscriberImpl::FastddsDomainParticipant()
+{
+    return fastdds_participant_;
+}
+
+void DalSubscriberImpl::SetFastddsDomainParticipant(DomainParticipant*& participant)
+{
+    fastdds_participant_ = participant;
 }

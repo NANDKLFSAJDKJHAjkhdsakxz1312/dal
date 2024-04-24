@@ -1,0 +1,12 @@
+module dal_test_framework {
+  module msg {
+    struct BaseType {
+      uint64 seq;
+      uint64 total;
+      uint8 writer_guid[16];
+      string writer_name;
+      uint64 timestamp;
+      string content;
+    };
+  };
+};

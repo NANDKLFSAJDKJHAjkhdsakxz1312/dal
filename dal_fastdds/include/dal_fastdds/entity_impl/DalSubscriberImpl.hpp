@@ -9,6 +9,7 @@
 
 #include "dal_fastdds/utils/ReferenceCount.hpp"
 #include "dal_fastdds/listener_impl/SubscriberListenerImpl.hpp"
+#include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 
 using namespace eprosima::fastdds::dds;
@@ -20,10 +21,13 @@ public:
     ~DalSubscriberImpl();
 
     Subscriber*& FastddsSubscriber();
+    DomainParticipant*& FastddsDomainParticipant();
+    void SetFastddsDomainParticipant(DomainParticipant*& participant);
 
 private:
     SubscriberListenerImpl* listener_ = nullptr;
     Subscriber* fastdds_sub_ = nullptr;
+    DomainParticipant* fastdds_participant_ = nullptr;
 };
 
 #endif  // _DAL_FASTDDS_DAL_SUBSCRIBER_IMPL_HPP_

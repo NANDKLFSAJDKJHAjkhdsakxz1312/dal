@@ -618,6 +618,10 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToFastdds(dal_datawriter_qos_
         f_qos->publish_mode().flow_controller_name = flow_controller_name.c_str();
     }
 
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos->data_sharing().off();
+#endif
+
     return DAL_RETCODE_OK;
 }
 
@@ -739,5 +743,8 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToFastdds(dal_datareader_qos_
     f_qos->reader_data_lifecycle().autopurge_disposed_samples_delay.nanosec =
         d_qos->reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec;
 
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos->data_sharing().off();
+#endif
     return DAL_RETCODE_OK;
 }

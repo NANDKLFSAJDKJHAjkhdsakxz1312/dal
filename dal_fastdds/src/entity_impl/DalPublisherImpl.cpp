@@ -10,17 +10,23 @@ DalPublisherImpl::DalPublisherImpl(Publisher* fastdds_pub, PublisherListenerImpl
 {
     fastdds_pub_ = fastdds_pub;
     listener_ = listener;
-    if (listener_)
-        listener_->ref_count_.Increase();
 }
 
 DalPublisherImpl::~DalPublisherImpl()
 {
-    if (listener_)
-        listener_->ref_count_.Decrease();
 }
 
 Publisher*& DalPublisherImpl::FastddsPublisher()
 {
     return fastdds_pub_;
+}
+
+DomainParticipant*& DalPublisherImpl::FastddsDomainParticipant()
+{
+    return fastdds_participant_;
+}
+
+void DalPublisherImpl::SetFastddsDomainParticipant(DomainParticipant*& participant)
+{
+    fastdds_participant_ = participant;
 }
