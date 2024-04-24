@@ -360,7 +360,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
 
 dal_guid_t dal_datawriter_get_guid(dal_datawriter_t* writer)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
     dds_entity_t c_writer =
         reinterpret_cast<DalDataWriterImpl*>(writer->handle_)->CycloneddsDataWriter();
     dds_guid_t c_guid;

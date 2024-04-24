@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dds>
+    <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+        <participant profile_name="dal_testcase_participant_profile">
+            <rtps>
+            </rtps>
+        </participant>
+
+        <publisher profile_name="dal_testcase_publisher_profile">
+        </publisher>
+
+        <subscriber profile_name="dal_testcase_subscriber_profile">
+        </subscriber>
+
+        <data_writer profile_name="dal_testcase_datawriter_profile">
+            <topic>
+                <historyQos>
+                    <kind>KEEP_ALL</kind>
+                </historyQos>
+
+                <resourceLimitsQos>
+                    <max_samples>10000</max_samples>
+                </resourceLimitsQos>
+            </topic>
+
+            <qos>
+                <durability>
+                    <kind>TRANSIENT_LOCAL</kind>
+                </durability>
+
+                <reliability>
+                    <kind>RELIABLE</kind>
+                    <max_blocking_time>
+                        <sec>0</sec>
+                        <nanosec>100000000</nanosec>
+                    </max_blocking_time>
+                </reliability>
+
+                <publishMode>
+                    <kind>ASYNCHRONOUS</kind>
+                </publishMode>
+            </qos>
+
+            <times>
+                <heartbeatPeriod>
+                    <sec>1</sec>
+                    <nanosec>0</nanosec>
+                </heartbeatPeriod>
+            </times>
+
+            <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
+
+            <!-- fastdds v2.6.1版本中，flow controller相关配置无法在xml中设置 -->
+        </data_writer>
+
+        <data_reader profile_name="dal_testcase_datareader_profile">
+            <qos>
+                <durability>
+                    <kind>TRANSIENT_LOCAL</kind>
+                </durability>
+
+                <reliability>
+                    <kind>RELIABLE</kind>
+                    <max_blocking_time>
+                        <sec>0</sec>
+                        <nanosec>100000000</nanosec>
+                    </max_blocking_time>
+                </reliability>
+            </qos>
+
+            <topic>
+                <historyQos>
+                    <kind>KEEP_ALL</kind>
+                </historyQos>
+
+                <resourceLimitsQos>
+                    <max_samples>10000</max_samples>
+                </resourceLimitsQos>
+            </topic>
+
+            <historyMemoryPolicy>DYNAMIC</historyMemoryPolicy>
+        </data_reader>
+
+        <topic profile_name="dal_testcase_topic_profile">
+        </topic>
+    </profiles>
+</dds>

@@ -179,7 +179,7 @@ dcutils_set_error_state(
   {
     char output_buffer[4096];
     __format_overwriting_error_state_message(output_buffer, sizeof(output_buffer), &error_state);
-    printf(output_buffer);
+    printf("%s", output_buffer);
   }
 #endif
   gtls_dcutils_error_state = error_state;
@@ -214,7 +214,7 @@ void
 dcutils_reset_error(void)
 {
   gtls_dcutils_error_state = (const dcutils_error_state_t) {
-    .message = {0}, .file = {0}, .line_number = 0
+    .message = { }, .file = { }, .line_number = 0
   };  // NOLINT(readability/braces)
   gtls_dcutils_error_string_is_formatted = false;
   gtls_dcutils_error_string = (const dcutils_error_string_t) {

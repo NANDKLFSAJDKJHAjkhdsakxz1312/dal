@@ -1,0 +1,8 @@
+module test_pkg {
+  module msg {
+    struct TestAllTypeUnder {
+      string name;
+      sequence<int32> un_int_arr;
+    };
+  };
+};

@@ -19,6 +19,11 @@ bool DalDbhBestEffortReader::CreateDbhSendNotifyReader()
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
 
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos.data_sharing().off();
+#endif
+
+    std::cout << "DalDbhBestEffortReader::CreateDbhSendNotifyReader" << std::endl;
     dbh_send_notify_reader_ = fastdds_sub_->create_datareader(dbh_send_notify_topic_,
                                                               f_qos,
                                                               dbh_send_notify_reader_listener_,

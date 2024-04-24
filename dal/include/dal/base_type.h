@@ -59,8 +59,6 @@ typedef UNDEFINED_TYPE_NATIVE PublicationBuiltinTopicData;
 typedef UNDEFINED_TYPE_NATIVE dal_content_filtered_topic;
 typedef UNDEFINED_TYPE_NATIVE dal_multi_topic;
 
-typedef SEQUENCE(QosPolicyCount) QosPolicyCountSeq;
-
 typedef void* dal_data;
 typedef SEQUENCE(dal_data) DataSeq;
 typedef SEQUENCE(DataReader) DataReaderSeq;

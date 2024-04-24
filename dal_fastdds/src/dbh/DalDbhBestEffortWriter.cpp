@@ -21,6 +21,11 @@ bool DalDbhBestEffortWriter::CreateDbhSendNotifyWriter()
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
 
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos.data_sharing().off();
+#endif
+
+    std::cout << "DalDbhBestEffortWriter::CreateDbhSendNotifyWriter" << std::endl;
     dbh_send_notify_writer_ = fastdds_pub_->create_datawriter(dbh_send_notify_topic_,
                                                               f_qos,
                                                               dbh_send_notify_writer_listener_,

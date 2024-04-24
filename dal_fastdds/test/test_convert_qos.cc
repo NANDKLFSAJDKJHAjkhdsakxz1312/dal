@@ -85,7 +85,7 @@ TEST(datareader_qos_convert_default, test_convert_qos)
 TEST(participant_qos_convert_with_locator, test_convert_qos)
 {
     dal_ret_t ret;
-    dal_domain_participant_qos_t d_qos = {0};
+    dal_domain_participant_qos_t d_qos = { };
     DomainParticipantQos f_qos;
     const char* multicast_ip_1 = "239.123.121.1";
     const char* multicast_ip_2 = "239.111.222.2";
@@ -147,7 +147,7 @@ TEST(participant_qos_convert_with_locator, test_convert_qos)
 TEST(participant_qos_convert_no_locator, test_convert_qos)
 {
     dal_ret_t ret;
-    dal_domain_participant_qos_t d_qos = {0};
+    dal_domain_participant_qos_t d_qos = { };
     DomainParticipantQos f_qos;
 
     INIT_SEQUENCE(octet, &d_qos.user_data.value);

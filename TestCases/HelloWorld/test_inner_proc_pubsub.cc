@@ -61,20 +61,25 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 
 int main(int argc, char* argv[])
 {
-    reg_sigs();
-
-    std::string fastdds_conf_path = "./conf/dal_fastdds_profiles.xml";
-    std::string gsdds_conf_path = "./conf/greenstonedds_config.json";
-    std::string cyclonedds_conf_path = "./conf/dal_cyclonedds_config.xml";
-    std::string rtidds_conf_path = "./conf/DAL_RTI_USER_QOS_PROFILES.xml";
+#if defined (__x86_64__)
+    std::string prefix = "/opt/cyber/usr/bin/dal/TestCases/Helloworld/conf/";
+#elif defined (__android_aarch64__)
+    std::string prefix = "/vendor/etc/dal/conf/";
+#else
+    std::string prefix = "/usr/bin/autoplt/demos/bst-hanhai-dal-demo/HelloWorld/conf/";
+#endif
+    std::string fastdds_conf_path = prefix + "dal_fastdds_profiles.xml";
+    std::string cyclonedds_conf_path = prefix + "dal_cyclonedds_config.xml";
+    std::string rtidds_conf_path = prefix + "DAL_RTI_USER_QOS_PROFILES.xml";
 
     std::unordered_map<std::string, const char*> conf_file_path_map = {
         {DAL_FASTDDS_IDENTIFIER, fastdds_conf_path.c_str()},
-        {DAL_GREENSTONEDDS_IDENTIFIER, gsdds_conf_path.c_str()},
         {DAL_CYCLONEDDS_IDENTIFIER, cyclonedds_conf_path.c_str()},
         {DAL_RTICONNEXTDDS_IDENTIFIER, rtidds_conf_path.c_str()}
     };
-    
+
+    reg_sigs();
+
     dal_load_config_from_path(conf_file_path_map.at(dal_get_identifier()), nullptr);
     // create participant
     dal_domain_participant_t* part =
@@ -113,7 +118,7 @@ int main(int argc, char* argv[])
         dal_publisher_create_datawriter(pub, topic, writer_qos, NULL, DAL_ANY_STATUS);
 
     // create data reader
-    dal_datareader_listener_callbacks_t reader_callbacks = {0};
+    dal_datareader_listener_callbacks_t reader_callbacks = { };
     reader_callbacks.on_data_available = &on_data_available_callback;
     dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);
 

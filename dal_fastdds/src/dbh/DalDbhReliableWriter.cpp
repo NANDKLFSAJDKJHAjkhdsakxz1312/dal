@@ -30,6 +30,10 @@ bool DalDbhReliableWriter::CreateDbhSendNotifyWriter()
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
 
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos.data_sharing().off();
+#endif
+
     if (dbh_send_notify_writer_listener_) {
         writer_dbh_listener_ = new DataWriterListenerImplDbhExtend(
             dbh_send_notify_writer_listener_->GetCallbacks(), dbh_send_notify_writer_status_mask_);
@@ -57,6 +61,10 @@ bool DalDbhReliableWriter::CreateDbhRecvNotifyReader()
     f_qos.reliability().kind = RELIABLE_RELIABILITY_QOS;
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
+
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos.data_sharing().off();
+#endif
 
     // !TODO: cap is qos's depth.
     if (!ringbuffer_) {

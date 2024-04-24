@@ -29,7 +29,7 @@
 TEST(domain_participant_impl, test_domain_participant)
 {
     dal_ret_t ret;
-    dal_domain_participant_listener_callbacks_t callbacks = {0};
+    dal_domain_participant_listener_callbacks_t callbacks = { };
     dal_domain_participant_listener_t* listener = dal_create_domain_participant_listener(callbacks);
 
     dal_domain_participant_t* participant =
@@ -60,7 +60,7 @@ TEST(test_created_entity_with_created_default_qos, test_domain_participant)
     ret = dal_type_support_register_type(ts, participant, dal_type_support_get_type_name(ts));
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    dal_topic_listener_callbacks_t topic_callbacks = {0};
+    dal_topic_listener_callbacks_t topic_callbacks = { };
     dal_topic_listener_t* topic_listener = dal_create_topic_listener(topic_callbacks);
     dal_topic_qos_t* topic_qos = dal_create_default_topic_qos();
     dal_topic_t* topic = dal_domain_participant_create_topic(participant,
@@ -88,7 +88,7 @@ TEST(test_created_entity_with_created_default_qos, test_domain_participant)
 TEST(test_domain_participant_with_topic, test_domain_participant)
 {
     dal_ret_t ret;
-    dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
 
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
@@ -106,7 +106,7 @@ TEST(test_domain_participant_with_topic, test_domain_participant)
     ret = dal_type_support_register_type(ts, participant, type_name);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    dal_topic_listener_callbacks_t topic_callbacks = {0};
+    dal_topic_listener_callbacks_t topic_callbacks = { };
     dal_topic_listener_t* topic_listener = dal_create_topic_listener(topic_callbacks);
     EXPECT_NE(topic_listener, nullptr);
 
@@ -196,7 +196,7 @@ TEST(delete_topic_twice, test_domain_participant)
 TEST(delete_listener, test_domain_participant)
 {
     dal_ret_t ret;
-    dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
 
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
@@ -266,11 +266,11 @@ void monitor_callback(dal_participant_monitor_info_t* monitor_info, void* data)
 TEST(participant_monitor, test_domain_participant)
 {
     dal_ret_t ret;
-    dal_guid_t participant_guid = {0};
-    dal_guid_t participant_2_guid = {0};
+    dal_guid_t participant_guid = { };
+    dal_guid_t participant_2_guid = { };
     uint32_t domainID = 20;
 
-    dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
 
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
@@ -328,7 +328,7 @@ TEST(delete_participant_twice, test_domain_participant)
 TEST(create_and_delete_participant_listener, test_domain_participant)
 {
     dal_ret_t ret;
-    dal_domain_participant_listener_callbacks_t callbacks = {0};
+    dal_domain_participant_listener_callbacks_t callbacks = { };
     dal_domain_participant_listener_t* listener = dal_create_domain_participant_listener(callbacks);
     EXPECT_NE(listener, nullptr);
 
@@ -379,7 +379,7 @@ TEST(delete_null_typesupport, test_domain_participant)
 TEST(create_and_delete_listener, test_domain_participant)
 {
     dal_ret_t ret;
-    dal_domain_participant_listener_callbacks_t callbacks = {0};
+    dal_domain_participant_listener_callbacks_t callbacks = { };
     dal_domain_participant_listener_t* listener = dal_create_domain_participant_listener(callbacks);
     EXPECT_NE(listener, nullptr);
 

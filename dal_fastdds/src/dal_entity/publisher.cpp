@@ -327,7 +327,8 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
         d_writer->handle_ = writer_handle_;
         return d_writer;
     } else if (topic_selector->IsMixedTopic(f_topic->get_name())) {
-        std::cout << "mixed topic is not supported yet." << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "mixed topic is not supported yet." << LOG_ENDL;
+        dal_datawriter_free(d_writer);
         return nullptr;
     } else {
         auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
@@ -356,10 +357,6 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
 
         return d_writer;
     }
-
-    LOG_ERROR_WITH_LOCATION() << "TopicType invalid." << LOG_ENDL;
-    dal_datawriter_free(d_writer);
-    return nullptr;
 }
 
 dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
@@ -377,6 +374,10 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(qos, &f_qos);
     f_qos.endpoint().history_memory_policy =
         eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos.data_sharing().off();
+#endif
 
     StatusMask f_mask;
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
@@ -419,6 +420,10 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
     }
     f_qos.endpoint().history_memory_policy =
         eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos.data_sharing().off();
+#endif
 
     StatusMask f_mask;
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(mask, &f_mask);
@@ -577,7 +582,7 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
 
 dal_guid_t dal_datawriter_get_guid(dal_datawriter_t* writer)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
     DataWriter* f_writer = get_fastdds_datawriter(writer);
     if (!f_writer) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;

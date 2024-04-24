@@ -29,17 +29,7 @@ extern "C" {
 #include "dal/string_sequence.h"
 #include "dal/topic.h"
 #include "dal/guid.h"
-
-typedef struct dal_subscriber_s
-{
-    void* handle_;
-} dal_subscriber_t;
-
-typedef struct dal_datareader_s
-{
-    void* handle_;
-    const void* type_support_impl_;
-} dal_datareader_t;
+#include "dal/dds_entity.h"
 
 // User must init callbacks' memory to 0 before using.
 typedef struct dal_subscriber_listener_callbacks_s
@@ -61,11 +51,6 @@ typedef struct dal_subscriber_listener_callbacks_s
     // parameters;
     void* data_;
 } dal_subscriber_listener_callbacks_t;
-
-typedef struct dal_subscriber_listener_s
-{
-    void* handle_;
-} dal_subscriber_listener_t;
 
 // User must init callbacks' memory to 0 before using.
 typedef struct dal_datareader_listener_callbacks_s
