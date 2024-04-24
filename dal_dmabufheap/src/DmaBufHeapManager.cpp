@@ -4,7 +4,7 @@
 #include <cstring>
 #include <iostream>
 #include <linux/dma-buf.h>
-#include "hanhai/libdmabufheap/dmabuf_heap.h"
+#include "libdmabufheap/dmabuf_heap.h"
 #include "dal_dmabufheap/DmaBufHeapManager.hpp"
 
 namespace dal_dmabufheap {
