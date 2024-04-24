@@ -1,0 +1,94 @@
+/*
+  © 2022 BLACK SESAME TECHNOLOGIES
+ All rights reserved.
+ (This product is licensed to: [Hanhai-ADSP Autonomous Driving Solution Platform]
+ This computer software is protected by copyright law and international treaties.
+ Use, reproduction, or distribution of this software is subject to the license agreement between you
+ and Black Sesame Technologies. Unauthorized reproduction or distribution of this program, or any
+ portion of it, may result in severe civil and criminal penalties and will be prosecuted to the
+ maximum extent possible under the law.
+*/
+
+#include <gtest/gtest.h>
+
+#include "dal/domain_participant.h"
+#include "dal/subscriber.h"
+#include "dal/topic.h"
+#include "dal_greenstonedds/converter/QosConverter.hpp"
+#include "data_type/HelloWorldTopicDataType.h"
+
+TEST(sub_create_and_delete, test_subscriber)
+{
+    dal_ret_t ret;
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
+    dal_domain_participant_listener_t* participant_listener =
+        dal_create_domain_participant_listener(participant_callbacks);
+    dal_domain_participant_t* participant = dal_create_domain_participant(
+        20, DAL_PARTICIPANT_QOS_DEFAULT, participant_listener, DAL_ANY_STATUS);
+
+    dal_subscriber_listener_callbacks_t sub_callbacks = { };
+    dal_subscriber_listener_t* sub_listener = dal_create_subscriber_listener(sub_callbacks);
+    dal_subscriber_t* sub = dal_domain_participant_create_subscriber(
+        participant, DAL_SUBSCRIBER_QOS_DEFAULT, sub_listener, DAL_ANY_STATUS);
+    EXPECT_NE(sub->handle_, nullptr);
+
+    ret = dal_delete_subscriber_listener(sub_listener);
+    EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
+    ret = dal_domain_participant_delete_subscriber(participant, sub);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+    ret = dal_delete_subscriber_listener(sub_listener);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_delete_domain_participant(participant);
+    dal_delete_domain_participant_listener(participant_listener);
+}
+
+TEST(datareader_create_and_delete, test_subscriber)
+{
+    dal_ret_t ret;
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
+    dal_domain_participant_listener_t* participant_listener =
+        dal_create_domain_participant_listener(participant_callbacks);
+    dal_domain_participant_t* participant = dal_create_domain_participant(
+        20, DAL_PARTICIPANT_QOS_DEFAULT, participant_listener, DAL_ANY_STATUS);
+
+    dal_subscriber_listener_callbacks_t sub_callbacks = { };
+    dal_subscriber_listener_t* sub_listener = dal_create_subscriber_listener(sub_callbacks);
+    dal_subscriber_t* sub = dal_domain_participant_create_subscriber(
+        participant, DAL_SUBSCRIBER_QOS_DEFAULT, sub_listener, DAL_ANY_STATUS);
+
+    dal_type_support_t* ts = dal_create_type_support(new HelloWorldTopicDataType());
+    ret = dal_type_support_register_type(ts, participant, dal_type_support_get_type_name(ts));
+
+    dal_topic_listener_callbacks_t topic_callbacks = { };
+    dal_topic_listener_t* topic_listener = dal_create_topic_listener(topic_callbacks);
+    dal_topic_t* topic = dal_domain_participant_create_topic(participant,
+                                                             "HelloWorldTopic",
+                                                             dal_type_support_get_type_name(ts),
+                                                             DAL_TOPIC_QOS_DEFAULT,
+                                                             topic_listener,
+                                                             DAL_ANY_STATUS);
+
+    dal_datareader_listener_callbacks_t reader_callbacks = { };
+    dal_datareader_listener_t* reader_listener = dal_create_datareader_listener(reader_callbacks);
+    dal_datareader_t* reader = dal_subscriber_create_datareader(
+        sub, topic, DAL_DATAREADER_QOS_DEFAULT, reader_listener, DAL_ANY_STATUS);
+    EXPECT_NE(reader->handle_, nullptr);
+
+    ret = dal_delete_datareader_listener(reader_listener);
+    EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
+    ret = dal_subscriber_delete_datareader(sub, reader);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+    ret = dal_delete_datareader_listener(reader_listener);
+    EXPECT_EQ(ret, DAL_RETCODE_OK);
+
+    dal_domain_participant_delete_topic(participant, topic);
+    dal_delete_topic_listener(topic_listener);
+    dal_delete_type_support(ts);
+
+    dal_domain_participant_delete_subscriber(participant, sub);
+    dal_delete_subscriber_listener(sub_listener);
+
+    dal_delete_domain_participant(participant);
+    dal_delete_domain_participant_listener(participant_listener);
+}

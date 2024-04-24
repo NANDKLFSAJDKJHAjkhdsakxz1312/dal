@@ -1,0 +1,408 @@
+// Description:
+// This file is used for libcyber and libcyber_proto compile  for Android
+// Create By Mj
+// Author:Mj
+// Date:2024/03/29
+// Test OK
+
+cc_defaults {
+    name:"dal_compile_flags",
+    c_std:"gnu11",
+    cpp_std:"c++14",
+    cflags: [
+        //for macro define
+        "-Wall",
+        "-Werror",
+        "-Wunused",
+        "-Wunreachable-code",
+        "-Wno-unknown-pragmas",
+        "-Wno-unused-parameter",
+        "-Wno-non-virtual-dtor",
+        "-Wno-macro-redefined",
+        "-Wno-unused-lambda-capture",
+        "-Wno-implicit-fallthrough",
+        "-Wno-delete-non-abstract-non-virtual-dtor",
+        "-Wno-overloaded-virtual",
+        "-Wno-unused-value",
+        "-Wno-parentheses",
+        "-Wno-unused-variable",
+        "-Wno-user-defined-warnings",
+        "-Wno-reorder-ctor",
+        "-fexceptions",
+        "-fPIE",
+        "-fPIC",
+        "-D__android_aarch64__",
+        "-DLIB_VERSION=\"1.0.0\"",
+        "-DGIT_VERSION=\"1\"",
+    ],
+  //host_supported: true,
+}
+
+cc_library_shared {
+    name:"libdal",
+    rtti: true,
+    srcs:[
+        "dal/src/*.c",
+        "dal/src/*.cpp",
+    ],
+    defaults:[
+        "dal_compile_flags"
+    ],
+    local_include_dirs:[
+        "dal/include",
+    ],
+    shared_libs:[],
+    export_include_dirs: [
+        "dal/include"
+    ],
+    required: [],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_library_shared {
+    name:"libdal_fastdds",
+    rtti: true,
+    srcs:[
+        "dal_fastdds/src/dal/*.cpp",
+        "dal_fastdds/src/dal/*.c",
+        "dal_fastdds/src/dal_entity/*.cpp",
+        "dal_fastdds/src/converter/*.cpp",
+        "dal_fastdds/src/listener_impl/*.cpp",
+        "dal_fastdds/src/entity_impl/*.cpp",
+        "dal_fastdds/src/utils/*.cpp",
+        "dal_fastdds/src/rtps/*.cpp",
+        "dal_fastdds/src/config_manager/*.cpp",
+        "dal_fastdds/src/dbh/*.cpp",
+        "dal_dmabufheap/src/*.cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/*.cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/*.cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/*.cpp",
+    ],
+    defaults:[
+        "dal_compile_flags"
+    ],
+    local_include_dirs:[
+        "dal/include",
+        "dal_fastdds/include",
+        "dal_utils/include",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dcutils",
+        "dal_msg/include/dcpputils",
+        "dal_msg/include/dalidl",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+        "dal_msg/include/dalidl_typesupport",
+        "dal_msg/include/dalidl_typesupport_interface",
+        "dal_msg/include/dalidl_typesupport_fastrtps",
+        "dal_msg/include/dalidl_typesupport_introspection",
+        "dal_msg/include/dal",
+        "dal_msg/include/dal_fastrtps",
+        "dal_msg/include/dal_fastrtps/dal_fastrtps_cpp",
+        "dal_dmabufheap/include",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_generator_cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp",
+        "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp",
+        "thirdpart/json/include"
+    ],
+    shared_libs:[
+        "libdal_typesupport_fastdds_depends",
+        "libfastrtps",
+        // "libcyberfastrtps",
+        "libfastcdr",
+        "libdal_utils",
+        "libtinyxml2",
+        "libdmabufheap_bst",
+    ],
+    cppflags: [
+        "-DDAL_FASTDDS_DATA_SHARING_DISABLED"
+    ],
+    export_include_dirs: ["."],
+    required: [],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_library_shared {
+    name:"libdal_utils",
+    rtti: true,
+    srcs:[
+        "dal_utils/src/*.cpp",
+    ],
+    defaults:[
+        "dal_compile_flags"
+    ],
+    local_include_dirs:[
+        "dal/include",
+        "dal_utils/include",
+    ],
+    shared_libs:[],
+    required: [],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_library_shared {
+    name:"libdal_typesupport_fastdds_depends",
+    rtti: true,
+    srcs:[
+        "dal_msg/src/dcutils/src/*.c",
+        "dal_msg/src/dcpputils/src/*.cpp",
+        "dal_msg/src/dalidl/dalidl_runtime_c/src/*.c",
+        "dal_msg/src/dalidl/dalidl_runtime_c/src/*.cpp",
+        "dal_msg/src/dalidl/dalidl_typesupport_introspection_cpp/src/*.cpp",
+        "dal_msg/src/dalidl/dalidl_typesupport_introspection_c/src/*.c",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/*.c",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/*.cpp",
+        "dal_msg/src/dalidl_typesupport_fastrtps/dalidl_typesupport_fastrtps_cpp/src/*.cpp",
+        "dal_msg/src/dal_fastrtps/dal_fastrtps_cpp/src/*.cpp",
+        "dal_msg/src/dal_fastrtps/dal_fastrtps_cpp_shared/src/*.cpp",
+    ],
+    exclude_srcs:[],
+    defaults:[
+        "dal_compile_flags"
+    ],
+    local_include_dirs:[
+        "dal/include",
+        "dal_utils/include",
+        "dal_msg/include/dcutils",
+        "dal_msg/include/dcpputils",
+        "dal_msg/include/dalidl",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+        "dal_msg/include/dalidl_typesupport",
+        "dal_msg/include/dalidl_typesupport_interface",
+        "dal_msg/include/dalidl_typesupport_fastrtps",
+        "dal_msg/include/dalidl_typesupport_introspection",
+        "dal_msg/include/dal",
+        "dal_msg/include/dal_fastrtps",
+        "dal_msg/include/dal_fastrtps/dal_fastrtps_cpp",
+    ],
+    shared_libs:[
+        "libfastcdr",
+        "libfastrtps",
+        // "libcyberfastrtps",
+    ],
+    export_include_dirs: [        
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+    ],
+    required:[],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_defaults {
+    name:"dal_testcase_compile_flags",
+    c_std:"gnu11",
+    cpp_std:"c++14",
+    cflags: [
+        //for macro define
+        "-Wall",
+        "-Werror",
+        "-Wunused",
+        "-Wno-unknown-pragmas",
+        "-Wno-unused-parameter",
+        "-Wno-non-virtual-dtor",
+        "-Wno-macro-redefined",
+        "-Wno-unused-lambda-capture",
+        "-Wno-implicit-fallthrough",
+        "-Wno-delete-non-abstract-non-virtual-dtor",
+        "-Wno-overloaded-virtual",
+        "-Wno-unused-value",
+        "-Wno-parentheses",
+        "-Wno-unused-variable",
+        "-Wno-user-defined-warnings",
+        "-Wno-reorder-ctor",
+        "-fexceptions",
+        "-fPIE",
+        "-fPIC",
+        "-D__android_aarch64__",
+        "-DLIB_VERSION=\"1.0.0\"",
+        "-DGIT_VERSION=\"1\"",
+    ],
+    // host_supported: true,
+}
+
+cc_binary {
+    name:"dal_test_listener",
+    defaults:[
+        "dal_testcase_compile_flags"
+    ],
+    srcs:[
+        "TestCases/HelloWorld/test_listener.cc"
+    ],
+    local_include_dirs:[
+        "TestCases/HelloWorld/dalidl_generator_cpp",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+    ],
+    shared_libs:[
+        "libdal"
+    ],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_binary {
+    name:"dal_test_talker",
+    defaults:[
+        "dal_testcase_compile_flags"
+    ],
+    srcs:[
+        "TestCases/HelloWorld/test_talker.cc"
+    ],
+    local_include_dirs:[
+        "TestCases/HelloWorld/dalidl_generator_cpp",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+    ],
+    shared_libs:[
+        "libdal"
+    ],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_binary {
+    name:"test_inner_proc_pubsub",
+    defaults:[
+        "dal_testcase_compile_flags"
+    ],
+    srcs:[
+        "TestCases/HelloWorld/test_inner_proc_pubsub.cc"
+    ],
+    local_include_dirs:[
+        "TestCases/HelloWorld/dalidl_generator_cpp",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+    ],
+    shared_libs:[
+        "libdal"
+    ],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_defaults {
+    name:"msg_type_compile_conf",
+    c_std:"gnu11",
+    cpp_std:"c++14",
+    cflags:[
+        //for macro define
+        "-Wall",
+        "-Werror",
+        "-Wunused",
+        "-Wunreachable-code",
+        "-Wno-unknown-pragmas",
+        "-Wno-unused-parameter",
+        "-Wno-non-virtual-dtor",
+        "-Wno-macro-redefined",
+        "-Wno-unused-lambda-capture",
+        "-Wno-implicit-fallthrough",
+        "-Wno-delete-non-abstract-non-virtual-dtor",
+        "-Wno-overloaded-virtual",
+        "-Wno-unused-value",
+        "-Wno-parentheses",
+        "-Wno-unused-variable",
+        "-Wno-user-defined-warnings",
+        "-Wno-reorder-ctor",
+        "-fexceptions",
+        "-fPIE",
+        "-fPIC",
+    ],
+    // host_supported: true,
+}
+
+cc_library_shared {
+    name:"libmy_package__dalidl_typesupport_cpp",
+    defaults:[
+        "msg_type_compile_conf"
+    ],
+    srcs:[
+        "dal_msg/src/dcutils/src/*.c",
+        "dal_msg/src/dcpputils/src/*.cpp",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/identifier.cpp",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/message_type_support_dispatch.cpp",
+        "TestCases/HelloWorld/my_package/dalidl_typesupport_cpp/my_package/msg/all_type_under__type_support.cpp",
+        "TestCases/HelloWorld/my_package/dalidl_typesupport_cpp/my_package/msg/all_type__type_support.cpp",
+    ],
+    local_include_dirs:[
+        "dal_msg/include/dcutils",
+        "dal_msg/include/dcpputils",
+        "dal_msg/include/dalidl",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+        "dal_msg/include/dalidl_typesupport",
+        "dal_msg/include/dalidl_typesupport_interface",
+        "TestCases/HelloWorld/my_package/dalidl_generator_cpp",
+    ],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_library_shared {
+    name:"libmy_package__dalidl_typesupport_fastrtps_cpp",
+    defaults:[
+        "msg_type_compile_conf"
+    ],
+    srcs:[
+        "dal_msg/src/dcutils/src/*.c",
+        "dal_msg/src/dcpputils/src/*.cpp",
+        "dal_msg/src/dalidl/dalidl_runtime_c/src/message_type_support.c",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/identifier.cpp",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/message_type_support_dispatch.cpp",
+        "dal_msg/src/dalidl_typesupport_fastrtps/dalidl_typesupport_fastrtps_cpp/src/identifier.cpp",
+        "TestCases/HelloWorld/my_package/dalidl_typesupport_fastrtps_cpp/my_package/msg/detail/dds_fastrtps/all_type_under__type_support.cpp",
+        "TestCases/HelloWorld/my_package/dalidl_typesupport_fastrtps_cpp/my_package/msg/detail/dds_fastrtps/all_type__type_support.cpp",
+    ],
+    local_include_dirs:[
+        "dal_msg/include/dcutils",
+        "dal_msg/include/dcpputils",
+        "dal_msg/include/dalidl",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+        "dal_msg/include/dalidl_typesupport",
+        "dal_msg/include/dalidl_typesupport_fastrtps",
+        "dal_msg/include/dalidl_typesupport_interface",
+        "TestCases/HelloWorld/my_package/dalidl_generator_cpp",
+        "TestCases/HelloWorld/my_package/dalidl_typesupport_fastrtps_cpp",
+    ],
+    shared_libs:[
+        "libfastrtps",
+        // "libcyberfastrtps",
+        "libfastcdr",
+    ],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_library_shared {
+    name:"libmy_package__dalidl_typesupport_introspection_cpp",
+    defaults:[
+        "msg_type_compile_conf"
+    ],
+    srcs:[
+        "dal_msg/src/dcutils/src/*.c",
+        "dal_msg/src/dcpputils/src/*.cpp",
+        "dal_msg/src/dalidl/dalidl_runtime_c/src/message_type_support.c",
+        "dal_msg/src/dalidl/dalidl_typesupport_introspection_cpp/src/identifier.cpp",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/identifier.cpp",
+        "dal_msg/src/dalidl_typesupport/dalidl_typesupport_cpp/src/message_type_support_dispatch.cpp",
+        "TestCases/HelloWorld/my_package/dalidl_typesupport_introspection_cpp/my_package/msg/detail/all_type_under__type_support.cpp",
+        "TestCases/HelloWorld/my_package/dalidl_typesupport_introspection_cpp/my_package/msg/detail/all_type__type_support.cpp",
+    ],
+    local_include_dirs:[
+        "dal_msg/include/dcutils",
+        "dal_msg/include/dcpputils",
+        "dal_msg/include/dalidl",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+        "dal_msg/include/dalidl_typesupport",
+        "dal_msg/include/dalidl_typesupport_interface",
+        "dal_msg/include/dalidl_typesupport_introspection",
+        "TestCases/HelloWorld/my_package/dalidl_generator_cpp",
+        "TestCases/HelloWorld/my_package/dalidl_typesupport_introspection_cpp",
+    ],
+    vendor: true,
+    compile_multilib: "64",
+}

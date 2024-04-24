@@ -41,7 +41,7 @@ public:
     }
 
 private:
-    std::atomic<uint32_t> reference_count_ = {0};
+    std::atomic<uint32_t> reference_count_ = { };
 };
 
 #endif  // _DAL_FASTDDS_REF_COUNT_HPP_

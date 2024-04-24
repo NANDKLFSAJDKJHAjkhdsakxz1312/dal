@@ -21,18 +21,6 @@
 extern "C" {
 #endif
 
-#define DAL_CHECK_ARGUMENT_FOR_NULL(arg, ret)                                                      \
-    DAL_CHECK_FOR_NULL_WITH_MSG(arg, #arg "argument is null", return ret)
-
-#define DAL_CHECK_FOR_NULL_WITH_MSG(value, msg, proc)                                              \
-    do {                                                                                           \
-        if (NULL == value) {                                                                       \
-            DAL_SET_ERROR_MSG(msg);                                                                \
-            proc;                                                                                  \
-        }                                                                                          \
-    } while (0)
-
-#define DAL_SET_ERROR_MSG(msg)
 
 #ifdef __cplusplus
 }

@@ -28,17 +28,7 @@ extern "C" {
 #include "dal/topic.h"
 #include "dal/guid.h"
 #include "dal/write_params.h"
-
-typedef struct dal_publisher_s
-{
-    void* handle_;
-} dal_publisher_t;
-
-typedef struct dal_datawriter_s
-{
-    void* handle_;
-    const void* type_support_impl_;
-} dal_datawriter_t;
+#include "dal/dds_entity.h"
 
 // User must init callbacks' memory to 0 before using.
 typedef struct dal_publisher_listener_callbacks_s
@@ -56,11 +46,6 @@ typedef struct dal_publisher_listener_callbacks_s
     // parameters;
     void* data_;
 } dal_publisher_listener_callbacks_t;
-
-typedef struct dal_publisher_listener_s
-{
-    void* handle_;
-} dal_publisher_listener_t;
 
 // User must init callbacks' memory to 0 before using.
 typedef struct dal_datawriter_listener_callbacks_s

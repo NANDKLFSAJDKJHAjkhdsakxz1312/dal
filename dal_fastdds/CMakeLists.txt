@@ -35,6 +35,8 @@ add_library(dal_fastdds SHARED
     src/listener_impl/TopicListenerImpl.cpp
     src/listener_impl/DataWriterListenerImpl.cpp
     src/listener_impl/DataReaderListenerImpl.cpp
+    src/listener_impl/DataWriterListenerImplDbhExtend.cpp
+    src/listener_impl/DataReaderListenerImplDbhExtend.cpp
     src/entity_impl/DalDomainParticipantImpl.cpp
     src/entity_impl/DalPublisherImpl.cpp
     src/entity_impl/DalSubscriberImpl.cpp
@@ -45,7 +47,22 @@ add_library(dal_fastdds SHARED
     src/utils/EntityMappingManager.cpp
     src/rtps/Guid.cpp
     src/rtps/GuidUtils.cpp
-    src/config_manager/ConfigManager.cpp)
+    src/dbh/DalDbhWriter.cpp
+    src/dbh/DalDbhBestEffortWriter.cpp
+    src/dbh/DalDbhReliableWriter.cpp
+    src/dbh/DalDbhReader.cpp
+    src/dbh/DalDbhBestEffortReader.cpp
+    src/dbh/DalDbhReliableReader.cpp
+    src/config_manager/ConfigManager.cpp
+    ../dal_dmabufheap/src/DmaBufHeapManager.cpp
+    ../dal_dmabufheap/src/DmaBufHeapTopicSelector.cpp
+    ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
+    ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_send_notify_msg__type_support.cpp
+    ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
+    ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/dal_dma_buf_heap_send_notify_msg__type_support.cpp
+    ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
+    ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/dal_dma_buf_heap_send_notify_msg__type_support.cpp
+)
 
 include_directories(
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dcutils
@@ -58,10 +75,16 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport_introspection
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp
+    ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/include
+    ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_generator_cpp
+    ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp
+    ${PROJECT_SOURCE_DIR}/../thirdpart/json/include
+    "$ENV{SDKTARGETSYSROOT}/usr/include/hanhai"
+)
 
 target_link_libraries(dal_fastdds PUBLIC 
-    dal_typesupport_fastdds_depends dal_utils fastrtps tinyxml2 dl)
+    dal_typesupport_fastdds_depends dal_utils fastrtps tinyxml2 dl dmabufheap)
 
 add_subdirectory(test)
 
