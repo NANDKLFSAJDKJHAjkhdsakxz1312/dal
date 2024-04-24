@@ -12,7 +12,7 @@ dal (DDS Abstract Layer)提供了一组基于DDS协议(v1.4)的抽象接口和�
 
 ## License
 
-This program is released under the BSD 2-Clause License.
+This program is released under the Apache 2.0 License.
 
 
 
