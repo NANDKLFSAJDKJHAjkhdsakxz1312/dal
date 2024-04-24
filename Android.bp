@@ -53,7 +53,9 @@ cc_library_shared {
     ],
     shared_libs:[],
     export_include_dirs: [
-        "dal/include"
+        "dal/include",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
     ],
     required: [],
     vendor: true,
