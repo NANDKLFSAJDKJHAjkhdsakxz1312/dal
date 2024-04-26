@@ -20,6 +20,7 @@ bool DalDbhBestEffortWriter::CreateDbhSendNotifyWriter()
     f_qos.reliability().kind = RELIABLE_RELIABILITY_QOS;
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
+    f_qos.durability().kind = VOLATILE_DURABILITY_QOS;
 
 #ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
     f_qos.data_sharing().off();

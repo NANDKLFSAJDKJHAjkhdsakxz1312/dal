@@ -607,7 +607,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
 dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
 {
-    dal_guid_t d_guid = { };
+    dal_guid_t d_guid = {};
     DataReader* f_reader = get_fastdds_datareader(reader);
     if (!f_reader) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;

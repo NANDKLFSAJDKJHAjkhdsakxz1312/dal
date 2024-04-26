@@ -17,6 +17,8 @@
 #ifndef _DAL_FASTDDS_DAL_DATAREADER_IMPL_HPP_
 #define _DAL_FASTDDS_DAL_DATAREADER_IMPL_HPP_
 
+#include <mutex>
+
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include "dal_fastdds/listener_impl/DataReaderListenerImpl.hpp"
 #include "dal_fastdds/dbh/DalDbhReader.hpp"
@@ -58,6 +60,8 @@ private:
     Subscriber* fastdds_sub_ = nullptr;
     DomainParticipant* fastdds_participant_ = nullptr;
     const void* type_support_ = nullptr;
+
+    std::mutex mutex_;
 };
 
 #endif  // _DAL_FASTDDS_DAL_DATAREADER_IMPL_HPP_

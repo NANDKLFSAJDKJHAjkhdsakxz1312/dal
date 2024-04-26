@@ -26,6 +26,7 @@ DalDataReaderImpl::DalDataReaderImpl(DataReader* fastdds_datareader,
 
 DalDataReaderImpl::~DalDataReaderImpl()
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     if (dbh_reader_)
         delete dbh_reader_;
 }
@@ -67,6 +68,8 @@ void DalDataReaderImpl::SetTypeSupport(const void* type_support)
 
 ReturnCode_t DalDataReaderImpl::DDSTake(void* data, SampleInfoSeq& info)
 {
+    std::lock_guard<std::mutex> lock(mutex_);
+
     dal_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
     sdata.data = data;
@@ -80,6 +83,8 @@ ReturnCode_t DalDataReaderImpl::DDSTake(void* data, SampleInfoSeq& info)
 
 ReturnCode_t DalDataReaderImpl::DDSRead(void* data, SampleInfoSeq& info)
 {
+    std::lock_guard<std::mutex> lock(mutex_);
+
     dal_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
     sdata.data = data;
@@ -93,18 +98,24 @@ ReturnCode_t DalDataReaderImpl::DDSRead(void* data, SampleInfoSeq& info)
 
 ReturnCode_t DalDataReaderImpl::DBHTake(void* data, SampleInfoSeq& info)
 {
+    std::lock_guard<std::mutex> lock(mutex_);
+
     if (!dbh_reader_->RecvDbhSendNotifyMsg(info)) {
+        std::cout << "RecvDbhSendNotifyMsg failed" << std::endl;
         return ReturnCode_t::RETCODE_ERROR;
     }
+
     dbh_reader_->ParseDbhSendNotifyMsg();
     dbh_reader_->SetDbhRecvNotifyMsg();
     if (!dbh_reader_->GetMsgFromDbhBlock(data)) {
+        std::cout << "GetMsgFromDbhBlock failed" << std::endl;
         return ReturnCode_t::RETCODE_ERROR;
     }
+
     if (!dbh_reader_->SendDbhRecvNotifyMsg()) {
+        std::cout << "SendDbhRecvNotifyMsg failed" << std::endl;
         return ReturnCode_t::RETCODE_ERROR;
     }
 
     return ReturnCode_t::RETCODE_OK;
 }
-

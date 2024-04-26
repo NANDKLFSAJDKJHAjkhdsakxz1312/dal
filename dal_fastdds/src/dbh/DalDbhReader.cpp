@@ -202,6 +202,8 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
     eprosima::fastcdr::Cdr deser(
         fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
     if (!msg_ts_->deserializeROSmessage(deser, msg, msg_ts_callbacks_)) {
+        std::cout << "[DalDataReaderImpl::GetMsgFromDbhBlock] deserializeROSmessage failed"
+                  << std::endl;
         return false;
     }
 
