@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowController>
+    <name>my_flow_controller</name>
+    <!-- scheduler will be shosen in 'FIFO', 'ROUND_ROBIN', 'HIGH_PRIORITY', 'PRIORITY_WITH_RESERVATION' -->
+    <scheduler>HIGH_PRIORITY</scheduler>
+    <!-- 90 Mbps = 90 * 1024 * 1024 / 8 / 100 -->
+    <max_bytes_per_period>117464</max_bytes_per_period>
+    <period_ms>10</period_ms>
+</FlowController>

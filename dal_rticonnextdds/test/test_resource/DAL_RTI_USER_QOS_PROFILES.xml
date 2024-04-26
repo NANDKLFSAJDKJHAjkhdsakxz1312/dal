@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+
+<!-- 
+    (c) Copyright, Real-Time Innovations, 2020.  All rights reserved.
+    RTI grants Licensee a license to use, modify, compile, and create derivative
+    works of the software solely for use with RTI Connext DDS. Licensee may
+    redistribute copies of the software provided that all such copies are
+    subject to this license. The software is provided "as is", with no warranty
+    of any type, including any warranty for fitness for any purpose. RTI is
+    under no obligation to maintain or support the software. RTI shall not be
+    liable for any incidental or consequential damages arising out of the use
+    or inability to use the software.
+
+    This file is used only when it is in the current working directory or when
+    the environment variable NDDS_QOS_PROFILES is defined and points to this
+    file.
+
+    The profile in this file inherits from the builtin QoS profile
+    BuiltinQosLib::Generic.StrictReliable. That profile, along with all of the
+    other built-in QoS profiles can be found in the
+    BuiltinProfiles.documentationONLY.xml file located in the
+    $NDDSHOME/resource/xml/ directory.
+-->
+<dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://community.rti.com/schema/current/rti_dds_qos_profiles.xsd">
+     <qos_library name="dal_rticonnext_qos_profile_lib">
+          <domain_participant_qos name="participant_qos_aaa" base_name="BuiltinQosLib::Generic.BestEffort">
+               <participant_name>
+                    <name>participant_AAA</name>
+               </participant_name>
+               <discovery_config>
+                    <builtin_discovery_plugins>SPDP</builtin_discovery_plugins>
+                    <participant_liveliness_lease_duration>
+                         <sec>2000</sec>
+                         <nanosec>DURATION_ZERO_NSEC</nanosec>
+                    </participant_liveliness_lease_duration>
+                    <participant_liveliness_assert_period>
+                         <sec>300</sec>
+                         <nanosec>DURATION_ZERO_NSEC</nanosec>
+                    </participant_liveliness_assert_period>
+                    <initial_participant_announcements>1</initial_participant_announcements>
+                    <min_initial_participant_announcement_period>
+                         <sec>1</sec>
+                         <nanosec>0</nanosec>
+                    </min_initial_participant_announcement_period>
+                    <max_initial_participant_announcement_period>
+                         <sec>1</sec>
+                         <nanosec>0</nanosec>
+                    </max_initial_participant_announcement_period>
+               </discovery_config>
+          </domain_participant_qos>
+
+          <domain_participant_qos name="participant_qos_bbb" base_name="BuiltinQosLib::Generic.BestEffort">
+               <participant_name>
+                    <name>participant_BBB</name>
+               </participant_name>
+               <discovery_config>
+                    <builtin_discovery_plugins>SPDP</builtin_discovery_plugins>
+                    <participant_liveliness_lease_duration>
+                         <sec>1000</sec>
+                         <nanosec>DURATION_ZERO_NSEC</nanosec>
+                    </participant_liveliness_lease_duration>
+                    <participant_liveliness_assert_period>
+                         <sec>500</sec>
+                         <nanosec>DURATION_ZERO_NSEC</nanosec>
+                    </participant_liveliness_assert_period>
+                    <initial_participant_announcements>2</initial_participant_announcements>
+                    <min_initial_participant_announcement_period>
+                         <sec>5</sec>
+                         <nanosec>0</nanosec>
+                    </min_initial_participant_announcement_period>
+                    <max_initial_participant_announcement_period>
+                         <sec>5</sec>
+                         <nanosec>0</nanosec>
+                    </max_initial_participant_announcement_period>
+               </discovery_config>
+          </domain_participant_qos>
+
+          <publisher_qos name="publisher_qos_aaa" base_name="BuiltinQosLib::Generic.BestEffort">
+               <publisher_name>
+                    <name>publisher_AAA</name>
+               </publisher_name>
+               <presentation>
+                    <access_scope>DDS_GROUP_PRESENTATION_QOS</access_scope>
+                    <coherent_access>true</coherent_access>
+                    <ordered_access>true</ordered_access>
+               </presentation>
+          </publisher_qos>
+
+          <subscriber_qos name="subscriber_qos_aaa" base_name="BuiltinQosLib::Generic.BestEffort">
+               <subscriber_name>
+                    <name>subscriber_AAA</name>
+               </subscriber_name>
+               <presentation>
+                    <access_scope>DDS_GROUP_PRESENTATION_QOS</access_scope>
+                    <coherent_access>true</coherent_access>
+                    <ordered_access>true</ordered_access>
+               </presentation>
+          </subscriber_qos>          
+
+          <datawriter_qos name="datawriter_qos_aaa" base_name="BuiltinQosLib::Generic.BestEffort">
+               <durability>
+                    <kind>VOLATILE_DURABILITY_QOS</kind>
+               </durability>
+               <history>
+                    <kind>KEEP_LAST_HISTORY_QOS</kind>
+               </history>
+               <reliability>
+                    <kind>BEST_EFFORT_RELIABILITY_QOS</kind>
+               </reliability>
+               <liveliness>
+                    <kind>AUTOMATIC_LIVELINESS_QOS</kind>
+               </liveliness>
+          </datawriter_qos>
+
+          <datareader_qos name="datareader_qos_aaa" base_name="BuiltinQosLib::Generic.BestEffort">
+               <durability>
+                    <kind>TRANSIENT_LOCAL_DURABILITY_QOS</kind>
+               </durability>
+               <reliability>
+                    <kind>RELIABLE_RELIABILITY_QOS</kind>
+               </reliability>
+          </datareader_qos>
+     </qos_library>
+</dds>

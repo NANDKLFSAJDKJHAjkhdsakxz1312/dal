@@ -1,0 +1,8 @@
+module my_package {
+  module msg {
+    struct AllTypeUnder {
+      string name;
+      sequence<int32> un_int_arr;
+    };
+  };
+};

@@ -1,0 +1,9 @@
+module mj_interfaces {
+  module msg {
+    struct Mjtypeunder {
+      string name;
+
+      sequence<int32> un_int_arr;
+    };
+  };
+};

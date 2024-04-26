@@ -1,0 +1,19 @@
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/@PackageName@Targets.cmake")
+
+find_path(@PackageName@_INCLUDE_DIR NAMES @PackageHeaderAnchor@ HINTS "@CMAKE_INSTALL_FULL_INCLUDEDIR@" REQUIRED)
+find_library(@PackageName@_LIB_PATH NAMES @PackageLibAnchor@ HINTS "@CMAKE_INSTALL_FULL_LIBDIR@" REQUIRED)
+get_filename_component(@PackageName@_LIB_DIR ${@PackageName@_LIB_PATH} DIRECTORY)
+set (@PackageName@_LIBRARIES)
+list (APPEND @PackageName@_LIBRARIES @PackageLibryNames@ )
+
+message(STATUS "PackageName = @PackageName@")
+message(STATUS "@PackageName@_INCLUDE_DIR = ${@PackageName@_INCLUDE_DIR}")
+message(STATUS "@PackageName@_LIB_DIR = ${@PackageName@_LIB_DIR}")
+message(STATUS "@PackageName@_LIBRARIES = ${@PackageName@_LIBRARIES}")
+
+include_directories(${@PackageName@_INCLUDE_DIR})
+link_directories(${@PackageName@_LIB_PATH})
+
+check_required_components(@PackageName@)
