@@ -61,6 +61,8 @@ bool DmaBufHeapManager::CreateBlock(uint32_t size, Block* block)
     block->ptr = p;
     block->size = size;
 
+    memset(p, 0, size);
+
     if (0 != dmabuf_heap_get_global_fd(heap_fd_, block->dmabuf_fd, &block->global_fd)) {
         std::cout << "[DmaBufHeapManager::CreateBlock] dmabuf_heap_get_global_fd failed." << std::endl;
         return false;

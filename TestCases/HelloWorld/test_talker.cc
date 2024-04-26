@@ -60,9 +60,9 @@ void on_publication_matched(dal_datawriter_t* writer,
 
 int main(int argc, char* argv[])
 {
-#if defined (__x86_64__)
+#if defined(__x86_64__)
     std::string prefix = "/opt/cyber/usr/bin/dal/TestCases/Helloworld/conf/";
-#elif defined (__android_aarch64__)
+#elif defined(__android_aarch64__)
     std::string prefix = "/vendor/etc/dal/conf/";
 #else
     std::string prefix = "/usr/bin/autoplt/demos/bst-hanhai-dal-demo/HelloWorld/conf/";
@@ -133,9 +133,13 @@ int main(int argc, char* argv[])
     msg.under.un_int_arr = std::vector<int32_t>(1, 8);
 
     while (!g_signal_received) {
-        auto ret = dal_datawriter_write(writer, &msg, {0, 0, 0, 0});
-        std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str: " << msg.str
-                  << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
+        if (DAL_RETCODE_OK == dal_datawriter_write(writer, &msg, {0, 0, 0, 0})) {
+            std::cout << "[talker]: send msg, i16: " << msg.i16 << ", str: " << msg.str
+                      << ", unbound_u8_arr's size: " << msg.unbound_u8_arr.size() << std::endl;
+        } else {
+            std::cout << "[talker]: send msg failed, i16: " << msg.i16 << std::endl;
+        }
+
         msg.i16 += 1;
         std::this_thread::sleep_for(std::chrono::milliseconds(int(1000 / speed)));
     }

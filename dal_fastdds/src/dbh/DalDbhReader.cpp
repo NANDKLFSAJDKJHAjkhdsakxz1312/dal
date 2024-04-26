@@ -4,6 +4,7 @@
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
+#include "md5.hpp"
 
 DalDbhReader::DalDbhReader()
 {
@@ -145,7 +146,7 @@ bool DalDbhReader::RecvDbhSendNotifyMsg(eprosima::fastdds::dds::SampleInfoSeq& i
 
     // for debug
     if (is_debug_print_enabled_) {
-        std::cout << "[send notify reader <------]"
+        std::cout << "[send notify reader <------]" << std::dec
                 << "  topic = " << dbh_send_notify_topic_name_
                 << ", global_fd = " << dbh_send_notify_msg_.global_fd
                 << ", mmap_size = " << dbh_send_notify_msg_.mmap_size
@@ -197,6 +198,22 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
                   << std::endl;
         return false;
     }
+
+    if (is_debug_print_enabled_) {
+        using namespace websocketpp::md5;
+        char digest[16];
+        md5_state_t state;
+        md5_init(&state);
+        md5_append(&state, (md5_byte_t const *)block_->ptr, 10000);
+        md5_finish(&state, (md5_byte_t *)digest);
+
+        std::cout << "[send notify reader <------]"
+                    << ", md5sum = ";
+        for (int i = 0; i < 16; i++) {
+            std::cout << std::hex << (int)digest[i];
+        }
+        std::cout << std::dec << std::endl;
+    } 
 
     eprosima::fastcdr::FastBuffer fastbuffer((char*)block_->ptr, dbh_send_notify_msg_size);
     eprosima::fastcdr::Cdr deser(

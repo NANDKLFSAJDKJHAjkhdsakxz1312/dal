@@ -80,6 +80,7 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_generator_cpp
     ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp
     ${PROJECT_SOURCE_DIR}/../thirdpart/json/include
+    ${PROJECT_SOURCE_DIR}/../thirdpart/md5/include
     "$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/hanhai/"
 )
 

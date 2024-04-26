@@ -10,6 +10,7 @@
 #include "dal_dmabufheap/DmaBufHeapManager.hpp"
 #include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
 #include "dal_fastdds/utils/Uuid.hpp"
+#include "md5.hpp"
 
 DalDbhReliableWriter::DalDbhReliableWriter() {}
 
@@ -128,7 +129,29 @@ bool DalDbhReliableWriter::Write(void* msg)
             payload.encapsulation =
                 ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS ? CDR_BE : CDR_LE;
             payload.length = (uint32_t)ser.getSerializedDataLength();
+            // std::cout << "payload length = " << payload.length << std::endl;
+        } else {
+            std::cout << "serializeROSmessage failed." << std::endl;
+            // std::cout << "serializeROSmessage failed!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1" << std::endl;
         }
+
+
+        if (is_debug_print_enabled_) {
+            using namespace websocketpp::md5;
+            char digest[16];
+            md5_state_t state;
+            md5_init(&state);
+            md5_append(&state, (md5_byte_t const *)payload.data, 10000);
+            md5_finish(&state, (md5_byte_t *)digest);
+
+            std::cout << "[send notify writer ------>]"
+                      << ", md5sum = ";
+            for (int i = 0; i < 16; i++) {
+                std::cout << std::hex << (int)digest[i];
+            }
+            std::cout << std::endl;
+        } 
+
         // avoid segment fault when SerializedPayload_t destructor is called.
         payload.data = nullptr;
 
@@ -155,11 +178,13 @@ bool DalDbhReliableWriter::Write(void* msg)
         sdata.impl = dbh_send_notify_msg_ts_callbacks_;
 
         if (DAL_RETCODE_OK != dbh_send_notify_writer_->write(&sdata, f_handle)) {
+            std::cout << "dbh send notify writer write failed. " << std::endl;
+            // std::cout << "dbh send notify writer write failed. !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" << std::endl;
             return false;
         }
         // for debug
         if (is_debug_print_enabled_) {
-            std::cout << "[send notify writer ------>]"
+            std::cout << "[send notify writer ------>]" << std::dec
                       << "  topic = " << dbh_send_notify_topic_name_
                       << ", initial matched reader cnt = " << buffer_desc_.ref_cnt_.load()
                       << ", global_fd = " << dbh_send_notify_msg_.global_fd
@@ -185,12 +210,13 @@ bool DalDbhReliableWriter::Write(void* msg)
         {
             std::lock_guard<std::mutex> lock(ringbuffer_->ringbuffer_mutex_);
             if (buffer_desc_.ref_cnt_.load() <= expected_ref_cnt) {
-                ringbuffer_->writer_p_++;
                 break;
             }
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
+    // whatever recved enough recv_notify_msg from listeners, writer_p always add
+    ringbuffer_->writer_p_++;
 
     return true;
 }
