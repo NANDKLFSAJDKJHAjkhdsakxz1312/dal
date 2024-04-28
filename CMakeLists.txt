@@ -36,6 +36,7 @@ include_directories(${PROJECT_SOURCE_DIR}/dal_msg/include/dalidl/dalidl_runtime_
 add_subdirectory(dal)
 add_subdirectory(dal_utils)
 add_subdirectory(dal_msg)
+add_subdirectory(dal_msg_gen)
 add_subdirectory(dal_fastdds)
 add_subdirectory(dal_cyclonedds)
 if(${BUILD_RTIDDS})
