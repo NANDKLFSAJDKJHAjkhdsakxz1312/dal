@@ -16,6 +16,9 @@ DmaBufHeapManager::DmaBufHeapManager()
     heap_fd_ = -1;
     std::cout << device_path_ << std::endl;
     if (0 != dmabuf_heap_open(const_cast<char*>(device_path_.c_str()), &heap_fd_)) {
+        std::cout << "[DmaBufHeapManager::DmaBufHeapManager] dmabuf_heap_open failed, please inmod "
+                     "ipc device."
+                  << std::endl;
         is_work_.store(false);
         return;
     }
@@ -64,7 +67,8 @@ bool DmaBufHeapManager::CreateBlock(uint32_t size, Block* block)
     memset(p, 0, size);
 
     if (0 != dmabuf_heap_get_global_fd(heap_fd_, block->dmabuf_fd, &block->global_fd)) {
-        std::cout << "[DmaBufHeapManager::CreateBlock] dmabuf_heap_get_global_fd failed." << std::endl;
+        std::cout << "[DmaBufHeapManager::CreateBlock] dmabuf_heap_get_global_fd failed."
+                  << std::endl;
         return false;
     }
 
@@ -110,7 +114,6 @@ bool DmaBufHeapManager::GetMappedBlock(Block* block)
     }
 
     block->ptr = p;
-
 
     // std::cout << "[DmaBufHeapManager::GetMappedBlock] succeed, "
     //     << "  - dmabuf_fd: " << block->dmabuf_fd
@@ -171,12 +174,14 @@ bool DmaBufHeapManager::WriteAndSyncBlock(Block* block, uint32_t pos, void* data
     }
 
     if (pos + size > block->size) {
-        std::cout << "[DmaBufHeapManager::WriteAndSyncBlock] pos + size > block->size." << std::endl;
+        std::cout << "[DmaBufHeapManager::WriteAndSyncBlock] pos + size > block->size."
+                  << std::endl;
         return false;
     }
 
     if (block->ptr == MAP_FAILED) {
-        std::cout << "[DmaBufHeapManager::WriteAndSyncBlock] block->ptr == MAP_FAILED." << std::endl;
+        std::cout << "[DmaBufHeapManager::WriteAndSyncBlock] block->ptr == MAP_FAILED."
+                  << std::endl;
         return false;
     }
 
@@ -298,7 +303,8 @@ bool DmaBufHeapManager::SyncBlockWriteMode(Block* block)
     }
 
     if (block->ptr == MAP_FAILED) {
-        std::cout << "[DmaBufHeapManager::SyncBlockWriteMode] block->ptr == MAP_FAILED." << std::endl;
+        std::cout << "[DmaBufHeapManager::SyncBlockWriteMode] block->ptr == MAP_FAILED."
+                  << std::endl;
         return false;
     }
 
