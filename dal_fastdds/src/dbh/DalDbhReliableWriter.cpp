@@ -107,9 +107,9 @@ bool DalDbhReliableWriter::Write(void* msg)
         auto& block_tmp_ = ringbuffer_->buffer_[ringbuffer_->GetWriteIndex()].dbh_block_;
 
         // resize block if msg size is larger than block size.
+        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
         estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         if (estimated_size > block_tmp_.size) {
-            dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
             auto block_size = GetDbhBlockSize(estimated_size);
             if (!h->ResizeBlock(block_size, &block_tmp_)) {
                 std::cerr << "[DalDbhReliableWriter::Write] resize block failed" << std::endl;
@@ -150,7 +150,10 @@ bool DalDbhReliableWriter::Write(void* msg)
                 std::cout << std::hex << (int)digest[i];
             }
             std::cout << std::endl;
-        } 
+        }
+
+        // sync
+        h->SyncBlockWriteMode(&block_tmp_);
 
         // avoid segment fault when SerializedPayload_t destructor is called.
         payload.data = nullptr;

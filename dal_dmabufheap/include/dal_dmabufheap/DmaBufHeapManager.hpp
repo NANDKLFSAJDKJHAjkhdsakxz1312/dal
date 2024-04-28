@@ -46,6 +46,7 @@ public:
     bool WriteAndSyncBlock(Block* block, uint32_t pos, void* data, uint32_t size);
     bool SyncAndReadBlock(Block* block, uint32_t pos, void* data, uint32_t size);
     bool SyncBlockReadMode(Block* block);
+    bool SyncBlockWriteMode(Block* block);
 
     const std::string device_path_ = "ipc";
 
