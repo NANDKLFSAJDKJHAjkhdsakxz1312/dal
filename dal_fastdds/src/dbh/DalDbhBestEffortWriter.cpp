@@ -5,6 +5,7 @@
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
+#include "md5.hpp"
 
 DalDbhBestEffortWriter::DalDbhBestEffortWriter() {}
 
@@ -88,6 +89,25 @@ bool DalDbhBestEffortWriter::Write(void* msg)
             payload.encapsulation =
                 ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS ? CDR_BE : CDR_LE;
             payload.length = (uint32_t)ser.getSerializedDataLength();
+        } else {
+            std::cout << "serializeROSmessage failed." << std::endl;
+        }
+
+        if (is_debug_print_enabled_) {
+            using namespace websocketpp::md5;
+            char digest[16];
+            md5_state_t state;
+            size_t md5_calc_size = estimated_size >= 10000 ? 10000 : estimated_size;
+            md5_init(&state);
+            md5_append(&state, (md5_byte_t const *)payload.data, md5_calc_size);
+            md5_finish(&state, (md5_byte_t *)digest);
+
+            std::cout << "[send notify writer ------>]"
+                      << ", md5sum = ";
+            for (int i = 0; i < 16; i++) {
+                std::cout << std::hex << (int)digest[i];
+            }
+            std::cout << std::endl;
         }
 
         // sync

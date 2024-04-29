@@ -132,16 +132,15 @@ bool DalDbhReliableWriter::Write(void* msg)
             // std::cout << "payload length = " << payload.length << std::endl;
         } else {
             std::cout << "serializeROSmessage failed." << std::endl;
-            // std::cout << "serializeROSmessage failed!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1" << std::endl;
         }
-
 
         if (is_debug_print_enabled_) {
             using namespace websocketpp::md5;
             char digest[16];
             md5_state_t state;
+            size_t md5_calc_size = estimated_size >= 10000 ? 10000 : estimated_size;
             md5_init(&state);
-            md5_append(&state, (md5_byte_t const *)payload.data, 10000);
+            md5_append(&state, (md5_byte_t const *)payload.data, md5_calc_size);
             md5_finish(&state, (md5_byte_t *)digest);
 
             std::cout << "[send notify writer ------>]"

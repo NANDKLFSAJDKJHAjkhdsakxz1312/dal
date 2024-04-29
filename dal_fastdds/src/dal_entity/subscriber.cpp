@@ -528,7 +528,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
         }
 
         f_ret = reader_impl->DDSRead(data, info_seq);
-        if (d_sample_info) {
+        if (d_sample_info && info_seq.length() == 1) {
             SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
                                                                                   &(info_seq[0]));
         }
@@ -545,7 +545,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
                       "call dal_datareader_take_next_sample instead."
                    << LOG_ENDL;
         f_ret = reader_impl->DBHTake(data, info_seq);
-        if (d_sample_info) {
+        if (d_sample_info && info_seq.length() == 1) {
             SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
                                                                                   &(info_seq[0]));
         }
@@ -578,7 +578,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
         }
 
         f_ret = reader_impl->DDSTake(data, info_seq);
-        if (d_sample_info) {
+        if (d_sample_info && info_seq.length() == 1) {
             SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
                                                                                   &(info_seq[0]));
         }
@@ -592,7 +592,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
         }
 
         f_ret = reader_impl->DBHTake(data, info_seq);
-        if (d_sample_info) {
+        if (d_sample_info && info_seq.length() == 1) {
             SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(d_sample_info,
                                                                                   &(info_seq[0]));
         }

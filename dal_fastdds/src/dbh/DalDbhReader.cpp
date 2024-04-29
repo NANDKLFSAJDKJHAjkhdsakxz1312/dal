@@ -203,8 +203,9 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
         using namespace websocketpp::md5;
         char digest[16];
         md5_state_t state;
+        size_t md5_calc_size = dbh_send_notify_msg_size >= 10000 ? 10000 : dbh_send_notify_msg_size;
         md5_init(&state);
-        md5_append(&state, (md5_byte_t const *)block_->ptr, 10000);
+        md5_append(&state, (md5_byte_t const *)block_->ptr, md5_calc_size);
         md5_finish(&state, (md5_byte_t *)digest);
 
         std::cout << "[send notify reader <------]"
