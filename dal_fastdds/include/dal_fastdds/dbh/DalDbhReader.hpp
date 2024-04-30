@@ -33,6 +33,7 @@
 #include "dal_fastrtps_cpp/type_support_common.hpp"
 
 using namespace eprosima::fastdds::dds;
+using namespace dal_dmabufheap;
 
 class DalDbhReader
 {
@@ -59,14 +60,13 @@ public:
 
     virtual bool SendDbhRecvNotifyMsg() = 0;
     virtual void SetDbhRecvNotifyMsg() = 0;
-    
 
 protected:
     bool CreateDbhTopic();
     virtual bool CreateDbhSendNotifyReader() = 0;
     virtual bool CreateDbhRecvNotifyWriter() = 0;
 
-    dal_dmabufheap::DmaBufHeapManager::Block* GetDbhBlockFromMap(int32_t global_fd);
+    DmaBufHeapManager::Block* GetDbhBlockFromMap(int32_t global_fd);
 
 protected:
     std::string origin_topic_name_;
@@ -98,7 +98,7 @@ protected:
     std::string dbh_recv_notify_topic_name_;
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
-    std::unordered_map<int32_t, dal_dmabufheap::DmaBufHeapManager::Block*> block_map_; // key=global_fd
+    std::unordered_map<int32_t, DmaBufHeapManager::Block*> block_map_;  // key=global_fd
 
     bool is_debug_print_enabled_ = false;
 };

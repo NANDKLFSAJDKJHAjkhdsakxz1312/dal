@@ -16,7 +16,7 @@ DalDbhReader::DalDbhReader()
 
 DalDbhReader::~DalDbhReader()
 {
-    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+    DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
     for (const auto& pair: block_map_) {
         auto block_ = pair.second;
         if (block_ && block_->global_fd != -1) {
@@ -188,7 +188,7 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
         return false;
     }
 
-    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+    DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
     if (!h->SyncBlockReadMode(curr_block_)) {
         std::cout << "[DalDataReaderImpl::GetMsgFromDbhBlock] SyncBlockReadMode failed"
                   << std::endl;
@@ -224,17 +224,17 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
     return true;
 }
 
-dal_dmabufheap::DmaBufHeapManager::Block* DalDbhReader::GetDbhBlockFromMap(int32_t global_fd)
+DmaBufHeapManager::Block* DalDbhReader::GetDbhBlockFromMap(int32_t global_fd)
 {
-    dal_dmabufheap::DmaBufHeapManager::Block* curr_block_ = nullptr;
-    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+    DmaBufHeapManager::Block* curr_block_ = nullptr;
+    DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
 
     if (block_map_.find(global_fd) != block_map_.end()) {
-        curr_block_ = block_map_[dbh_send_notify_global_fd];
+        curr_block_ = block_map_[global_fd];
         return curr_block_;
     }
 
-    curr_block_ = new dal_dmabufheap::DmaBufHeapManager::Block();
+    curr_block_ = new DmaBufHeapManager::Block();
     curr_block_->global_fd = global_fd;
     curr_block_->size = dbh_send_notify_mmap_size;
     curr_block_->ptr = nullptr;

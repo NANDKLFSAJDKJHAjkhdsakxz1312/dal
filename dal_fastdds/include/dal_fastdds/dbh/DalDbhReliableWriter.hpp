@@ -27,6 +27,7 @@
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
 using namespace eprosima::fastdds::dds;
+using namespace dal_dmabufheap;
 
 class DalDbhReliableWriter : public DalDbhWriter
 {

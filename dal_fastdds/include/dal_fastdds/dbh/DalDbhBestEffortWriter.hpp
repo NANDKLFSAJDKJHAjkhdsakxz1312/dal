@@ -19,6 +19,8 @@
 
 #include "dal_fastdds/dbh/DalDbhWriter.hpp"
 
+using namespace dal_dmabufheap;
+
 class DalDbhBestEffortWriter : public DalDbhWriter
 {
 public:

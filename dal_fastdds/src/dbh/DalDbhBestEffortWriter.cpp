@@ -47,11 +47,11 @@ bool DalDbhBestEffortWriter::Write(void* msg)
 {
     uint32_t estimated_size = 0;
     if (is_first_write_.load()) {
-        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+        DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
         estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         auto block_size = GetDbhBlockSize(estimated_size);
         if (!ringbuffer_) {
-            ringbuffer_ = new dal_dmabufheap::BufferDescriptorRingBuffer(RINGBUFFER_LEN);
+            ringbuffer_ = new BufferDescriptorRingBuffer(RINGBUFFER_LEN);
         }
         if (!ringbuffer_->Init(block_size)) {
             std::cerr << "[DalDbhReliableWriter::Write] ringbuffer init failed" << std::endl;
@@ -67,7 +67,7 @@ bool DalDbhBestEffortWriter::Write(void* msg)
         auto& block_tmp_ = ringbuffer_->buffer_[ringbuffer_->GetWriteIndex()].dbh_block_;
 
         // resize block if msg size is larger than block size.
-        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+        DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
         estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         if (estimated_size > block_tmp_.size) {
             auto block_size = GetDbhBlockSize(estimated_size);
