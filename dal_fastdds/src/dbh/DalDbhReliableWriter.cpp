@@ -8,6 +8,7 @@
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
 #include "dal_dmabufheap/DmaBufHeapManager.hpp"
+#include "dal_dmabufheap/DbhNotifyMsgDef.hpp"
 #include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
 #include "dal_fastdds/utils/Uuid.hpp"
 #include "md5.hpp"
@@ -111,8 +112,25 @@ bool DalDbhReliableWriter::Write(void* msg)
         estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         if (estimated_size > block_tmp_.size) {
             auto block_size = GetDbhBlockSize(estimated_size);
+            auto global_fd_removed = block_tmp_.global_fd;
             if (!h->ResizeBlock(block_size, &block_tmp_)) {
                 std::cerr << "[DalDbhReliableWriter::Write] resize block failed" << std::endl;
+                return false;
+            }
+
+            dal_builtin::msg::DalDmaBufHeapInfo dbh_info_msg_;
+            dbh_info_msg_.event = static_cast<uint32_t>(DbhNotifyMsgDef::RESIZE_INFO);
+            dbh_info_msg_.data = std::to_string(global_fd_removed);
+
+            // send info msg.
+            InstanceHandle_t f_handle;
+            dal_fastrtps_shared_cpp::SerializedData sdata;
+            sdata.is_cdr_buffer = false;
+            sdata.data = static_cast<void*>(&dbh_info_msg_);
+            sdata.impl = dbh_info_ts_callbacks_;
+
+            if (DAL_RETCODE_OK != dbh_info_writer_->write(&sdata, f_handle)) {
+                std::cout << "dbh info writer write failed. " << std::endl;
                 return false;
             }
         }

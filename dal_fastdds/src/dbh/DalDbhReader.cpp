@@ -1,6 +1,7 @@
 // #include <unistd.h>
 #include "dal_fastdds/dbh/DalDbhReader.hpp"
 #include "dal_fastdds/utils/Uuid.hpp"
+#include "dal_fastdds/listener_impl/DataReaderListenerImplDbhInfo.hpp"
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
@@ -253,9 +254,10 @@ bool DalDbhReader::CreateDbhInfoReader()
     f_qos.data_sharing().off();
 #endif
 
+    auto dbh_info_listener = new DataReaderListenerImplDbhInfo(dbh_info_ts_callbacks_, this);
     dbh_send_notify_reader_ = fastdds_sub_->create_datareader(dbh_send_notify_topic_,
                                                               f_qos,
-                                                              dbh_send_notify_reader_listener_,
+                                                              dbh_info_listener,
                                                               dbh_send_notify_reader_status_mask_);
     if (dbh_send_notify_reader_) {
         return true;

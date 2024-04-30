@@ -88,6 +88,12 @@ protected:
     dal_builtin::msg::DalDmaBufHeapSendNotifyMsg dbh_send_notify_msg_;
     const message_type_support_callbacks_t* dbh_send_notify_msg_ts_callbacks_ = nullptr;
 
+    DataWriter* dbh_recv_notify_writer_ = nullptr;
+    Topic* dbh_recv_notify_topic_ = nullptr;
+    Publisher* dbh_recv_notify_publisher_ = nullptr;
+    std::string dbh_recv_notify_topic_name_;
+    const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
+
     DataReader* dbh_info_reader_ = nullptr;
     Topic* dbh_info_topic_ = nullptr;
     std::string dbh_info_topic_name_;
@@ -99,12 +105,6 @@ protected:
     uint32_t dbh_send_notify_msg_size = 0;
     uint32_t dbh_send_notify_index = 0;
     uint8_t dbh_send_notify_uuid[UUID_LEN] = {0};
-
-    DataWriter* dbh_recv_notify_writer_ = nullptr;
-    Topic* dbh_recv_notify_topic_ = nullptr;
-    Publisher* dbh_recv_notify_publisher_ = nullptr;
-    std::string dbh_recv_notify_topic_name_;
-    const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
     std::unordered_map<int32_t, DmaBufHeapManager::Block*> block_map_;  // key=global_fd
     std::mutex block_map_mutex_;

@@ -27,6 +27,7 @@
 #include "dal_dmabufheap/BufferDescriptorRingBuffer.hpp"
 #include "dal_fastdds/listener_impl/DataWriterListenerImpl.hpp"
 #include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
+#include "dal_builtin/msg/dal_dma_buf_heap_info.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 #include "dal_fastrtps_cpp/type_support_common.hpp"
 
