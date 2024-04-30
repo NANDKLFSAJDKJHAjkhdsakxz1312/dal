@@ -8,8 +8,6 @@
 
 DalDbhReader::DalDbhReader()
 {
-    block_ = new dal_dmabufheap::DmaBufHeapManager::Block();
-
     const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
     if(env_var_value != nullptr && std::atoi(env_var_value) == 1) {
         is_debug_print_enabled_ = true;
@@ -18,9 +16,12 @@ DalDbhReader::DalDbhReader()
 
 DalDbhReader::~DalDbhReader()
 {
-    if (block_ && block_->global_fd != -1) {
-        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
-        h->DestroyBlock(block_);
+    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+    for (const auto& pair: block_map_) {
+        auto block_ = pair.second;
+        if (block_ && block_->global_fd != -1) {
+            h->DestroyBlock(block_);
+        }
     }
 
     fastdds_sub_->delete_datareader(dbh_send_notify_reader_);
@@ -180,20 +181,15 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
     if (dbh_send_notify_global_fd == -1)
         return false;
 
-    bool ret;
-
-    block_->global_fd = dbh_send_notify_global_fd;
-    block_->size = dbh_send_notify_mmap_size;
-    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
-
-    ret = h->GetMappedBlock(block_);
-    if (!ret) {
-        std::cout << "[DalDataReaderImpl::GetMsgFromDbhBlock] GetMappedBlock failed" << std::endl;
+    auto curr_block_ = GetDbhBlockFromMap(dbh_send_notify_global_fd);
+    if (!curr_block_) {
+        std::cout << "[DalDataReaderImpl::GetMsgFromDbhBlock] GetDbhBlockFromMap failed"
+                  << std::endl;
         return false;
     }
 
-    ret = h->SyncBlockReadMode(block_);
-    if (!ret) {
+    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+    if (!h->SyncBlockReadMode(curr_block_)) {
         std::cout << "[DalDataReaderImpl::GetMsgFromDbhBlock] SyncBlockReadMode failed"
                   << std::endl;
         return false;
@@ -205,7 +201,7 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
         md5_state_t state;
         size_t md5_calc_size = dbh_send_notify_msg_size >= 10000 ? 10000 : dbh_send_notify_msg_size;
         md5_init(&state);
-        md5_append(&state, (md5_byte_t const *)block_->ptr, md5_calc_size);
+        md5_append(&state, (md5_byte_t const *)curr_block_->ptr, md5_calc_size);
         md5_finish(&state, (md5_byte_t *)digest);
 
         std::cout << "[send notify reader <------]"
@@ -216,7 +212,7 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
         std::cout << std::dec << std::endl;
     } 
 
-    eprosima::fastcdr::FastBuffer fastbuffer((char*)block_->ptr, dbh_send_notify_msg_size);
+    eprosima::fastcdr::FastBuffer fastbuffer((char*)curr_block_->ptr, dbh_send_notify_msg_size);
     eprosima::fastcdr::Cdr deser(
         fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
     if (!msg_ts_->deserializeROSmessage(deser, msg, msg_ts_callbacks_)) {
@@ -226,4 +222,31 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
     }
 
     return true;
+}
+
+dal_dmabufheap::DmaBufHeapManager::Block* DalDbhReader::GetDbhBlockFromMap(int32_t global_fd)
+{
+    dal_dmabufheap::DmaBufHeapManager::Block* curr_block_ = nullptr;
+    dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+
+    if (block_map_.find(global_fd) != block_map_.end()) {
+        curr_block_ = block_map_[dbh_send_notify_global_fd];
+        return curr_block_;
+    }
+
+    curr_block_ = new dal_dmabufheap::DmaBufHeapManager::Block();
+    curr_block_->global_fd = global_fd;
+    curr_block_->size = dbh_send_notify_mmap_size;
+    curr_block_->ptr = nullptr;
+    curr_block_->dmabuf_fd = -1;
+    block_map_[global_fd] = curr_block_;
+
+    if (!h->GetMappedBlock(curr_block_)) {
+        std::cout << "[DalDbhReader::GetDbhBlockFromMap] GetMappedBlock failed" << std::endl;
+        delete curr_block_;
+        curr_block_ = nullptr;
+        return nullptr;
+    }
+
+    return curr_block_;
 }

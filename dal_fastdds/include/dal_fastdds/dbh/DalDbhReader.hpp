@@ -17,6 +17,8 @@
 #ifndef _DAL_FASTDDS_DBH_READER_HPP_
 #define _DAL_FASTDDS_DBH_READER_HPP_
 
+#include <unordered_map>
+
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
@@ -64,6 +66,7 @@ protected:
     virtual bool CreateDbhSendNotifyReader() = 0;
     virtual bool CreateDbhRecvNotifyWriter() = 0;
 
+    dal_dmabufheap::DmaBufHeapManager::Block* GetDbhBlockFromMap(int32_t global_fd);
 
 protected:
     std::string origin_topic_name_;
@@ -95,7 +98,7 @@ protected:
     std::string dbh_recv_notify_topic_name_;
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
-    dal_dmabufheap::DmaBufHeapManager::Block* block_;
+    std::unordered_map<int32_t, dal_dmabufheap::DmaBufHeapManager::Block*> block_map_; // key=global_fd
 
     bool is_debug_print_enabled_ = false;
 };

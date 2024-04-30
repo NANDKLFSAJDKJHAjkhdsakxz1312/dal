@@ -5,6 +5,7 @@ project(dal_utils)
 add_library(dal_utils SHARED
     src/StrHelper.cpp
     src/MsgLibLoader.cpp
+    src/TimeHelper.cpp
 )
 
 target_include_directories(dal_utils PUBLIC
