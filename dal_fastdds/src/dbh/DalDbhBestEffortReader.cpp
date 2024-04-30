@@ -24,12 +24,11 @@ bool DalDbhBestEffortReader::CreateDbhSendNotifyReader()
     f_qos.data_sharing().off();
 #endif
 
-    std::cout << "DalDbhBestEffortReader::CreateDbhSendNotifyReader" << std::endl;
-    dbh_send_notify_reader_ = fastdds_sub_->create_datareader(dbh_send_notify_topic_,
-                                                              f_qos,
-                                                              dbh_send_notify_reader_listener_,
-                                                              dbh_send_notify_reader_status_mask_);
-    if (dbh_send_notify_reader_) {
+    dbh_info_reader_ = fastdds_sub_->create_datareader(dbh_info_topic_,
+                                                       f_qos,
+                                                       dbh_send_notify_reader_listener_,
+                                                       StatusMask::data_available());
+    if (dbh_info_reader_) {
         return true;
     }
     return false;

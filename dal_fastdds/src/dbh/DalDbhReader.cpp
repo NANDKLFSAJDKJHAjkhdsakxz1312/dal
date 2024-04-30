@@ -9,7 +9,7 @@
 DalDbhReader::DalDbhReader()
 {
     const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
-    if(env_var_value != nullptr && std::atoi(env_var_value) == 1) {
+    if (env_var_value != nullptr && std::atoi(env_var_value) == 1) {
         is_debug_print_enabled_ = true;
     }
 }
@@ -17,7 +17,7 @@ DalDbhReader::DalDbhReader()
 DalDbhReader::~DalDbhReader()
 {
     DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
-    for (const auto& pair: block_map_) {
+    for (const auto& pair : block_map_) {
         auto block_ = pair.second;
         if (block_ && block_->global_fd != -1) {
             h->DestroyBlock(block_);
@@ -45,7 +45,8 @@ void DalDbhReader::SetFastddsDomainParticipant(DomainParticipant*& participant)
 
 bool DalDbhReader::CreateDbhBuiltinEntities()
 {
-    return CreateDbhTopic() && CreateDbhSendNotifyReader() && CreateDbhRecvNotifyWriter();
+    return CreateDbhTopic() && CreateDbhSendNotifyReader() && CreateDbhRecvNotifyWriter() &&
+           CreateDbhInfoReader();
 }
 
 extern "C" {
@@ -53,6 +54,8 @@ extern const dalidl_message_type_support_t*
 dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapSendNotifyMsg();
 extern const dalidl_message_type_support_t*
 dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapRecvNotifyMsg();
+extern const dalidl_message_type_support_t*
+dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapInfo();
 }
 
 void DalDbhReader::SetDbhSendNotifyReaderListener(DataReaderListenerImpl* listener)
@@ -95,6 +98,7 @@ bool DalDbhReader::CreateDbhTopic()
     // !TODO more complex, use hash
     dbh_send_notify_topic_name_ = origin_topic_name_ + "_dbh_send_notify";
     dbh_recv_notify_topic_name_ = origin_topic_name_ + "_dbh_recv_notify";
+    dbh_info_topic_name_ = origin_topic_name_ + "_dbh_info";
 
     // We don't load lib but call func directly.
     const dalidl_message_type_support_t* send_notify_ts_handle =
@@ -117,12 +121,27 @@ bool DalDbhReader::CreateDbhTopic()
     dbh_recv_notify_msg_ts_callbacks_ =
         static_cast<const message_type_support_callbacks_t*>(recv_notify_ts_handle->data);
     std::string recv_notify_type_name = _create_type_name(dbh_recv_notify_msg_ts_callbacks_);
-    auto recv_notify_tsupport = new (std::nothrow) MessageTypeSupport_cpp(dbh_recv_notify_msg_ts_callbacks_);
+    auto recv_notify_tsupport =
+        new (std::nothrow) MessageTypeSupport_cpp(dbh_recv_notify_msg_ts_callbacks_);
     auto recv_notify_ts = new TypeSupport(recv_notify_tsupport);
     recv_notify_ts->register_type(fastdds_participant_);
     dbh_recv_notify_topic_ = fastdds_participant_->create_topic(
         dbh_recv_notify_topic_name_, recv_notify_type_name, TOPIC_QOS_DEFAULT);
     if (!dbh_recv_notify_topic_)
+        return false;
+
+    // We don't load lib but call func directly.
+    const dalidl_message_type_support_t* info_ts_handle =
+        dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapInfo();
+    dbh_info_ts_callbacks_ =
+        static_cast<const message_type_support_callbacks_t*>(info_ts_handle->data);
+    std::string dbh_info_type_name = _create_type_name(dbh_info_ts_callbacks_);
+    auto dbh_info_tsupport = new (std::nothrow) MessageTypeSupport_cpp(dbh_info_ts_callbacks_);
+    auto dbh_info_ts = new TypeSupport(dbh_info_tsupport);
+    dbh_info_ts->register_type(fastdds_participant_);
+    dbh_info_topic_ = fastdds_participant_->create_topic(
+        dbh_info_topic_name_, dbh_info_type_name, TOPIC_QOS_DEFAULT);
+    if (!dbh_info_topic_)
         return false;
 
     return true;
@@ -148,18 +167,16 @@ bool DalDbhReader::RecvDbhSendNotifyMsg(eprosima::fastdds::dds::SampleInfoSeq& i
     // for debug
     if (is_debug_print_enabled_) {
         std::cout << "[send notify reader <------]" << std::dec
-                << "  topic = " << dbh_send_notify_topic_name_
-                << ", global_fd = " << dbh_send_notify_msg_.global_fd
-                << ", mmap_size = " << dbh_send_notify_msg_.mmap_size
-                << ", msg_size = " << dbh_send_notify_msg_.msg_size
-                << ", index = " << dbh_send_notify_msg_.index
-                << ", UUID = ";
+                  << "  topic = " << dbh_send_notify_topic_name_
+                  << ", global_fd = " << dbh_send_notify_msg_.global_fd
+                  << ", mmap_size = " << dbh_send_notify_msg_.mmap_size
+                  << ", msg_size = " << dbh_send_notify_msg_.msg_size
+                  << ", index = " << dbh_send_notify_msg_.index << ", UUID = ";
         for (const auto& byte : dbh_send_notify_msg_.uuid) {
             std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
         }
         std::cout << std::dec << std::endl;
     }
-
 
     return true;
 }
@@ -201,16 +218,16 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
         md5_state_t state;
         size_t md5_calc_size = dbh_send_notify_msg_size >= 10000 ? 10000 : dbh_send_notify_msg_size;
         md5_init(&state);
-        md5_append(&state, (md5_byte_t const *)curr_block_->ptr, md5_calc_size);
-        md5_finish(&state, (md5_byte_t *)digest);
+        md5_append(&state, (md5_byte_t const*)curr_block_->ptr, md5_calc_size);
+        md5_finish(&state, (md5_byte_t*)digest);
 
         std::cout << "[send notify reader <------]"
-                    << ", md5sum = ";
+                  << ", md5sum = ";
         for (int i = 0; i < 16; i++) {
             std::cout << std::hex << (int)digest[i];
         }
         std::cout << std::dec << std::endl;
-    } 
+    }
 
     eprosima::fastcdr::FastBuffer fastbuffer((char*)curr_block_->ptr, dbh_send_notify_msg_size);
     eprosima::fastcdr::Cdr deser(
@@ -224,8 +241,32 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
     return true;
 }
 
+bool DalDbhReader::CreateDbhInfoReader()
+{
+    DataReaderQos f_qos;
+    f_qos.reliability().kind = RELIABLE_RELIABILITY_QOS;
+    f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
+    f_qos.history().depth = 5;
+    f_qos.durability().kind = VOLATILE_DURABILITY_QOS;
+
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos.data_sharing().off();
+#endif
+
+    dbh_send_notify_reader_ = fastdds_sub_->create_datareader(dbh_send_notify_topic_,
+                                                              f_qos,
+                                                              dbh_send_notify_reader_listener_,
+                                                              dbh_send_notify_reader_status_mask_);
+    if (dbh_send_notify_reader_) {
+        return true;
+    }
+    return false;
+}
+
 DmaBufHeapManager::Block* DalDbhReader::GetDbhBlockFromMap(int32_t global_fd)
 {
+    std::lock_guard<std::mutex> lkg(block_map_mutex_);
+
     DmaBufHeapManager::Block* curr_block_ = nullptr;
     DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
 
@@ -249,4 +290,18 @@ DmaBufHeapManager::Block* DalDbhReader::GetDbhBlockFromMap(int32_t global_fd)
     }
 
     return curr_block_;
+}
+
+bool DalDbhReader::DeleteDbhBlockFromMap(int32_t global_fd)
+{
+    std::lock_guard<std::mutex> lkg(block_map_mutex_);
+
+    if (block_map_.find(global_fd) != block_map_.end()) {
+        auto curr_block_ = block_map_[global_fd];
+        DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
+        if (!h->DestroyBlock(curr_block_))
+            return false;
+    }
+
+    return true;
 }

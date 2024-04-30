@@ -37,6 +37,7 @@ add_library(dal_fastdds SHARED
     src/listener_impl/DataReaderListenerImpl.cpp
     src/listener_impl/DataWriterListenerImplDbhExtend.cpp
     src/listener_impl/DataReaderListenerImplDbhExtend.cpp
+    src/listener_impl/DataReaderListenerImplDbhInfo.cpp
     src/entity_impl/DalDomainParticipantImpl.cpp
     src/entity_impl/DalPublisherImpl.cpp
     src/entity_impl/DalSubscriberImpl.cpp
@@ -58,10 +59,13 @@ add_library(dal_fastdds SHARED
     ../dal_dmabufheap/src/DmaBufHeapTopicSelector.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_send_notify_msg__type_support.cpp
+    ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_info__type_support.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/dal_dma_buf_heap_send_notify_msg__type_support.cpp
+    ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/dal_dma_buf_heap_info__type_support.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/dal_dma_buf_heap_send_notify_msg__type_support.cpp
+    ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/dal_dma_buf_heap_info__type_support.cpp
 )
 
 include_directories(

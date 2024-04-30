@@ -18,6 +18,7 @@
 #define _DAL_FASTDDS_DBH_READER_HPP_
 
 #include <unordered_map>
+#include <mutex>
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
@@ -58,15 +59,17 @@ public:
     void ParseDbhSendNotifyMsg();
     bool GetMsgFromDbhBlock(void* msg);
 
+    DmaBufHeapManager::Block* GetDbhBlockFromMap(int32_t global_fd);
+    bool DeleteDbhBlockFromMap(int32_t global_fd);
+
     virtual bool SendDbhRecvNotifyMsg() = 0;
     virtual void SetDbhRecvNotifyMsg() = 0;
 
 protected:
     bool CreateDbhTopic();
+    bool CreateDbhInfoReader();
     virtual bool CreateDbhSendNotifyReader() = 0;
     virtual bool CreateDbhRecvNotifyWriter() = 0;
-
-    DmaBufHeapManager::Block* GetDbhBlockFromMap(int32_t global_fd);
 
 protected:
     std::string origin_topic_name_;
@@ -85,6 +88,11 @@ protected:
     dal_builtin::msg::DalDmaBufHeapSendNotifyMsg dbh_send_notify_msg_;
     const message_type_support_callbacks_t* dbh_send_notify_msg_ts_callbacks_ = nullptr;
 
+    DataReader* dbh_info_reader_ = nullptr;
+    Topic* dbh_info_topic_ = nullptr;
+    std::string dbh_info_topic_name_;
+    const message_type_support_callbacks_t* dbh_info_ts_callbacks_ = nullptr;
+
     int32_t dbh_send_notify_global_fd = -1;
     uint32_t dbh_send_notify_offset = 0;
     uint32_t dbh_send_notify_mmap_size = 0;
@@ -99,6 +107,7 @@ protected:
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
     std::unordered_map<int32_t, DmaBufHeapManager::Block*> block_map_;  // key=global_fd
+    std::mutex block_map_mutex_;
 
     bool is_debug_print_enabled_ = false;
 };

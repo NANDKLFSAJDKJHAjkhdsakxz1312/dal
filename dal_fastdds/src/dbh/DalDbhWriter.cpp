@@ -13,7 +13,7 @@ DalDbhWriter::DalDbhWriter()
     }
 
     const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
-    if(env_var_value != nullptr && std::atoi(env_var_value) == 1) {
+    if (env_var_value != nullptr && std::atoi(env_var_value) == 1) {
         is_debug_print_enabled_ = true;
     }
 }
@@ -76,7 +76,8 @@ DataWriter* DalDbhWriter::GetDbhSendNotifyWriter()
 
 bool DalDbhWriter::CreateDbhBuiltinEntities()
 {
-    return CreateDbhTopic() && CreateDbhSendNotifyWriter() && CreateDbhRecvNotifyReader();
+    return CreateDbhTopic() && CreateDbhSendNotifyWriter() && CreateDbhRecvNotifyReader() &&
+           CreateDbhInfoWriter();
 }
 
 extern "C" {
@@ -84,6 +85,8 @@ extern const dalidl_message_type_support_t*
 dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapSendNotifyMsg();
 extern const dalidl_message_type_support_t*
 dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapRecvNotifyMsg();
+extern const dalidl_message_type_support_t*
+dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapInfo();
 }
 
 bool DalDbhWriter::CreateDbhTopic()
@@ -95,6 +98,7 @@ bool DalDbhWriter::CreateDbhTopic()
     // !TODO more complex, use hash
     dbh_send_notify_topic_name_ = origin_topic_name_ + "_dbh_send_notify";
     dbh_recv_notify_topic_name_ = origin_topic_name_ + "_dbh_recv_notify";
+    dbh_info_topic_name_ = origin_topic_name_ + "_dbh_info";
 
     if (!fastdds_participant_) {
         return false;
@@ -130,7 +134,42 @@ bool DalDbhWriter::CreateDbhTopic()
     if (!dbh_recv_notify_topic_)
         return false;
 
+    // We don't load lib but call func directly.
+    const dalidl_message_type_support_t* info_ts_handle =
+        dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__msg__DalDmaBufHeapInfo();
+    dbh_info_ts_callbacks_ =
+        static_cast<const message_type_support_callbacks_t*>(info_ts_handle->data);
+    std::string dbh_info_type_name = _create_type_name(dbh_info_ts_callbacks_);
+    auto dbh_info_tsupport = new (std::nothrow) MessageTypeSupport_cpp(dbh_info_ts_callbacks_);
+    auto dbh_info_ts = new TypeSupport(dbh_info_tsupport);
+    dbh_info_ts->register_type(fastdds_participant_);
+    dbh_info_topic_ = fastdds_participant_->create_topic(
+        dbh_info_topic_name_, dbh_info_type_name, TOPIC_QOS_DEFAULT);
+    if (!dbh_info_topic_)
+        return false;
+
     return true;
+}
+
+bool DalDbhWriter::CreateDbhInfoWriter()
+{
+    DataWriterQos f_qos;
+    f_qos.reliability().kind = RELIABLE_RELIABILITY_QOS;
+    f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
+    f_qos.history().depth = 5;
+    f_qos.durability().kind = VOLATILE_DURABILITY_QOS;
+
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_qos.data_sharing().off();
+#endif
+
+    // !TODO listener
+    dbh_info_writer_ =
+        fastdds_pub_->create_datawriter(dbh_info_topic_, f_qos, nullptr, StatusMask::none());
+    if (dbh_info_writer_) {
+        return true;
+    }
+    return false;
 }
 
 uint32_t DalDbhWriter::GetDbhBlockSize(uint32_t msg_size)

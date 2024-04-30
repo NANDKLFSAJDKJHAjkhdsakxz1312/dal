@@ -49,6 +49,7 @@ public:
 
     DataWriter* GetDbhSendNotifyWriter();
     bool CreateDbhBuiltinEntities();
+    bool CreateDbhInfoWriter();
 
     virtual bool CreateDbhSendNotifyWriter() = 0;
     virtual bool CreateDbhRecvNotifyReader() = 0;
@@ -83,6 +84,11 @@ protected:
     Subscriber* dbh_recv_notify_subscriber_ = nullptr;
     std::string dbh_recv_notify_topic_name_;
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
+
+    DataWriter* dbh_info_writer_ = nullptr;
+    Topic* dbh_info_topic_ = nullptr;
+    std::string dbh_info_topic_name_;
+    const message_type_support_callbacks_t* dbh_info_ts_callbacks_ = nullptr;
 
     dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;
 
