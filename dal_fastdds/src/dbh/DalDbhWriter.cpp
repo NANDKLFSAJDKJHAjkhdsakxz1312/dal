@@ -27,6 +27,9 @@ DalDbhWriter::~DalDbhWriter()
         fastdds_participant_->delete_subscriber(dbh_recv_notify_subscriber_);
     fastdds_participant_->delete_topic(dbh_send_notify_topic_);
     fastdds_participant_->delete_topic(dbh_recv_notify_topic_);
+
+    fastdds_pub_->delete_datawriter(dbh_info_writer_);
+    fastdds_participant_->delete_topic(dbh_info_topic_);
 }
 
 void DalDbhWriter::SetFastddsPublisher(Publisher*& publisher)

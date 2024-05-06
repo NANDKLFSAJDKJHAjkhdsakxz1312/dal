@@ -133,6 +133,9 @@ bool DalDbhReliableWriter::Write(void* msg)
                 std::cout << "dbh info writer write failed. " << std::endl;
                 return false;
             }
+
+            std::cout << "dbh info writer write success. old gfd = " << global_fd_removed
+                      << ", new gfd = " << block_tmp_.global_fd << std::endl;
         }
 
         // serialize msg to block with extra copy.

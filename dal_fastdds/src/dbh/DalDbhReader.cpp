@@ -32,6 +32,9 @@ DalDbhReader::~DalDbhReader()
         fastdds_participant_->delete_publisher(dbh_recv_notify_publisher_);
     fastdds_participant_->delete_topic(dbh_send_notify_topic_);
     fastdds_participant_->delete_topic(dbh_recv_notify_topic_);
+
+    fastdds_sub_->delete_datareader(dbh_info_reader_);
+    fastdds_participant_->delete_topic(dbh_info_topic_);
 }
 
 void DalDbhReader::SetFastddsSubscriber(Subscriber*& subscriber)
@@ -255,11 +258,9 @@ bool DalDbhReader::CreateDbhInfoReader()
 #endif
 
     auto dbh_info_listener = new DataReaderListenerImplDbhInfo(dbh_info_ts_callbacks_, this);
-    dbh_send_notify_reader_ = fastdds_sub_->create_datareader(dbh_send_notify_topic_,
-                                                              f_qos,
-                                                              dbh_info_listener,
-                                                              dbh_send_notify_reader_status_mask_);
-    if (dbh_send_notify_reader_) {
+    dbh_info_reader_ = fastdds_sub_->create_datareader(
+        dbh_info_topic_, f_qos, dbh_info_listener, StatusMask::data_available());
+    if (dbh_info_reader_) {
         return true;
     }
     return false;
