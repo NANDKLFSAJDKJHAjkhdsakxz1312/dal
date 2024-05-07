@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef _DAL_DMABUFHEAP_TOPIC_SELECTOR_
-#define _DAL_DMABUFHEAP_TOPIC_SELECTOR_
+#ifndef _DAL_DMABUFHEAP_DBH_NOTIFY_MSG_DEF_
+#define _DAL_DMABUFHEAP_DBH_NOTIFY_MSG_DEF_
 
 #include <string>
 #include <unordered_set>
@@ -24,9 +24,10 @@ namespace dal_dmabufheap {
 
 enum class DbhNotifyMsgDef {
     COMMON_DATA,
-    RESIZE_INFO
+    RESIZE_INFO,
+    DELETE_FDS
 };
 
 }  // namespace dal_dmabufheap
 
-#endif  // _DAL_DMABUFHEAP_TOPIC_SELECTOR_
+#endif  // _DAL_DMABUFHEAP_DBH_NOTIFY_MSG_DEF_

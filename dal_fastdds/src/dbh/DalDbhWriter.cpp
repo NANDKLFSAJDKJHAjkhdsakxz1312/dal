@@ -1,3 +1,19 @@
+/*
+ * Copyright (c) 2024 Black Sesame Technologies
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 #include <unistd.h>
 #include "dal_fastdds/dbh/DalDbhWriter.hpp"
 
@@ -8,6 +24,7 @@ DalDbhWriter::DalDbhWriter()
     dbh_send_notify_msg_.mmap_size = 0;
     dbh_send_notify_msg_.msg_size = 0;
     dbh_send_notify_msg_.index = 0;
+    estimated_size = 0;
     for (auto& ch : dbh_send_notify_msg_.uuid) {
         ch = 0;
     }
@@ -20,6 +37,7 @@ DalDbhWriter::DalDbhWriter()
 
 DalDbhWriter::~DalDbhWriter()
 {
+    // delete notify entities
     fastdds_pub_->delete_datawriter(dbh_send_notify_writer_);
     if (dbh_recv_notify_reader_)
         dbh_recv_notify_subscriber_->delete_datareader(dbh_recv_notify_reader_);
@@ -70,6 +88,66 @@ void DalDbhWriter::SetTypeSupport(const void* ts)
 void DalDbhWriter::SetOriginTopicName(const std::string& origin_topic_name)
 {
     origin_topic_name_ = origin_topic_name;
+}
+
+bool DalDbhWriter::InitRingBuffer(void* msg)
+{
+    if (is_first_write_.load()) {
+        DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
+        estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
+        auto block_size = GetDbhBlockSize(estimated_size);
+        if (!ringbuffer_) {
+            ringbuffer_ = new BufferDescriptorRingBuffer(RINGBUFFER_LEN);
+        }
+        if (!ringbuffer_->Init(block_size)) {
+            std::cerr << "[DalDbhReliableWriter::Write] ringbuffer init failed" << std::endl;
+            return false;
+        }
+        is_first_write_.store(false);
+    }
+    return true;
+}
+
+bool DalDbhWriter::CheckResize(void* msg)
+{
+    std::lock_guard<std::mutex> lock(ringbuffer_->ringbuffer_mutex_);
+
+    auto& buffer_desc_ = ringbuffer_->buffer_[ringbuffer_->GetWriteIndex()];
+    auto& block_tmp_ = ringbuffer_->buffer_[ringbuffer_->GetWriteIndex()].dbh_block_;
+
+    // resize block if msg size is larger than block size.
+    DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
+    estimated_size = msg_ts_->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
+    if (estimated_size > block_tmp_.size) {
+        auto block_size = GetDbhBlockSize(estimated_size);
+        auto global_fd_removed = block_tmp_.global_fd;
+        if (!h->ResizeBlock(block_size, &block_tmp_)) {
+            std::cerr << "[DalDbhWriter::Write] resize block failed" << std::endl;
+            return false;
+        }
+
+        dal_builtin::msg::DalDmaBufHeapInfo dbh_info_msg_;
+        dbh_info_msg_.event = static_cast<uint32_t>(DbhNotifyMsgDef::RESIZE_INFO);
+        dbh_info_msg_.data = std::to_string(global_fd_removed);
+
+        // send info msg.
+        InstanceHandle_t f_handle;
+        dal_fastrtps_shared_cpp::SerializedData sdata;
+        sdata.is_cdr_buffer = false;
+        sdata.data = static_cast<void*>(&dbh_info_msg_);
+        sdata.impl = dbh_info_ts_callbacks_;
+
+        if (DAL_RETCODE_OK != dbh_info_writer_->write(&sdata, f_handle)) {
+            std::cout << "dbh info writer write failed. " << std::endl;
+            return false;
+        }
+
+        if (is_debug_print_enabled_) {
+            std::cout << "[dbh info writer ------>] event: RESIZE_INFO, removed_global_fd = "
+                      << global_fd_removed << ", new global_fd = " << block_tmp_.global_fd
+                      << std::endl;
+        }
+    }
 }
 
 DataWriter* DalDbhWriter::GetDbhSendNotifyWriter()
@@ -161,6 +239,10 @@ bool DalDbhWriter::CreateDbhInfoWriter()
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
     f_qos.durability().kind = VOLATILE_DURABILITY_QOS;
+    // default is PREALLOCATED_MEMORY_MODE in fastrtps v2.6.1, but when sending string, we can't
+    // judge it's length so must permit realloc.
+    f_qos.endpoint().history_memory_policy =
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
 
 #ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
     f_qos.data_sharing().off();
@@ -173,6 +255,42 @@ bool DalDbhWriter::CreateDbhInfoWriter()
         return true;
     }
     return false;
+}
+
+bool DalDbhWriter::SendCloseFdsDbhInfo()
+{
+    if (!ringbuffer_) {
+        return true;
+    }
+    {
+        std::lock_guard<std::mutex> lock(ringbuffer_->ringbuffer_mutex_);
+        std::string fds;
+        if (!Fds2Str(ringbuffer_->GetAllGlobalFds(), fds)) {
+            std::cout
+                << "[DalDbhBestEffortWriter::~DalDbhBestEffortWriter] ringbuffer fds2str failed"
+                << std::endl;
+        }
+
+        dal_builtin::msg::DalDmaBufHeapInfo dbh_info_msg_;
+        dbh_info_msg_.event = static_cast<uint32_t>(DbhNotifyMsgDef::DELETE_FDS);
+        dbh_info_msg_.data = fds;
+
+        // send info msg.
+        InstanceHandle_t f_handle;
+        dal_fastrtps_shared_cpp::SerializedData sdata;
+
+        sdata.is_cdr_buffer = false;
+        sdata.data = static_cast<void*>(&dbh_info_msg_);
+        sdata.impl = dbh_info_ts_callbacks_;
+
+        if (DAL_RETCODE_OK != dbh_info_writer_->write(&sdata, f_handle)) {
+            std::cout << "dbh info writer write failed. " << std::endl;
+            return false;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        return true;
+    }
 }
 
 uint32_t DalDbhWriter::GetDbhBlockSize(uint32_t msg_size)

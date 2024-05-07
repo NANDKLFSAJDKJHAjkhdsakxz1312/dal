@@ -143,6 +143,10 @@ bool DmaBufHeapManager::DestroyBlock(Block* block)
         close(block->dmabuf_fd);
     }
 
+    block->ptr = MAP_FAILED;
+    block->dmabuf_fd = -1;
+    block->global_fd = -1;
+
     // std::cout << "[DmaBufHeapManager::DestroyBlock] succeed, "
     //           << "  - dmabuf_fd: " << block->dmabuf_fd
     //           << "  - global_fd: " << block->global_fd
@@ -259,17 +263,17 @@ bool DmaBufHeapManager::SyncBlockReadMode(Block* block)
     }
 
     if (nullptr == block) {
-        std::cout << "[DmaBufHeapManager::SyncAndReadBlock] block is nullptr." << std::endl;
+        std::cout << "[DmaBufHeapManager::SyncBlockReadMode] block is nullptr." << std::endl;
         return false;
     }
 
     if (block->dmabuf_fd < 0) {
-        std::cout << "[DmaBufHeapManager::SyncAndReadBlock] dmabuf_fd < 0." << std::endl;
+        std::cout << "[DmaBufHeapManager::SyncBlockReadMode] dmabuf_fd < 0." << std::endl;
         return false;
     }
 
     if (block->ptr == MAP_FAILED) {
-        std::cout << "[DmaBufHeapManager::SyncAndReadBlock] block->ptr == MAP_FAILED." << std::endl;
+        std::cout << "[DmaBufHeapManager::SyncBlockReadMode] block->ptr == MAP_FAILED." << std::endl;
         return false;
     }
 

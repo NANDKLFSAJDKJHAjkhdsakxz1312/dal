@@ -1,5 +1,5 @@
-#ifndef __DAL_DMABUFHEAP_BUFFER_DESCRIPTOR_HPP__
-#define __DAL_DMABUFHEAP_BUFFER_DESCRIPTOR_HPP__
+#ifndef __DAL_DMABUFHEAP_BUFFER_DESCRIPTOR_RINGBUFFER_HPP__
+#define __DAL_DMABUFHEAP_BUFFER_DESCRIPTOR_RINGBUFFER_HPP__
 
 #include <atomic>
 #include <cstdint>
@@ -117,6 +117,18 @@ public:
         return -1;
     }
 
+    std::vector<int> GetAllGlobalFds()
+    {
+        std::vector<int> fds;
+        for (const auto& bd : buffer_) {
+            if (bd.dbh_block_.global_fd != -1 && bd.dbh_block_.dmabuf_fd != -1) {
+                fds.push_back(bd.dbh_block_.global_fd);
+            }
+        }
+
+        return fds;
+    }
+
 public:
     std::vector<BufferDescriptor> buffer_;
     size_t capacity_;
@@ -128,4 +140,4 @@ public:
 };
 
 }  // namespace dal_dmabufheap
-#endif /* __DAL_DMABUFHEAP_BUFFER_DESCRIPTOR_HPP__ */
+#endif /* __DAL_DMABUFHEAP_BUFFER_DESCRIPTOR_RINGBUFFER_HPP__ */

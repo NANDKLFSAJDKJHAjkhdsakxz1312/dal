@@ -57,6 +57,7 @@ add_library(dal_fastdds SHARED
     src/config_manager/ConfigManager.cpp
     ../dal_dmabufheap/src/DmaBufHeapManager.cpp
     ../dal_dmabufheap/src/DmaBufHeapTopicSelector.cpp
+    ../dal_dmabufheap/src/FdStrConverter.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_send_notify_msg__type_support.cpp
     ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_info__type_support.cpp
@@ -84,7 +85,6 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_generator_cpp
     ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp
     ${PROJECT_SOURCE_DIR}/../thirdpart/json/include
-    ${PROJECT_SOURCE_DIR}/../thirdpart/md5/include
     "$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/hanhai/"
 )
 

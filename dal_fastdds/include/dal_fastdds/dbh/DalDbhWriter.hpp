@@ -25,6 +25,8 @@
 
 #include "dal_dmabufheap/DmaBufHeapManager.hpp"
 #include "dal_dmabufheap/BufferDescriptorRingBuffer.hpp"
+#include "dal_dmabufheap/DbhNotifyMsgDef.hpp"
+#include "dal_dmabufheap/FdStrConverter.hpp"
 #include "dal_fastdds/listener_impl/DataWriterListenerImpl.hpp"
 #include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
 #include "dal_builtin/msg/dal_dma_buf_heap_info.hpp"
@@ -32,6 +34,8 @@
 #include "dal_fastrtps_cpp/type_support_common.hpp"
 
 using namespace eprosima::fastdds::dds;
+using namespace dal_dmabufheap;
+
 
 class DalDbhWriter
 {
@@ -48,9 +52,12 @@ public:
     void SetTypeSupport(const void* ts);
     void SetOriginTopicName(const std::string& origin_topic_name);
 
+    bool InitRingBuffer(void* msg);
+    bool CheckResize(void* msg);
     DataWriter* GetDbhSendNotifyWriter();
     bool CreateDbhBuiltinEntities();
     bool CreateDbhInfoWriter();
+    bool SendCloseFdsDbhInfo();
 
     virtual bool CreateDbhSendNotifyWriter() = 0;
     virtual bool CreateDbhRecvNotifyReader() = 0;
@@ -92,7 +99,7 @@ protected:
     const message_type_support_callbacks_t* dbh_info_ts_callbacks_ = nullptr;
 
     dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;
-
+    uint32_t estimated_size = 0;
     bool is_debug_print_enabled_ = false;
 };
 

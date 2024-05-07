@@ -1,11 +1,26 @@
-// #include <unistd.h>
+/*
+ * Copyright (c) 2024 Black Sesame Technologies
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 #include "dal_fastdds/dbh/DalDbhReader.hpp"
 #include "dal_fastdds/utils/Uuid.hpp"
 #include "dal_fastdds/listener_impl/DataReaderListenerImplDbhInfo.hpp"
+#include "dal_utils/MD5Helper.hpp"
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
-#include "md5.hpp"
 
 DalDbhReader::DalDbhReader()
 {
@@ -170,7 +185,7 @@ bool DalDbhReader::RecvDbhSendNotifyMsg(eprosima::fastdds::dds::SampleInfoSeq& i
 
     // for debug
     if (is_debug_print_enabled_) {
-        std::cout << "[send notify reader <------]" << std::dec
+        std::cout << "[dbh send notify reader <------]" << std::dec
                   << "  topic = " << dbh_send_notify_topic_name_
                   << ", global_fd = " << dbh_send_notify_msg_.global_fd
                   << ", mmap_size = " << dbh_send_notify_msg_.mmap_size
@@ -217,20 +232,7 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
     }
 
     if (is_debug_print_enabled_) {
-        using namespace websocketpp::md5;
-        char digest[16];
-        md5_state_t state;
-        size_t md5_calc_size = dbh_send_notify_msg_size >= 10000 ? 10000 : dbh_send_notify_msg_size;
-        md5_init(&state);
-        md5_append(&state, (md5_byte_t const*)curr_block_->ptr, md5_calc_size);
-        md5_finish(&state, (md5_byte_t*)digest);
-
-        std::cout << "[send notify reader <------]"
-                  << ", md5sum = ";
-        for (int i = 0; i < 16; i++) {
-            std::cout << std::hex << (int)digest[i];
-        }
-        std::cout << std::dec << std::endl;
+        dal_utils::PrintMD5(reinterpret_cast<uint8_t*>(curr_block_->ptr), dbh_send_notify_msg_size);
     }
 
     eprosima::fastcdr::FastBuffer fastbuffer((char*)curr_block_->ptr, dbh_send_notify_msg_size);
@@ -252,6 +254,10 @@ bool DalDbhReader::CreateDbhInfoReader()
     f_qos.history().kind = KEEP_ALL_HISTORY_QOS;
     f_qos.history().depth = 5;
     f_qos.durability().kind = VOLATILE_DURABILITY_QOS;
+    // default is PREALLOCATED_MEMORY_MODE in fastrtps v2.6.1, but when sending string, we can't
+    // judge it's length so must permit realloc.
+    f_qos.endpoint().history_memory_policy =
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
 
 #ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
     f_qos.data_sharing().off();
@@ -304,6 +310,7 @@ bool DalDbhReader::DeleteDbhBlockFromMap(int32_t global_fd)
         DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
         if (!h->DestroyBlock(curr_block_))
             return false;
+        block_map_.erase(global_fd);
     }
 
     return true;
