@@ -21,7 +21,7 @@
 #include <stdint.h>
 #include <chrono>
 
-namespace dal {
+namespace dal_utils {
 
 uint64_t GetTimeSinceEpochCnt();
 

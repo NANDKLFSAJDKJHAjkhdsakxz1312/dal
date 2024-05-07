@@ -14,10 +14,9 @@
  * limitations under the License.
  */
 
-
 #include "dal_utils/TimeHelper.hpp"
 
-namespace dal {
+namespace dal_utils {
 
 uint64_t GetTimeSinceEpochCnt()
 {
@@ -26,5 +25,4 @@ uint64_t GetTimeSinceEpochCnt()
     return currentTimeNs.time_since_epoch().count();
 }
 
-}
-
+}  // namespace dal_utils
