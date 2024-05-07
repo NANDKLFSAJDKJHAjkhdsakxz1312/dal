@@ -27,6 +27,7 @@
 #include "dal_dmabufheap/DbhNotifyMsgDef.hpp"
 #include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
 #include "dal_fastdds/utils/Uuid.hpp"
+#include "dal_fastdds/utils/log.hpp"
 #include "dal_utils/MD5Helper.hpp"
 
 DalDbhReliableWriter::DalDbhReliableWriter() {}
@@ -34,8 +35,7 @@ DalDbhReliableWriter::DalDbhReliableWriter() {}
 DalDbhReliableWriter::~DalDbhReliableWriter()
 {
     if (!SendCloseFdsDbhInfo()) {
-        std::cerr << "[DalDbhBestEffortWriter::~DalDbhBestEffortWriter] SendCloseFdsDbhInfo failed"
-                  << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "SendCloseFdsDbhInfo failed" << std::endl;
     }
 
     if (writer_dbh_listener_)
@@ -91,7 +91,6 @@ bool DalDbhReliableWriter::CreateDbhRecvNotifyReader()
     f_qos.data_sharing().off();
 #endif
 
-    // !TODO: cap is qos's depth.
     if (!ringbuffer_) {
         ringbuffer_ = new BufferDescriptorRingBuffer(RINGBUFFER_LEN);
     }
@@ -108,11 +107,11 @@ bool DalDbhReliableWriter::CreateDbhRecvNotifyReader()
 bool DalDbhReliableWriter::Write(void* msg)
 {
     if (!InitRingBuffer(msg)) {
-        std::cerr << "[DalDbhReliableWriter::Write] init ring buffer failed." << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "init ring buffer failed." << std::endl;
     }
 
     if (!CheckResize(msg)) {
-        std::cerr << "[DalDbhReliableWriter::Write] check resize failed." << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "check resize failed." << std::endl;
     }
 
     {
@@ -134,10 +133,12 @@ bool DalDbhReliableWriter::Write(void* msg)
                 ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS ? CDR_BE : CDR_LE;
             payload.length = (uint32_t)ser.getSerializedDataLength();
         } else {
-            std::cout << "serializeROSmessage failed." << std::endl;
+            LOG_ERROR_WITH_LOCATION() << "serializeROSmessage failed." << std::endl;
+            return false;
         }
 
         if (is_debug_print_enabled_) {
+            std::cout << "[dbh send notify writer ------>] md5sum = ";
             dal_utils::PrintMD5(payload.data, estimated_size);
         }
 

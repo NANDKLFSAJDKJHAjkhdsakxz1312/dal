@@ -29,12 +29,10 @@ void PrintMD5(uint8_t* ptr, uint32_t len)
     md5_append(&state, (md5_byte_t const*)ptr, md5_calc_size);
     md5_finish(&state, (md5_byte_t*)digest);
 
-    std::cout << "[dbh send notify writer ------>]"
-              << ", md5sum = ";
     for (int i = 0; i < 16; i++) {
         std::cout << std::hex << (int)digest[i];
     }
-    std::cout << std::endl;
+    std::cout << std::dec << std::endl;
 }
 
 }  // namespace dal_utils

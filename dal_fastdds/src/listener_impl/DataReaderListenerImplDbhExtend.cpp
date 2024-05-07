@@ -16,6 +16,7 @@
 
 #include "dal/allocator.h"
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
+#include "dal_fastdds/utils/log.hpp"
 #include "dal_fastdds/listener_impl/DataReaderListenerImplDbhExtend.hpp"
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
@@ -51,16 +52,16 @@ void DataReaderListenerImplDbhExtend::on_data_available(DataReader* reader)
         }
 
         if (ret != ReturnCode_t::RETCODE_OK) {
-            std::cerr << "Error reading data from datareader ret = " << ret() << std::endl;
+            LOG_ERROR_WITH_LOCATION()
+                << "Error reading data from datareader ret = " << ret() << std::endl;
             return;
         }
 
         if (is_debug_print_enabled_) {
-            std::cout << "[recv notify reader <------]"
-                      << "  topic = " << reader->get_topicdescription()->get_name()
-                      << ", UUID = ";
+            std::cout << "[recv notify reader <------]  topic = "
+                      << reader->get_topicdescription()->get_name() << ", UUID = ";
             for (const auto& byte : dbh_recv_notify_msg_.uuid) {
-                std::cout << std::hex << +byte << " ";  // 将每个字节转换为十六进制表示并打印
+                std::cout << std::hex << +byte << " ";
             }
             std::cout << std::dec;
         }

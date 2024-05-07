@@ -17,6 +17,7 @@
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
 #include "dal_fastdds/listener_impl/DataReaderListenerImplDbhInfo.hpp"
+#include "dal_fastdds/utils/log.hpp"
 #include "dal_dmabufheap/DbhNotifyMsgDef.hpp"
 #include "dal_dmabufheap/FdStrConverter.hpp"
 
@@ -50,12 +51,15 @@ void DataReaderListenerImplDbhInfo::on_data_available(DataReader* reader)
         }
 
         if (ret != ReturnCode_t::RETCODE_OK) {
-            std::cerr << "Error reading data from datareader ret = " << ret() << std::endl;
+            LOG_ERROR_WITH_LOCATION()
+                << "Error reading data from datareader ret = " << ret() << std::endl;
             return;
         }
 
-        if (!dbh_reader_)
-            std::cerr << "dbh_reader_ is nullptr" << std::endl;
+        if (!dbh_reader_) {
+            LOG_ERROR_WITH_LOCATION() << "dbh_reader is nullptr" << std::endl;
+            return;
+        }
 
         if (dbh_info_msg_.event == static_cast<uint32_t>(DbhNotifyMsgDef::RESIZE_INFO)) {
             int32_t global_fd = std::stoi(dbh_info_msg_.data);
@@ -79,7 +83,7 @@ void DataReaderListenerImplDbhInfo::on_data_available(DataReader* reader)
                     dbh_reader_->DeleteDbhBlockFromMap(fd);
                 }
             } else {
-                std::cerr << "Error converting string to fds" << std::endl;
+                LOG_ERROR_WITH_LOCATION() << "Error converting string to fds" << std::endl;
             }
         }
 

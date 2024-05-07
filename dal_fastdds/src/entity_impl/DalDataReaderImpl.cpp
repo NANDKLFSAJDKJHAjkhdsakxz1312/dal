@@ -15,6 +15,7 @@
  */
 
 #include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
+#include "dal_fastdds/utils/log.hpp"
 #include "dal_fastrtps_cpp/type_support_common.hpp"
 
 DalDataReaderImpl::DalDataReaderImpl(DataReader* fastdds_datareader,
@@ -101,19 +102,19 @@ ReturnCode_t DalDataReaderImpl::DBHTake(void* data, SampleInfoSeq& info)
     std::lock_guard<std::mutex> lock(mutex_);
 
     if (!dbh_reader_->RecvDbhSendNotifyMsg(info)) {
-        std::cout << "RecvDbhSendNotifyMsg failed" << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "RecvDbhSendNotifyMsg failed" << std::endl;
         return ReturnCode_t::RETCODE_ERROR;
     }
 
     dbh_reader_->ParseDbhSendNotifyMsg();
     dbh_reader_->SetDbhRecvNotifyMsg();
     if (!dbh_reader_->GetMsgFromDbhBlock(data)) {
-        std::cout << "GetMsgFromDbhBlock failed" << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "GetMsgFromDbhBlock failed" << std::endl;
         return ReturnCode_t::RETCODE_ERROR;
     }
 
     if (!dbh_reader_->SendDbhRecvNotifyMsg()) {
-        std::cout << "SendDbhRecvNotifyMsg failed" << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "SendDbhRecvNotifyMsg failed" << std::endl;
         return ReturnCode_t::RETCODE_ERROR;
     }
 

@@ -17,6 +17,7 @@
 #include "dal_fastdds/dbh/DalDbhReader.hpp"
 #include "dal_fastdds/utils/Uuid.hpp"
 #include "dal_fastdds/listener_impl/DataReaderListenerImplDbhInfo.hpp"
+#include "dal_fastdds/utils/log.hpp"
 #include "dal_utils/MD5Helper.hpp"
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
@@ -110,7 +111,7 @@ void DalDbhReader::SetOriginTopicName(const std::string& origin_topic_name)
 bool DalDbhReader::CreateDbhTopic()
 {
     if (origin_topic_name_.length() == 0 || origin_topic_name_ == "") {
-        std::cerr << "origin topic name is empty" << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "origin topic name is empty" << std::endl;
         return false;
     }
 
@@ -219,19 +220,19 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
 
     auto curr_block_ = GetDbhBlockFromMap(dbh_send_notify_global_fd);
     if (!curr_block_) {
-        std::cout << "[DalDataReaderImpl::GetMsgFromDbhBlock] GetDbhBlockFromMap failed"
-                  << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "GetDbhBlockFromMap failed" << std::endl;
         return false;
     }
 
     DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
     if (!h->SyncBlockReadMode(curr_block_)) {
-        std::cout << "[DalDataReaderImpl::GetMsgFromDbhBlock] SyncBlockReadMode failed"
-                  << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "SyncBlockReadMode failed" << std::endl;
         return false;
     }
 
     if (is_debug_print_enabled_) {
+        std::cout << "[dbh send notify reader ------>]"
+                  << ", md5sum = ";
         dal_utils::PrintMD5(reinterpret_cast<uint8_t*>(curr_block_->ptr), dbh_send_notify_msg_size);
     }
 
@@ -239,8 +240,7 @@ bool DalDbhReader::GetMsgFromDbhBlock(void* msg)
     eprosima::fastcdr::Cdr deser(
         fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
     if (!msg_ts_->deserializeROSmessage(deser, msg, msg_ts_callbacks_)) {
-        std::cout << "[DalDataReaderImpl::GetMsgFromDbhBlock] deserializeROSmessage failed"
-                  << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "deserializeROSmessage failed" << std::endl;
         return false;
     }
 
@@ -292,7 +292,7 @@ DmaBufHeapManager::Block* DalDbhReader::GetDbhBlockFromMap(int32_t global_fd)
     block_map_[global_fd] = curr_block_;
 
     if (!h->GetMappedBlock(curr_block_)) {
-        std::cout << "[DalDbhReader::GetDbhBlockFromMap] GetMappedBlock failed" << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "GetMappedBlock failed" << std::endl;
         delete curr_block_;
         curr_block_ = nullptr;
         return nullptr;

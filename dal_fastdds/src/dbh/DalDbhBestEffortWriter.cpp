@@ -15,6 +15,7 @@
  */
 
 #include "dal_fastdds/dbh/DalDbhBestEffortWriter.hpp"
+#include "dal_fastdds/utils/log.hpp"
 #include "dal_dmabufheap/DmaBufHeapManager.hpp"
 #include "dal_dmabufheap/DbhNotifyMsgDef.hpp"
 #include "dal_utils/MD5Helper.hpp"
@@ -23,14 +24,12 @@
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
-
 DalDbhBestEffortWriter::DalDbhBestEffortWriter() {}
 
 DalDbhBestEffortWriter::~DalDbhBestEffortWriter()
 {
     if (!SendCloseFdsDbhInfo()) {
-        std::cerr << "[DalDbhBestEffortWriter::~DalDbhBestEffortWriter] SendCloseFdsDbhInfo failed"
-                  << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "SendCloseFdsDbhInfo failed" << std::endl;
     }
     if (ringbuffer_) {
         delete ringbuffer_;
@@ -49,7 +48,6 @@ bool DalDbhBestEffortWriter::CreateDbhSendNotifyWriter()
     f_qos.data_sharing().off();
 #endif
 
-    std::cout << "DalDbhBestEffortWriter::CreateDbhSendNotifyWriter" << std::endl;
     dbh_send_notify_writer_ = fastdds_pub_->create_datawriter(dbh_send_notify_topic_,
                                                               f_qos,
                                                               dbh_send_notify_writer_listener_,
@@ -68,11 +66,11 @@ bool DalDbhBestEffortWriter::CreateDbhRecvNotifyReader()
 bool DalDbhBestEffortWriter::Write(void* msg)
 {
     if (!InitRingBuffer(msg)) {
-        std::cerr << "[DalDbhBestEffortWriter::Write] init ring buffer failed." << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "init ring buffer failed." << std::endl;
     }
 
     if (!CheckResize(msg)) {
-        std::cerr << "[DalDbhBestEffortWriter::Write] check resize failed." << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "check resize failed." << std::endl;
     }
 
     {
@@ -81,7 +79,7 @@ bool DalDbhBestEffortWriter::Write(void* msg)
         // serialize msg to block with extra copy.
         auto& buffer_desc_ = ringbuffer_->buffer_[ringbuffer_->GetWriteIndex()];
         auto& block_tmp_ = ringbuffer_->buffer_[ringbuffer_->GetWriteIndex()].dbh_block_;
-        
+
         eprosima::fastrtps::rtps::SerializedPayload_t payload;
         payload.max_size = block_tmp_.size;
         payload.data = reinterpret_cast<uint8_t*>(block_tmp_.ptr);
@@ -94,10 +92,12 @@ bool DalDbhBestEffortWriter::Write(void* msg)
                 ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS ? CDR_BE : CDR_LE;
             payload.length = (uint32_t)ser.getSerializedDataLength();
         } else {
-            std::cout << "serializeROSmessage failed." << std::endl;
+            LOG_ERROR_WITH_LOCATION() << "serializeROSmessage failed." << std::endl;
+            return false;
         }
 
         if (is_debug_print_enabled_) {
+            LOG_ERROR_WITH_LOCATION() << "[dbh send notify writer ------>] md5sum = ";
             dal_utils::PrintMD5(payload.data, estimated_size);
         }
 

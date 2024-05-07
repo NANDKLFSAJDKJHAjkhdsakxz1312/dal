@@ -16,6 +16,7 @@
 
 #include <unistd.h>
 #include "dal_fastdds/dbh/DalDbhWriter.hpp"
+#include "dal_fastdds/utils/log.hpp"
 
 DalDbhWriter::DalDbhWriter()
 {
@@ -100,7 +101,7 @@ bool DalDbhWriter::InitRingBuffer(void* msg)
             ringbuffer_ = new BufferDescriptorRingBuffer(RINGBUFFER_LEN);
         }
         if (!ringbuffer_->Init(block_size)) {
-            std::cerr << "[DalDbhReliableWriter::Write] ringbuffer init failed" << std::endl;
+            LOG_ERROR_WITH_LOCATION() << "ringbuffer init failed" << std::endl;
             return false;
         }
         is_first_write_.store(false);
@@ -122,7 +123,7 @@ bool DalDbhWriter::CheckResize(void* msg)
         auto block_size = GetDbhBlockSize(estimated_size);
         auto global_fd_removed = block_tmp_.global_fd;
         if (!h->ResizeBlock(block_size, &block_tmp_)) {
-            std::cerr << "[DalDbhWriter::Write] resize block failed" << std::endl;
+            LOG_ERROR_WITH_LOCATION() << "resize block failed" << std::endl;
             return false;
         }
 
@@ -138,7 +139,7 @@ bool DalDbhWriter::CheckResize(void* msg)
         sdata.impl = dbh_info_ts_callbacks_;
 
         if (DAL_RETCODE_OK != dbh_info_writer_->write(&sdata, f_handle)) {
-            std::cout << "dbh info writer write failed. " << std::endl;
+            LOG_ERROR_WITH_LOCATION() << "dbh info writer write failed. " << std::endl;
             return false;
         }
 
@@ -148,6 +149,7 @@ bool DalDbhWriter::CheckResize(void* msg)
                       << std::endl;
         }
     }
+    return true;
 }
 
 DataWriter* DalDbhWriter::GetDbhSendNotifyWriter()
@@ -173,7 +175,7 @@ dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__m
 bool DalDbhWriter::CreateDbhTopic()
 {
     if (origin_topic_name_.length() == 0 || origin_topic_name_ == "") {
-        std::cerr << "origin topic name is empty" << std::endl;
+        LOG_ERROR_WITH_LOCATION() << "origin topic name is empty" << std::endl;
         return false;
     }
     // !TODO more complex, use hash
@@ -266,9 +268,7 @@ bool DalDbhWriter::SendCloseFdsDbhInfo()
         std::lock_guard<std::mutex> lock(ringbuffer_->ringbuffer_mutex_);
         std::string fds;
         if (!Fds2Str(ringbuffer_->GetAllGlobalFds(), fds)) {
-            std::cout
-                << "[DalDbhBestEffortWriter::~DalDbhBestEffortWriter] ringbuffer fds2str failed"
-                << std::endl;
+            LOG_ERROR_WITH_LOCATION() << "ringbuffer fds2str failed" << std::endl;
         }
 
         dal_builtin::msg::DalDmaBufHeapInfo dbh_info_msg_;
@@ -284,7 +284,7 @@ bool DalDbhWriter::SendCloseFdsDbhInfo()
         sdata.impl = dbh_info_ts_callbacks_;
 
         if (DAL_RETCODE_OK != dbh_info_writer_->write(&sdata, f_handle)) {
-            std::cout << "dbh info writer write failed. " << std::endl;
+            LOG_ERROR_WITH_LOCATION() << "dbh info writer write failed. " << std::endl;
             return false;
         }
 
