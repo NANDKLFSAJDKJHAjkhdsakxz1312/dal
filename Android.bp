@@ -136,6 +136,7 @@ cc_library_shared {
     local_include_dirs:[
         "dal/include",
         "dal_utils/include",
+        "thirdpart/md5/include",
     ],
     shared_libs:[],
     required: [],
