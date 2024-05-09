@@ -57,7 +57,9 @@ cc_library_shared {
         "dal_msg/include/dalidl/dalidl_runtime_c",
         "dal_msg/include/dalidl/dalidl_runtime_cpp",
     ],
-    required: [],
+    required: [
+        "dal_fastdds_profiles.xml",
+    ],
     vendor: true,
     compile_multilib: "64",
 }
@@ -408,4 +410,11 @@ cc_library_shared {
     ],
     vendor: true,
     compile_multilib: "64",
+}
+
+prebuilt_etc {
+    name: "dal_fastdds_profiles.xml",
+    src: "TestCases/HelloWorld/conf/dal_fastdds_profiles.xml",
+    soc_specific: true,
+    sub_dir: "dal/conf",
 }
