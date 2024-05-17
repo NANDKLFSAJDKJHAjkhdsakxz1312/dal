@@ -99,7 +99,11 @@ endif()
 add_library(dal_fastdds SHARED ${SOURCES})
 target_include_directories(dal_fastdds PRIVATE ${INCLUDE_DIRS})
 target_link_libraries(dal_fastdds PUBLIC 
-    dal_typesupport_fastdds_depends dal_utils fastrtps tinyxml2 dl dmabufheap)
+    dal_typesupport_fastdds_depends dal_utils fastrtps tinyxml2 dl)
+
+if (DAL_ENABLE_DMABUFHEAP)
+target_link_libraries(dal_fastdds PUBLIC dmabufheap)
+endif()
 
 add_subdirectory(test)
 
