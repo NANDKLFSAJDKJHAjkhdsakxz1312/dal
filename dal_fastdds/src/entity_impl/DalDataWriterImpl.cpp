@@ -15,7 +15,9 @@
  */
 
 #include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
+#ifdef DAL_ENABLE_DMABUFHEAP
 #include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
+#endif
 
 DalDataWriterImpl::DalDataWriterImpl(DataWriter* fastdds_datawriter,
                                      DataWriterListenerImpl* listener)
@@ -26,8 +28,10 @@ DalDataWriterImpl::DalDataWriterImpl(DataWriter* fastdds_datawriter,
 
 DalDataWriterImpl::~DalDataWriterImpl()
 {
+#ifdef DAL_ENABLE_DMABUFHEAP
     if (dbh_writer_)
         delete dbh_writer_;
+#endif
 }
 
 DataWriter*& DalDataWriterImpl::FastddsDataWriter()
@@ -75,6 +79,7 @@ ReturnCode_t DalDataWriterImpl::DDSWrite(void* data, const InstanceHandle_t& ins
     return fastdds_datawriter_->write(&sdata, instance_handle);
 }
 
+#ifdef DAL_ENABLE_DMABUFHEAP
 ReturnCode_t DalDataWriterImpl::DBHWrite(void* data, const InstanceHandle_t& instance_handle)
 {
     if (!dbh_writer_ || !dbh_writer_->Write(data))
@@ -82,3 +87,4 @@ ReturnCode_t DalDataWriterImpl::DBHWrite(void* data, const InstanceHandle_t& ins
     
     return ReturnCode_t::RETCODE_OK;
 }
+#endif

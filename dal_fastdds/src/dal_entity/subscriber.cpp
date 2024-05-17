@@ -30,9 +30,11 @@
 #include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
+#ifdef DAL_ENABLE_DMABUFHEAP
 #include "dal_fastdds/dbh/DalDbhBestEffortReader.hpp"
 #include "dal_fastdds/dbh/DalDbhReliableReader.hpp"
 #include "dal_dmabufheap/DmaBufHeapTopicSelector.hpp"
+#endif
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
@@ -269,8 +271,6 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
 
 )
 {
-    using namespace dal_dmabufheap;
-
     Subscriber* f_sub = get_fastdds_subscriber(sub);
     Topic* f_topic = get_fastdds_topic_desc(topic_desc);
     std::string topic_name = f_topic->get_name();
@@ -280,7 +280,8 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
         return nullptr;
     }
     d_reader->type_support_impl_ = topic_desc->type_support_impl_;
-
+#ifdef DAL_ENABLE_DMABUFHEAP
+    using namespace dal_dmabufheap;
     DmaBufHeapTopicSelector* topic_selector = DmaBufHeapTopicSelector::GetInstance();
     if (topic_selector->IsDbhTopic(topic_name)) {
         DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
@@ -327,6 +328,7 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
         dal_datareader_free(d_reader);
         return nullptr;
     } else {
+#endif
         auto f_reader = f_sub->create_datareader(f_topic, f_qos, f_listener, f_mask);
         if (!f_reader) {
             LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
@@ -351,7 +353,9 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
         reader_handle_->type_ = DalDataReaderImpl::ReaderType::DDS_READER;
         d_reader->handle_ = reader_handle_;
         return d_reader;
+#ifdef DAL_ENABLE_DMABUFHEAP
     }
+#endif
 }
 
 dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
@@ -455,7 +459,9 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
 
     DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
 
+#ifdef DAL_ENABLE_DMABUFHEAP
     if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DDS_READER) {
+#endif
         Subscriber* f_sub = get_fastdds_subscriber(sub);
         if (!f_sub) {
             LOG_ERROR_WITH_LOCATION() << "get fastdds subscriber failed." << LOG_ENDL;
@@ -476,7 +482,7 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
         }
 
         EntityMappingRemoveDataReader(f_reader);
-
+#ifdef DAL_ENABLE_DMABUFHEAP
     } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
         DataReader* f_reader = reader_impl->dbh_reader_->GetDbhSendNotifyReader();
         EntityMappingRemoveDataReader(f_reader);
@@ -485,7 +491,7 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
         LOG_ERROR_WITH_LOCATION() << "mixed topic is not supported yet." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
-
+#endif
     delete reader_impl;
     dal_datareader_free(reader);
     reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
@@ -520,7 +526,9 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
     SampleInfoSeq info_seq{1};
     ReturnCode_t f_ret = ReturnCode_t::RETCODE_OK;
     DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
+#ifdef DAL_ENABLE_DMABUFHEAP
     if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DDS_READER) {
+#endif
         DataReader* f_reader = get_fastdds_datareader(reader);
         if (!f_reader) {
             LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
@@ -534,7 +542,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
         }
 
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
-
+#ifdef DAL_ENABLE_DMABUFHEAP
     } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
         if (!reader_impl->dbh_reader_) {
             LOG_ERROR_WITH_LOCATION() << "dbh_reader is nullptr." << LOG_ENDL;
@@ -556,6 +564,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
     }
 
     return DAL_RETCODE_ERROR;
+#endif
 }
 
 dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
@@ -570,7 +579,9 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
     SampleInfoSeq info_seq{1};
     ReturnCode_t f_ret = ReturnCode_t::RETCODE_OK;
     DalDataReaderImpl* reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
+#ifdef DAL_ENABLE_DMABUFHEAP
     if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DDS_READER) {
+#endif
         DataReader* f_reader = get_fastdds_datareader(reader);
         if (!f_reader) {
             LOG_ERROR_WITH_LOCATION() << "get fastdds datareader failed." << LOG_ENDL;
@@ -584,7 +595,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
         }
 
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
-
+#ifdef DAL_ENABLE_DMABUFHEAP
     } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
         if (!reader_impl->dbh_reader_) {
             LOG_ERROR_WITH_LOCATION() << "dbh_reader is nullptr." << LOG_ENDL;
@@ -601,7 +612,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
     } else {
         std::cout << "mixed topic is not supported yet." << std::endl;
     }
-
+#endif
     return DAL_RETCODE_ERROR;
 }
 

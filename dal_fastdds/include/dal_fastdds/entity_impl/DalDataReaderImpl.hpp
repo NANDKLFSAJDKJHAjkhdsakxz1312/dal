@@ -18,10 +18,17 @@
 #define _DAL_FASTDDS_DAL_DATAREADER_IMPL_HPP_
 
 #include <mutex>
-
+#include <fastdds/dds/domain/DomainParticipant.hpp>
+#include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
+#include <fastdds/dds/publisher/DataWriter.hpp>
+#include <fastdds/dds/subscriber/DataReader.hpp>
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include "dal_fastdds/listener_impl/DataReaderListenerImpl.hpp"
+
+#ifdef DAL_ENABLE_DMABUFHEAP
 #include "dal_fastdds/dbh/DalDbhReader.hpp"
+#endif
 
 using namespace eprosima::fastdds::dds;
 
@@ -34,6 +41,7 @@ enum class ReaderType
     DBH_READER,
     MIX_READER
 };
+
 public:
     explicit DalDataReaderImpl(DataReader* fastdds_datareader, DataReaderListenerImpl* listener);
     ~DalDataReaderImpl();
@@ -48,12 +56,14 @@ public:
 
     ReturnCode_t DDSTake(void* data, SampleInfoSeq& info);
     ReturnCode_t DDSRead(void* data, SampleInfoSeq& info);
-    ReturnCode_t DBHTake(void* data, SampleInfoSeq& info);
 
     ReaderType type_ = ReaderType::DDS_READER;
-
+#ifdef DAL_ENABLE_DMABUFHEAP
+    ReturnCode_t DBHTake(void* data, SampleInfoSeq& info);
     // used for dmabufheap transfer
     DalDbhReader* dbh_reader_ = nullptr;
+#endif
+
 private:
     DataReaderListenerImpl* listener_ = nullptr;
     DataReader* fastdds_datareader_ = nullptr;

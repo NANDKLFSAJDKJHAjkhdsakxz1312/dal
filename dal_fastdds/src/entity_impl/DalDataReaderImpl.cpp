@@ -27,9 +27,11 @@ DalDataReaderImpl::DalDataReaderImpl(DataReader* fastdds_datareader,
 
 DalDataReaderImpl::~DalDataReaderImpl()
 {
+#ifdef DAL_ENABLE_DMABUFHEAP
     std::lock_guard<std::mutex> lock(mutex_);
     if (dbh_reader_)
         delete dbh_reader_;
+#endif
 }
 
 DataReader*& DalDataReaderImpl::FastddsDataReader()
@@ -97,6 +99,7 @@ ReturnCode_t DalDataReaderImpl::DDSRead(void* data, SampleInfoSeq& info)
     return fastdds_datareader_->read(data_values, info, 1);
 }
 
+#ifdef DAL_ENABLE_DMABUFHEAP
 ReturnCode_t DalDataReaderImpl::DBHTake(void* data, SampleInfoSeq& info)
 {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -120,3 +123,4 @@ ReturnCode_t DalDataReaderImpl::DBHTake(void* data, SampleInfoSeq& info)
 
     return ReturnCode_t::RETCODE_OK;
 }
+#endif

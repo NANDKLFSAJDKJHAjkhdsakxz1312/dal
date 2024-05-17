@@ -19,13 +19,11 @@
 
 #include <unordered_map>
 #include <mutex>
-
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/publisher/DataWriter.hpp>
 #include <fastdds/dds/subscriber/DataReader.hpp>
-
 #include "dal_dmabufheap/DmaBufHeapManager.hpp"
 #include "dal_fastdds/listener_impl/DataReaderListenerImpl.hpp"
 #include "dal_fastdds/utils/Uuid.hpp"

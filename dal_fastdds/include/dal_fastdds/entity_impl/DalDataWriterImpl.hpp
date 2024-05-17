@@ -17,10 +17,17 @@
 #ifndef _DAL_FASTDDS_DAL_DATAWRITER_IMPL_HPP_
 #define _DAL_FASTDDS_DAL_DATAWRITER_IMPL_HPP_
 
-#include "dal_fastdds/listener_impl/DataWriterListenerImpl.hpp"
-#include "dal_fastdds/dbh/DalDbhWriter.hpp"
-
+#include <fastdds/dds/domain/DomainParticipant.hpp>
+#include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
 #include <fastdds/dds/publisher/DataWriter.hpp>
+#include <fastdds/dds/subscriber/DataReader.hpp>
+#include "dal_fastdds/listener_impl/DataWriterListenerImpl.hpp"
+#include "dal_fastrtps_cpp/type_support_common.hpp"
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+#include "dal_fastdds/dbh/DalDbhWriter.hpp"
+#endif
 
 using namespace eprosima::fastdds::dds;
 
@@ -45,14 +52,14 @@ public:
     DomainParticipant*& FastddsDomainParticipant();
     void SetFastddsDomainParticipant(DomainParticipant*& participant);
     void SetTypeSupport(const void* type_support);
-
     ReturnCode_t DDSWrite(void* data, const InstanceHandle_t& instance_handle);
+#ifdef DAL_ENABLE_DMABUFHEAP
     ReturnCode_t DBHWrite(void* data, const InstanceHandle_t& instance_handle);
-
-    WriterType type_ = WriterType::DDS_WRITER;
-
+    
     // used for dmabufheap transfer
     DalDbhWriter* dbh_writer_ = nullptr;
+#endif
+    WriterType type_ = WriterType::DDS_WRITER;
 
 private:
     DataWriterListenerImpl* listener_ = nullptr;

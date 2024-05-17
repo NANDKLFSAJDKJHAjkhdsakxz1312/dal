@@ -30,13 +30,16 @@
 #include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
+#ifdef DAL_ENABLE_DMABUFHEAP
 #include "dal_fastdds/dbh/DalDbhBestEffortWriter.hpp"
 #include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
 #include "dal_dmabufheap/DmaBufHeapTopicSelector.hpp"
+#include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
+#endif
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
-#include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
+
 
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
@@ -272,8 +275,6 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
                                                         DataWriterListenerImpl* f_listener,
                                                         const StatusMask& f_mask)
 {
-    using namespace dal_dmabufheap;
-
     Publisher* f_pub = get_fastdds_publisher(pub);
     Topic* f_topic = get_fastdds_topic(topic);
     std::string topic_name = f_topic->get_name();
@@ -283,7 +284,8 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
         return nullptr;
     }
     d_writer->type_support_impl_ = topic->type_support_impl_;
-
+#ifdef DAL_ENABLE_DMABUFHEAP
+    using namespace dal_dmabufheap;
     DmaBufHeapTopicSelector* topic_selector = DmaBufHeapTopicSelector::GetInstance();
 
     if (topic_selector->IsDbhTopic(topic_name)) {
@@ -331,6 +333,7 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
         dal_datawriter_free(d_writer);
         return nullptr;
     } else {
+#endif
         auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
         if (!f_writer) {
             LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
@@ -356,7 +359,9 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
         d_writer->handle_ = writer_handle_;
 
         return d_writer;
+#ifdef DAL_ENABLE_DMABUFHEAP
     }
+#endif
 }
 
 dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
@@ -457,8 +462,9 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
     }
 
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
-
+#ifdef DAL_ENABLE_DMABUFHEAP
     if (writer_impl->type_ == DalDataWriterImpl::WriterType::DDS_WRITER) {
+#endif
         Publisher* f_pub = get_fastdds_publisher(pub);
         if (!f_pub) {
             LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
@@ -479,7 +485,7 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
         }
 
         EntityMappingRemoveDataWriter(f_writer);
-
+#ifdef DAL_ENABLE_DMABUFHEAP
     } else if (writer_impl->type_ == DalDataWriterImpl::WriterType::DBH_WRITER) {
         DataWriter* f_writer = writer_impl->dbh_writer_->GetDbhSendNotifyWriter();
         EntityMappingRemoveDataWriter(f_writer);
@@ -487,7 +493,7 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
     } else {
         std::cout << "mixed topic is not supported yet." << std::endl;
     }
-
+#endif
     delete writer_impl;
     dal_datawriter_free(writer);
     reinterpret_cast<dal_datawriter_t*>(writer)->handle_ = nullptr;
@@ -526,7 +532,9 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
         return d_ret;
 
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
+#ifdef DAL_ENABLE_DMABUFHEAP
     if (writer_impl->type_ == DalDataWriterImpl::WriterType::DDS_WRITER) {
+#endif
         DataWriter* f_writer = get_fastdds_datawriter(writer);
         if (!f_writer) {
             LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
@@ -535,6 +543,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
 
         ReturnCode_t f_ret = writer_impl->DDSWrite(data, f_handle);
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
+#ifdef DAL_ENABLE_DMABUFHEAP
     } else if (writer_impl->type_ == DalDataWriterImpl::WriterType::DBH_WRITER) {
         if (!writer_impl->dbh_writer_) {
             LOG_ERROR_WITH_LOCATION() << "dbh_writer is nullptr." << LOG_ENDL;
@@ -548,6 +557,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
     }
 
     return DAL_RETCODE_ERROR;
+#endif
 }
 
 dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
