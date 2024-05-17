@@ -46,7 +46,10 @@ add_subdirectory(dal_rticonnextdds)
 endif()
 # add_subdirectory(dal_greenstonedds)
 add_subdirectory(TestCases)
+
+if (DAL_ENABLE_DMABUFHEAP)
 add_subdirectory(dal_dmabufheap)
+endif()
 
 set ( PackageName "Dal" )
 set ( PackageHeaderAnchor "dal/publisher.h" )
