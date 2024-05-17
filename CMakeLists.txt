@@ -7,6 +7,9 @@ include(version.cmake)
 MESSAGE(STATUS "SDK_ROOT: $ENV{SDKTARGETSYSROOT}")
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -std=c++17 -g")
+# Set the default value of DAL_ENABLE_DMABUFHEAP to OFF
+option(DAL_ENABLE_DMABUFHEAP "Enable DMA BUF HEAP" OFF)
+
 foreach (_pathName ${CMAKE_PREFIX_PATH})
     include_directories(${_pathName}/include)
     link_directories(${_pathName}/lib)
@@ -44,6 +47,10 @@ add_subdirectory(dal_rticonnextdds)
 endif()
 # add_subdirectory(dal_greenstonedds)
 add_subdirectory(TestCases)
+
+if (DAL_ENABLE_DMABUFHEAP)
+add_subdirectory(dal_dmabufheap)
+endif()
 
 set ( PackageName "Dal" )
 set ( PackageHeaderAnchor "dal/publisher.h" )

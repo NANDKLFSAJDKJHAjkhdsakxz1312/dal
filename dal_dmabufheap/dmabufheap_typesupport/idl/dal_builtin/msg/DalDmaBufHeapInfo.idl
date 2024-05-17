@@ -1,0 +1,8 @@
+module dal_builtin {
+  module msg {
+    struct DalDmaBufHeapInfo {
+      uint32 event;
+      string data;
+    };
+  };
+};

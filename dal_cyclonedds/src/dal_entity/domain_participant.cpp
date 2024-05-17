@@ -18,7 +18,6 @@
 #include <dlfcn.h>
 #include <gnu/lib-names.h>
 #include "dal/allocator.h"
-#include "dal/error_handling.h"
 #include "dal/config_loader.h"
 
 #include "dal_cyclonedds/converter/StatusConverter.hpp"
@@ -177,7 +176,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     participant->handle_ = participant_impl;
 
     if (monitor_callback != nullptr) {
-        dal_guid_t d_guid = {0};
+        dal_guid_t d_guid = { };
         d_guid = dal_domain_participant_get_guid(participant);
 
         ParticipantMonitor& pm = ParticipantMonitor::GetInstance();
@@ -247,7 +246,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
     dds_entity_t c_participant = (reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_))
                                      ->CycloneddsDomainParticipant();
     dds_guid_t c_guid;

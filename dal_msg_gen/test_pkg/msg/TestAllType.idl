@@ -1,0 +1,25 @@
+#include "test_pkg/msg/TestAllTypeUnder.idl"
+
+module test_pkg {
+  module msg {
+    struct TestAllType {
+      boolean bo;
+      octet by;
+      uint8 ch;
+      float f32;
+      double f64;
+      int8 i8;
+      int16 i16;
+      int32 i32;
+      int64 i64;
+      uint8 u8;
+      uint16 u16;
+      uint32 u32;
+      uint64 u64;
+      string str;
+      uint8 u8_arr[5];
+      sequence<uint8> unbound_u8_arr;
+      test_pkg::msg::TestAllTypeUnder under;
+    };
+  };
+};

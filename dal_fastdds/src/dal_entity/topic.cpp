@@ -153,13 +153,7 @@ dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    auto f_listener_impl = reinterpret_cast<TopicListenerImpl*>(listener->handle_);
-    if (f_listener_impl->ref_count_.Get() > 0) {
-        LOG_ERROR() << "can't delete topic listener because it's entity still exist." << LOG_ENDL;
-        return DAL_RETCODE_PRECONDITION_NOT_MET;
-    }
-
-    delete f_listener_impl;
+    delete reinterpret_cast<TopicListenerImpl*>(listener->handle_);
     dal_topic_listener_free(listener);
     reinterpret_cast<dal_topic_listener_t*>(listener)->handle_ = nullptr;
 
@@ -226,7 +220,9 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
 
     EntityMappingAddTopic(f_topic, d_topic);
 
-    d_topic->handle_ = new DalTopicImpl(f_topic, f_listener);
+    DalTopicImpl* handle_ = new DalTopicImpl(f_topic, f_listener);
+    handle_->SetFastddsDomainParticipant(f_participant);
+    d_topic->handle_ = handle_;
     return d_topic;
 }
 
@@ -308,7 +304,9 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
 
     EntityMappingAddTopic(f_topic, d_topic);
 
-    d_topic->handle_ = new DalTopicImpl(f_topic, f_listener);
+    DalTopicImpl* handle_ = new DalTopicImpl(f_topic, f_listener);
+    handle_->SetFastddsDomainParticipant(f_participant);
+    d_topic->handle_ = handle_;
     return d_topic;
 }
 
@@ -336,7 +334,7 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
     auto d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
         dal_topic_free(topic);
-        LOG_ERROR_WITH_LOCATION() << "delete topic failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "delete topic failed." << d_ret << LOG_ENDL;
         return d_ret;
     }
 

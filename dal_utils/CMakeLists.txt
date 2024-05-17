@@ -5,11 +5,14 @@ project(dal_utils)
 add_library(dal_utils SHARED
     src/StrHelper.cpp
     src/MsgLibLoader.cpp
+    src/TimeHelper.cpp
+    src/MD5Helper.cpp
 )
 
 target_include_directories(dal_utils PUBLIC
     include/
     ${PROJECT_SOURCE_DIR}/../dal_msg/
+    ${PROJECT_SOURCE_DIR}/../thirdpart/md5/include
 )
 
 

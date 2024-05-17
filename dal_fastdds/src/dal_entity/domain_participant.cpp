@@ -16,7 +16,6 @@
 
 #include <iostream>
 #include "dal/allocator.h"
-#include "dal/error_handling.h"
 #include "dal/config_loader.h"
 #include "dal_fastdds/converter/StatusConverter.hpp"
 #include "dal_fastdds/converter/StatusMaskConverter.hpp"
@@ -57,15 +56,7 @@ dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    DomainParticipantListenerImpl* listener_impl =
-        reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
-    if (listener_impl->ref_count_.Get() > 0) {
-        LOG_ERROR() << "can't delete domain participant listener because it's entity still exist."
-                    << LOG_ENDL;
-        return DAL_RETCODE_PRECONDITION_NOT_MET;
-    }
-
-    delete listener_impl;
+    delete reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
     dal_domain_participant_listener_free(listener);
     reinterpret_cast<dal_domain_participant_listener_t*>(listener)->handle_ = nullptr;
 
@@ -224,7 +215,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
     dal_ret_t d_ret = RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
     if (DAL_RETCODE_OK != d_ret) {
-        LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "delete domain participant failed." << d_ret << LOG_ENDL;
         return d_ret;
     }
 
@@ -241,7 +232,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
     if (!f_participant) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;

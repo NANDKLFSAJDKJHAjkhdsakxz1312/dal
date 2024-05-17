@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef DAL_UTILS__STRDUP_H_
-#define DAL_UTILS__STRDUP_H_
+#ifndef __DAL_UTILS_STR_HELPER_H__
+#define __DAL_UTILS_STR_HELPER_H__
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,4 +30,4 @@ void dal_strfree(char* s);
 }
 #endif
 
-#endif  // DAL_UTILS__STRDUP_H_
+#endif  // __DAL_UTILS_STR_HELPER_H__

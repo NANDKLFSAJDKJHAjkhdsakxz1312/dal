@@ -108,3 +108,25 @@ target_link_libraries(rticonnextdds_pubsub
     mj_interfaces__dalidl_typesupport_cpp
     fastcdr)
 endif()
+
+# dal_fastdds_msg_serdes_test
+add_executable(dal_fastdds_msg_serdes_test
+    dal_fastdds_msg_serdes_test/dal_fastdds_msg_serdes_test.cpp
+    dal_fastdds_msg_serdes_test/my_package/dalidl_typesupport_cpp/my_package/msg/all_type__type_support.cpp
+    dal_fastdds_msg_serdes_test/my_package/dalidl_typesupport_cpp/my_package/msg/all_type_under__type_support.cpp
+    dal_fastdds_msg_serdes_test/my_package/dalidl_typesupport_fastrtps_cpp/my_package/msg/detail/dds_fastrtps/all_type__type_support.cpp
+    dal_fastdds_msg_serdes_test/my_package/dalidl_typesupport_fastrtps_cpp/my_package/msg/detail/dds_fastrtps/all_type_under__type_support.cpp
+)
+
+target_include_directories(dal_fastdds_msg_serdes_test PUBLIC
+    dal_fastdds_msg_serdes_test/my_package/dalidl_generator_cpp
+    dal_fastdds_msg_serdes_test/my_package/dalidl_typesupport_fastrtps_cpp
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_c
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_fastrtps
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
+)
+
+target_link_libraries(dal_fastdds_msg_serdes_test
+    dal_typesupport_fastdds_depends fastrtps fastcdr)

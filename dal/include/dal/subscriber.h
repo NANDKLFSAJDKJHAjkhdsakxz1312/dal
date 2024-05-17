@@ -29,17 +29,7 @@ extern "C" {
 #include "dal/string_sequence.h"
 #include "dal/topic.h"
 #include "dal/guid.h"
-
-typedef struct dal_subscriber_s
-{
-    void* handle_;
-} dal_subscriber_t;
-
-typedef struct dal_datareader_s
-{
-    void* handle_;
-    const void* type_support_impl_;
-} dal_datareader_t;
+#include "dal/dds_entity.h"
 
 // User must init callbacks' memory to 0 before using.
 typedef struct dal_subscriber_listener_callbacks_s
@@ -61,11 +51,6 @@ typedef struct dal_subscriber_listener_callbacks_s
     // parameters;
     void* data_;
 } dal_subscriber_listener_callbacks_t;
-
-typedef struct dal_subscriber_listener_s
-{
-    void* handle_;
-} dal_subscriber_listener_t;
 
 // User must init callbacks' memory to 0 before using.
 typedef struct dal_datareader_listener_callbacks_s
@@ -165,12 +150,12 @@ dal_ret_t dal_datareader_read_w_condition(dal_datareader_t* reader,
                                           DataSeq datas,
                                           dal_sample_info_seq_t* sample_infos,
                                           long max_samples,
-                                          ReadCondition* a_condition);
+                                          dal_readcondition* a_condition);
 dal_ret_t dal_datareader_take_w_condition(dal_datareader_t* reader,
                                           DataSeq datas,
                                           dal_sample_info_seq_t* sample_infos,
                                           long max_samples,
-                                          ReadCondition* a_condition);
+                                          dal_readcondition* a_condition);
 dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
                                           dal_data data_value,
                                           dal_sample_info_t* sample_info);
@@ -214,13 +199,13 @@ dal_ret_t dal_datareader_read_next_instance_w_condition(dal_datareader_t* reader
                                                         dal_sample_info_seq_t* sample_infos,
                                                         long max_samples,
                                                         dal_instance_handle_t previous_handle,
-                                                        ReadCondition* a_condition);
+                                                        dal_readcondition* a_condition);
 dal_ret_t dal_datareader_take_next_instance_w_condition(dal_datareader_t* reader,
                                                         DataSeq datas,
                                                         dal_sample_info_seq_t* sample_infos,
                                                         long max_samples,
                                                         dal_instance_handle_t previous_handle,
-                                                        ReadCondition* a_condition);
+                                                        dal_readcondition* a_condition);
 dal_ret_t dal_datareader_return_loan(dal_datareader_t* reader,
                                      DataSeq datas,
                                      dal_sample_info_seq_t* sample_infos);
@@ -229,17 +214,17 @@ dal_ret_t dal_datareader_get_key_value(dal_datareader_t* reader,
                                        dal_instance_handle_t handle);
 dal_instance_handle_t dal_datareader_lookup_instance(dal_datareader_t* reader,
                                                      dal_data instance_data);
-ReadCondition* dal_datareader_create_readcondition(dal_datareader_t* reader,
+dal_readcondition* dal_datareader_create_readcondition(dal_datareader_t* reader,
                                                    dal_sample_state_mask_t sample_states,
                                                    dal_view_state_mask_t view_states,
                                                    dal_instance_mask_t instance_states);
-QueryCondition* dal_datareader_create_querycondition(dal_datareader_t* reader,
+dal_querycondition* dal_datareader_create_querycondition(dal_datareader_t* reader,
                                                      dal_sample_state_mask_t sample_states,
                                                      dal_view_state_mask_t view_states,
                                                      dal_instance_mask_t instance_states,
                                                      const char* query_expression,
                                                      dal_stringseq_t* query_parameters);
-dal_ret_t dal_datareader_delete_readcondition(dal_datareader_t* reader, ReadCondition* a_condition);
+dal_ret_t dal_datareader_delete_readcondition(dal_datareader_t* reader, dal_readcondition* a_condition);
 dal_ret_t dal_datareader_delete_contained_entities(dal_datareader_t* reader);
 dal_ret_t dal_datareader_set_qos(dal_datareader_t* reader, dal_datareader_qos_t qos);
 dal_ret_t dal_datareader_get_qos(dal_datareader_t* reader, dal_datareader_qos_t qos);

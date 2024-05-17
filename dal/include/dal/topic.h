@@ -24,6 +24,7 @@ extern "C" {
 #include "dal/ret_type.h"
 #include "dal/base_type.h"
 #include "dal/status.h"
+#include "dal/dds_entity.h"
 
 #ifndef _DAL_DOMAIN_PARTICIPANT_H_
 typedef struct dal_domain_participant_s dal_domain_participant_t;
@@ -45,15 +46,6 @@ dal_type_support_t* dal_create_type_support(void* type);
 dal_ret_t dal_delete_type_support(dal_type_support_t* ts);
 const char* dal_type_support_get_type_name(dal_type_support_t* ts);
 
-// TOPIC
-typedef struct dal_topic_s
-{
-    void* handle_;
-    const void* type_support_impl_;
-} dal_topic_t;
-
-typedef dal_topic_t dal_topic_description_t;
-
 // User must init callbacks' memory to 0 before using.
 typedef struct dal_topic_listener_callbacks_s
 {
@@ -64,10 +56,6 @@ typedef struct dal_topic_listener_callbacks_s
     void* data_;
 } dal_topic_listener_callbacks_t;
 
-typedef struct dal_topic_listener_s
-{
-    void* handle_;
-} dal_topic_listener_t;
 
 dal_topic_listener_t* dal_create_topic_listener(dal_topic_listener_callbacks_t callbacks);
 dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener);

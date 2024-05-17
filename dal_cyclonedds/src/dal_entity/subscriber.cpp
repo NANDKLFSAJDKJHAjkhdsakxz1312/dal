@@ -395,7 +395,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
 
 dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
 {
-    dal_guid_t d_guid = {0};
+    dal_guid_t d_guid = { };
 
     dds_entity_t c_reader = get_cyclone_datareader(reader);
     if (c_reader <= 0) {

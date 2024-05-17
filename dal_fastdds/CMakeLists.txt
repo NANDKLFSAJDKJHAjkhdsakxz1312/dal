@@ -10,7 +10,7 @@ endif()
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
-add_library(dal_fastdds SHARED
+set (SOURCES
     src/dal/version.cpp
     src/dal/identifier.cpp
     src/dal/config_loader.cpp
@@ -45,9 +45,10 @@ add_library(dal_fastdds SHARED
     src/utils/EntityMappingManager.cpp
     src/rtps/Guid.cpp
     src/rtps/GuidUtils.cpp
-    src/config_manager/ConfigManager.cpp)
+    src/config_manager/ConfigManager.cpp
+)
 
-include_directories(
+set(INCLUDE_DIRS
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dcutils
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dcpputils
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl
@@ -58,10 +59,51 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport_introspection
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal
     ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps
-    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp)
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_fastrtps/dal_fastrtps_cpp
+)
 
+if (DAL_ENABLE_DMABUFHEAP)
+    list(APPEND SOURCES
+        src/dbh/DalDbhWriter.cpp
+        src/dbh/DalDbhBestEffortWriter.cpp
+        src/dbh/DalDbhReliableWriter.cpp
+        src/dbh/DalDbhReader.cpp
+        src/dbh/DalDbhBestEffortReader.cpp
+        src/dbh/DalDbhReliableReader.cpp
+        src/listener_impl/DataWriterListenerImplDbhExtend.cpp
+        src/listener_impl/DataReaderListenerImplDbhExtend.cpp
+        src/listener_impl/DataReaderListenerImplDbhInfo.cpp
+        ../dal_dmabufheap/src/DmaBufHeapManager.cpp
+        ../dal_dmabufheap/src/DmaBufHeapTopicSelector.cpp
+        ../dal_dmabufheap/src/FdStrConverter.cpp
+        ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
+        ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_send_notify_msg__type_support.cpp
+        ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/dal_dma_buf_heap_info__type_support.cpp
+        ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
+        ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/dal_dma_buf_heap_send_notify_msg__type_support.cpp
+        ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/dal_dma_buf_heap_info__type_support.cpp
+        ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/dal_dma_buf_heap_recv_notify_msg__type_support.cpp
+        ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/dal_dma_buf_heap_send_notify_msg__type_support.cpp
+        ../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/dal_dma_buf_heap_info__type_support.cpp
+    )
+
+    list(APPEND INCLUDE_DIRS
+        ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/include
+        ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_generator_cpp
+        ${PROJECT_SOURCE_DIR}/../dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp
+        ${PROJECT_SOURCE_DIR}/../thirdpart/json/include
+        "$ENV{PKG_CONFIG_SYSROOT_DIR}/usr/include/hanhai/"
+    )
+endif()
+
+add_library(dal_fastdds SHARED ${SOURCES})
+target_include_directories(dal_fastdds PRIVATE ${INCLUDE_DIRS})
 target_link_libraries(dal_fastdds PUBLIC 
     dal_typesupport_fastdds_depends dal_utils fastrtps tinyxml2 dl)
+
+if (DAL_ENABLE_DMABUFHEAP)
+target_link_libraries(dal_fastdds PUBLIC dmabufheap)
+endif()
 
 add_subdirectory(test)
 

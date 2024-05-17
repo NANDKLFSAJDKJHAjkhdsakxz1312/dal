@@ -70,7 +70,7 @@ int main(int argc, char* argv[])
     }
 
     dal_ret_t ret;
-    dal_domain_participant_listener_callbacks_t participant_callbacks = {0};
+    dal_domain_participant_listener_callbacks_t participant_callbacks = { };
 
     dal_domain_participant_listener_t* participant_listener =
         dal_create_domain_participant_listener(participant_callbacks);
