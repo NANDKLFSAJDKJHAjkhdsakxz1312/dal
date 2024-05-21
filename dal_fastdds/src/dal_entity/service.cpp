@@ -16,6 +16,8 @@
 
 #include "dal/allocator.h"
 #include "dal/service.h"
+#include "dal_fastdds/utils/log.hpp"
+#include "dal_fastdds/utils/EntityGetter.hpp"
 
 dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* participant,
                                                      const char* service_name,
@@ -24,6 +26,25 @@ dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* p
                                                      dal_datareader_qos_t* request_reader_qos,
                                                      dal_datawriter_qos_t* response_writer_qos)
 {
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    const auto& dal_part_impl = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
+    if (!dal_part_impl->CreateCSPubSub())
+    {
+        LOG_ERROR_WITH_LOCATION() << "CreateCSPubSub failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_service_t* d_service = dal_service_allocate();
+    if (!d_service) {
+        LOG_ERROR_WITH_LOCATION() << "dal_service_allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     return nullptr;
 }
 

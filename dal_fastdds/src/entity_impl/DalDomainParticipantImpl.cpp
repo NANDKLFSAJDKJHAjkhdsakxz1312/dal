@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include "dal_fastdds/utils/log.hpp"
 #include "dal_fastdds/entity_impl/DalDomainParticipantImpl.hpp"
 
 DalDomainParticipantImpl::DalDomainParticipantImpl(DomainParticipant* fastdds_participant,
@@ -21,13 +22,64 @@ DalDomainParticipantImpl::DalDomainParticipantImpl(DomainParticipant* fastdds_pa
 {
     fastdds_participant_ = fastdds_participant;
     listener_ = listener;
+
+    cs_pub_ = nullptr;
+    cs_sub_ = nullptr;
+    is_cs_pubsub_ready_.store(false);
 }
 
-DalDomainParticipantImpl::~DalDomainParticipantImpl()
-{
-}
+DalDomainParticipantImpl::~DalDomainParticipantImpl() {}
 
 DomainParticipant*& DalDomainParticipantImpl::FastddsDomainParticipant()
 {
     return fastdds_participant_;
+}
+
+bool DalDomainParticipantImpl::CreateCSPubSub()
+{
+    if (is_cs_pubsub_ready_.load())
+        return true;
+
+    std::lock_guard<std::mutex> lock(cs_pubsub_mutex_);
+    if (is_cs_pubsub_ready_.load())
+        return true;
+
+    if (!fastdds_participant_) {
+        LOG_ERROR_WITH_LOCATION() << "domain participant is null" << LOG_ENDL;
+        return false;
+    }
+
+    cs_pub_ =
+        fastdds_participant_->create_publisher(PUBLISHER_QOS_DEFAULT, nullptr, StatusMask::none());
+    if (!cs_pub_) {
+        LOG_ERROR_WITH_LOCATION() << "create cs publisher failed" << LOG_ENDL;
+        return false;
+    }
+
+    cs_sub_ = fastdds_participant_->create_subscriber(
+        SUBSCRIBER_QOS_DEFAULT, nullptr, StatusMask::none());
+    if (!cs_sub_) {
+        LOG_ERROR_WITH_LOCATION() << "create cs subscriber failed" << LOG_ENDL;
+        return false;
+    }
+
+    is_cs_pubsub_ready_.store(true);
+
+    return true;
+}
+
+Publisher* DalDomainParticipantImpl::CSPublisher()
+{
+    if (!is_cs_pubsub_ready_.load())
+        return nullptr;
+    
+    return cs_pub_;
+}
+
+Subscriber* DalDomainParticipantImpl::CSSubscriber()
+{
+    if (!is_cs_pubsub_ready_.load())
+        return nullptr;
+
+    return cs_sub_;
 }

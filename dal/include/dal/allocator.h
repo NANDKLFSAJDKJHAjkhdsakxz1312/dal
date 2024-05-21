@@ -51,6 +51,12 @@ void dal_datawriter_free(dal_datawriter_t* ptr);
 dal_datareader_t* dal_datareader_allocate();
 void dal_datareader_free(dal_datareader_t* ptr);
 
+dal_service_t* dal_service_allocate();
+void dal_service_free(dal_service_t* ptr);
+
+dal_client_t* dal_client_allocate();
+void dal_client_free(dal_client_t* ptr);
+
 // listener
 dal_domain_participant_listener_t* dal_domain_participant_listener_allocate();
 void dal_domain_participant_listener_free(dal_domain_participant_listener_t* ptr);
