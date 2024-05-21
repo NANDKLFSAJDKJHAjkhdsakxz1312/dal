@@ -206,6 +206,28 @@ static struct PluginHandle
             func_handle)(arg1, arg2, arg3, arg4, arg5, arg6, arg7);                                \
     }
 
+#define COMM_FUNCTION_ARG_8(                                                                       \
+    func, type1, type2, type3, type4, type5, type6, type7, type8, return_type)                     \
+    return_type func(type1 arg1,                                                                   \
+                     type2 arg2,                                                                   \
+                     type3 arg3,                                                                   \
+                     type4 arg4,                                                                   \
+                     type5 arg5,                                                                   \
+                     type6 arg6,                                                                   \
+                     type7 arg7,                                                                   \
+                     type8 arg8)                                                                   \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(                                                   \
+            type1, type2, type3, type4, type5, type6, type7, type8)>(func_handle)(                 \
+            arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);                                       \
+    }
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -418,6 +440,16 @@ COMM_FUNCTION_ARG_6(dal_domain_participant_create_service,
                     dal_datareader_qos_t*,
                     dal_datawriter_qos_t*,
                     dal_service_t*)
+COMM_FUNCTION_ARG_8(dal_domain_participant_create_service_with_profile,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    const char*,
+                    dal_datareader_qos_t*,
+                    dal_datawriter_qos_t*,
+                    const char*,
+                    const char*,
+                    dal_service_t*)
 COMM_FUNCTION_ARG_2(dal_domain_participant_delete_service,
                     dal_domain_participant_t*,
                     dal_service_t*,
@@ -432,6 +464,16 @@ COMM_FUNCTION_ARG_6(dal_domain_participant_create_client,
                     const char*,
                     dal_datawriter_qos_t*,
                     dal_datareader_qos_t*,
+                    dal_client_t*)
+COMM_FUNCTION_ARG_8(dal_domain_participant_create_client_with_profile,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    const char*,
+                    dal_datawriter_qos_t*,
+                    dal_datareader_qos_t*,
+                    const char*,
+                    const char*,
                     dal_client_t*)
 COMM_FUNCTION_ARG_2(dal_domain_participant_delete_client,
                     dal_domain_participant_t*,

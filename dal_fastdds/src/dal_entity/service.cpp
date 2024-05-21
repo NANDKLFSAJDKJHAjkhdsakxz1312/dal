@@ -27,6 +27,19 @@ dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* p
     return nullptr;
 }
 
+dal_service_t*
+dal_domain_participant_create_service_with_profile(dal_domain_participant_t* participant,
+                                                   const char* service_name,
+                                                   const char* request_reader_type_name,
+                                                   const char* response_writer_type_name,
+                                                   dal_datareader_qos_t* request_reader_qos,
+                                                   dal_datawriter_qos_t* response_writer_qos,
+                                                   const char* request_reader_profile_name,
+                                                   const char* response_writer_profile_name)
+{
+    return nullptr;
+}
+
 dal_ret_t dal_domain_participant_delete_service(dal_domain_participant_t* participant,
                                                 dal_service_t* service)
 {
