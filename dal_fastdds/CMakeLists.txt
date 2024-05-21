@@ -20,6 +20,8 @@ set (SOURCES
     src/dal_entity/topic.cpp
     src/dal_entity/publisher.cpp
     src/dal_entity/subscriber.cpp
+    src/dal_entity/service.cpp
+    src/dal_entity/client.cpp
     src/converter/StatusConverter.cpp
     src/converter/StatusMaskConverter.cpp
     src/converter/QosConverter.cpp

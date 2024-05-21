@@ -28,9 +28,9 @@
 inline bool icasecompare(const std::string& a, const std::string& b)
 {
     if (a.length() == b.length()) {
-        return std::equal(
-            a.begin(), a.end(), b.begin(), [](char ch_a, char ch_b) 
-                { return tolower(ch_a) == tolower(ch_b); });
+        return std::equal(a.begin(), a.end(), b.begin(), [](char ch_a, char ch_b) {
+            return tolower(ch_a) == tolower(ch_b);
+        });
     } else {
         return false;
     }
@@ -57,26 +57,26 @@ inline std::string get_plugin_path()
 
     // search dal impl lib in current dir.
 
-    #if defined (__x86_64__)
-        std::string ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
-    #elif defined (__android_aarch64__)
-        std::string ddsImplPath = "/vendor/lib64/libdal_" + ddsImpl + ".so";
-    #else
-        std::string ddsImplPath = "./libdal_" + ddsImpl + ".so";
-    #endif
+#if defined(__x86_64__)
+    std::string ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
+#elif defined(__android_aarch64__)
+    std::string ddsImplPath = "/vendor/lib64/libdal_" + ddsImpl + ".so";
+#else
+    std::string ddsImplPath = "./libdal_" + ddsImpl + ".so";
+#endif
     if (access(ddsImplPath.c_str(), F_OK) != -1) {
         std::cout << "[dal dds impl source]: " << ddsImplPath << std::endl;
         return ddsImplPath;
     }
 
-    // search dal impl lib in /usr/lib.
-    #if defined (__x86_64__)
-        ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
-    #elif defined (__android_aarch64__)
-        ddsImplPath = "/vendor/lib64/libdal_" + ddsImpl + ".so";
-    #else
-        ddsImplPath = "/usr/lib/libdal_" + ddsImpl + ".so";
-    #endif
+// search dal impl lib in /usr/lib.
+#if defined(__x86_64__)
+    ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
+#elif defined(__android_aarch64__)
+    ddsImplPath = "/vendor/lib64/libdal_" + ddsImpl + ".so";
+#else
+    ddsImplPath = "/usr/lib/libdal_" + ddsImpl + ".so";
+#endif
     if (access(ddsImplPath.c_str(), F_OK) != -1) {
         std::cout << "[dal dds impl source]: " << ddsImplPath << std::endl;
         return ddsImplPath;
@@ -410,7 +410,35 @@ COMM_FUNCTION_ARG_1(dal_domain_participant_delete_contained_entities,
                     dal_domain_participant_t*,
                     dal_ret_t)
 COMM_FUNCTION_ARG_1(dal_datawriter_get_guid, dal_datawriter_t*, dal_guid_t)
+COMM_FUNCTION_ARG_6(dal_domain_participant_create_service,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    const char*,
+                    dal_datareader_qos_t*,
+                    dal_datawriter_qos_t*,
+                    dal_service_t*)
+COMM_FUNCTION_ARG_2(dal_domain_participant_delete_service,
+                    dal_domain_participant_t*,
+                    dal_service_t*,
+                    dal_ret_t)
+COMM_FUNCTION_ARG_3(dal_service_take_request, dal_service_t*, void*, bool*, dal_ret_t)
+COMM_FUNCTION_ARG_2(dal_service_send_response, dal_service_t*, void*, dal_ret_t)
 
+COMM_FUNCTION_ARG_6(dal_domain_participant_create_client,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    const char*,
+                    dal_datawriter_qos_t*,
+                    dal_datareader_qos_t*,
+                    dal_client_t*)
+COMM_FUNCTION_ARG_2(dal_domain_participant_delete_client,
+                    dal_domain_participant_t*,
+                    dal_client_t*,
+                    dal_ret_t)
+COMM_FUNCTION_ARG_2(dal_client_send_request, dal_client_t*, void*, dal_ret_t)
+COMM_FUNCTION_ARG_3(dal_client_take_response, dal_client_t*, void*, bool*, dal_ret_t)
 #ifdef __cplusplus
 }
 #endif
