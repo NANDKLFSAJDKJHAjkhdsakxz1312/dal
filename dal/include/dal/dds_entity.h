@@ -67,6 +67,21 @@ typedef struct dal_topic_listener_s
     void* handle_;
 } dal_topic_listener_t;
 
+// service and client
+typedef struct dal_service_s
+{
+    void* handle_;
+    const void* req_reader_type_support_impl_;
+    const void* resp_writer_type_support_impl_;
+} dal_service_t;
+
+typedef struct dal_client_s
+{
+    void* handle_;
+    const void* req_writer_type_support_impl_;
+    const void* resp_reader_type_support_impl_;
+} dal_client_t;
+
 #ifdef __cpluspluss
 }
 #endif
