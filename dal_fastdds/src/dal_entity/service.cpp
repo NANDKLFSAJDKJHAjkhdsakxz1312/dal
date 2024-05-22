@@ -14,17 +14,24 @@
  * limitations under the License.
  */
 
+#include <string>
 #include "dal/allocator.h"
 #include "dal/service.h"
 #include "dal_fastdds/utils/log.hpp"
 #include "dal_fastdds/utils/EntityGetter.hpp"
+#include "dal_fastdds/converter/QosConverter.hpp"
+#include "dal_fastdds/entity_impl/DalServiceImpl.hpp"
+#include "dal_fastdds/config_manager/ConfigManager.hpp"
+#include "dal_utils/MsgLibLoader.hpp"
 
-dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* participant,
-                                                     const char* service_name,
-                                                     const char* request_reader_type_name,
-                                                     const char* response_writer_type_name,
-                                                     dal_datareader_qos_t* request_reader_qos,
-                                                     dal_datawriter_qos_t* response_writer_qos)
+using namespace eprosima::fastdds::dds;
+
+static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participant,
+                                            const char* service_name,
+                                            const char* request_reader_type_name,
+                                            const char* response_writer_type_name,
+                                            DataReaderQos& f_rqos,
+                                            DataWriterQos& f_wqos)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
     if (!f_participant) {
@@ -33,19 +40,121 @@ dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* p
     }
 
     const auto& dal_part_impl = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
-    if (!dal_part_impl->CreateCSPubSub())
-    {
+    if (!dal_part_impl->CreateCSPubSub()) {
         LOG_ERROR_WITH_LOCATION() << "CreateCSPubSub failed." << LOG_ENDL;
         return nullptr;
     }
 
+    // get type support
+    auto req_reader_ts = static_cast<const message_type_support_callbacks_t*>(
+        MsgLibLoader::typeSupportMap_[request_reader_type_name]);
+    auto resp_writer_ts = static_cast<const message_type_support_callbacks_t*>(
+        MsgLibLoader::typeSupportMap_[response_writer_type_name]);
+    if (!req_reader_ts || !resp_writer_ts) {
+        LOG_ERROR_WITH_LOCATION() << "req reader or resp writer type support not found."
+                                  << LOG_ENDL;
+        return nullptr;
+    }
+
+    // find or create topics
+    DalServiceImpl* service_impl = new DalServiceImpl(service_name, req_reader_ts, resp_writer_ts);
+    service_impl->SetParticipant(f_participant);
+    service_impl->SetCSPublisher(dal_part_impl->CSPublisher());
+    service_impl->SetCSSubscriber(dal_part_impl->CSSubscriber());
+
+    TypeSupport req_type;
+    TopicDescription* req_topic_desc = nullptr;
+    if (!service_impl->GetFastddsReqType(req_topic_desc, req_type)) {
+        LOG_ERROR_WITH_LOCATION() << "get request type failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    TypeSupport resp_type;
+    TopicDescription* resp_topic_desc = nullptr;
+    if (!service_impl->GetFastddsRespType(resp_topic_desc, resp_type)) {
+        LOG_ERROR_WITH_LOCATION() << "get response type failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    if (ReturnCode_t::RETCODE_OK != req_type.register_type(f_participant)) {
+        LOG_ERROR_WITH_LOCATION() << "register req type failed." << LOG_ENDL;
+        return nullptr;
+    }
+    if (ReturnCode_t::RETCODE_OK != resp_type.register_type(f_participant)) {
+        LOG_ERROR_WITH_LOCATION() << "register resp type failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    if (!service_impl->GetFastddsReqTopic(req_topic_desc) ||
+        !service_impl->GetFastddsRespTopic(resp_topic_desc)) {
+        LOG_ERROR_WITH_LOCATION() << "get req or resp type failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    // create req_reader
+    //! TODO: listener
+    DataReader* req_reader = dal_part_impl->CSSubscriber()->create_datareader(
+        req_topic_desc, f_rqos, nullptr, StatusMask::none());
+    if (!req_reader) {
+        LOG_ERROR_WITH_LOCATION() << "create request reader failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    // create resp_writer
+    //! TODO: listener
+    DataWriter* resp_writer = dal_part_impl->CSPublisher()->create_datawriter(
+        dynamic_cast<Topic*>(resp_topic_desc), f_wqos, nullptr, StatusMask::none());
+    if (!resp_writer) {
+        LOG_ERROR_WITH_LOCATION() << "create response writer failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    service_impl->SetReqReader(req_reader);
+    service_impl->SetRespWriter(resp_writer);
+
+    // create dal_service
     dal_service_t* d_service = dal_service_allocate();
     if (!d_service) {
         LOG_ERROR_WITH_LOCATION() << "dal_service_allocate failed." << LOG_ENDL;
         return nullptr;
     }
+    d_service->req_reader_type_support_impl_ = req_reader_ts;
+    d_service->resp_writer_type_support_impl_ = resp_writer_ts;
+    d_service->handle_ = service_impl;
 
-    return nullptr;
+    return d_service;
+}
+
+dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* participant,
+                                                     const char* service_name,
+                                                     const char* request_reader_type_name,
+                                                     const char* response_writer_type_name,
+                                                     dal_datareader_qos_t* request_reader_qos,
+                                                     dal_datawriter_qos_t* response_writer_qos)
+{
+    DataReaderQos f_rqos;
+    QosConverter::GetInstance()->ConvertDataReaderQosFromDalToFastdds(request_reader_qos, &f_rqos);
+    f_rqos.endpoint().history_memory_policy =
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_rqos.data_sharing().off();
+#endif
+
+    DataWriterQos f_wqos;
+    QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(response_writer_qos, &f_wqos);
+    f_wqos.endpoint().history_memory_policy =
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_wqos.data_sharing().off();
+#endif
+
+    return CreateDalServiceByQos(participant,
+                                 service_name,
+                                 request_reader_type_name,
+                                 response_writer_type_name,
+                                 f_rqos,
+                                 f_wqos);
 }
 
 dal_service_t*
@@ -58,7 +167,72 @@ dal_domain_participant_create_service_with_profile(dal_domain_participant_t* par
                                                    const char* request_reader_profile_name,
                                                    const char* response_writer_profile_name)
 {
-    return nullptr;
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    const auto& dal_part_impl = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
+    if (!dal_part_impl->CreateCSPubSub()) {
+        LOG_ERROR_WITH_LOCATION() << "CreateCSPubSub failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    DataReaderQos f_rqos;
+    if (!request_reader_profile_name || strlen(request_reader_profile_name) == 0) {
+        QosConverter::GetInstance()->ConvertDataReaderQosFromDalToFastdds(request_reader_qos,
+                                                                          &f_rqos);
+    } else {
+        if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
+            try {
+                dal_part_impl->CSSubscriber()->get_datareader_qos_from_profile(
+                    request_reader_profile_name, f_rqos);
+            }
+            catch (...) {
+                LOG_ERROR_WITH_LOCATION() << "get datareader qos from profile failed." << LOG_ENDL;
+                QosConverter::GetInstance()->ConvertDataReaderQosFromDalToFastdds(
+                    request_reader_qos, &f_rqos);
+            }
+        }
+    }
+    f_rqos.endpoint().history_memory_policy =
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_rqos.data_sharing().off();
+#endif
+
+    DataWriterQos f_wqos;
+    if (!response_writer_profile_name || strlen(response_writer_profile_name) == 0) {
+        QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(response_writer_qos,
+                                                                          &f_wqos);
+    } else {
+        if (!ConfigManager::GetInstance()->getFastddsProfilePath().empty()) {
+            try {
+                dal_part_impl->CSPublisher()->get_datawriter_qos_from_profile(
+                    response_writer_profile_name, f_wqos);
+            }
+            catch (...) {
+                LOG_ERROR_WITH_LOCATION() << "get datawriter qos from profile failed." << LOG_ENDL;
+                QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(
+                    response_writer_qos, &f_wqos);
+            }
+        }
+    }
+    f_wqos.endpoint().history_memory_policy =
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+
+#ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    f_wqos.data_sharing().off();
+#endif
+
+    return CreateDalServiceByQos(participant,
+                                 service_name,
+                                 request_reader_type_name,
+                                 response_writer_type_name,
+                                 f_rqos,
+                                 f_wqos);
 }
 
 dal_ret_t dal_domain_participant_delete_service(dal_domain_participant_t* participant,

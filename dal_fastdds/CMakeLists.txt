@@ -43,8 +43,10 @@ set (SOURCES
     src/entity_impl/DalTopicImpl.cpp
     src/entity_impl/DalDataWriterImpl.cpp
     src/entity_impl/DalDataReaderImpl.cpp
+    src/entity_impl/DalServiceImpl.cpp
     src/utils/StringUtils.cpp
     src/utils/EntityMappingManager.cpp
+    src/utils/TopicAndTypeHelper.cpp
     src/rtps/Guid.cpp
     src/rtps/GuidUtils.cpp
     src/config_manager/ConfigManager.cpp
