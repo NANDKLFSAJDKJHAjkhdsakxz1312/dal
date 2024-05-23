@@ -19,7 +19,10 @@
 
 using namespace eprosima::fastdds::dds;
 
-void ClientRespReaderListenerImpl::on_data_available(DataReader* reader) {}
+void ClientRespReaderListenerImpl::on_data_available(DataReader* reader)
+{
+    std::unique_lock<std::mutex> lock_mutex(on_new_resp_mutex_);
+}
 
 void ClientRespReaderListenerImpl::on_subscription_matched(DataReader* reader,
                                                            const SubscriptionMatchedStatus& info)
@@ -37,4 +40,38 @@ void ClientRespReaderListenerImpl::on_subscription_matched(DataReader* reader,
     }
 
     dal_client_impl_->resp_reader_matched_count_.store(matched_writers_.size());
+}
+
+size_t ClientRespReaderListenerImpl::get_unread_responses()
+{
+    if (!dal_client_impl_)
+        return 0;
+    return dal_client_impl_->GetRespReader()->get_unread_count(true);
+}
+
+void ClientRespReaderListenerImpl::set_on_new_response_callback(const void* user_data,
+                                                                dal_client_on_response_t callback)
+{
+    // handle responses before client is created.
+    if (callback) {
+        auto unread_resp_cnt = get_unread_responses();
+
+        std::lock_guard<std::mutex> lock_mutex(on_new_resp_mutex_);
+        if (unread_resp_cnt > 0) {
+            callback(user_data);
+        }
+
+        user_data_ = user_data;
+        on_resp_cb_ = callback;
+
+        StatusMask mask = dal_client_impl_->GetRespReader()->get_status_mask();
+        mask |= eprosima::fastdds::dds::StatusMask::data_available();
+        dal_client_impl_->GetRespReader()->set_listener(this, mask);
+    } else {
+        std::lock_guard<std::mutex> lock_mutex(on_new_resp_mutex_);
+
+        StatusMask mask = dal_client_impl_->GetRespReader()->get_status_mask();
+        mask &= ~ eprosima::fastdds::dds::StatusMask::data_available();
+        dal_client_impl_->GetRespReader()->set_listener(this, mask);
+    }
 }

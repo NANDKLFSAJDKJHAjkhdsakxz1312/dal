@@ -23,6 +23,8 @@
 #include "dal/topic.h"
 #include "dal/publisher.h"
 #include "dal/subscriber.h"
+#include "dal/service.h"
+#include "dal/client.h"
 #include "dal/identifier.h"
 
 inline bool icasecompare(const std::string& a, const std::string& b)
@@ -481,6 +483,11 @@ COMM_FUNCTION_ARG_2(dal_domain_participant_delete_client,
                     dal_ret_t)
 COMM_FUNCTION_ARG_2(dal_client_send_request, dal_client_t*, void*, dal_ret_t)
 COMM_FUNCTION_ARG_3(dal_client_take_response, dal_client_t*, void*, bool*, dal_ret_t)
+COMM_FUNCTION_ARG_2(dal_client_set_on_response_callback,
+                    dal_client_on_response_t,
+                    const void*,
+                    void)
+
 #ifdef __cplusplus
 }
 #endif

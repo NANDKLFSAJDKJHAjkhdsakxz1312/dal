@@ -30,12 +30,16 @@ public:
         : dal_client_impl_(dal_client_impl){};
 
     void on_data_available(DataReader* reader);
-
     void on_subscription_matched(DataReader* reader, const SubscriptionMatchedStatus& info) final;
+
+    size_t get_unread_responses();
+    void set_on_new_response_callback(void* user_data, dal_client_on_response_t callback);
 
 private:
     DalClientImpl* dal_client_impl_;
     std::set<eprosima::fastrtps::rtps::GUID_t> matched_writers_;
+    dal_client_on_response_t on_resp_cb_{nullptr};
+    const void* user_data_{nullptr};
     std::mutex on_new_resp_mutex_;
 };
 
