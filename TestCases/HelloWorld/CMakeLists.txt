@@ -18,10 +18,15 @@ add_executable(dal_testcase_service
     test_service.cc
 )
 
+add_executable(dal_testcase_client
+    test_client.cc
+)
+
 target_link_libraries(dal_testcase_talker dal )
 target_link_libraries(dal_testcase_listener dal )
 target_link_libraries(dal_testcase_inner_proc_pubsub dal )
 target_link_libraries(dal_testcase_service dal )
+target_link_libraries(dal_testcase_client dal )
 
 install(TARGETS
         dal_testcase_talker dal_testcase_listener dal_testcase_inner_proc_pubsub

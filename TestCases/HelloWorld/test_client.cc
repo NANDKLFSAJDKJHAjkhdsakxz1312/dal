@@ -1,0 +1,115 @@
+/*
+ * Copyright (c) 2024 Black Sesame Technologies
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include <csignal>
+#include <thread>
+#include <iostream>
+#include <unistd.h>
+#include <unordered_map>
+#include <typeinfo>
+#include "dal/topic.h"
+#include "dal/client.h"
+#include "dal/domain_participant.h"
+#include "dal/identifier.h"
+#include "dal/config_loader.h"
+#include "my_package/msg/all_type.hpp"
+#include "my_package/msg/all_type_under.hpp"
+
+volatile sig_atomic_t g_signal_received = false;
+
+void signal_handler(int signal)
+{
+    g_signal_received = true;
+}
+
+static void reg_sigs()
+{
+    std::signal(SIGINT, signal_handler);
+    std::signal(SIGILL, signal_handler);
+    std::signal(SIGABRT, signal_handler);
+    std::signal(SIGSEGV, signal_handler);
+    std::signal(SIGTERM, signal_handler);
+    std::signal(SIGBUS, signal_handler);
+}
+
+int main(int argc, char* argv[])
+{
+#if defined(__x86_64__)
+    std::string prefix = "/opt/cyber/usr/bin/dal/TestCases/Helloworld/conf/";
+#elif defined(__android_aarch64__)
+    std::string prefix = "/vendor/etc/dal/conf/";
+#else
+    std::string prefix = "/usr/bin/autoplt/demos/bst-hanhai-dal-demo/HelloWorld/conf/";
+#endif
+    std::string fastdds_conf_path = prefix + "dal_fastdds_profiles.xml";
+    std::string cyclonedds_conf_path = prefix + "dal_cyclonedds_config.xml";
+    std::string rtidds_conf_path = prefix + "DAL_RTI_USER_QOS_PROFILES.xml";
+
+    std::unordered_map<std::string, const char*> conf_file_path_map = {
+        {DAL_FASTDDS_IDENTIFIER, fastdds_conf_path.c_str()},
+        {DAL_CYCLONEDDS_IDENTIFIER, cyclonedds_conf_path.c_str()},
+        {DAL_RTICONNEXTDDS_IDENTIFIER, rtidds_conf_path.c_str()}};
+
+    reg_sigs();
+
+    dal_load_config_from_path(conf_file_path_map.at(dal_get_identifier()), nullptr);
+    // create participant
+    dal_domain_participant_t* part = dal_create_domain_participant_with_profile(
+        20, DAL_PARTICIPANT_QOS_DEFAULT, "dal_testcase_participant_profile", NULL, 0);
+
+    // register type
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(my_package::msg::AllType::FullyQualifiedName()));
+    dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
+
+    dal_type_support_t* ts2 =
+        dal_create_type_support((void*)(my_package::msg::AllTypeUnder::FullyQualifiedName()));
+    dal_type_support_register_type(ts2, part, dal_type_support_get_type_name(ts2));
+
+    std::cout << "test point 1" << std::endl;
+
+    dal_client_t* client =
+        dal_domain_participant_create_client(part,
+                                              "HelloWorldService",
+                                              dal_type_support_get_type_name(ts),
+                                              dal_type_support_get_type_name(ts),
+                                              DAL_DATAWRITER_QOS_DEFAULT,
+                                              DAL_DATAREADER_QOS_DEFAULT);
+
+    dal_client_t* client2 =
+        dal_domain_participant_create_client(part,
+                                              "HelloWorldService2",
+                                              dal_type_support_get_type_name(ts),
+                                              dal_type_support_get_type_name(ts),
+                                              DAL_DATAWRITER_QOS_DEFAULT,
+                                              DAL_DATAREADER_QOS_DEFAULT);
+    if (!client || !client2) {
+        std::cout << "create client failed" << std::endl;
+        return -1;
+    }
+
+    // create topic
+    int cnt = 5;
+    while (cnt--) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+    }
+
+    dal_delete_type_support(ts);
+    dal_delete_type_support(ts2);
+    dal_domain_participant_delete_client(part, client);
+    dal_domain_participant_delete_client(part, client2);
+    dal_delete_domain_participant(part);
+}

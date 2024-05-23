@@ -53,6 +53,10 @@ public:
     bool GetFastddsReqTopic(TopicDescription*& topic_desc);
     bool GetFastddsRespTopic(TopicDescription*& topic_desc);
 
+public:
+    std::atomic_size_t req_writer_matched_count_;   
+    std::atomic_size_t resp_reader_matched_count_;
+    
 private:
     DomainParticipant* f_participant_;
     Publisher* f_cs_publisher_;
