@@ -121,8 +121,8 @@ static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participan
         LOG_ERROR_WITH_LOCATION() << "dal_service_allocate failed." << LOG_ENDL;
         return nullptr;
     }
-    d_service->req_reader_type_support_impl_ = req_reader_ts;
-    d_service->resp_writer_type_support_impl_ = resp_writer_ts;
+    // d_service->req_reader_type_support_impl_ = req_reader_ts;
+    // d_service->resp_writer_type_support_impl_ = resp_writer_ts;
     d_service->handle_ = service_impl;
 
     return d_service;

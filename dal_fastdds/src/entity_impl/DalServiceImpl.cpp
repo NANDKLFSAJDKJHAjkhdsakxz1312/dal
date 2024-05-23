@@ -32,9 +32,6 @@ DalServiceImpl::DalServiceImpl(std::string service_name,
     resp_topic_name_ = std::string(service_name) + "Reply";
     req_ts_ = req_ts;
     resp_ts_ = resp_ts;
-
-    f_req_type_.reset();
-    f_resp_type_.reset();
 }
 
 DalServiceImpl::~DalServiceImpl()
@@ -107,7 +104,6 @@ bool DalServiceImpl::GetFastddsReqType(TopicDescription*& topic, TypeSupport& ty
             return false;
         }
         type.reset(tsupport);
-        f_req_type_.reset(tsupport);
     }
 
     return true;
@@ -134,7 +130,6 @@ bool DalServiceImpl::GetFastddsRespType(TopicDescription*& topic, TypeSupport& t
             return false;
         }
         type.reset(tsupport);
-        f_resp_type_.reset(tsupport);
     }
 
     return true;

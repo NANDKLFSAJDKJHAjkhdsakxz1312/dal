@@ -19,11 +19,110 @@
 #include "dal_fastdds/utils/log.hpp"
 #include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/converter/QosConverter.hpp"
-#include "dal_fastdds/entity_impl/DalServiceImpl.hpp"
+#include "dal_fastdds/entity_impl/DalClientImpl.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
 
 using namespace eprosima::fastdds::dds;
+
+static dal_client_t* CreateDalClientByQos(dal_domain_participant_t* participant,
+                                          const char* service_name,
+                                          const char* request_writer_type_name,
+                                          const char* response_reader_type_name,
+                                          DataWriterQos& f_wqos,
+                                          DataReaderQos& f_rqos)
+{
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    const auto& dal_part_impl = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
+    if (!dal_part_impl->CreateCSPubSub()) {
+        LOG_ERROR_WITH_LOCATION() << "CreateCSPubSub failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    auto req_writer_ts = static_cast<const message_type_support_callbacks_t*>(
+        MsgLibLoader::typeSupportMap_[request_writer_type_name]);
+    auto resp_reader_ts = static_cast<const message_type_support_callbacks_t*>(
+        MsgLibLoader::typeSupportMap_[response_reader_type_name]);
+    if (!req_writer_ts || !resp_reader_ts) {
+        LOG_ERROR_WITH_LOCATION() << "req writer or resp reader type support not found."
+                                  << LOG_ENDL;
+        return nullptr;
+    }
+
+    // find or create topics
+    DalClientImpl* client_impl = new DalClientImpl(service_name, req_writer_ts, resp_reader_ts);
+    client_impl->SetParticipant(f_participant);
+    client_impl->SetCSPublisher(dal_part_impl->CSPublisher());
+    client_impl->SetCSSubscriber(dal_part_impl->CSSubscriber());
+
+    TypeSupport req_type;
+    TopicDescription* req_topic_desc = nullptr;
+    if (!client_impl->GetFastddsReqType(req_topic_desc, req_type)) {
+        LOG_ERROR_WITH_LOCATION() << "get request type failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    TypeSupport resp_type;
+    TopicDescription* resp_topic_desc = nullptr;
+    if (!client_impl->GetFastddsRespType(resp_topic_desc, resp_type)) {
+        LOG_ERROR_WITH_LOCATION() << "get response type failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    if (ReturnCode_t::RETCODE_OK != req_type.register_type(f_participant)) {
+        LOG_ERROR_WITH_LOCATION() << "register req type failed." << LOG_ENDL;
+        return nullptr;
+    }
+    if (ReturnCode_t::RETCODE_OK != resp_type.register_type(f_participant)) {
+        LOG_ERROR_WITH_LOCATION() << "register resp type failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    if (!client_impl->GetFastddsReqTopic(req_topic_desc) ||
+        !client_impl->GetFastddsRespTopic(resp_topic_desc)) {
+        LOG_ERROR_WITH_LOCATION() << "get req or resp type failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(req_topic_desc));
+    dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(resp_topic_desc));
+
+    // create req_writer
+    //! TODO: listener
+    DataWriter* req_writer = dal_part_impl->CSPublisher()->create_datawriter(
+        dynamic_cast<Topic*>(req_topic_desc), f_wqos, nullptr, StatusMask::none());
+    if (!req_writer) {
+        LOG_ERROR_WITH_LOCATION() << "create request writer failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    // create resp_reader
+    //! TODO: listener
+    DataReader* resp_reader = dal_part_impl->CSSubscriber()->create_datareader(
+        resp_topic_desc, f_rqos, nullptr, StatusMask::none());
+    if (!resp_reader) {
+        LOG_ERROR_WITH_LOCATION() << "create response reader failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    client_impl->SetReqWriter(req_writer);
+    client_impl->SetRespReader(resp_reader);
+
+    // create dal_client
+    dal_client_t* d_client = dal_client_allocate();
+    if (!d_client) {
+        LOG_ERROR_WITH_LOCATION() << "dal_client_allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+    d_client->handle_ = client_impl;
+
+    return d_client;
+}
 
 dal_client_t* dal_domain_participant_create_client(dal_domain_participant_t* participant,
                                                    const char* service_name,
@@ -49,7 +148,12 @@ dal_client_t* dal_domain_participant_create_client(dal_domain_participant_t* par
     f_rqos.data_sharing().off();
 #endif
 
-    return nullptr;
+    return CreateDalClientByQos(participant,
+                                service_name,
+                                request_writer_type_name,
+                                response_reader_type_name,
+                                f_wqos,
+                                f_rqos);
 }
 
 dal_client_t*
@@ -122,13 +226,37 @@ dal_domain_participant_create_client_with_profile(dal_domain_participant_t* part
     f_rqos.data_sharing().off();
 #endif
 
-    return nullptr;
+    return CreateDalClientByQos(participant,
+                                service_name,
+                                request_writer_type_name,
+                                response_reader_type_name,
+                                f_wqos,
+                                f_rqos);
 }
 
 dal_ret_t dal_domain_participant_delete_client(dal_domain_participant_t* participant,
                                                dal_client_t* client)
 {
-    return DAL_RETCODE_UNSUPPORTED;
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (!client || !client->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "service is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    auto client_impl = static_cast<DalClientImpl*>(client->handle_);
+    if (!client_impl->Clear()) {
+        LOG_ERROR_WITH_LOCATION() << "clear client failed." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+    delete client_impl;
+    dal_client_free(client);
+
+    return DAL_RETCODE_OK;
 }
 
 dal_ret_t dal_client_send_request(dal_client_t* service, void* request)

@@ -57,8 +57,6 @@ private:
     DomainParticipant* f_participant_;
     Publisher* f_cs_publisher_;
     Subscriber* f_cs_subscriber_;
-    TypeSupport f_req_type_;
-    TypeSupport f_resp_type_;
     DataReader* f_req_reader_;
     DataWriter* f_resp_writer_;
 

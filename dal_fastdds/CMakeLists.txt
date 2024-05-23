@@ -44,6 +44,7 @@ set (SOURCES
     src/entity_impl/DalDataWriterImpl.cpp
     src/entity_impl/DalDataReaderImpl.cpp
     src/entity_impl/DalServiceImpl.cpp
+    src/entity_impl/DalClientImpl.cpp
     src/utils/StringUtils.cpp
     src/utils/EntityMappingManager.cpp
     src/utils/TopicAndTypeHelper.cpp
