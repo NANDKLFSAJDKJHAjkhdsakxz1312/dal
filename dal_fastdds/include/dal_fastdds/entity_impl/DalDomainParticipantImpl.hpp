@@ -35,11 +35,15 @@ public:
     ~DalDomainParticipantImpl();
 
     DomainParticipant*& FastddsDomainParticipant();
+    bool Clear();
 
     // used for service/client communication
-    bool CreateCSPubSub();
     Publisher* CSPublisher();
     Subscriber* CSSubscriber();
+    bool CreateCSPubSub();
+    bool DeleteCSPubSub();
+    void AddCSTopic(Topic* topic);
+    bool DeleteCSTopics();
 
 private:
     DomainParticipantListenerImpl* listener_ = nullptr;
@@ -50,6 +54,9 @@ private:
     Subscriber* cs_sub_ = nullptr;
     std::atomic<bool> is_cs_pubsub_ready_ = {false};
     std::mutex cs_pubsub_mutex_;
+
+    std::vector<Topic*> cs_topics_;
+    std::mutex cs_topics_mutex_;
 };
 
 #endif  // _DAL_FASTDDS_DAL_DOMAINPARTICIPANT_IMPL_HPP_

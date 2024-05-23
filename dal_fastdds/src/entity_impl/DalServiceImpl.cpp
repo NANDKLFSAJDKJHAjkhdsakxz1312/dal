@@ -33,11 +33,13 @@ DalServiceImpl::DalServiceImpl(std::string service_name,
     req_ts_ = req_ts;
     resp_ts_ = resp_ts;
 
-    f_req_topic_created_ = nullptr;
-    f_resp_topic_created_ = nullptr;
+    f_req_type_.reset();
+    f_resp_type_.reset();
 }
 
-DalServiceImpl::~DalServiceImpl() {}
+DalServiceImpl::~DalServiceImpl()
+{
+}
 
 DomainParticipant* DalServiceImpl::GetParticipant()
 {
@@ -64,16 +66,6 @@ Subscriber* DalServiceImpl::GetCSSubscriber()
 void DalServiceImpl::SetCSSubscriber(Subscriber* subscriber)
 {
     f_cs_subscriber_ = subscriber;
-}
-
-Topic* DalServiceImpl::GetReqTopic()
-{
-    return f_req_topic_created_;
-}
-
-Topic* DalServiceImpl::GetRespTopic()
-{
-    return f_resp_topic_created_;
 }
 
 DataWriter* DalServiceImpl::GetRespWriter()
@@ -115,6 +107,7 @@ bool DalServiceImpl::GetFastddsReqType(TopicDescription*& topic, TypeSupport& ty
             return false;
         }
         type.reset(tsupport);
+        f_req_type_.reset(tsupport);
     }
 
     return true;
@@ -141,12 +134,13 @@ bool DalServiceImpl::GetFastddsRespType(TopicDescription*& topic, TypeSupport& t
             return false;
         }
         type.reset(tsupport);
+        f_resp_type_.reset(tsupport);
     }
 
     return true;
 }
 
-bool DalServiceImpl::GetFastddsReqTopic(TopicDescription* topic_desc)
+bool DalServiceImpl::GetFastddsReqTopic(TopicDescription*& topic_desc)
 {
     if (!topic_desc) {
         topic_desc =
@@ -156,12 +150,11 @@ bool DalServiceImpl::GetFastddsReqTopic(TopicDescription* topic_desc)
                                       << req_type_name_ << " failed." << LOG_ENDL;
             return false;
         }
-        f_req_topic_created_ = dynamic_cast<Topic*>(topic_desc);
     }
     return true;
 }
 
-bool DalServiceImpl::GetFastddsRespTopic(TopicDescription* topic_desc)
+bool DalServiceImpl::GetFastddsRespTopic(TopicDescription*& topic_desc)
 {
     if (!topic_desc) {
         topic_desc =
@@ -171,7 +164,24 @@ bool DalServiceImpl::GetFastddsRespTopic(TopicDescription* topic_desc)
                                       << " with type " << resp_type_name_ << " failed." << LOG_ENDL;
             return false;
         }
-        f_resp_topic_created_ = dynamic_cast<Topic*>(topic_desc);
     }
+    return true;
+}
+
+bool DalServiceImpl::Clear()
+{
+    if (f_req_reader_) {
+        if (ReturnCode_t::RETCODE_OK != f_cs_subscriber_->delete_datareader(f_req_reader_)) {
+            LOG_ERROR_WITH_LOCATION() << "delete request reader failed." << LOG_ENDL;
+            return false;
+        }
+    }
+    if (f_resp_writer_) {
+        if (ReturnCode_t::RETCODE_OK != f_cs_publisher_->delete_datawriter(f_resp_writer_)) {
+            LOG_ERROR_WITH_LOCATION() << "delete response writer failed." << LOG_ENDL;
+            return false;
+        }
+    }
+
     return true;
 }

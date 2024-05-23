@@ -91,6 +91,9 @@ static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participan
         return nullptr;
     }
 
+    dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(req_topic_desc));
+    dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(resp_topic_desc));
+
     // create req_reader
     //! TODO: listener
     DataReader* req_reader = dal_part_impl->CSSubscriber()->create_datareader(
@@ -238,7 +241,25 @@ dal_domain_participant_create_service_with_profile(dal_domain_participant_t* par
 dal_ret_t dal_domain_participant_delete_service(dal_domain_participant_t* participant,
                                                 dal_service_t* service)
 {
-    return DAL_RETCODE_UNSUPPORTED;
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (!service || !service->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "service is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+    auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
+    if (!service_impl->Clear()) {
+        LOG_ERROR_WITH_LOCATION() << "clear service failed." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+    delete service_impl;
+    dal_service_free(service);
+
+    return DAL_RETCODE_OK;
 }
 
 dal_ret_t dal_service_take_request(dal_service_t* service, void* request, bool* taken)

@@ -33,6 +33,7 @@ public:
                             const message_type_support_callbacks_t* req_ts,
                             const message_type_support_callbacks_t* resp_ts);
     ~DalServiceImpl();
+    bool Clear();
 
     DomainParticipant* GetParticipant();
     void SetParticipant(DomainParticipant* participant);
@@ -49,15 +50,15 @@ public:
 
     bool GetFastddsReqType(TopicDescription*& topic, TypeSupport& type);
     bool GetFastddsRespType(TopicDescription*& topic, TypeSupport& type);
-    bool GetFastddsReqTopic(TopicDescription* topic_desc);
-    bool GetFastddsRespTopic(TopicDescription* topic_desc);
+    bool GetFastddsReqTopic(TopicDescription*& topic_desc);
+    bool GetFastddsRespTopic(TopicDescription*& topic_desc);
 
 private:
     DomainParticipant* f_participant_;
     Publisher* f_cs_publisher_;
     Subscriber* f_cs_subscriber_;
-    Topic* f_req_topic_created_;
-    Topic* f_resp_topic_created_;
+    TypeSupport f_req_type_;
+    TypeSupport f_resp_type_;
     DataReader* f_req_reader_;
     DataWriter* f_resp_writer_;
 
@@ -67,6 +68,7 @@ private:
     std::string resp_type_name_;
     std::string req_topic_name_;
     std::string resp_topic_name_;
+
 };
 
 #endif  // _DAL_FASTDDS_DAL_SERVICE_IMPL_HPP_
