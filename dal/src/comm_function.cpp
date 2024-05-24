@@ -488,6 +488,11 @@ COMM_FUNCTION_ARG_3(dal_client_set_on_response_callback,
                     dal_client_on_response_t,
                     const void*,
                     void)
+COMM_FUNCTION_ARG_3(dal_service_set_on_request_callback,
+                    dal_service_t*,
+                    dal_service_on_request_t,
+                    const void*,
+                    void)
 
 #ifdef __cplusplus
 }

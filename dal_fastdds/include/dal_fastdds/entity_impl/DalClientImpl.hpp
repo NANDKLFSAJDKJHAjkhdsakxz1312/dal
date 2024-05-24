@@ -57,11 +57,14 @@ public:
     bool GetFastddsRespTopic(TopicDescription*& topic_desc);
 
 public:
-    std::atomic_size_t req_writer_matched_count_;   
+    std::atomic_size_t req_writer_matched_count_;
     std::atomic_size_t resp_reader_matched_count_;
     ClientRespReaderListenerImpl* resp_reader_listener_;
     ClientReqWriterListenerImpl* req_writer_listener_;
-    
+
+    const message_type_support_callbacks_t* req_ts_;
+    const message_type_support_callbacks_t* resp_ts_;
+
 private:
     DomainParticipant* f_participant_;
     Publisher* f_cs_publisher_;
@@ -69,8 +72,6 @@ private:
     DataWriter* f_req_writer_;
     DataReader* f_resp_reader_;
 
-    const message_type_support_callbacks_t* req_ts_;
-    const message_type_support_callbacks_t* resp_ts_;
     std::string req_type_name_;
     std::string resp_type_name_;
     std::string req_topic_name_;

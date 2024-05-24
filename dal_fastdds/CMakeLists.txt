@@ -39,6 +39,7 @@ set (SOURCES
     src/listener_impl/DataReaderListenerImpl.cpp
     src/listener_impl/ClientRespReaderListenerImpl.cpp
     src/listener_impl/ClientReqWriterListenerImpl.cpp
+    src/listener_impl/ServiceReqReaderListenerImpl.cpp
     src/entity_impl/DalDomainParticipantImpl.cpp
     src/entity_impl/DalPublisherImpl.cpp
     src/entity_impl/DalSubscriberImpl.cpp

@@ -25,8 +25,13 @@ extern "C" {
 #include "dal/dds_entity.h"
 #include "dal/qos_policy.h"
 
+typedef void (*dal_service_on_request_t)(const void* user_data);
+
 dal_ret_t dal_service_take_request(dal_service_t* service, void* request, bool* taken);
 dal_ret_t dal_service_send_response(dal_service_t* service, void* response);
+void dal_service_set_on_request_callback(dal_service_t* service,
+                                         dal_service_on_request_t on_request,
+                                         const void* user_data);
 
 #ifdef __cplusplus
 }

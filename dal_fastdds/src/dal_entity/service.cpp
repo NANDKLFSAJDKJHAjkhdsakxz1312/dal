@@ -19,12 +19,14 @@
 #include "dal/service.h"
 #include "dal_fastdds/utils/log.hpp"
 #include "dal_fastdds/utils/EntityGetter.hpp"
+#include "dal_fastdds/utils/ServiceRequest.hpp"
 #include "dal_fastdds/converter/QosConverter.hpp"
 #include "dal_fastdds/entity_impl/DalServiceImpl.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
 
 using namespace eprosima::fastdds::dds;
+using namespace dal_fastdds;
 
 static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participant,
                                             const char* service_name,
@@ -264,6 +266,48 @@ dal_ret_t dal_domain_participant_delete_service(dal_domain_participant_t* partic
 
 dal_ret_t dal_service_take_request(dal_service_t* service, void* request, bool* taken)
 {
+    if (!service || !service->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "service is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
+
+    ServiceRequest req;
+    req.buffer_ = new eprosima::fastcdr::FastBuffer();
+
+    if (!req.buffer_) {
+        LOG_ERROR_WITH_LOCATION() << "new buffer failed." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = true;
+    sdata.data = req.buffer_;
+    sdata.impl = nullptr;
+
+    StackAllocatedSequence<void*, 1> data_values;
+    const_cast<void**>(data_values.buffer())[0] = &sdata;
+    SampleInfoSeq info_seq{1};
+
+    if (ReturnCode_t::RETCODE_OK == service_impl->GetReqReader()->take(data_values, info_seq, 1)) {
+        if (info_seq[0].valid_data) {
+            req.sample_identity_ = info_seq[0].sample_identity;
+
+            const GUID_t& client_resp_reader_guid =
+                info_seq[0].related_sample_identity.writer_guid();
+            if (client_resp_reader_guid != GUID_t::unknown()) {
+                req.sample_identity_.writer_guid() = client_resp_reader_guid;
+            }
+
+            const GUID_t& client_req_writer_guid = info_seq[0].sample_identity.writer_guid();
+            service_impl->resp_writer_listener_->endpoint_add_reader_and_writer(
+                client_resp_reader_guid, client_req_writer_guid);
+
+            auto ts = dynamic_cast<dal_fastrtps_shared_cpp::TypeSupport *>
+        }
+    }
+
     return DAL_RETCODE_UNSUPPORTED;
 }
 dal_ret_t dal_service_send_response(dal_service_t* service, void* response)

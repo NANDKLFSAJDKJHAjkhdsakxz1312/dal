@@ -26,6 +26,7 @@
 #include "dal_utils/MsgLibLoader.hpp"
 
 using namespace eprosima::fastdds::dds;
+using namespace eprosima::fastrtps::rtps;
 
 static dal_client_t* CreateDalClientByQos(dal_domain_participant_t* participant,
                                           const char* service_name,
@@ -278,11 +279,32 @@ dal_ret_t dal_domain_participant_delete_client(dal_domain_participant_t* partici
     return DAL_RETCODE_OK;
 }
 
-dal_ret_t dal_client_send_request(dal_client_t* service, void* request)
+dal_ret_t dal_client_send_request(dal_client_t* client, void* request)
 {
-    return DAL_RETCODE_UNSUPPORTED;
+    if (!client || !client->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "client is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    auto client_impl = static_cast<DalClientImpl*>(client->handle_);
+
+    WriteParams wparams;
+    wparams.related_sample_identity().writer_guid() = client_impl->GetRespReader()->guid();
+
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = const_cast<void *>(request);
+    sdata.impl = client_impl->req_ts_;
+
+    if (client_impl->GetReqWriter()->write(&sdata, wparams)) {
+        // not handle sequence_id
+        return DAL_RETCODE_OK;
+    } else {
+        return DAL_RETCODE_ERROR;
+    }
 }
-dal_ret_t dal_client_take_response(dal_client_t* service, void* response, bool* taken)
+
+dal_ret_t dal_client_take_response(dal_client_t* client, void* response, bool* taken)
 {
     return DAL_RETCODE_UNSUPPORTED;
 }

@@ -23,6 +23,8 @@
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
+#include "dal_fastdds/listener_impl/ServiceReqReaderListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/ServiceRespWriterListenerImpl.hpp"
 
 using namespace eprosima::fastdds::dds;
 
@@ -52,6 +54,10 @@ public:
     bool GetFastddsRespType(TopicDescription*& topic, TypeSupport& type);
     bool GetFastddsReqTopic(TopicDescription*& topic_desc);
     bool GetFastddsRespTopic(TopicDescription*& topic_desc);
+
+public:
+    ServiceReqReaderListenerImpl* req_reader_listener_;
+    ServiceRespWriterListenerImpl* resp_writer_listener_;
 
 private:
     DomainParticipant* f_participant_;
