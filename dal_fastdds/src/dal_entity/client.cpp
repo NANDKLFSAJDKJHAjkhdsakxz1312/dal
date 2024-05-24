@@ -21,6 +21,8 @@
 #include "dal_fastdds/converter/QosConverter.hpp"
 #include "dal_fastdds/entity_impl/DalClientImpl.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
+#include "dal_fastdds/listener_impl/ClientRespReaderListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/ClientReqWriterListenerImpl.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
 
 using namespace eprosima::fastdds::dds;
@@ -92,19 +94,36 @@ static dal_client_t* CreateDalClientByQos(dal_domain_participant_t* participant,
     dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(req_topic_desc));
     dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(resp_topic_desc));
 
+    // create listener
+    client_impl->resp_reader_listener_ = new ClientRespReaderListenerImpl(client_impl);
+    if (!client_impl->resp_reader_listener_) {
+        LOG_ERROR_WITH_LOCATION() << "create resp reader listener failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    client_impl->req_writer_listener_ = new ClientReqWriterListenerImpl(client_impl);
+    if (!client_impl->req_writer_listener_) {
+        LOG_ERROR_WITH_LOCATION() << "create req writer listener failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     // create req_writer
-    //! TODO: listener
-    DataWriter* req_writer = dal_part_impl->CSPublisher()->create_datawriter(
-        dynamic_cast<Topic*>(req_topic_desc), f_wqos, nullptr, StatusMask::none());
+    DataWriter* req_writer =
+        dal_part_impl->CSPublisher()->create_datawriter(dynamic_cast<Topic*>(req_topic_desc),
+                                                        f_wqos,
+                                                        client_impl->req_writer_listener_,
+                                                        StatusMask::publication_matched());
     if (!req_writer) {
         LOG_ERROR_WITH_LOCATION() << "create request writer failed." << LOG_ENDL;
         return nullptr;
     }
 
     // create resp_reader
-    //! TODO: listener
-    DataReader* resp_reader = dal_part_impl->CSSubscriber()->create_datareader(
-        resp_topic_desc, f_rqos, nullptr, StatusMask::none());
+    DataReader* resp_reader =
+        dal_part_impl->CSSubscriber()->create_datareader(resp_topic_desc,
+                                                         f_rqos,
+                                                         client_impl->resp_reader_listener_,
+                                                         StatusMask::subscription_matched());
     if (!resp_reader) {
         LOG_ERROR_WITH_LOCATION() << "create response reader failed." << LOG_ENDL;
         return nullptr;
@@ -244,7 +263,7 @@ dal_ret_t dal_domain_participant_delete_client(dal_domain_participant_t* partici
     }
 
     if (!client || !client->handle_) {
-        LOG_ERROR_WITH_LOCATION() << "service is null." << LOG_ENDL;
+        LOG_ERROR_WITH_LOCATION() << "client is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -266,4 +285,17 @@ dal_ret_t dal_client_send_request(dal_client_t* service, void* request)
 dal_ret_t dal_client_take_response(dal_client_t* service, void* response, bool* taken)
 {
     return DAL_RETCODE_UNSUPPORTED;
+}
+
+void dal_client_set_on_response_callback(dal_client_t* client,
+                                         dal_client_on_response_t callback,
+                                         const void* user_data)
+{
+    if (!client || !client->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "client is null." << LOG_ENDL;
+        return;
+    }
+
+    auto client_impl = static_cast<DalClientImpl*>(client->handle_);
+    client_impl->resp_reader_listener_->set_on_new_response_callback(callback, user_data);
 }

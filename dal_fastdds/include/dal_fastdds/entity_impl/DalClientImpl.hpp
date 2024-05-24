@@ -26,6 +26,9 @@
 
 using namespace eprosima::fastdds::dds;
 
+class ClientRespReaderListenerImpl;
+class ClientReqWriterListenerImpl;
+
 class DalClientImpl
 {
 public:
@@ -56,6 +59,8 @@ public:
 public:
     std::atomic_size_t req_writer_matched_count_;   
     std::atomic_size_t resp_reader_matched_count_;
+    ClientRespReaderListenerImpl* resp_reader_listener_;
+    ClientReqWriterListenerImpl* req_writer_listener_;
     
 private:
     DomainParticipant* f_participant_;

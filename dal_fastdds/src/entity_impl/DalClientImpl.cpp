@@ -18,6 +18,7 @@
 #include "dal_fastdds/utils/TopicAndTypeHelper.hpp"
 #include "dal_fastdds/entity_impl/DalClientImpl.hpp"
 #include "dal_fastrtps_cpp/type_support_common.hpp"
+#include "dal_fastdds/listener_impl/ClientRespReaderListenerImpl.hpp"
 
 using namespace dal_fastdds;
 using namespace eprosima::fastdds::dds;

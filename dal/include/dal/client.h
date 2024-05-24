@@ -27,9 +27,11 @@ extern "C" {
 
 typedef void (*dal_client_on_response_t)(const void* user_data);
 
-dal_ret_t dal_client_send_request(dal_client_t* service, void* request);
-dal_ret_t dal_client_take_response(dal_client_t* service, void* response, bool* taken);
-void dal_client_set_on_response_callback(dal_client_on_response_t callback, const void* user_data);
+dal_ret_t dal_client_send_request(dal_client_t* client, void* request);
+dal_ret_t dal_client_take_response(dal_client_t* client, void* response, bool* taken);
+void dal_client_set_on_response_callback(dal_client_t* client,
+                                         dal_client_on_response_t callback,
+                                         const void* user_data);
 
 #ifdef __cplusplus
 }

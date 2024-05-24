@@ -14,14 +14,27 @@
  * limitations under the License.
  */
 
+#include "dal_fastdds/entity_impl/DalClientImpl.hpp"
 #include "dal_fastdds/listener_impl/ClientRespReaderListenerImpl.hpp"
 #include "dal_fastdds/utils/log.hpp"
 
 using namespace eprosima::fastdds::dds;
 
+ClientRespReaderListenerImpl::ClientRespReaderListenerImpl(DalClientImpl* dal_client_impl)
+    : dal_client_impl_(dal_client_impl)
+{
+}
+
 void ClientRespReaderListenerImpl::on_data_available(DataReader* reader)
 {
     std::unique_lock<std::mutex> lock_mutex(on_new_resp_mutex_);
+    if (on_resp_cb_) {
+        uint64_t unread_resp_cnt = get_unread_responses();
+
+        if (unread_resp_cnt > 0) {
+            on_resp_cb_(user_data_);
+        }
+    }
 }
 
 void ClientRespReaderListenerImpl::on_subscription_matched(DataReader* reader,
@@ -44,13 +57,11 @@ void ClientRespReaderListenerImpl::on_subscription_matched(DataReader* reader,
 
 size_t ClientRespReaderListenerImpl::get_unread_responses()
 {
-    if (!dal_client_impl_)
-        return 0;
-    return dal_client_impl_->GetRespReader()->get_unread_count(true);
+    return dal_client_impl_->GetRespReader()->get_unread_count();
 }
 
-void ClientRespReaderListenerImpl::set_on_new_response_callback(const void* user_data,
-                                                                dal_client_on_response_t callback)
+void ClientRespReaderListenerImpl::set_on_new_response_callback(dal_client_on_response_t callback,
+                                                                const void* user_data)
 {
     // handle responses before client is created.
     if (callback) {
@@ -65,13 +76,16 @@ void ClientRespReaderListenerImpl::set_on_new_response_callback(const void* user
         on_resp_cb_ = callback;
 
         StatusMask mask = dal_client_impl_->GetRespReader()->get_status_mask();
-        mask |= eprosima::fastdds::dds::StatusMask::data_available();
+        mask |= StatusMask::data_available();
         dal_client_impl_->GetRespReader()->set_listener(this, mask);
     } else {
         std::lock_guard<std::mutex> lock_mutex(on_new_resp_mutex_);
 
         StatusMask mask = dal_client_impl_->GetRespReader()->get_status_mask();
-        mask &= ~ eprosima::fastdds::dds::StatusMask::data_available();
+        mask &= ~StatusMask::data_available();
         dal_client_impl_->GetRespReader()->set_listener(this, mask);
+
+        user_data_ = nullptr;
+        on_resp_cb_ = nullptr;
     }
 }

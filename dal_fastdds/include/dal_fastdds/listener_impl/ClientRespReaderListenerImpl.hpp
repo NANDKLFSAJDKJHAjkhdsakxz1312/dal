@@ -14,26 +14,29 @@
  * limitations under the License.
  */
 
-#ifndef _DAL_FASTDDS_CLIENT_LISTENER_IMPL_HPP_
-#define _DAL_FASTDDS_CLIENT_LISTENER_IMPL_HPP_
+#ifndef _DAL_FASTDDS_CLIENT_RESP_READER_LISTENER_IMPL_HPP_
+#define _DAL_FASTDDS_CLIENT_RESP_READER_LISTENER_IMPL_HPP_
 
 #include <set>
-#include "dal_fastdds/entity_impl/DalClientImpl.hpp"
+#include "dal/client.h"
+#include <fastdds/dds/subscriber/Subscriber.hpp>
+#include <fastdds/dds/subscriber/DataReader.hpp>
 #include <fastdds/dds/subscriber/DataReaderListener.hpp>
 
 using namespace eprosima::fastdds::dds;
 
+class DalClientImpl;
+
 class ClientRespReaderListenerImpl : public DataReaderListener
 {
 public:
-    explicit ClientRespReaderListenerImpl(DalClientImpl* dal_client_impl)
-        : dal_client_impl_(dal_client_impl){};
+    explicit ClientRespReaderListenerImpl(DalClientImpl* dal_client_impl);
 
     void on_data_available(DataReader* reader);
     void on_subscription_matched(DataReader* reader, const SubscriptionMatchedStatus& info) final;
 
     size_t get_unread_responses();
-    void set_on_new_response_callback(void* user_data, dal_client_on_response_t callback);
+    void set_on_new_response_callback(dal_client_on_response_t callback, const void* user_data);
 
 private:
     DalClientImpl* dal_client_impl_;
@@ -43,4 +46,4 @@ private:
     std::mutex on_new_resp_mutex_;
 };
 
-#endif  // _DAL_FASTDDS_CLIENT_LISTENER_IMPL_HPP_
+#endif  // _DAL_FASTDDS_CLIENT_RESP_READER_LISTENER_IMPL_HPP_
