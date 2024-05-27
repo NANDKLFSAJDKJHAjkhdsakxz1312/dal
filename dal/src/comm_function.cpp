@@ -456,8 +456,9 @@ COMM_FUNCTION_ARG_2(dal_domain_participant_delete_service,
                     dal_domain_participant_t*,
                     dal_service_t*,
                     dal_ret_t)
-COMM_FUNCTION_ARG_3(dal_service_take_request, dal_service_t*, void*, bool*, dal_ret_t)
-COMM_FUNCTION_ARG_2(dal_service_send_response, dal_service_t*, void*, dal_ret_t)
+COMM_FUNCTION_ARG_4(
+    dal_service_take_request, dal_service_t*, dal_service_info_t*, void*, bool*, dal_ret_t)
+COMM_FUNCTION_ARG_3(dal_service_send_response, dal_service_t*, dal_request_id_t*, void*, dal_ret_t)
 
 COMM_FUNCTION_ARG_6(dal_domain_participant_create_client,
                     dal_domain_participant_t*,
@@ -482,12 +483,10 @@ COMM_FUNCTION_ARG_2(dal_domain_participant_delete_client,
                     dal_client_t*,
                     dal_ret_t)
 COMM_FUNCTION_ARG_2(dal_client_send_request, dal_client_t*, void*, dal_ret_t)
-COMM_FUNCTION_ARG_3(dal_client_take_response, dal_client_t*, void*, bool*, dal_ret_t)
-COMM_FUNCTION_ARG_3(dal_client_set_on_response_callback,
-                    dal_client_t*,
-                    dal_client_on_response_t,
-                    const void*,
-                    void)
+COMM_FUNCTION_ARG_4(
+    dal_client_take_response, dal_client_t*, dal_service_info_t*, void*, bool*, dal_ret_t)
+COMM_FUNCTION_ARG_3(
+    dal_client_set_on_response_callback, dal_client_t*, dal_client_on_response_t, const void*, void)
 COMM_FUNCTION_ARG_3(dal_service_set_on_request_callback,
                     dal_service_t*,
                     dal_service_on_request_t,

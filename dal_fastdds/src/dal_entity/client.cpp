@@ -295,7 +295,7 @@ dal_ret_t dal_client_send_request(dal_client_t* client, void* request)
 
     dal_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
-    sdata.data = const_cast<void *>(request);
+    sdata.data = const_cast<void*>(request);
     sdata.impl = client_impl->req_ts_;
 
     if (client_impl->GetReqWriter()->write(&sdata, wparams)) {
@@ -306,7 +306,10 @@ dal_ret_t dal_client_send_request(dal_client_t* client, void* request)
     }
 }
 
-dal_ret_t dal_client_take_response(dal_client_t* client, void* response, bool* taken)
+dal_ret_t dal_client_take_response(dal_client_t* client,
+                                   dal_service_info_t* request_header,
+                                   void* response,
+                                   bool* taken)
 {
     return DAL_RETCODE_UNSUPPORTED;
 }

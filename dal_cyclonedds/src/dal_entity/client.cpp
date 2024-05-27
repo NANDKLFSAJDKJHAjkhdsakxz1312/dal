@@ -50,7 +50,10 @@ dal_ret_t dal_client_send_request(dal_client_t* service, void* request)
 {
     return DAL_RETCODE_UNSUPPORTED;
 }
-dal_ret_t dal_client_take_response(dal_client_t* service, void* response, bool* taken)
+dal_ret_t dal_client_take_response(dal_client_t* service,
+                                   dal_service_info_t* request_header,
+                                   void* response,
+                                   bool* taken)
 {
     return DAL_RETCODE_UNSUPPORTED;
 }

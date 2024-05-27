@@ -46,11 +46,15 @@ dal_ret_t dal_domain_participant_delete_service(dal_domain_participant_t* partic
     return DAL_RETCODE_UNSUPPORTED;
 }
 
-dal_ret_t dal_service_take_request(dal_service_t* service, void* request, bool* taken)
+dal_ret_t dal_service_take_request(dal_service_t* service,
+                                   dal_service_info_t* request_header,
+                                   void* request,
+                                   bool* taken)
 {
     return DAL_RETCODE_UNSUPPORTED;
 }
-dal_ret_t dal_service_send_response(dal_service_t* service, void* response)
+dal_ret_t
+dal_service_send_response(dal_service_t* service, dal_request_id_t* request_header, void* response)
 {
     return DAL_RETCODE_UNSUPPORTED;
 }

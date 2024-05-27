@@ -266,10 +266,18 @@ dal_ret_t dal_domain_participant_delete_service(dal_domain_participant_t* partic
     return DAL_RETCODE_OK;
 }
 
-dal_ret_t dal_service_take_request(dal_service_t* service, void* request, bool* taken)
+dal_ret_t dal_service_take_request(dal_service_t* service,
+                                   dal_service_info_t* request_header,
+                                   void* request,
+                                   bool* taken)
 {
     if (!service || !service->handle_) {
         LOG_ERROR_WITH_LOCATION() << "service is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (!request_header) {
+        LOG_ERROR_WITH_LOCATION() << "request_header is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -312,6 +320,15 @@ dal_ret_t dal_service_take_request(dal_service_t* service, void* request, bool* 
                                          eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
                                          eprosima::fastcdr::Cdr::DDS_CDR);
             if (ts->deserializeROSmessage(deser, request, service_impl->req_ts_)) {
+                // set header
+                dal_fastdds::copy_from_fastrtps_guid_to_byte_array(
+                    req.sample_identity_.writer_guid(), request_header->request_id.writer_guid);
+                request_header->request_id.sequence_number =
+                    ((int64_t)req.sample_identity_.sequence_number().high) << 32 |
+                    req.sample_identity_.sequence_number().low;
+                request_header->source_timestamp = info_seq[0].source_timestamp.to_ns();
+                request_header->received_timestamp = info_seq[0].source_timestamp.to_ns();
+
                 *taken = true;
             }
         }
@@ -319,14 +336,57 @@ dal_ret_t dal_service_take_request(dal_service_t* service, void* request, bool* 
 
     return DAL_RETCODE_OK;
 }
-dal_ret_t dal_service_send_response(dal_service_t* service, void* response)
+dal_ret_t
+dal_service_send_response(dal_service_t* service, dal_request_id_t* request_header, void* response)
 {
     if (!service || !service->handle_) {
         LOG_ERROR_WITH_LOCATION() << "service is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
+    if (!request_header) {
+        LOG_ERROR_WITH_LOCATION() << "request_header is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
     auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
 
+    eprosima::fastrtps::rtps::WriteParams wparams;
+    dal_fastdds::copy_from_byte_array_to_fastrtps_guid(
+        request_header->writer_guid, &wparams.related_sample_identity().writer_guid());
+    wparams.related_sample_identity().sequence_number().high =
+        (uint32_t)(request_header->sequence_number & 0xFFFFFFFF00000000 >> 32);
+    wparams.related_sample_identity().sequence_number().low =
+        (int32_t)(request_header->sequence_number & 0xFFFFFFFF);
+
+    constexpr uint8_t entity_id_is_reader_bit = 0x04;
+    const eprosima::fastrtps::rtps::GUID_t& related_guid =
+        wparams.related_sample_identity().writer_guid();
+    if (related_guid.entityId.value[3] & entity_id_is_reader_bit != 0) {
+        // Related guid is a reader, so it is the response subscription guid.
+        // Wait for the response writer to be matched with it.
+        auto listener = service_impl->resp_writer_listener_;
+        auto writer_max_blocking_time =
+            service_impl->GetRespWriter()->get_qos().reliability().max_blocking_time;
+        auto max_blocking_time = std::chrono::seconds(writer_max_blocking_time.seconds) +
+                                 std::chrono::nanoseconds(writer_max_blocking_time.nanosec);
+        ClientPresentStatus ret = listener->check_for_subscription(related_guid, max_blocking_time);
+        if (ClientPresentStatus::GONE == ret) {
+            return DAL_RETCODE_OK;
+        } else if (ClientPresentStatus::MAYBE == ret) {
+            LOG_ERROR_WITH_LOCATION() << "client will not receivce response." << LOG_ENDL;
+            return DAL_RETCODE_TIMEOUT;
+        }
+    }
+
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = false;
+    sdata.data = const_cast<void*>(response);
+    sdata.impl = service_impl->resp_ts_;
+    if (service_impl->GetRespWriter()->write(&sdata, wparams)) {
+        return DAL_RETCODE_OK;
+    }
+
+    LOG_ERROR_WITH_LOCATION() << "send response failed." << LOG_ENDL;
     return DAL_RETCODE_UNSUPPORTED;
 }
