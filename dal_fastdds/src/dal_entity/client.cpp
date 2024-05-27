@@ -85,6 +85,8 @@ static dal_client_t* CreateDalClientByQos(dal_domain_participant_t* participant,
         LOG_ERROR_WITH_LOCATION() << "register resp type failed." << LOG_ENDL;
         return nullptr;
     }
+    client_impl->req_fastdds_type_ = req_type;
+    client_impl->resp_fastdds_type_ = resp_type;
 
     if (!client_impl->GetFastddsReqTopic(req_topic_desc) ||
         !client_impl->GetFastddsRespTopic(resp_topic_desc)) {

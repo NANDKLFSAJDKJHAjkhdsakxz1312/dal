@@ -86,6 +86,8 @@ static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participan
         LOG_ERROR_WITH_LOCATION() << "register resp type failed." << LOG_ENDL;
         return nullptr;
     }
+    service_impl->req_fastdds_type_ = req_type;
+    service_impl->resp_fastdds_type_ = resp_type;
 
     if (!service_impl->GetFastddsReqTopic(req_topic_desc) ||
         !service_impl->GetFastddsRespTopic(resp_topic_desc)) {
@@ -304,13 +306,27 @@ dal_ret_t dal_service_take_request(dal_service_t* service, void* request, bool* 
             service_impl->resp_writer_listener_->endpoint_add_reader_and_writer(
                 client_resp_reader_guid, client_req_writer_guid);
 
-            auto ts = dynamic_cast<dal_fastrtps_shared_cpp::TypeSupport *>
+            auto ts = dynamic_cast<dal_fastrtps_shared_cpp::TypeSupport*>(
+                service_impl->req_fastdds_type_.get());
+            eprosima::fastcdr::Cdr deser(*req.buffer_,
+                                         eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
+                                         eprosima::fastcdr::Cdr::DDS_CDR);
+            if (ts->deserializeROSmessage(deser, request, service_impl->req_ts_)) {
+                *taken = true;
+            }
         }
     }
 
-    return DAL_RETCODE_UNSUPPORTED;
+    return DAL_RETCODE_OK;
 }
 dal_ret_t dal_service_send_response(dal_service_t* service, void* response)
 {
+    if (!service || !service->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "service is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
+
     return DAL_RETCODE_UNSUPPORTED;
 }

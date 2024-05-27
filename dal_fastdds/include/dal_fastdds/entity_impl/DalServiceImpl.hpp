@@ -59,6 +59,12 @@ public:
     ServiceReqReaderListenerImpl* req_reader_listener_;
     ServiceRespWriterListenerImpl* resp_writer_listener_;
 
+    TypeSupport req_fastdds_type_;
+    TypeSupport resp_fastdds_type_;
+
+    const message_type_support_callbacks_t* req_ts_;
+    const message_type_support_callbacks_t* resp_ts_;
+
 private:
     DomainParticipant* f_participant_;
     Publisher* f_cs_publisher_;
@@ -66,13 +72,10 @@ private:
     DataReader* f_req_reader_;
     DataWriter* f_resp_writer_;
 
-    const message_type_support_callbacks_t* req_ts_;
-    const message_type_support_callbacks_t* resp_ts_;
     std::string req_type_name_;
     std::string resp_type_name_;
     std::string req_topic_name_;
     std::string resp_topic_name_;
-
 };
 
 #endif  // _DAL_FASTDDS_DAL_SERVICE_IMPL_HPP_

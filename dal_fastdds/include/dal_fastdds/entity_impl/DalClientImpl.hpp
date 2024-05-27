@@ -62,6 +62,9 @@ public:
     ClientRespReaderListenerImpl* resp_reader_listener_;
     ClientReqWriterListenerImpl* req_writer_listener_;
 
+    TypeSupport req_fastdds_type_;
+    TypeSupport resp_fastdds_type_;
+
     const message_type_support_callbacks_t* req_ts_;
     const message_type_support_callbacks_t* resp_ts_;
 
