@@ -45,6 +45,53 @@ static void reg_sigs()
     std::signal(SIGBUS, signal_handler);
 }
 
+void on_request_callback(const void* user_data)
+{
+    dal_service_t* service = (dal_service_t*)user_data;
+    my_package::msg::AllType request;
+    dal_service_info_t header;
+    bool taken;
+
+    dal_ret_t ret = dal_service_take_request(service, &header, &request, &taken);
+    if (ret != DAL_RETCODE_OK) {
+        std::cout << "take request failed" << std::endl;
+        return;
+    } else {
+        std::cout << "request received" << std::endl;
+        std::cout << "    request.i8 = " << (int32_t)request.i8 << std::endl;
+        std::cout << "    request.i16 = " << request.i16 << std::endl;
+        std::cout << "    request.i32 = " << request.i32 << std::endl;
+        std::cout << "    request.i64 = " << request.i64 << std::endl;
+        std::cout << "    request.u8 = " << (int32_t)request.u8 << std::endl;
+        std::cout << "    request.u16 = " << request.u16 << std::endl;
+        std::cout << "    request.u32 = " << request.u32 << std::endl;
+        std::cout << "    request.u64 = " << request.u64 << std::endl;
+        std::cout << "    request.f32 = " << request.f32 << std::endl;
+        std::cout << "    request.f64 = " << request.f64 << std::endl;
+        std::cout << "    request.str = " << request.str << std::endl;
+    }
+
+    if (taken) {
+        request.i8 = request.i8 + 1;
+        request.i16 = request.i16 + 1;
+        request.i32 = request.i32 + 1;
+        request.i64 = request.i64 + 1;
+        request.u8 = request.u8 + 1;
+        request.u16 = request.u16 + 1;
+        request.u32 = request.u32 + 1;
+        request.u64 = request.u64 + 1;
+        request.f32 = request.f32 + 1;
+        request.f64 = request.f64 + 1;
+        request.str = "response";
+        ret = dal_service_send_response(service, &header.request_id, &request);
+        if (ret != DAL_RETCODE_OK) {
+            std::cout << "send response failed" << std::endl;
+        } else {
+            std::cout << "send response success." << std::endl;
+        }
+    }
+}
+
 int main(int argc, char* argv[])
 {
 #if defined(__x86_64__)
@@ -75,12 +122,6 @@ int main(int argc, char* argv[])
         dal_create_type_support((void*)(my_package::msg::AllType::FullyQualifiedName()));
     dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
 
-    dal_type_support_t* ts2 =
-        dal_create_type_support((void*)(my_package::msg::AllTypeUnder::FullyQualifiedName()));
-    dal_type_support_register_type(ts2, part, dal_type_support_get_type_name(ts2));
-
-    std::cout << "test point 1" << std::endl;
-
     dal_service_t* service =
         dal_domain_participant_create_service(part,
                                               "HelloWorldService",
@@ -89,27 +130,19 @@ int main(int argc, char* argv[])
                                               DAL_DATAREADER_QOS_DEFAULT,
                                               DAL_DATAWRITER_QOS_DEFAULT);
 
-    dal_service_t* service2 =
-        dal_domain_participant_create_service(part,
-                                              "HelloWorldService2",
-                                              dal_type_support_get_type_name(ts),
-                                              dal_type_support_get_type_name(ts2),
-                                              DAL_DATAREADER_QOS_DEFAULT,
-                                              DAL_DATAWRITER_QOS_DEFAULT);
-    if (!service || !service2) {
+    if (!service) {
         std::cout << "create service failed" << std::endl;
         return -1;
     }
 
-    // create topic
-    int cnt = 5;
-    while (cnt--) {
+    dal_service_set_on_request_callback(service, on_request_callback, service);
+
+    while (!g_signal_received) {
         std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        std::cout << "service running..." << std::endl;
     }
 
     dal_delete_type_support(ts);
-    dal_delete_type_support(ts2);
     dal_domain_participant_delete_service(part, service);
-    dal_domain_participant_delete_service(part, service2);
     dal_delete_domain_participant(part);
 }

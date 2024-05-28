@@ -18,6 +18,7 @@
 #include "dal/client.h"
 #include "dal_fastdds/utils/log.hpp"
 #include "dal_fastdds/utils/EntityGetter.hpp"
+#include "dal_fastdds/utils/ClientResponse.hpp"
 #include "dal_fastdds/converter/QosConverter.hpp"
 #include "dal_fastdds/entity_impl/DalClientImpl.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
@@ -27,6 +28,7 @@
 
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
+using namespace dal_fastdds;
 
 static dal_client_t* CreateDalClientByQos(dal_domain_participant_t* participant,
                                           const char* service_name,
@@ -311,7 +313,63 @@ dal_ret_t dal_client_take_response(dal_client_t* client,
                                    void* response,
                                    bool* taken)
 {
-    return DAL_RETCODE_UNSUPPORTED;
+    if (!client || !client->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "client is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (!request_header || !response) {
+        LOG_ERROR_WITH_LOCATION() << "request_header or response is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (!taken) {
+        LOG_ERROR_WITH_LOCATION() << "taken is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    *taken = false;
+
+    auto client_impl = static_cast<DalClientImpl*>(client->handle_);
+
+    ClientResponse resp;
+
+    resp.buffer_.reset(new eprosima::fastcdr::FastBuffer());
+    dal_fastrtps_shared_cpp::SerializedData sdata;
+    sdata.is_cdr_buffer = true;
+    sdata.data = resp.buffer_.get();
+    sdata.impl = nullptr;   // not used when is_cdr_buffer is true
+
+    eprosima::fastdds::dds::StackAllocatedSequence<void*, 1> data_values;
+    const_cast<void**>(data_values.buffer())[0] = &sdata;
+    eprosima::fastdds::dds::SampleInfoSeq info_seq{1};
+
+    if (ReturnCode_t::RETCODE_OK == client_impl->GetRespReader()->take(data_values, info_seq, 1)) {
+        if (info_seq[0].valid_data) {
+            resp.sample_identity_ = info_seq[0].related_sample_identity;
+
+            if (resp.sample_identity_.writer_guid() == client_impl->GetRespReader()->guid() ||
+                resp.sample_identity_.writer_guid() == client_impl->GetReqWriter()->guid()) {
+                auto raw_type_support = dynamic_cast<dal_fastrtps_shared_cpp::TypeSupport*>(
+                    client_impl->resp_fastdds_type_.get());
+                eprosima::fastcdr::Cdr deser(*resp.buffer_,
+                                             eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
+                                             eprosima::fastcdr::Cdr::DDS_CDR);
+                if (raw_type_support->deserializeROSmessage(
+                        deser, response, client_impl->resp_ts_)) {
+                    request_header->source_timestamp = info_seq[0].source_timestamp.to_ns();
+                    request_header->received_timestamp = info_seq[0].source_timestamp.to_ns();
+                    request_header->request_id.sequence_number =
+                        ((int64_t)resp.sample_identity_.sequence_number().high) << 32 |
+                        resp.sample_identity_.sequence_number().low;
+
+                    *taken = true;
+                }
+            }
+        }
+    }
+
+    return DAL_RETCODE_OK;
 }
 
 void dal_client_set_on_response_callback(dal_client_t* client,
@@ -325,4 +383,38 @@ void dal_client_set_on_response_callback(dal_client_t* client,
 
     auto client_impl = static_cast<DalClientImpl*>(client->handle_);
     client_impl->resp_reader_listener_->set_on_new_response_callback(callback, user_data);
+}
+
+dal_ret_t dal_client_check_server_is_available(dal_client_t* client, bool* available)
+{
+    if (!client || !client->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "client is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    if (!available) {
+        LOG_ERROR_WITH_LOCATION() << "available is null." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
+    }
+
+    *available = false;
+
+    auto client_impl = static_cast<DalClientImpl*>(client->handle_);
+    
+    size_t matched_request_writer_cnt = client_impl->req_writer_matched_count_.load();
+    if (0 == matched_request_writer_cnt) {
+        return DAL_RETCODE_OK;
+    }
+
+    size_t matched_responsed_reader_cnt = client_impl->resp_reader_matched_count_.load();
+    if (0 == matched_responsed_reader_cnt) {
+        return DAL_RETCODE_OK;
+    }
+
+    if (matched_request_writer_cnt != matched_responsed_reader_cnt) {
+        return DAL_RETCODE_OK;
+    }
+
+    *available = true;
+    return DAL_RETCODE_OK;
 }

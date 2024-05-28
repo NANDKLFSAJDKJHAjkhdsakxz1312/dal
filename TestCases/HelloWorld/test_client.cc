@@ -45,6 +45,35 @@ static void reg_sigs()
     std::signal(SIGBUS, signal_handler);
 }
 
+void on_response_callback(const void* user_data)
+{
+    dal_client_t* client = (dal_client_t*)user_data;
+
+    dal_service_info_t header;
+    my_package::msg::AllType response;
+    bool taken = false;
+    dal_ret_t ret = dal_client_take_response(client, &header, &response, &taken);
+    if (DAL_RETCODE_OK != ret) {
+        std::cout << "take response failed, ret: " << ret << std::endl;
+        return;
+    }
+
+    if (taken) {
+        std::cout << "response taken:" << std::endl;
+        std::cout << "    response.i8 = " << (int32_t)response.i8 << std::endl;
+        std::cout << "    response.i16 = " << response.i16 << std::endl;
+        std::cout << "    response.i32 = " << response.i32 << std::endl;
+        std::cout << "    response.i64 = " << response.i64 << std::endl;
+        std::cout << "    response.u8 = " << (int32_t)response.u8 << std::endl;
+        std::cout << "    response.u16 = " << response.u16 << std::endl;
+        std::cout << "    response.u32 = " << response.u32 << std::endl;
+        std::cout << "    response.u64 = " << response.u64 << std::endl;
+        std::cout << "    response.f32 = " << response.f32 << std::endl;
+        std::cout << "    response.f64 = " << response.f64 << std::endl;
+        std::cout << "    response.str = " << response.str << std::endl;
+    }
+}
+
 int main(int argc, char* argv[])
 {
 #if defined(__x86_64__)
@@ -75,12 +104,6 @@ int main(int argc, char* argv[])
         dal_create_type_support((void*)(my_package::msg::AllType::FullyQualifiedName()));
     dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
 
-    dal_type_support_t* ts2 =
-        dal_create_type_support((void*)(my_package::msg::AllTypeUnder::FullyQualifiedName()));
-    dal_type_support_register_type(ts2, part, dal_type_support_get_type_name(ts2));
-
-    std::cout << "test point 1" << std::endl;
-
     dal_client_t* client =
         dal_domain_participant_create_client(part,
                                               "HelloWorldService",
@@ -89,27 +112,51 @@ int main(int argc, char* argv[])
                                               DAL_DATAWRITER_QOS_DEFAULT,
                                               DAL_DATAREADER_QOS_DEFAULT);
 
-    dal_client_t* client2 =
-        dal_domain_participant_create_client(part,
-                                              "HelloWorldService2",
-                                              dal_type_support_get_type_name(ts),
-                                              dal_type_support_get_type_name(ts),
-                                              DAL_DATAWRITER_QOS_DEFAULT,
-                                              DAL_DATAREADER_QOS_DEFAULT);
-    if (!client || !client2) {
+    if (!client) {
         std::cout << "create client failed" << std::endl;
         return -1;
     }
 
-    // create topic
-    int cnt = 5;
-    while (cnt--) {
+    // set on response callback
+    dal_client_set_on_response_callback(client, on_response_callback, client);
+
+    // waiting for server is ready.
+    while (true) {
+        bool ready = false;
+        dal_client_check_server_is_available(client, &ready);
+        if (ready) {
+            break;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        std::cout << "wating for server..." << std::endl;
+    }
+
+    int32_t cnt = 0;
+    my_package::msg::AllType request;
+    while (!g_signal_received) {
+        request.i8 = cnt;
+        request.i16 = cnt;
+        request.i32 = cnt;
+        request.i64 = cnt;
+        request.u8 = cnt;
+        request.u16 = cnt;
+        request.u32 = cnt;
+        request.u64 = cnt;
+        request.f32 = cnt;
+        request.f64 = cnt;
+        request.str = "request";
+        dal_ret_t ret = dal_client_send_request(client, &request);
+        if (ret != DAL_RETCODE_OK) {
+            std::cout << "send request failed, ret: " << ret << std::endl;
+        } else {
+            std::cout << "send request success" << std::endl;
+        }
+        cnt++;
         std::this_thread::sleep_for(std::chrono::milliseconds(1000));
     }
 
     dal_delete_type_support(ts);
-    dal_delete_type_support(ts2);
     dal_domain_participant_delete_client(part, client);
-    dal_domain_participant_delete_client(part, client2);
     dal_delete_domain_participant(part);
 }

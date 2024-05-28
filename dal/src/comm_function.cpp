@@ -492,7 +492,7 @@ COMM_FUNCTION_ARG_3(dal_service_set_on_request_callback,
                     dal_service_on_request_t,
                     const void*,
                     void)
-
+COMM_FUNCTION_ARG_2(dal_client_check_server_is_available, dal_client_t*, bool*, dal_ret_t)
 #ifdef __cplusplus
 }
 #endif

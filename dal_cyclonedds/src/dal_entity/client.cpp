@@ -50,10 +50,16 @@ dal_ret_t dal_client_send_request(dal_client_t* service, void* request)
 {
     return DAL_RETCODE_UNSUPPORTED;
 }
+
 dal_ret_t dal_client_take_response(dal_client_t* service,
                                    dal_service_info_t* request_header,
                                    void* response,
                                    bool* taken)
+{
+    return DAL_RETCODE_UNSUPPORTED;
+}
+
+dal_ret_t dal_client_check_server_is_available(dal_client_t* client, bool* available)
 {
     return DAL_RETCODE_UNSUPPORTED;
 }

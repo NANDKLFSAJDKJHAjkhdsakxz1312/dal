@@ -98,6 +98,20 @@ static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participan
     dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(req_topic_desc));
     dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(resp_topic_desc));
 
+
+    // create listeners
+    service_impl->req_reader_listener_ = new ServiceReqReaderListenerImpl(service_impl);
+    if (!service_impl->req_reader_listener_) {
+        LOG_ERROR_WITH_LOCATION() << "create req reader listener failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    service_impl->resp_writer_listener_ = new ServiceRespWriterListenerImpl(service_impl);
+    if (!service_impl->resp_writer_listener_) {
+        LOG_ERROR_WITH_LOCATION() << "create resp writer listener failed." << LOG_ENDL;
+        return nullptr;
+    }
+
     // create req_reader
     //! TODO: listener
     DataReader* req_reader = dal_part_impl->CSSubscriber()->create_datareader(
@@ -344,8 +358,8 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    if (!request_header) {
-        LOG_ERROR_WITH_LOCATION() << "request_header is null." << LOG_ENDL;
+    if (!request_header || !response) {
+        LOG_ERROR_WITH_LOCATION() << "request_header or response is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -388,5 +402,18 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
     }
 
     LOG_ERROR_WITH_LOCATION() << "send response failed." << LOG_ENDL;
-    return DAL_RETCODE_UNSUPPORTED;
+    return DAL_RETCODE_ERROR;
+}
+
+void dal_service_set_on_request_callback(dal_service_t* service,
+                                         dal_service_on_request_t on_request,
+                                         const void* user_data)
+{
+    if (!service || !service->handle_) {
+        LOG_ERROR_WITH_LOCATION() << "service is null." << LOG_ENDL;
+        return;
+    }
+
+    auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
+    service_impl->req_reader_listener_->set_on_new_request_callback(on_request, user_data);
 }
