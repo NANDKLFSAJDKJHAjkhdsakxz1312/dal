@@ -17,9 +17,9 @@
 #ifndef _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_
 #define _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_
 
-#include "dal_fastdds/dbh/DalDbhWriter.hpp"
-#include "dal_fastdds/listener_impl/DataWriterListenerImplDbhExtend.hpp"
-#include "dal_fastdds/listener_impl/DataReaderListenerImplDbhExtend.hpp"
+#include "dal_dmabufheap/entity/DalDbhWriter.hpp"
+#include "dal_fastdds/listener_impl/dbh/DataWriterListenerImplDbhExtend.hpp"
+#include "dal_fastdds/listener_impl/dbh/DataReaderListenerImplDbhExtend.hpp"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
@@ -29,24 +29,34 @@
 using namespace eprosima::fastdds::dds;
 using namespace dal_dmabufheap;
 
-class DalDbhReliableWriter : public DalDbhWriter
+class DalFastddsDbhReliableWriter : public DalDbhWriter
 {
 public:
     const static uint32_t WRITE_TIMEOUT = 100;
 
-    DalDbhReliableWriter();
-    ~DalDbhReliableWriter();
+    DalFastddsDbhReliableWriter();
+    ~DalFastddsDbhReliableWriter();
 
+    bool CreateDbhTopic() override;
+    bool CreateDbhInfoWriter() override;
     bool CreateDbhSendNotifyWriter() override;
     bool CreateDbhRecvNotifyReader() override;
+    bool WriteSendInfoMsg() override;
+    bool WriteSendNotifyMsg() override;
+
     bool Write(void* msg) override;
+
+    dal_fastdds::GuidCountMap matched_readers_cnt_map_;
 
 private:
     void GenUUID(uint8_t* ptr);
 
-private:
-    DataWriterListenerImplDbhExtend* writer_dbh_listener_ = nullptr;
-    DataReaderListenerImplDbhExtend* reader_dbh_listener_ = nullptr;
+// !TODO: move to outside: dds_dbh_send_notify_writer_listener_ and dds_dbh_recv_notify_reader_listener_
+// private:
+//     DataWriterListenerImplDbhExtend* writer_dbh_listener_ = nullptr;
+//     DataReaderListenerImplDbhExtend* reader_dbh_listener_ = nullptr;
+
+    
 };
 
 #endif  // _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_

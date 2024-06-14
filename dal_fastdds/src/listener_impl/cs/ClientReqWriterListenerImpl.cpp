@@ -15,7 +15,7 @@
  */
 
 #include "dal_fastdds/entity_impl/DalClientImpl.hpp"
-#include "dal_fastdds/listener_impl/ClientReqWriterListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs/ClientReqWriterListenerImpl.hpp"
 #include "dal_fastdds/utils/log.hpp"
 
 using namespace eprosima::fastdds::dds;

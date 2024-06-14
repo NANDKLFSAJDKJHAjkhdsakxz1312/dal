@@ -29,7 +29,7 @@ class DataReaderListenerImpl : public DataReaderListener
 {
 public:
     explicit DataReaderListenerImpl(dal_datareader_listener_callbacks_t callbacks);
-    ~DataReaderListenerImpl() override;
+    virtual ~DataReaderListenerImpl() override;
 
     void on_sample_lost(DataReader* reader, const SampleLostStatus& status) override;
 

@@ -31,15 +31,13 @@
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #ifdef DAL_ENABLE_DMABUFHEAP
-#include "dal_fastdds/dbh/DalDbhBestEffortWriter.hpp"
-#include "dal_fastdds/dbh/DalDbhReliableWriter.hpp"
-#include "dal_dmabufheap/DmaBufHeapTopicSelector.hpp"
-#include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhBestEffortWriter.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhReliableWriter.hpp"
+#    include "dal_dmabufheap/DmaBufHeapTopicSelector.hpp"
+#    include "dal_builtin/msg/dal_dma_buf_heap_send_notify_msg.hpp"
 #endif
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
-
-
 
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
@@ -291,22 +289,82 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
     if (topic_selector->IsDbhTopic(topic_name)) {
         DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(nullptr, nullptr);
         DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
+        DalDbhWriter* dbh_writer = writer_handle_->dbh_writer_;
 
         if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
-            writer_handle_->dbh_writer_ = new DalDbhBestEffortWriter();
+            dbh_writer = new DalFastddsDbhBestEffortWriter();
+            dbh_writer->dds_dbh_send_notify_writer_listener_ = f_listener;
         } else {
-            writer_handle_->dbh_writer_ = new DalDbhReliableWriter();
+            auto dbh_reliable_writer = new DalFastddsDbhReliableWriter();
+            dbh_writer = dbh_reliable_writer;
+
+            // send notify writer
+            DataWriterListenerImplDbhExtend* writer_listener_extend = nullptr;
+            if (f_listener) {
+                writer_listener_extend =
+                    new DataWriterListenerImplDbhExtend(f_listener->GetCallbacks());
+            } else {
+                dal_datawriter_listener_callbacks_t callbacks_;
+                memset(&callbacks_, 0, sizeof(dal_datawriter_listener_callbacks_t));
+                writer_listener_extend = new DataWriterListenerImplDbhExtend(callbacks_);
+            }
+
+            writer_listener_extend->mask_ = f_mask;
+            writer_listener_extend->matched_readers_cnt_map_ =
+                &dbh_reliable_writer->matched_readers_cnt_map_;
+            dbh_writer->dds_dbh_send_notify_writer_listener_ = writer_listener_extend;
+
+            // recv notify reader
+            DataReaderQos* rqos =
+                reinterpret_cast<DataReaderQos*>(dbh_writer->dds_dbh_recv_notify_reader_qos_);
+            rqos->reliability().kind = RELIABLE_RELIABILITY_QOS;
+            rqos->history().kind = KEEP_ALL_HISTORY_QOS;
+            rqos->history().depth = 5;
+            rqos->durability().kind = VOLATILE_DURABILITY_QOS;
+
+#    ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+            rqos->data_sharing().off();
+#    endif
+
+            DataReaderListenerImplDbhExtend* reader_listener_extend =
+                new DataReaderListenerImplDbhExtend(dbh_writer->dbh_recv_notify_msg_ts_callbacks_,
+                                                    dbh_writer->ringbuffer_);
+            dbh_writer->dds_dbh_recv_notify_reader_listener_ = reader_listener_extend;
+
+            StatusMask* rmask =
+                static_cast<StatusMask*>(dbh_writer->dds_dbh_recv_notify_reader_status_mask_);
+            *rmask << StatusMask::data_available();
         }
 
-        writer_handle_->dbh_writer_->SetFastddsDomainParticipant(
-            pub_handle_->FastddsDomainParticipant());
-        writer_handle_->dbh_writer_->SetFastddsPublisher(f_pub);
-        writer_handle_->dbh_writer_->SetDbhSendNotifyWriterListener(f_listener);
-        writer_handle_->dbh_writer_->SetDbhSendNotifyWriterQos(f_qos);
-        writer_handle_->dbh_writer_->SetDbhSendNotifyWriterStatusMask(f_mask);
-        writer_handle_->dbh_writer_->SetTypeSupport(d_writer->type_support_impl_);
-        writer_handle_->dbh_writer_->SetOriginTopicName(topic_name);
-        if (!writer_handle_->dbh_writer_->CreateDbhBuiltinEntities()) {
+        dbh_writer->origin_topic_name_ = topic_name;
+        dbh_writer->dds_participant_ = pub_handle_->FastddsDomainParticipant();
+        dbh_writer->dds_pub_ = f_pub;
+
+        DataWriterQos* wqos =
+            reinterpret_cast<DataWriterQos*>(dbh_writer->dds_dbh_send_notify_writer_qos_);
+        wqos->reliability().kind = RELIABLE_RELIABILITY_QOS;
+        wqos->history().kind = KEEP_ALL_HISTORY_QOS;
+        wqos->history().depth = 5;
+        wqos->durability().kind = VOLATILE_DURABILITY_QOS;
+
+        // default is PREALLOCATED_MEMORY_MODE in fastrtps v2.6.1, but when sending string, we can't
+        // judge it's length so must permit realloc.
+        wqos->endpoint().history_memory_policy =
+            eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+
+#    ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+        wqos->data_sharing().off();
+#    endif
+
+        StatusMask* mask =
+            static_cast<StatusMask*>(dbh_writer->dds_dbh_send_notify_writer_status_mask_);
+        *mask << f_mask;
+
+        auto msg_ts_callbacks_ =
+            static_cast<const message_type_support_callbacks_t*>(d_writer->type_support_impl_);
+        dbh_writer->msg_ts_ = new (std::nothrow) MessageTypeSupport_cpp(msg_ts_callbacks_);
+
+        if (!dbh_writer->CreateDbhBuiltinEntities()) {
             LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
             delete writer_handle_;
             dal_datawriter_free(d_writer);
@@ -315,8 +373,8 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
 
         // d_writer could be created in on_publication_matched, check it first.
         // EntityMappingAddDataWriter(f_writer, d_writer);
-        dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(
-            writer_handle_->dbh_writer_->GetDbhSendNotifyWriter(), d_writer);
+        DataWriter* f_writer = static_cast<DataWriter*>(dbh_writer->dds_dbh_send_notify_writer_);
+        dal_datawriter_t* d_writer_tmp = EntityMappingGetOrAddDataWriter(f_writer, d_writer);
         if (d_writer_tmp != d_writer) {
             dal_datawriter_free(d_writer);
             d_writer_tmp->type_support_impl_ = topic->type_support_impl_;
@@ -487,7 +545,8 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
         EntityMappingRemoveDataWriter(f_writer);
 #ifdef DAL_ENABLE_DMABUFHEAP
     } else if (writer_impl->type_ == DalDataWriterImpl::WriterType::DBH_WRITER) {
-        DataWriter* f_writer = writer_impl->dbh_writer_->GetDbhSendNotifyWriter();
+        DataWriter* f_writer =
+            reinterpret_cast<DataWriter*>(writer_impl->dbh_writer_->dds_dbh_send_notify_writer_);
         EntityMappingRemoveDataWriter(f_writer);
 
     } else {
@@ -592,7 +651,7 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
 
 dal_guid_t dal_datawriter_get_guid(dal_datawriter_t* writer)
 {
-    dal_guid_t d_guid = { };
+    dal_guid_t d_guid = {};
     DataWriter* f_writer = get_fastdds_datawriter(writer);
     if (!f_writer) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;

@@ -24,6 +24,11 @@
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
+#ifdef DAL_ENABLE_DMABUFHEAP
+#include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
+#include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
+#endif
+
 using namespace eprosima::fastdds::dds;
 
 class ClientRespReaderListenerImpl;
@@ -32,6 +37,13 @@ class ClientReqWriterListenerImpl;
 class DalClientImpl
 {
 public:
+    enum class ClientType
+    {
+        DDS_CLIENT,
+        DBH_CLIENT,
+        MIX_CLIENT
+    };
+
     explicit DalClientImpl(std::string service_name,
                            const message_type_support_callbacks_t* req_ts,
                            const message_type_support_callbacks_t* resp_ts);
@@ -44,8 +56,6 @@ public:
     void SetCSPublisher(Publisher* publisher);
     Subscriber* GetCSSubscriber();
     void SetCSSubscriber(Subscriber* subscriber);
-    Topic* GetReqTopic();
-    Topic* GetRespTopic();
     DataWriter* GetReqWriter();
     void SetReqWriter(DataWriter* req_writer);
     DataReader* GetRespReader();
@@ -55,6 +65,13 @@ public:
     bool GetFastddsRespType(TopicDescription*& topic, TypeSupport& type);
     bool GetFastddsReqTopic(TopicDescription*& topic_desc);
     bool GetFastddsRespTopic(TopicDescription*& topic_desc);
+
+    ClientType type_ = ClientType::DDS_CLIENT;
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+    DalDataWriterImpl* dbh_req_writer_impl_ = nullptr;
+    DalDataReaderImpl* dbh_resp_reader_impl_ = nullptr;
+#endif
 
 public:
     std::atomic_size_t req_writer_matched_count_;

@@ -27,7 +27,7 @@
 #include "dal_fastdds/listener_impl/DataReaderListenerImpl.hpp"
 
 #ifdef DAL_ENABLE_DMABUFHEAP
-#include "dal_fastdds/dbh/DalDbhReader.hpp"
+#include "dal_dmabufheap/entity/DalDbhReader.hpp"
 #endif
 
 using namespace eprosima::fastdds::dds;

@@ -40,69 +40,53 @@ public:
     DalDbhReader();
     virtual ~DalDbhReader();
 
-    void SetFastddsSubscriber(Subscriber*& subscriber);
-    void SetFastddsDomainParticipant(DomainParticipant*& participant);
-
-    // used for dmabufheap transfer
-    void SetDbhSendNotifyReaderListener(DataReaderListenerImpl* listener);
-    void SetDbhSendNotifyReaderQos(const DataReaderQos& qos);
-    void SetDbhSendNotifyReaderStatusMask(const StatusMask& mask);
-    void SetTypeSupport(const void* ts);
-    void SetOriginTopicName(const std::string& origin_topic_name);
-
     bool CreateDbhBuiltinEntities();
-    DataReader* GetDbhSendNotifyReader();
-
-    bool RecvDbhSendNotifyMsg(eprosima::fastdds::dds::SampleInfoSeq& info_seq);
-    void ParseDbhSendNotifyMsg();
-    bool GetMsgFromDbhBlock(void* msg);
-
-    DmaBufHeapManager::Block* GetDbhBlockFromMap(int32_t global_fd);
-    bool DeleteDbhBlockFromMap(int32_t global_fd);
-
-    virtual bool SendDbhRecvNotifyMsg() = 0;
-    virtual void SetDbhRecvNotifyMsg() = 0;
-
-protected:
-    bool CreateDbhTopic();
-    bool CreateDbhInfoReader();
+    virtual bool CreateDbhTopic() = 0;
+    virtual bool CreateDbhInfoReader() = 0;
     virtual bool CreateDbhSendNotifyReader() = 0;
     virtual bool CreateDbhRecvNotifyWriter() = 0;
 
-protected:
+    virtual bool RecvDbhSendNotifyMsg(void* sample_info) = 0;
+    virtual void ParseDbhSendNotifyMsg() = 0;
+    virtual void SetDbhRecvNotifyMsg() = 0;
+    virtual bool GetMsgFromDbhBlock(void* msg) = 0;
+    virtual bool SendDbhRecvNotifyMsg() = 0;
+
+    DmaBufHeapManager::Block* GetDbhBlockFromMap(int32_t global_fd, uint32_t mmap_size);
+    bool DeleteDbhBlockFromMap(int32_t global_fd);
+
+    std::atomic<bool> is_builtin_entities_created_{false};
+public:
     std::string origin_topic_name_;
-    Subscriber* fastdds_sub_ = nullptr;
-    DomainParticipant* fastdds_participant_ = nullptr;
+    void* dds_sub_ = nullptr;
+    void* dds_participant_ = nullptr;
     const message_type_support_callbacks_t* msg_ts_callbacks_ = nullptr;
-    MessageTypeSupport_cpp* msg_ts_ = nullptr;
+    void* msg_ts_ = nullptr;
 
     // used for dmabufheap transfer
-    DataReader* dbh_send_notify_reader_ = nullptr;
-    Topic* dbh_send_notify_topic_ = nullptr;
-    std::string dbh_send_notify_topic_name_;
-    DataReaderListenerImpl* dbh_send_notify_reader_listener_ = nullptr;
-    DataReaderQos dbh_send_notify_reader_qos_;
-    StatusMask dbh_send_notify_reader_status_mask_;
+    std::string dds_dbh_send_notify_topic_name_;
+    void* dds_dbh_send_notify_reader_ = nullptr;
+    void* dds_dbh_send_notify_topic_ = nullptr;
+    void* dds_dbh_send_notify_reader_listener_ = nullptr;
+    void* dds_dbh_send_notify_reader_qos_ = nullptr;
+    void* dds_dbh_send_notify_reader_status_mask_ = nullptr;
     dal_builtin::msg::DalDmaBufHeapSendNotifyMsg dbh_send_notify_msg_;
     const message_type_support_callbacks_t* dbh_send_notify_msg_ts_callbacks_ = nullptr;
 
-    DataWriter* dbh_recv_notify_writer_ = nullptr;
-    Topic* dbh_recv_notify_topic_ = nullptr;
-    Publisher* dbh_recv_notify_publisher_ = nullptr;
-    std::string dbh_recv_notify_topic_name_;
+    std::string dds_dbh_recv_notify_topic_name_;
+    void* dds_dbh_recv_notify_writer_ = nullptr;
+    void* dds_dbh_recv_notify_topic_ = nullptr;
+    void* dds_dbh_recv_notify_publisher_ = nullptr;
+    void* dds_dbh_recv_notify_writer_listener_ = nullptr;
+    void* dds_dbh_recv_notify_writer_qos_ = nullptr;
+    void* dds_dbh_recv_notify_writer_status_mask_ = nullptr;
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
-    DataReader* dbh_info_reader_ = nullptr;
-    Topic* dbh_info_topic_ = nullptr;
-    std::string dbh_info_topic_name_;
+    std::string dds_dbh_info_topic_name_;
+    void* dds_dbh_info_reader_ = nullptr;
+    void* dds_dbh_info_topic_ = nullptr;
     const message_type_support_callbacks_t* dbh_info_ts_callbacks_ = nullptr;
 
-    int32_t dbh_send_notify_global_fd = -1;
-    uint32_t dbh_send_notify_offset = 0;
-    uint32_t dbh_send_notify_mmap_size = 0;
-    uint32_t dbh_send_notify_msg_size = 0;
-    uint32_t dbh_send_notify_index = 0;
-    uint8_t dbh_send_notify_uuid[UUID_LEN] = {0};
 
     std::unordered_map<int32_t, DmaBufHeapManager::Block*> block_map_;  // key=global_fd
     std::mutex block_map_mutex_;

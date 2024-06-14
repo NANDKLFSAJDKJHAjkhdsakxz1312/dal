@@ -24,6 +24,15 @@
 #include "dal_fastdds/entity_impl/DalServiceImpl.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
+#ifdef DAL_ENABLE_DMABUFHEAP
+#    include "dal_dmabufheap/DmaBufHeapTopicSelector.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhBestEffortWriter.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhReliableWriter.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhBestEffortReader.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhReliableReader.hpp"
+#    include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
+#    include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
+#endif
 
 using namespace eprosima::fastdds::dds;
 using namespace dal_fastdds;
@@ -57,7 +66,6 @@ static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participan
                                   << LOG_ENDL;
         return nullptr;
     }
-
     // find or create topics
     DalServiceImpl* service_impl = new DalServiceImpl(service_name, req_reader_ts, resp_writer_ts);
     service_impl->SetParticipant(f_participant);
@@ -97,7 +105,6 @@ static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participan
 
     dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(req_topic_desc));
     dal_part_impl->AddCSTopic(dynamic_cast<Topic*>(resp_topic_desc));
-
 
     // create listeners
     service_impl->req_reader_listener_ = new ServiceReqReaderListenerImpl(service_impl);

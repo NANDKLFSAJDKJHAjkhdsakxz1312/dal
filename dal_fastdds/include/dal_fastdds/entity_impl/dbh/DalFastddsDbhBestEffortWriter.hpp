@@ -17,18 +17,23 @@
 #ifndef _DAL_FASTDDS_DBH_BEST_EFFORT_WRITER_HPP_
 #define _DAL_FASTDDS_DBH_BEST_EFFORT_WRITER_HPP_
 
-#include "dal_fastdds/dbh/DalDbhWriter.hpp"
+#include "dal_dmabufheap/entity/DalDbhWriter.hpp"
 
 using namespace dal_dmabufheap;
 
-class DalDbhBestEffortWriter : public DalDbhWriter
+class DalFastddsDbhBestEffortWriter : public DalDbhWriter
 {
 public:
-    DalDbhBestEffortWriter();
-    ~DalDbhBestEffortWriter();
+    DalFastddsDbhBestEffortWriter();
+    ~DalFastddsDbhBestEffortWriter();
 
+    bool CreateDbhTopic() override;
+    bool CreateDbhInfoWriter() override;
     bool CreateDbhSendNotifyWriter() override;
     bool CreateDbhRecvNotifyReader() override;
+    bool WriteSendInfoMsg() override;
+    bool WriteSendNotifyMsg() override;
+
     bool Write(void* msg) override;
 };
 

@@ -117,14 +117,14 @@ typedef struct dal_qos_policy_count_t
     long count;
 } dal_qos_policy_count_t;
 
-typedef SEQUENCE(dal_qos_policy_count_t) QosPolicyCountSeq;
+typedef SEQUENCE(dal_qos_policy_count_t) DalQosPolicyCountSeq;
 
 typedef struct dal_offered_incompatible_qos_status_t
 {
     long total_count;
     long total_count_change;
     enum dal_qos_policy_e last_policy_id;
-    QosPolicyCountSeq policies;
+    DalQosPolicyCountSeq policies;
 } dal_offered_incompatible_qos_status_t;
 
 typedef struct dal_requested_incompatible_qos_status_t
@@ -132,7 +132,7 @@ typedef struct dal_requested_incompatible_qos_status_t
     long total_count;
     long total_count_change;
     enum dal_qos_policy_e last_policy_id;
-    QosPolicyCountSeq policies;
+    DalQosPolicyCountSeq policies;
 } dal_requested_incompatible_qos_status_t;
 
 typedef struct dal_publication_matched_status_t

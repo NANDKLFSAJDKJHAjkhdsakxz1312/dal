@@ -36,66 +36,61 @@
 using namespace eprosima::fastdds::dds;
 using namespace dal_dmabufheap;
 
-
 class DalDbhWriter
 {
 public:
     DalDbhWriter();
     virtual ~DalDbhWriter();
 
-    void SetFastddsPublisher(Publisher*& publisher);
-    void SetFastddsDomainParticipant(DomainParticipant*& participant);
-
-    void SetDbhSendNotifyWriterListener(DataWriterListenerImpl* listener);
-    void SetDbhSendNotifyWriterQos(const DataWriterQos& qos);
-    void SetDbhSendNotifyWriterStatusMask(const StatusMask& mask);
-    void SetTypeSupport(const void* ts);
-    void SetOriginTopicName(const std::string& origin_topic_name);
-
     bool InitRingBuffer(void* msg);
     bool CheckResize(void* msg);
-    DataWriter* GetDbhSendNotifyWriter();
-    bool CreateDbhBuiltinEntities();
-    bool CreateDbhInfoWriter();
+    uint32_t GetDbhBlockSize(uint32_t msg_size);
     bool SendCloseFdsDbhInfo();
 
+    bool CreateDbhBuiltinEntities();
+    virtual bool CreateDbhTopic() = 0;
+    virtual bool CreateDbhInfoWriter() = 0;
     virtual bool CreateDbhSendNotifyWriter() = 0;
     virtual bool CreateDbhRecvNotifyReader() = 0;
+    virtual bool WriteSendInfoMsg() = 0;
+    virtual bool WriteSendNotifyMsg() = 0;
+    
     virtual bool Write(void* msg) = 0;
 
     std::atomic<bool> is_first_write_{true};
+    std::atomic<bool> is_builtin_entities_created_{false};
     const static uint32_t RINGBUFFER_LEN = 5;
 
-protected:
-    bool CreateDbhTopic();
-    uint32_t GetDbhBlockSize(uint32_t msg_size);
-
-protected:
+public:
     std::string origin_topic_name_;
-    Publisher* fastdds_pub_ = nullptr;
-    DomainParticipant* fastdds_participant_ = nullptr;
+    void* dds_pub_ = nullptr;
+    void* dds_participant_ = nullptr;
     const message_type_support_callbacks_t* msg_ts_callbacks_ = nullptr;
-    MessageTypeSupport_cpp* msg_ts_ = nullptr;
+    void* msg_ts_ = nullptr;
 
-    // used for dmabufheap transfer
-    DataWriter* dbh_send_notify_writer_ = nullptr;
-    Topic* dbh_send_notify_topic_ = nullptr;
-    std::string dbh_send_notify_topic_name_;
-    DataWriterListenerImpl* dbh_send_notify_writer_listener_ = nullptr;
-    DataWriterQos dbh_send_notify_writer_qos_;
-    StatusMask dbh_send_notify_writer_status_mask_;
+    std::string dds_dbh_send_notify_topic_name_;
+    void* dds_dbh_send_notify_writer_ = nullptr;
+    void* dds_dbh_send_notify_topic_ = nullptr;
+    void* dds_dbh_send_notify_writer_listener_ = nullptr;
+    void* dds_dbh_send_notify_writer_qos_ = nullptr;
+    void* dds_dbh_send_notify_writer_status_mask_ = nullptr;
     dal_builtin::msg::DalDmaBufHeapSendNotifyMsg dbh_send_notify_msg_;
     const message_type_support_callbacks_t* dbh_send_notify_msg_ts_callbacks_ = nullptr;
+    
 
-    DataReader* dbh_recv_notify_reader_ = nullptr;
-    Topic* dbh_recv_notify_topic_ = nullptr;
-    Subscriber* dbh_recv_notify_subscriber_ = nullptr;
-    std::string dbh_recv_notify_topic_name_;
+    std::string dds_dbh_recv_notify_topic_name_;
+    void* dds_dbh_recv_notify_reader_ = nullptr;
+    void* dds_dbh_recv_notify_topic_ = nullptr;
+    void* dds_dbh_recv_notify_subscriber_ = nullptr;
+    void* dds_dbh_recv_notify_reader_listener_ = nullptr;
+    void* dds_dbh_recv_notify_reader_qos_ = nullptr;
+    void* dds_dbh_recv_notify_reader_status_mask_ = nullptr;
     const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
 
-    DataWriter* dbh_info_writer_ = nullptr;
-    Topic* dbh_info_topic_ = nullptr;
-    std::string dbh_info_topic_name_;
+    std::string dds_dbh_info_topic_name_;
+    void* dds_dbh_info_writer_ = nullptr;
+    void* dds_dbh_info_topic_ = nullptr;
+    dal_builtin::msg::DalDmaBufHeapInfo dbh_info_msg_;
     const message_type_support_callbacks_t* dbh_info_ts_callbacks_ = nullptr;
 
     dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;

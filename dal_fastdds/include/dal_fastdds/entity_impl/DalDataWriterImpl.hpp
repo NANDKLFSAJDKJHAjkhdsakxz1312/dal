@@ -26,7 +26,7 @@
 #include "dal_fastrtps_cpp/type_support_common.hpp"
 
 #ifdef DAL_ENABLE_DMABUFHEAP
-#include "dal_fastdds/dbh/DalDbhWriter.hpp"
+#include "dal_dmabufheap/entity/DalDbhWriter.hpp"
 #endif
 
 using namespace eprosima::fastdds::dds;

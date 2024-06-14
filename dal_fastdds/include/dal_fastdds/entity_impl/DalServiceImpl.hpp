@@ -23,13 +23,26 @@
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
-#include "dal_fastdds/listener_impl/ServiceReqReaderListenerImpl.hpp"
-#include "dal_fastdds/listener_impl/ServiceRespWriterListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs/ServiceReqReaderListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs/ServiceRespWriterListenerImpl.hpp"
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+#include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
+#include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
+#endif
 
 using namespace eprosima::fastdds::dds;
 
 class DalServiceImpl
 {
+public:
+    enum class ServiceType
+    {
+        DDS_SERVICE,
+        DBH_SERVICE,
+        MIX_SERVICE
+    };
+
 public:
     explicit DalServiceImpl(std::string service_name,
                             const message_type_support_callbacks_t* req_ts,
@@ -43,8 +56,6 @@ public:
     void SetCSPublisher(Publisher* publisher);
     Subscriber* GetCSSubscriber();
     void SetCSSubscriber(Subscriber* subscriber);
-    Topic* GetReqTopic();
-    Topic* GetRespTopic();
     DataWriter* GetRespWriter();
     void SetRespWriter(DataWriter* resp_writer);
     DataReader* GetReqReader();
@@ -54,6 +65,13 @@ public:
     bool GetFastddsRespType(TopicDescription*& topic, TypeSupport& type);
     bool GetFastddsReqTopic(TopicDescription*& topic_desc);
     bool GetFastddsRespTopic(TopicDescription*& topic_desc);
+
+    ServiceType type_ = ServiceType::DDS_SERVICE;
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+    DalDataWriterImpl* dbh_resp_writer_impl_ = nullptr;
+    DalDataReaderImpl* dbh_req_reader_impl_ = nullptr;
+#endif
 
 public:
     ServiceReqReaderListenerImpl* req_reader_listener_;

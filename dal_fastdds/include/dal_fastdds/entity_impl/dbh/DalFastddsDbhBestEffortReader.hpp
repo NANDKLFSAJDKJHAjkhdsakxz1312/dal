@@ -14,27 +14,30 @@
  * limitations under the License.
  */
 
-#ifndef _DAL_FASTDDS_DBH_RELIABLE_READER_HPP_
-#define _DAL_FASTDDS_DBH_RELIABLE_READER_HPP_
+#ifndef _DAL_FASTDDS_DBH_BEST_EFFORT_READER_HPP_
+#define _DAL_FASTDDS_DBH_BEST_EFFORT_READER_HPP_
 
-#include "dal_fastdds/dbh/DalDbhReader.hpp"
-#include "dal_builtin/msg/dal_dma_buf_heap_recv_notify_msg.hpp"
+#include "dal_dmabufheap/entity/DalDbhReader.hpp"
 
 using namespace eprosima::fastdds::dds;
 
-class DalDbhReliableReader : public DalDbhReader
+class DalFastddsDbhBestEffortReader : public DalDbhReader
 {
 public:
-    DalDbhReliableReader();
-    ~DalDbhReliableReader();
+    DalFastddsDbhBestEffortReader();
+    ~DalFastddsDbhBestEffortReader();
+
 protected:
+    bool CreateDbhTopic() override;
+    bool CreateDbhInfoReader() override;
     bool CreateDbhSendNotifyReader() override;
     bool CreateDbhRecvNotifyWriter() override;
-    bool SendDbhRecvNotifyMsg() override;
-    void SetDbhRecvNotifyMsg() override;
 
-private:
-    dal_builtin::msg::DalDmaBufHeapRecvNotifyMsg dbh_recv_notify_msg_;
+    bool RecvDbhSendNotifyMsg(void* sample_info) override;
+    void ParseDbhSendNotifyMsg() override;
+    void SetDbhRecvNotifyMsg() override;
+    bool GetMsgFromDbhBlock(void* msg) override;
+    bool SendDbhRecvNotifyMsg() override;
 };
 
-#endif  // _DAL_FASTDDS_DBH_RELIABLE_READER_HPP_
+#endif  // _DAL_FASTDDS_DBH_BEST_EFFORT_READER_HPP_

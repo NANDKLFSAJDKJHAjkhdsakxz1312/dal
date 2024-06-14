@@ -22,9 +22,18 @@
 #include "dal_fastdds/converter/QosConverter.hpp"
 #include "dal_fastdds/entity_impl/DalClientImpl.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
-#include "dal_fastdds/listener_impl/ClientRespReaderListenerImpl.hpp"
-#include "dal_fastdds/listener_impl/ClientReqWriterListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs/ClientRespReaderListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs/ClientReqWriterListenerImpl.hpp"
 #include "dal_utils/MsgLibLoader.hpp"
+#ifdef DAL_ENABLE_DMABUFHEAP
+#    include "dal_dmabufheap/DmaBufHeapTopicSelector.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhBestEffortWriter.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhReliableWriter.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhBestEffortReader.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhReliableReader.hpp"
+#    include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
+#    include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
+#endif
 
 using namespace eprosima::fastdds::dds;
 using namespace eprosima::fastrtps::rtps;
@@ -338,7 +347,7 @@ dal_ret_t dal_client_take_response(dal_client_t* client,
     dal_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = true;
     sdata.data = resp.buffer_.get();
-    sdata.impl = nullptr;   // not used when is_cdr_buffer is true
+    sdata.impl = nullptr;  // not used when is_cdr_buffer is true
 
     eprosima::fastdds::dds::StackAllocatedSequence<void*, 1> data_values;
     const_cast<void**>(data_values.buffer())[0] = &sdata;
@@ -400,7 +409,7 @@ dal_ret_t dal_client_check_server_is_available(dal_client_t* client, bool* avail
     *available = false;
 
     auto client_impl = static_cast<DalClientImpl*>(client->handle_);
-    
+
     size_t matched_request_writer_cnt = client_impl->req_writer_matched_count_.load();
     if (0 == matched_request_writer_cnt) {
         return DAL_RETCODE_OK;
