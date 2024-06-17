@@ -34,10 +34,13 @@ DalFastddsDbhBestEffortReader::~DalFastddsDbhBestEffortReader()
     Subscriber* sub = reinterpret_cast<Subscriber*>(dds_sub_);
     DataReader* send_notify_reader = reinterpret_cast<DataReader*>(dds_dbh_send_notify_reader_);
     Topic* send_notify_topic = reinterpret_cast<Topic*>(dds_dbh_send_notify_topic_);
+    DataReader* info_reader = reinterpret_cast<DataReader*>(dds_dbh_info_reader_);
     Topic* info_topic = reinterpret_cast<Topic*>(dds_dbh_info_topic_);
 
-    participant->delete_topic(send_notify_topic);
     sub->delete_datareader(send_notify_reader);
+    participant->delete_topic(send_notify_topic);
+
+    sub->delete_datareader(info_reader);
     participant->delete_topic(info_topic);
 }
 
@@ -210,7 +213,7 @@ bool DalFastddsDbhBestEffortReader::GetMsgFromDbhBlock(void* msg)
     }
 
     if (is_debug_print_enabled_) {
-        std::cout << "[dbh send notify reader ------>]"
+        std::cout << "[dbh send notify reader <------]"
                   << ", md5sum = ";
         dal_utils::PrintMD5(reinterpret_cast<uint8_t*>(curr_block_->ptr),
                             dbh_send_notify_msg_.msg_size);

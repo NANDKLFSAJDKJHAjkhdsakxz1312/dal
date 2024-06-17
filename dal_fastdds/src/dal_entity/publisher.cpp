@@ -289,7 +289,7 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
     if (topic_selector->IsDbhTopic(topic_name)) {
         DalDataWriterImpl* writer_handle_ = new DalDataWriterImpl(nullptr, nullptr);
         DalPublisherImpl* pub_handle_ = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
-        DalDbhWriter* dbh_writer = writer_handle_->dbh_writer_;
+        DalDbhWriter*& dbh_writer = writer_handle_->dbh_writer_;
 
         if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
             dbh_writer = new DalFastddsDbhBestEffortWriter();
@@ -327,8 +327,7 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
 #    endif
 
             DataReaderListenerImplDbhExtend* reader_listener_extend =
-                new DataReaderListenerImplDbhExtend(dbh_writer->dbh_recv_notify_msg_ts_callbacks_,
-                                                    dbh_writer->ringbuffer_);
+                new DataReaderListenerImplDbhExtend();
             dbh_writer->dds_dbh_recv_notify_reader_listener_ = reader_listener_extend;
 
             StatusMask* rmask =
@@ -360,15 +359,25 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
             static_cast<StatusMask*>(dbh_writer->dds_dbh_send_notify_writer_status_mask_);
         *mask << f_mask;
 
-        auto msg_ts_callbacks_ =
+        dbh_writer->msg_ts_callbacks_ =
             static_cast<const message_type_support_callbacks_t*>(d_writer->type_support_impl_);
-        dbh_writer->msg_ts_ = new (std::nothrow) MessageTypeSupport_cpp(msg_ts_callbacks_);
+        dbh_writer->msg_ts_ =
+            new (std::nothrow) MessageTypeSupport_cpp(dbh_writer->msg_ts_callbacks_);
 
         if (!dbh_writer->CreateDbhBuiltinEntities()) {
             LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
             delete writer_handle_;
             dal_datawriter_free(d_writer);
             return nullptr;
+        }
+
+        // only after DbhDataWriter calls CreateDbhBuiltinEntities, we can get the ringbuffer
+        if (f_qos.reliability().kind == RELIABLE_RELIABILITY_QOS) {
+            auto listener = reinterpret_cast<DataReaderListenerImplDbhExtend*>(
+                dbh_writer->dds_dbh_recv_notify_reader_listener_);
+            listener->dbh_recv_notify_msg_ts_callbacks_ =
+                dbh_writer->dbh_recv_notify_msg_ts_callbacks_;
+            listener->ringbuffer_ = dbh_writer->ringbuffer_;
         }
 
         // d_writer could be created in on_publication_matched, check it first.

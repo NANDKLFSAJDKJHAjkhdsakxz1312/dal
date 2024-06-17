@@ -29,15 +29,14 @@ using namespace eprosima::fastdds::dds;
 class DataReaderListenerImplDbhExtend : public DataReaderListener
 {
 public:
-    DataReaderListenerImplDbhExtend(const message_type_support_callbacks_t* ts_callbacks_,
-                                    dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer);
+    DataReaderListenerImplDbhExtend();
     ~DataReaderListenerImplDbhExtend();
 
     void on_data_available(DataReader* reader) override;
 
-private:
+public:
     dal_builtin::msg::DalDmaBufHeapRecvNotifyMsg dbh_recv_notify_msg_;
-    const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_ = nullptr;
+    const message_type_support_callbacks_t* dbh_recv_notify_msg_ts_callbacks_;
     dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer_ = nullptr;
 
     bool is_debug_print_enabled_ = false;

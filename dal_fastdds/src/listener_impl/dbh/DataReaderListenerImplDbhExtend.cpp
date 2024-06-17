@@ -21,10 +21,7 @@
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
-DataReaderListenerImplDbhExtend::DataReaderListenerImplDbhExtend(
-    const message_type_support_callbacks_t* ts_callbacks_,
-    dal_dmabufheap::BufferDescriptorRingBuffer* ringbuffer)
-    : dbh_recv_notify_msg_ts_callbacks_(ts_callbacks_), ringbuffer_(ringbuffer)
+DataReaderListenerImplDbhExtend::DataReaderListenerImplDbhExtend()
 {
     const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
     if (env_var_value != nullptr && std::atoi(env_var_value) == 1) {
@@ -36,6 +33,13 @@ DataReaderListenerImplDbhExtend::~DataReaderListenerImplDbhExtend() {}
 
 void DataReaderListenerImplDbhExtend::on_data_available(DataReader* reader)
 {
+    if (!dbh_recv_notify_msg_ts_callbacks_) {
+        LOG_ERROR_WITH_LOCATION() << "dbh recv notify msg typesupport callbacks is null."
+                                  << std::endl;
+        return;
+    }
+
+    std::cout << "DataReaderListenerImplDbhExtend on_data_available" << std::endl;
     SampleInfoSeq info_seq{1};
     dal_fastrtps_shared_cpp::SerializedData sdata;
     dal_builtin::msg::DalDmaBufHeapRecvNotifyMsg dbh_recv_notify_msg_;

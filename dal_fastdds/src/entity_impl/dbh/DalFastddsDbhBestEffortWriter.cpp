@@ -39,10 +39,13 @@ DalFastddsDbhBestEffortWriter::~DalFastddsDbhBestEffortWriter()
     Publisher* pub = reinterpret_cast<Publisher*>(dds_pub_);
     DataWriter* writer = reinterpret_cast<DataWriter*>(dds_dbh_send_notify_writer_);
     Topic* send_notify_topic = reinterpret_cast<Topic*>(dds_dbh_send_notify_topic_);
+    DataWriter* info_writer = reinterpret_cast<DataWriter*>(dds_dbh_info_writer_);
     Topic* info_topic = reinterpret_cast<Topic*>(dds_dbh_info_topic_);
 
-    participant->delete_topic(send_notify_topic);
     pub->delete_datawriter(writer);
+    participant->delete_topic(send_notify_topic);
+
+    pub->delete_datawriter(info_writer);
     participant->delete_topic(info_topic);
 }
 

@@ -57,13 +57,14 @@ DalFastddsDbhReliableWriter::~DalFastddsDbhReliableWriter()
     Topic* info_topic = reinterpret_cast<Topic*>(dds_dbh_info_topic_);
 
     pub->delete_datawriter(writer);
-    pub->delete_datawriter(info_writer);
+    participant->delete_topic(send_notify_topic);
+
     sub->delete_datareader(reader);
+    participant->delete_topic(recv_notify_topic);
 
     participant->delete_subscriber(sub);
 
-    participant->delete_topic(send_notify_topic);
-    participant->delete_topic(recv_notify_topic);
+    pub->delete_datawriter(info_writer);
     participant->delete_topic(info_topic);
 }
 
@@ -175,30 +176,6 @@ bool DalFastddsDbhReliableWriter::CreateDbhSendNotifyWriter()
         reinterpret_cast<DataWriterListener*>(dds_dbh_send_notify_writer_listener_);
     DataWriterQos* qos = static_cast<DataWriterQos*>(dds_dbh_send_notify_writer_qos_);
     StatusMask* mask = static_cast<StatusMask*>(dds_dbh_send_notify_writer_status_mask_);
-
-    //     // !TODO: do it outside.
-    //     if (dbh_send_notify_writer_listener_) {
-    //         writer_dbh_listener_ = new DataWriterListenerImplDbhExtend(
-    //             dbh_send_notify_writer_listener_->GetCallbacks(),
-    //             dbh_send_notify_writer_status_mask_);
-    //     } else {
-    //         dal_datawriter_listener_callbacks_t callbacks_;
-    //         memset(&callbacks_, 0, sizeof(dal_datawriter_listener_callbacks_t));
-    //         writer_dbh_listener_ =
-    //             new DataWriterListenerImplDbhExtend(callbacks_,
-    //             dbh_send_notify_writer_status_mask_);
-    //     }
-
-    //     // !TODO listener
-    //     dbh_send_notify_writer_ = fastdds_pub_->create_datawriter(
-    //         dbh_send_notify_topic_, f_qos, writer_dbh_listener_,
-    //         dbh_send_notify_writer_status_mask_);
-    //     if (dbh_send_notify_writer_) {
-    //         return true;
-    //     }
-    //     return false;
-
- 
 
     dds_dbh_send_notify_writer_ = pub->create_datawriter(topic, *qos, listener, *mask);
     if (dds_dbh_send_notify_writer_) {

@@ -286,7 +286,7 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
     if (topic_selector->IsDbhTopic(topic_name)) {
         DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
         DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
-        DalDbhReader* dbh_reader = reader_handle_->dbh_reader_;
+        DalDbhReader*& dbh_reader = reader_handle_->dbh_reader_;
 
         if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
             dbh_reader = new DalFastddsDbhBestEffortReader();
@@ -326,9 +326,10 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
             static_cast<StatusMask*>(dbh_reader->dds_dbh_send_notify_reader_status_mask_);
         *mask << f_mask;
 
-        auto msg_ts_callbacks_ =
+        dbh_reader->msg_ts_callbacks_ =
             static_cast<const message_type_support_callbacks_t*>(d_reader->type_support_impl_);
-        dbh_reader->msg_ts_ = new (std::nothrow) MessageTypeSupport_cpp(msg_ts_callbacks_);
+        dbh_reader->msg_ts_ =
+            new (std::nothrow) MessageTypeSupport_cpp(dbh_reader->msg_ts_callbacks_);
 
         if (!dbh_reader->CreateDbhBuiltinEntities()) {
             LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;

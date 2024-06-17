@@ -40,14 +40,15 @@ DalFastddsDbhReliableReader::~DalFastddsDbhReliableReader()
     Topic* recv_notify_topic = reinterpret_cast<Topic*>(dds_dbh_recv_notify_topic_);
     Topic* info_topic = reinterpret_cast<Topic*>(dds_dbh_info_topic_);
 
-    pub->delete_datawriter(writer);
     sub->delete_datareader(reader);
-    sub->delete_datareader(info_reader);
+    participant->delete_topic(send_notify_topic);
+
+    pub->delete_datawriter(writer);
+    participant->delete_topic(recv_notify_topic);
 
     participant->delete_publisher(pub);
 
-    participant->delete_topic(send_notify_topic);
-    participant->delete_topic(recv_notify_topic);
+    sub->delete_datareader(info_reader);
     participant->delete_topic(info_topic);
 }
 
@@ -249,7 +250,7 @@ bool DalFastddsDbhReliableReader::GetMsgFromDbhBlock(void* msg)
     }
 
     if (is_debug_print_enabled_) {
-        std::cout << "[dbh send notify reader ------>]"
+        std::cout << "[dbh send notify reader <------]"
                   << ", md5sum = ";
         dal_utils::PrintMD5(reinterpret_cast<uint8_t*>(curr_block_->ptr),
                             dbh_send_notify_msg_.msg_size);
@@ -283,5 +284,6 @@ bool DalFastddsDbhReliableReader::SendDbhRecvNotifyMsg()
     if (DAL_RETCODE_OK != writer->write(&sdata, f_handle)) {
         return false;
     }
+
     return true;
 }
