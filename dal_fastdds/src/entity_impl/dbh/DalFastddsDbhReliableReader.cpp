@@ -21,7 +21,7 @@
 #include "dal_utils/MD5Helper.hpp"
 #include "dal_fastdds/utils/log.hpp"
 #include "dal_fastdds/entity_impl/dbh/DalFastddsDbhReliableReader.hpp"
-#include "dal_fastdds/listener_impl/dbh/DataReaderListenerImplDbhInfo.hpp"
+#include "dal_fastdds/listener_impl/dbh/DbhInfoReaderListener.hpp"
 
 DalFastddsDbhReliableReader::DalFastddsDbhReliableReader() {}
 
@@ -146,7 +146,7 @@ bool DalFastddsDbhReliableReader::CreateDbhInfoReader()
     Subscriber* sub = reinterpret_cast<Subscriber*>(dds_sub_);
     Topic* topic = reinterpret_cast<Topic*>(dds_dbh_info_topic_);
 
-    auto dbh_info_listener = new DataReaderListenerImplDbhInfo(dbh_info_ts_callbacks_, this);
+    auto dbh_info_listener = new DbhInfoReaderListener(dbh_info_ts_callbacks_, this);
     dds_dbh_info_reader_ =
         sub->create_datareader(topic, f_qos, dbh_info_listener, StatusMask::data_available());
     if (dds_dbh_info_reader_) {

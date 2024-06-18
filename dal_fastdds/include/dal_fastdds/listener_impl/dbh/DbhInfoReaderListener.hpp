@@ -26,12 +26,12 @@
 using namespace eprosima::fastdds::dds;
 using namespace dal_dmabufheap;
 
-class DataReaderListenerImplDbhInfo : public DataReaderListener
+class DbhInfoReaderListener : public DataReaderListener
 {
 public:
-    DataReaderListenerImplDbhInfo(const message_type_support_callbacks_t* ts_callbacks,
+    DbhInfoReaderListener(const message_type_support_callbacks_t* ts_callbacks,
                                   DalDbhReader* dbh_reader);
-    ~DataReaderListenerImplDbhInfo();
+    ~DbhInfoReaderListener();
 
     void on_data_available(DataReader* reader) override;
 

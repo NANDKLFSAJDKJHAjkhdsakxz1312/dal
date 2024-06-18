@@ -76,9 +76,9 @@ if (DAL_ENABLE_DMABUFHEAP)
         src/entity_impl/dbh/DalFastddsDbhReliableWriter.cpp
         src/entity_impl/dbh/DalFastddsDbhBestEffortReader.cpp
         src/entity_impl/dbh/DalFastddsDbhReliableReader.cpp
-        src/listener_impl/dbh/DataWriterListenerImplDbhExtend.cpp
-        src/listener_impl/dbh/DataReaderListenerImplDbhExtend.cpp
-        src/listener_impl/dbh/DataReaderListenerImplDbhInfo.cpp
+        src/listener_impl/dbh/DbhWriterReqWriterListener.cpp
+        src/listener_impl/dbh/DbhWriterRespReaderListener.cpp
+        src/listener_impl/dbh/DbhInfoReaderListener.cpp
         ../dal_dmabufheap/src/entity/DalDbhWriter.cpp
         ../dal_dmabufheap/src/entity/DalDbhReader.cpp
         ../dal_dmabufheap/src/DmaBufHeapManager.cpp

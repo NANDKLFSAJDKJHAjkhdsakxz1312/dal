@@ -299,14 +299,14 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
             dbh_writer = dbh_reliable_writer;
 
             // send notify writer
-            DataWriterListenerImplDbhExtend* writer_listener_extend = nullptr;
+            DbhWriterReqWriterListener* writer_listener_extend = nullptr;
             if (f_listener) {
                 writer_listener_extend =
-                    new DataWriterListenerImplDbhExtend(f_listener->GetCallbacks());
+                    new DbhWriterReqWriterListener(f_listener->GetCallbacks());
             } else {
                 dal_datawriter_listener_callbacks_t callbacks_;
                 memset(&callbacks_, 0, sizeof(dal_datawriter_listener_callbacks_t));
-                writer_listener_extend = new DataWriterListenerImplDbhExtend(callbacks_);
+                writer_listener_extend = new DbhWriterReqWriterListener(callbacks_);
             }
 
             writer_listener_extend->mask_ = f_mask;
@@ -326,8 +326,8 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
             rqos->data_sharing().off();
 #    endif
 
-            DataReaderListenerImplDbhExtend* reader_listener_extend =
-                new DataReaderListenerImplDbhExtend();
+            DbhWriterRespReaderListener* reader_listener_extend =
+                new DbhWriterRespReaderListener();
             dbh_writer->dds_dbh_recv_notify_reader_listener_ = reader_listener_extend;
 
             StatusMask* rmask =
@@ -373,7 +373,7 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
 
         // only after DbhDataWriter calls CreateDbhBuiltinEntities, we can get the ringbuffer
         if (f_qos.reliability().kind == RELIABLE_RELIABILITY_QOS) {
-            auto listener = reinterpret_cast<DataReaderListenerImplDbhExtend*>(
+            auto listener = reinterpret_cast<DbhWriterRespReaderListener*>(
                 dbh_writer->dds_dbh_recv_notify_reader_listener_);
             listener->dbh_recv_notify_msg_ts_callbacks_ =
                 dbh_writer->dbh_recv_notify_msg_ts_callbacks_;

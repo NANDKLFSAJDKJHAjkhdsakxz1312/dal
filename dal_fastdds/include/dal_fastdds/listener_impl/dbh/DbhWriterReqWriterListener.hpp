@@ -30,11 +30,11 @@
 
 using namespace eprosima::fastdds::dds;
 
-class DataWriterListenerImplDbhExtend : public DataWriterListenerImpl
+class DbhWriterReqWriterListener : public DataWriterListenerImpl
 {
 public:
-    DataWriterListenerImplDbhExtend(dal_datawriter_listener_callbacks_t callbacks);
-    ~DataWriterListenerImplDbhExtend();
+    DbhWriterReqWriterListener(dal_datawriter_listener_callbacks_t callbacks);
+    ~DbhWriterReqWriterListener();
 
     void on_publication_matched(DataWriter* writer, const PublicationMatchedStatus& info) override;
 

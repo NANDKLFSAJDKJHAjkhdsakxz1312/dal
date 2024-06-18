@@ -16,17 +16,17 @@
 
 #include "dal/allocator.h"
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
-#include "dal_fastdds/listener_impl/dbh/DataWriterListenerImplDbhExtend.hpp"
+#include "dal_fastdds/listener_impl/dbh/DbhWriterReqWriterListener.hpp"
 
-DataWriterListenerImplDbhExtend::DataWriterListenerImplDbhExtend(
+DbhWriterReqWriterListener::DbhWriterReqWriterListener(
     dal_datawriter_listener_callbacks_t callbacks)
     : DataWriterListenerImpl(callbacks)
 {
 }
 
-DataWriterListenerImplDbhExtend::~DataWriterListenerImplDbhExtend() {}
+DbhWriterReqWriterListener::~DbhWriterReqWriterListener() {}
 
-void DataWriterListenerImplDbhExtend::on_publication_matched(DataWriter* writer,
+void DbhWriterReqWriterListener::on_publication_matched(DataWriter* writer,
                                                              const PublicationMatchedStatus& info)
 {
     matched_readers_cnt_map_->Update(writer->guid(), info.current_count);

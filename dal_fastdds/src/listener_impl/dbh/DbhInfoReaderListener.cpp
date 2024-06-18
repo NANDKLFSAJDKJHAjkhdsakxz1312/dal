@@ -16,12 +16,12 @@
 
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
-#include "dal_fastdds/listener_impl/dbh/DataReaderListenerImplDbhInfo.hpp"
+#include "dal_fastdds/listener_impl/dbh/DbhInfoReaderListener.hpp"
 #include "dal_fastdds/utils/log.hpp"
 #include "dal_dmabufheap/DbhNotifyMsgDef.hpp"
 #include "dal_dmabufheap/FdStrConverter.hpp"
 
-DataReaderListenerImplDbhInfo::DataReaderListenerImplDbhInfo(
+DbhInfoReaderListener::DbhInfoReaderListener(
     const message_type_support_callbacks_t* ts_callbacks, DalDbhReader* dbh_reader)
     : dbh_info_ts_callbacks_(ts_callbacks), dbh_reader_(dbh_reader)
 {
@@ -31,9 +31,9 @@ DataReaderListenerImplDbhInfo::DataReaderListenerImplDbhInfo(
     }
 }
 
-DataReaderListenerImplDbhInfo::~DataReaderListenerImplDbhInfo() {}
+DbhInfoReaderListener::~DbhInfoReaderListener() {}
 
-void DataReaderListenerImplDbhInfo::on_data_available(DataReader* reader)
+void DbhInfoReaderListener::on_data_available(DataReader* reader)
 {
     SampleInfoSeq info_seq{1};
     dal_fastrtps_shared_cpp::SerializedData sdata;

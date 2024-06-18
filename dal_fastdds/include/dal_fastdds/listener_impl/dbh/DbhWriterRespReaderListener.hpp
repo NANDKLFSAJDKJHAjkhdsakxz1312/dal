@@ -26,11 +26,11 @@
 
 using namespace eprosima::fastdds::dds;
 
-class DataReaderListenerImplDbhExtend : public DataReaderListener
+class DbhWriterRespReaderListener : public DataReaderListener
 {
 public:
-    DataReaderListenerImplDbhExtend();
-    ~DataReaderListenerImplDbhExtend();
+    DbhWriterRespReaderListener();
+    ~DbhWriterRespReaderListener();
 
     void on_data_available(DataReader* reader) override;
 

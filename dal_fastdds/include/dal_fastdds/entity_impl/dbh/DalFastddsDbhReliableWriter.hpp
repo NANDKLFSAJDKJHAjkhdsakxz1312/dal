@@ -18,8 +18,8 @@
 #define _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_
 
 #include "dal_dmabufheap/entity/DalDbhWriter.hpp"
-#include "dal_fastdds/listener_impl/dbh/DataWriterListenerImplDbhExtend.hpp"
-#include "dal_fastdds/listener_impl/dbh/DataReaderListenerImplDbhExtend.hpp"
+#include "dal_fastdds/listener_impl/dbh/DbhWriterReqWriterListener.hpp"
+#include "dal_fastdds/listener_impl/dbh/DbhWriterRespReaderListener.hpp"
 
 #include <fastdds/dds/domain/DomainParticipant.hpp>
 #include <fastdds/dds/publisher/Publisher.hpp>
@@ -53,8 +53,8 @@ private:
 
 // !TODO: move to outside: dds_dbh_send_notify_writer_listener_ and dds_dbh_recv_notify_reader_listener_
 // private:
-//     DataWriterListenerImplDbhExtend* writer_dbh_listener_ = nullptr;
-//     DataReaderListenerImplDbhExtend* reader_dbh_listener_ = nullptr;
+//     DbhWriterReqWriterListener* writer_dbh_listener_ = nullptr;
+//     DbhWriterRespReaderListener* reader_dbh_listener_ = nullptr;
 
     
 };

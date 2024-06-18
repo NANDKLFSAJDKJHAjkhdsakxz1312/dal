@@ -17,11 +17,11 @@
 #include "dal/allocator.h"
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/utils/log.hpp"
-#include "dal_fastdds/listener_impl/dbh/DataReaderListenerImplDbhExtend.hpp"
+#include "dal_fastdds/listener_impl/dbh/DbhWriterRespReaderListener.hpp"
 #include "fastdds/dds/core/StackAllocatedSequence.hpp"
 #include <fastdds/dds/subscriber/DataReader.hpp>
 
-DataReaderListenerImplDbhExtend::DataReaderListenerImplDbhExtend()
+DbhWriterRespReaderListener::DbhWriterRespReaderListener()
 {
     const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
     if (env_var_value != nullptr && std::atoi(env_var_value) == 1) {
@@ -29,9 +29,9 @@ DataReaderListenerImplDbhExtend::DataReaderListenerImplDbhExtend()
     }
 }
 
-DataReaderListenerImplDbhExtend::~DataReaderListenerImplDbhExtend() {}
+DbhWriterRespReaderListener::~DbhWriterRespReaderListener() {}
 
-void DataReaderListenerImplDbhExtend::on_data_available(DataReader* reader)
+void DbhWriterRespReaderListener::on_data_available(DataReader* reader)
 {
     if (!dbh_recv_notify_msg_ts_callbacks_) {
         LOG_ERROR_WITH_LOCATION() << "dbh recv notify msg typesupport callbacks is null."
@@ -39,7 +39,7 @@ void DataReaderListenerImplDbhExtend::on_data_available(DataReader* reader)
         return;
     }
 
-    std::cout << "DataReaderListenerImplDbhExtend on_data_available" << std::endl;
+    std::cout << "DbhWriterRespReaderListener on_data_available" << std::endl;
     SampleInfoSeq info_seq{1};
     dal_fastrtps_shared_cpp::SerializedData sdata;
     dal_builtin::msg::DalDmaBufHeapRecvNotifyMsg dbh_recv_notify_msg_;
