@@ -33,7 +33,6 @@
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 #include "dal_fastrtps_cpp/type_support_common.hpp"
 
-using namespace eprosima::fastdds::dds;
 using namespace dal_dmabufheap;
 
 class DalDbhWriter

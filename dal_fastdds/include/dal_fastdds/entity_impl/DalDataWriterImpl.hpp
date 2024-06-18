@@ -30,6 +30,9 @@
 #endif
 
 using namespace eprosima::fastdds::dds;
+#ifdef DAL_ENABLE_DMABUFHEAP
+using namespace dal_dmabufheap;
+#endif
 
 class DalDataWriterImpl
 {
