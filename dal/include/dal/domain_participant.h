@@ -262,6 +262,48 @@ dal_ret_t dal_domain_participant_listener_set_participant_monitor_callback(
     dal_participant_monitor_callback callback,
     void* callback_data);
 
+dal_service_t* dal_domain_participant_create_service(
+    dal_domain_participant_t* participant,
+    const char* service_name,
+    const char* request_reader_type_name,
+    const char* response_writer_type_name,
+    dal_datareader_qos_t* request_reader_qos,
+    dal_datawriter_qos_t* response_writer_qos);
+
+dal_service_t* dal_domain_participant_create_service_with_profile(
+    dal_domain_participant_t* participant,
+    const char* service_name,
+    const char* request_reader_type_name,
+    const char* response_writer_type_name,
+    dal_datareader_qos_t* request_reader_qos,
+    dal_datawriter_qos_t* response_writer_qos,
+    const char* request_reader_profile_name,
+    const char* response_writer_profile_name);
+
+dal_ret_t dal_domain_participant_delete_service(dal_domain_participant_t* participant,
+                                                dal_service_t* service);
+
+dal_client_t* dal_domain_participant_create_client(
+    dal_domain_participant_t* participant,
+    const char* service_name,
+    const char* request_writer_type_name,
+    const char* response_reader_type_name,
+    dal_datawriter_qos_t* request_writer_qos,
+    dal_datareader_qos_t* response_reader_qos);
+
+dal_client_t* dal_domain_participant_create_client_with_profile(
+    dal_domain_participant_t* participant,
+    const char* service_name,
+    const char* request_writer_type_name,
+    const char* response_reader_type_name,
+    dal_datawriter_qos_t* request_writer_qos,
+    dal_datareader_qos_t* response_reader_qos,
+    const char* request_writer_profile_name,
+    const char* response_reader_profile_name);
+
+dal_ret_t dal_domain_participant_delete_client(dal_domain_participant_t* participant,
+                                               dal_client_t* client);
+
 #ifdef __cplusplus
 }
 #endif

@@ -20,6 +20,8 @@ set (SOURCES
     src/dal_entity/topic.cpp
     src/dal_entity/publisher.cpp
     src/dal_entity/subscriber.cpp
+    src/dal_entity/service.cpp
+    src/dal_entity/client.cpp
     src/converter/StatusConverter.cpp
     src/converter/StatusMaskConverter.cpp
     src/converter/QosConverter.cpp
@@ -35,14 +37,20 @@ set (SOURCES
     src/listener_impl/TopicListenerImpl.cpp
     src/listener_impl/DataWriterListenerImpl.cpp
     src/listener_impl/DataReaderListenerImpl.cpp
+    src/listener_impl/ClientRespReaderListenerImpl.cpp
+    src/listener_impl/ClientReqWriterListenerImpl.cpp
+    src/listener_impl/ServiceReqReaderListenerImpl.cpp
     src/entity_impl/DalDomainParticipantImpl.cpp
     src/entity_impl/DalPublisherImpl.cpp
     src/entity_impl/DalSubscriberImpl.cpp
     src/entity_impl/DalTopicImpl.cpp
     src/entity_impl/DalDataWriterImpl.cpp
     src/entity_impl/DalDataReaderImpl.cpp
+    src/entity_impl/DalServiceImpl.cpp
+    src/entity_impl/DalClientImpl.cpp
     src/utils/StringUtils.cpp
     src/utils/EntityMappingManager.cpp
+    src/utils/TopicAndTypeHelper.cpp
     src/rtps/Guid.cpp
     src/rtps/GuidUtils.cpp
     src/config_manager/ConfigManager.cpp

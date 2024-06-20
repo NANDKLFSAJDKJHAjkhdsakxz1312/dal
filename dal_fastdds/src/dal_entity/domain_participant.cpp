@@ -204,6 +204,13 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
 
 dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 {
+    DalDomainParticipantImpl* participant_impl =
+        reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
+    if (!participant_impl->Clear()) {
+        LOG_ERROR_WITH_LOCATION() << "clear domain participant failed." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
     if (!f_participant) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
@@ -221,8 +228,6 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
     EntityMappingRemoveDomainParticipant(f_participant);
 
-    DalDomainParticipantImpl* participant_impl =
-        reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
     delete participant_impl;
 
     dal_domain_participant_free(participant);
@@ -232,7 +237,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 
 dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant)
 {
-    dal_guid_t d_guid = { };
+    dal_guid_t d_guid = {};
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
     if (!f_participant) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;

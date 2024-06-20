@@ -23,14 +23,16 @@
 #include "dal/topic.h"
 #include "dal/publisher.h"
 #include "dal/subscriber.h"
+#include "dal/service.h"
+#include "dal/client.h"
 #include "dal/identifier.h"
 
 inline bool icasecompare(const std::string& a, const std::string& b)
 {
     if (a.length() == b.length()) {
-        return std::equal(
-            a.begin(), a.end(), b.begin(), [](char ch_a, char ch_b) 
-                { return tolower(ch_a) == tolower(ch_b); });
+        return std::equal(a.begin(), a.end(), b.begin(), [](char ch_a, char ch_b) {
+            return tolower(ch_a) == tolower(ch_b);
+        });
     } else {
         return false;
     }
@@ -57,26 +59,26 @@ inline std::string get_plugin_path()
 
     // search dal impl lib in current dir.
 
-    #if defined (__x86_64__)
-        std::string ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
-    #elif defined (__android_aarch64__)
-        std::string ddsImplPath = "/vendor/lib64/libdal_" + ddsImpl + ".so";
-    #else
-        std::string ddsImplPath = "./libdal_" + ddsImpl + ".so";
-    #endif
+#if defined(__x86_64__)
+    std::string ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
+#elif defined(__android_aarch64__)
+    std::string ddsImplPath = "/vendor/lib64/libdal_" + ddsImpl + ".so";
+#else
+    std::string ddsImplPath = "./libdal_" + ddsImpl + ".so";
+#endif
     if (access(ddsImplPath.c_str(), F_OK) != -1) {
         std::cout << "[dal dds impl source]: " << ddsImplPath << std::endl;
         return ddsImplPath;
     }
 
-    // search dal impl lib in /usr/lib.
-    #if defined (__x86_64__)
-        ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
-    #elif defined (__android_aarch64__)
-        ddsImplPath = "/vendor/lib64/libdal_" + ddsImpl + ".so";
-    #else
-        ddsImplPath = "/usr/lib/libdal_" + ddsImpl + ".so";
-    #endif
+// search dal impl lib in /usr/lib.
+#if defined(__x86_64__)
+    ddsImplPath = "/opt/cyber/usr/lib/libdal_" + ddsImpl + ".so";
+#elif defined(__android_aarch64__)
+    ddsImplPath = "/vendor/lib64/libdal_" + ddsImpl + ".so";
+#else
+    ddsImplPath = "/usr/lib/libdal_" + ddsImpl + ".so";
+#endif
     if (access(ddsImplPath.c_str(), F_OK) != -1) {
         std::cout << "[dal dds impl source]: " << ddsImplPath << std::endl;
         return ddsImplPath;
@@ -204,6 +206,28 @@ static struct PluginHandle
         }                                                                                          \
         return reinterpret_cast<return_type (*)(type1, type2, type3, type4, type5, type6, type7)>( \
             func_handle)(arg1, arg2, arg3, arg4, arg5, arg6, arg7);                                \
+    }
+
+#define COMM_FUNCTION_ARG_8(                                                                       \
+    func, type1, type2, type3, type4, type5, type6, type7, type8, return_type)                     \
+    return_type func(type1 arg1,                                                                   \
+                     type2 arg2,                                                                   \
+                     type3 arg3,                                                                   \
+                     type4 arg4,                                                                   \
+                     type5 arg5,                                                                   \
+                     type6 arg6,                                                                   \
+                     type7 arg7,                                                                   \
+                     type8 arg8)                                                                   \
+    {                                                                                              \
+        static void* func_handle = dlsym(plugin_handle.handle_, #func);                            \
+        if (func_handle == nullptr) {                                                              \
+            std::cerr << "ERROR: Unable to find symbol '" << #func << "': " << dlerror()           \
+                      << std::endl;                                                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+        return reinterpret_cast<return_type (*)(                                                   \
+            type1, type2, type3, type4, type5, type6, type7, type8)>(func_handle)(                 \
+            arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);                                       \
     }
 
 #ifdef __cplusplus
@@ -410,7 +434,65 @@ COMM_FUNCTION_ARG_1(dal_domain_participant_delete_contained_entities,
                     dal_domain_participant_t*,
                     dal_ret_t)
 COMM_FUNCTION_ARG_1(dal_datawriter_get_guid, dal_datawriter_t*, dal_guid_t)
+COMM_FUNCTION_ARG_6(dal_domain_participant_create_service,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    const char*,
+                    dal_datareader_qos_t*,
+                    dal_datawriter_qos_t*,
+                    dal_service_t*)
+COMM_FUNCTION_ARG_8(dal_domain_participant_create_service_with_profile,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    const char*,
+                    dal_datareader_qos_t*,
+                    dal_datawriter_qos_t*,
+                    const char*,
+                    const char*,
+                    dal_service_t*)
+COMM_FUNCTION_ARG_2(dal_domain_participant_delete_service,
+                    dal_domain_participant_t*,
+                    dal_service_t*,
+                    dal_ret_t)
+COMM_FUNCTION_ARG_4(
+    dal_service_take_request, dal_service_t*, dal_service_info_t*, void*, bool*, dal_ret_t)
+COMM_FUNCTION_ARG_3(dal_service_send_response, dal_service_t*, dal_request_id_t*, void*, dal_ret_t)
 
+COMM_FUNCTION_ARG_6(dal_domain_participant_create_client,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    const char*,
+                    dal_datawriter_qos_t*,
+                    dal_datareader_qos_t*,
+                    dal_client_t*)
+COMM_FUNCTION_ARG_8(dal_domain_participant_create_client_with_profile,
+                    dal_domain_participant_t*,
+                    const char*,
+                    const char*,
+                    const char*,
+                    dal_datawriter_qos_t*,
+                    dal_datareader_qos_t*,
+                    const char*,
+                    const char*,
+                    dal_client_t*)
+COMM_FUNCTION_ARG_2(dal_domain_participant_delete_client,
+                    dal_domain_participant_t*,
+                    dal_client_t*,
+                    dal_ret_t)
+COMM_FUNCTION_ARG_2(dal_client_send_request, dal_client_t*, void*, dal_ret_t)
+COMM_FUNCTION_ARG_4(
+    dal_client_take_response, dal_client_t*, dal_service_info_t*, void*, bool*, dal_ret_t)
+COMM_FUNCTION_ARG_3(
+    dal_client_set_on_response_callback, dal_client_t*, dal_client_on_response_t, const void*, void)
+COMM_FUNCTION_ARG_3(dal_service_set_on_request_callback,
+                    dal_service_t*,
+                    dal_service_on_request_t,
+                    const void*,
+                    void)
+COMM_FUNCTION_ARG_2(dal_client_check_server_is_available, dal_client_t*, bool*, dal_ret_t)
 #ifdef __cplusplus
 }
 #endif

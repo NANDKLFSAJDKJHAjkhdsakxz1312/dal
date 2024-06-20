@@ -17,9 +17,13 @@
 #ifndef _DAL_FASTDDS_DAL_DOMAINPARTICIPANT_IMPL_HPP_
 #define _DAL_FASTDDS_DAL_DOMAINPARTICIPANT_IMPL_HPP_
 
+#include <mutex>
+#include <atomic>
 #include "dal_fastdds/utils/ReferenceCount.hpp"
 #include "dal_fastdds/listener_impl/DomainParticipantListenerImpl.hpp"
 #include <fastdds/dds/domain/DomainParticipant.hpp>
+#include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
 
 using namespace eprosima::fastdds::dds;
 
@@ -31,10 +35,28 @@ public:
     ~DalDomainParticipantImpl();
 
     DomainParticipant*& FastddsDomainParticipant();
+    bool Clear();
+
+    // used for service/client communication
+    Publisher* CSPublisher();
+    Subscriber* CSSubscriber();
+    bool CreateCSPubSub();
+    bool DeleteCSPubSub();
+    void AddCSTopic(Topic* topic);
+    bool DeleteCSTopics();
 
 private:
     DomainParticipantListenerImpl* listener_ = nullptr;
     DomainParticipant* fastdds_participant_ = nullptr;
+
+    // used for service/client communication
+    Publisher* cs_pub_ = nullptr;
+    Subscriber* cs_sub_ = nullptr;
+    std::atomic<bool> is_cs_pubsub_ready_ = {false};
+    std::mutex cs_pubsub_mutex_;
+
+    std::vector<Topic*> cs_topics_;
+    std::mutex cs_topics_mutex_;
 };
 
 #endif  // _DAL_FASTDDS_DAL_DOMAINPARTICIPANT_IMPL_HPP_
