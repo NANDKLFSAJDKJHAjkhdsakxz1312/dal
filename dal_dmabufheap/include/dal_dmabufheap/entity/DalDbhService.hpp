@@ -23,12 +23,12 @@
 class DalDbhService
 {
 public:
-    DalDbhService();
-    virtual ~DalDbhService();
+    DalDbhService() {};
+    virtual ~DalDbhService() {};
 
 public: 
-    DalDbhReader* dbh_reader_;
-    DalDbhWriter* dbh_writer_;
+    DalDbhReader* dbh_req_reader_;
+    DalDbhWriter* dbh_resp_writer_;
 };
 
 #endif  // _DAL_FASTDDS_DBH_SERVICE_HPP_

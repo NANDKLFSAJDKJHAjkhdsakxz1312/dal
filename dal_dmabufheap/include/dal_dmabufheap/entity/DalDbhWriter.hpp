@@ -54,6 +54,8 @@ public:
     virtual bool WriteSendInfoMsg() = 0;
     virtual bool WriteSendNotifyMsg() = 0;
     
+    virtual void SetWriteParams(void* params) = 0;
+
     virtual bool Write(void* msg) = 0;
 
     std::atomic<bool> is_first_write_{true};

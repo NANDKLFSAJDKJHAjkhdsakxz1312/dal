@@ -301,8 +301,7 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
             // send notify writer
             DbhWriterReqWriterListener* writer_listener_extend = nullptr;
             if (f_listener) {
-                writer_listener_extend =
-                    new DbhWriterReqWriterListener(f_listener->GetCallbacks());
+                writer_listener_extend = new DbhWriterReqWriterListener(f_listener->GetCallbacks());
             } else {
                 dal_datawriter_listener_callbacks_t callbacks_;
                 memset(&callbacks_, 0, sizeof(dal_datawriter_listener_callbacks_t));
@@ -326,8 +325,7 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
             rqos->data_sharing().off();
 #    endif
 
-            DbhWriterRespReaderListener* reader_listener_extend =
-                new DbhWriterRespReaderListener();
+            DbhWriterRespReaderListener* reader_listener_extend = new DbhWriterRespReaderListener();
             dbh_writer->dds_dbh_recv_notify_reader_listener_ = reader_listener_extend;
 
             StatusMask* rmask =
@@ -481,6 +479,12 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
         try {
             Publisher* f_pub = get_fastdds_publisher(pub);
             f_pub->get_datawriter_qos_from_profile(profile_name, f_qos);
+
+            if (QosConverter::GetInstance()->is_flow_controller_profiles_exist &&
+                !QosConverter::GetInstance()->flow_controller_name.empty()) {
+                QosConverter::GetInstance()->SetFlowControllerNameToDataWriterQos(
+                    &f_qos, QosConverter::GetInstance()->flow_controller_name);
+            }
         }
         catch (...) {
             LOG_ERROR_WITH_LOCATION() << "load xml failed, datawriter qos profile[" << profile_name

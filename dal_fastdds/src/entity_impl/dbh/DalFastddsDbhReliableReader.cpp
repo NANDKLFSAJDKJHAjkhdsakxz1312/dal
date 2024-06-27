@@ -159,8 +159,13 @@ bool DalFastddsDbhReliableReader::CreateDbhRecvNotifyWriter()
 {
     DomainParticipant* participant = reinterpret_cast<DomainParticipant*>(dds_participant_);
     Topic* topic = reinterpret_cast<Topic*>(dds_dbh_recv_notify_topic_);
-    Publisher* pub = participant->create_publisher(PUBLISHER_QOS_DEFAULT);
-    dds_dbh_recv_notify_publisher_ = pub;
+    Publisher* pub = nullptr;
+    if (!dds_dbh_recv_notify_publisher_) {
+        pub = participant->create_publisher(PUBLISHER_QOS_DEFAULT);
+        dds_dbh_recv_notify_publisher_ = pub;
+    } else {
+        pub = reinterpret_cast<Publisher*>(dds_dbh_recv_notify_publisher_);
+    }
 
     DataWriterListener* listener =
         reinterpret_cast<DataWriterListener*>(dds_dbh_recv_notify_writer_listener_);

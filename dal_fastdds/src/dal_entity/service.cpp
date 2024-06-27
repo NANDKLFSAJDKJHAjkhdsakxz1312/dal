@@ -32,30 +32,21 @@
 #    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhReliableReader.hpp"
 #    include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
 #    include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
+#    include "dal_fastdds/listener_impl/cs_dbh/DbhServiceRespWriterListenerImpl.hpp"
+#    include "dal_fastdds/listener_impl/cs_dbh/DbhServiceReqReaderListenerImpl.hpp"
 #endif
 
 using namespace eprosima::fastdds::dds;
 using namespace dal_fastdds;
-
-static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participant,
-                                            const char* service_name,
-                                            const char* request_reader_type_name,
-                                            const char* response_writer_type_name,
-                                            DataReaderQos& f_rqos,
-                                            DataWriterQos& f_wqos)
+static dal_service_t* CreateDDSService(dal_domain_participant_t* participant,
+                                       const char* service_name,
+                                       const char* request_reader_type_name,
+                                       const char* response_writer_type_name,
+                                       DataReaderQos& f_rqos,
+                                       DataWriterQos& f_wqos)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
-        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
-        return nullptr;
-    }
-
     const auto& dal_part_impl = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
-    if (!dal_part_impl->CreateCSPubSub()) {
-        LOG_ERROR_WITH_LOCATION() << "CreateCSPubSub failed." << LOG_ENDL;
-        return nullptr;
-    }
-
     // get type support
     auto req_reader_ts = static_cast<const message_type_support_callbacks_t*>(
         MsgLibLoader::typeSupportMap_[request_reader_type_name]);
@@ -146,11 +137,174 @@ static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participan
         LOG_ERROR_WITH_LOCATION() << "dal_service_allocate failed." << LOG_ENDL;
         return nullptr;
     }
-    // d_service->req_reader_type_support_impl_ = req_reader_ts;
-    // d_service->resp_writer_type_support_impl_ = resp_writer_ts;
     d_service->handle_ = service_impl;
 
     return d_service;
+}
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+static dal_service_t* CreateDBHService(dal_domain_participant_t* participant,
+                                       const char* service_name,
+                                       const char* request_reader_type_name,
+                                       const char* response_writer_type_name,
+                                       DataReaderQos& f_rqos,
+                                       DataWriterQos& f_wqos)
+{
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    const auto& dal_part_impl = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
+
+    // get type support
+    auto req_reader_ts = static_cast<const message_type_support_callbacks_t*>(
+        MsgLibLoader::typeSupportMap_[request_reader_type_name]);
+    auto resp_writer_ts = static_cast<const message_type_support_callbacks_t*>(
+        MsgLibLoader::typeSupportMap_[response_writer_type_name]);
+    if (!req_reader_ts || !resp_writer_ts) {
+        LOG_ERROR_WITH_LOCATION() << "req reader or resp writer type support not found."
+                                  << LOG_ENDL;
+        return nullptr;
+    }
+
+    DalServiceImpl* service_impl = new DalServiceImpl(service_name, req_reader_ts, resp_writer_ts);
+    service_impl->SetParticipant(f_participant);
+    service_impl->SetCSPublisher(dal_part_impl->CSPublisher());
+    service_impl->SetCSSubscriber(dal_part_impl->CSSubscriber());
+    service_impl->type_ = DalServiceImpl::ServiceType::DBH_SERVICE;
+
+    // create dbh req reader
+    DalDbhReader* dbh_req_reader = new DalFastddsDbhBestEffortReader();
+    service_impl->dbh_req_reader_listener_ = new DbhServiceReqReaderListenerImpl(service_impl);
+
+    dbh_req_reader->dds_dbh_send_notify_reader_listener_ = service_impl->dbh_req_reader_listener_;
+    dbh_req_reader->origin_topic_name_ = service_impl->req_topic_name_;
+    dbh_req_reader->dds_participant_ = f_participant;
+    dbh_req_reader->dds_sub_ = service_impl->GetCSSubscriber();
+    dbh_req_reader->dds_dbh_recv_notify_publisher_ = service_impl->GetCSPublisher();
+    dbh_req_reader->msg_ts_callbacks_ = req_reader_ts;
+    dbh_req_reader->msg_ts_ =
+        new (std::nothrow) MessageTypeSupport_cpp(dbh_req_reader->msg_ts_callbacks_);
+
+    DataReaderQos* rqos =
+        reinterpret_cast<DataReaderQos*>(dbh_req_reader->dds_dbh_send_notify_reader_qos_);
+    rqos->reliability().kind = RELIABLE_RELIABILITY_QOS;
+    rqos->history().kind = KEEP_ALL_HISTORY_QOS;
+    rqos->history().depth = 5;
+    rqos->durability().kind = VOLATILE_DURABILITY_QOS;
+
+#    ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    rqos->data_sharing().off();
+#    endif
+
+    StatusMask* rmask =
+        static_cast<StatusMask*>(dbh_req_reader->dds_dbh_send_notify_reader_status_mask_);
+    *rmask << StatusMask::data_available();
+    *rmask << StatusMask::subscription_matched();
+
+    if (dbh_req_reader->CreateDbhBuiltinEntities()) {
+        LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
+        delete dbh_req_reader;
+        delete service_impl;
+        return nullptr;
+    }
+
+    // create dbh resp writer
+    DalDbhWriter* dbh_resp_writer = new DalFastddsDbhBestEffortWriter();
+    service_impl->dbh_resp_writer_listener_ = new DbhServiceRespWriterListenerImpl(service_impl);
+
+    dbh_resp_writer->dds_dbh_send_notify_writer_listener_ = service_impl->dbh_resp_writer_listener_;
+    dbh_resp_writer->origin_topic_name_ = service_impl->resp_topic_name_;
+    dbh_resp_writer->dds_participant_ = f_participant;
+    dbh_resp_writer->dds_pub_ = service_impl->GetCSPublisher();
+    dbh_resp_writer->dds_dbh_recv_notify_subscriber_ = service_impl->GetCSSubscriber();
+    dbh_resp_writer->msg_ts_callbacks_ = resp_writer_ts;
+    dbh_resp_writer->msg_ts_ =
+        new (std::nothrow) MessageTypeSupport_cpp(dbh_resp_writer->msg_ts_callbacks_);
+
+    DataWriterQos* wqos =
+        reinterpret_cast<DataWriterQos*>(dbh_resp_writer->dds_dbh_send_notify_writer_qos_);
+    wqos->reliability().kind = RELIABLE_RELIABILITY_QOS;
+    wqos->history().kind = KEEP_ALL_HISTORY_QOS;
+    wqos->history().depth = 5;
+    wqos->durability().kind = VOLATILE_DURABILITY_QOS;
+
+    // default is PREALLOCATED_MEMORY_MODE in fastrtps v2.6.1, but when sending string, we can't
+    // judge it's length so must permit realloc.
+    wqos->endpoint().history_memory_policy =
+        eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+
+#    ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+    wqos->data_sharing().off();
+#    endif
+
+    StatusMask* wmask =
+        static_cast<StatusMask*>(dbh_resp_writer->dds_dbh_send_notify_writer_status_mask_);
+    *wmask << StatusMask::publication_matched();
+
+    if (!dbh_resp_writer->CreateDbhBuiltinEntities()) {
+        LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
+        delete dbh_resp_writer;
+        delete service_impl;
+        return nullptr;
+    }
+
+    service_impl->dbh_service = new DalDbhService();
+    service_impl->dbh_service->dbh_req_reader_ = dbh_req_reader;
+    service_impl->dbh_service->dbh_resp_writer_ = dbh_resp_writer;
+
+    // create dal_service
+    dal_service_t* d_service = dal_service_allocate();
+    if (!d_service) {
+        LOG_ERROR_WITH_LOCATION() << "dal_service_allocate failed." << LOG_ENDL;
+        return nullptr;
+    }
+    d_service->handle_ = service_impl;
+
+    return d_service;
+}
+#endif
+
+static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participant,
+                                            const char* service_name,
+                                            const char* request_reader_type_name,
+                                            const char* response_writer_type_name,
+                                            DataReaderQos& f_rqos,
+                                            DataWriterQos& f_wqos)
+{
+    DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
+    if (!f_participant) {
+        LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+    const auto& dal_part_impl = reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
+    if (!dal_part_impl->CreateCSPubSub()) {
+        LOG_ERROR_WITH_LOCATION() << "CreateCSPubSub failed." << LOG_ENDL;
+        return nullptr;
+    }
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+    using namespace dal_dmabufheap;
+    DmaBufHeapTopicSelector* topic_selector = DmaBufHeapTopicSelector::GetInstance();
+
+    if (topic_selector->IsDbhService(service_name)) {
+        return CreateDBHService(participant,
+                                service_name,
+                                request_reader_type_name,
+                                response_writer_type_name,
+                                f_rqos,
+                                f_wqos);
+    } else if (topic_selector->IsMixedService(service_name)) {
+        return nullptr;
+    } else {
+#endif
+        return CreateDDSService(participant,
+                                service_name,
+                                request_reader_type_name,
+                                response_writer_type_name,
+                                f_rqos,
+                                f_wqos);
+#ifdef DAL_ENABLE_DMABUFHEAP
+    }
+#endif
 }
 
 dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* participant,
@@ -303,28 +457,78 @@ dal_ret_t dal_service_take_request(dal_service_t* service,
     }
 
     auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
-
-    ServiceRequest req;
-    req.buffer_ = new eprosima::fastcdr::FastBuffer();
-
-    if (!req.buffer_) {
-        LOG_ERROR_WITH_LOCATION() << "new buffer failed." << LOG_ENDL;
-        return DAL_RETCODE_ERROR;
-    }
-
-    dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = true;
-    sdata.data = req.buffer_;
-    sdata.impl = nullptr;
-
-    StackAllocatedSequence<void*, 1> data_values;
-    const_cast<void**>(data_values.buffer())[0] = &sdata;
     SampleInfoSeq info_seq{1};
 
-    if (ReturnCode_t::RETCODE_OK == service_impl->GetReqReader()->take(data_values, info_seq, 1)) {
-        if (info_seq[0].valid_data) {
-            req.sample_identity_ = info_seq[0].sample_identity;
+#ifdef DAL_ENABLE_DMABUFHEAP
+    if (service_impl->type_ == DalServiceImpl::ServiceType::DDS_SERVICE) {
+#endif
+        ServiceRequest req;
+        req.buffer_ = new eprosima::fastcdr::FastBuffer();
 
+        if (!req.buffer_) {
+            LOG_ERROR_WITH_LOCATION() << "new buffer failed." << LOG_ENDL;
+            return DAL_RETCODE_ERROR;
+        }
+
+        dal_fastrtps_shared_cpp::SerializedData sdata;
+        sdata.is_cdr_buffer = true;
+        sdata.data = req.buffer_;
+        sdata.impl = nullptr;
+
+        StackAllocatedSequence<void*, 1> data_values;
+        const_cast<void**>(data_values.buffer())[0] = &sdata;
+
+        if (ReturnCode_t::RETCODE_OK ==
+            service_impl->GetReqReader()->take(data_values, info_seq, 1)) {
+            if (info_seq[0].valid_data) {
+                req.sample_identity_ = info_seq[0].sample_identity;
+
+                const GUID_t& client_resp_reader_guid =
+                    info_seq[0].related_sample_identity.writer_guid();
+                if (client_resp_reader_guid != GUID_t::unknown()) {
+                    req.sample_identity_.writer_guid() = client_resp_reader_guid;
+                }
+
+                const GUID_t& client_req_writer_guid = info_seq[0].sample_identity.writer_guid();
+                service_impl->resp_writer_listener_->endpoint_add_reader_and_writer(
+                    client_resp_reader_guid, client_req_writer_guid);
+
+                auto ts = dynamic_cast<dal_fastrtps_shared_cpp::TypeSupport*>(
+                    service_impl->req_fastdds_type_.get());
+                eprosima::fastcdr::Cdr deser(*req.buffer_,
+                                             eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
+                                             eprosima::fastcdr::Cdr::DDS_CDR);
+                if (ts->deserializeROSmessage(deser, request, service_impl->req_ts_)) {
+                    // set header
+                    dal_fastdds::copy_from_fastrtps_guid_to_byte_array(
+                        req.sample_identity_.writer_guid(), request_header->request_id.writer_guid);
+                    request_header->request_id.sequence_number =
+                        ((int64_t)req.sample_identity_.sequence_number().high) << 32 |
+                        req.sample_identity_.sequence_number().low;
+                    request_header->source_timestamp = info_seq[0].source_timestamp.to_ns();
+                    request_header->received_timestamp = info_seq[0].source_timestamp.to_ns();
+
+                    *taken = true;
+                }
+            }
+        }
+
+        return DAL_RETCODE_OK;
+#ifdef DAL_ENABLE_DMABUFHEAP
+    } else if (service_impl->type_ == DalServiceImpl::ServiceType::DBH_SERVICE) {
+        auto dbh_req_reader = service_impl->dbh_service->dbh_req_reader_;
+
+        std::lock_guard<std::mutex> lock(service_impl->mutex_);
+
+        if (dbh_req_reader->RecvDbhSendNotifyMsg(&info_seq)) {
+            LOG_ERROR_WITH_LOCATION() << "RecvDbhSendNotifyMsg failed" << std::endl;
+            return DAL_RETCODE_ERROR;
+        }
+
+        if (info_seq[0].valid_data) {
+            ServiceRequest req;
+
+            req.sample_identity_ = info_seq[0].sample_identity;
             const GUID_t& client_resp_reader_guid =
                 info_seq[0].related_sample_identity.writer_guid();
             if (client_resp_reader_guid != GUID_t::unknown()) {
@@ -332,30 +536,31 @@ dal_ret_t dal_service_take_request(dal_service_t* service,
             }
 
             const GUID_t& client_req_writer_guid = info_seq[0].sample_identity.writer_guid();
-            service_impl->resp_writer_listener_->endpoint_add_reader_and_writer(
+            service_impl->dbh_resp_writer_listener_->endpoint_add_reader_and_writer(
                 client_resp_reader_guid, client_req_writer_guid);
 
-            auto ts = dynamic_cast<dal_fastrtps_shared_cpp::TypeSupport*>(
-                service_impl->req_fastdds_type_.get());
-            eprosima::fastcdr::Cdr deser(*req.buffer_,
-                                         eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
-                                         eprosima::fastcdr::Cdr::DDS_CDR);
-            if (ts->deserializeROSmessage(deser, request, service_impl->req_ts_)) {
-                // set header
-                dal_fastdds::copy_from_fastrtps_guid_to_byte_array(
-                    req.sample_identity_.writer_guid(), request_header->request_id.writer_guid);
-                request_header->request_id.sequence_number =
-                    ((int64_t)req.sample_identity_.sequence_number().high) << 32 |
-                    req.sample_identity_.sequence_number().low;
-                request_header->source_timestamp = info_seq[0].source_timestamp.to_ns();
-                request_header->received_timestamp = info_seq[0].source_timestamp.to_ns();
-
-                *taken = true;
+            if (dbh_req_reader->GetMsgFromDbhBlock(request)) {
+                LOG_ERROR_WITH_LOCATION() << "GetMsgFromDbhBlock failed" << std::endl;
+                return DAL_RETCODE_ERROR;
             }
-        }
-    }
 
-    return DAL_RETCODE_OK;
+            dal_fastdds::copy_from_fastrtps_guid_to_byte_array(
+                req.sample_identity_.writer_guid(), request_header->request_id.writer_guid);
+            request_header->request_id.sequence_number =
+                ((int64_t)req.sample_identity_.sequence_number().high) << 32 |
+                req.sample_identity_.sequence_number().low;
+            request_header->source_timestamp = info_seq[0].source_timestamp.to_ns();
+            request_header->received_timestamp = info_seq[0].source_timestamp.to_ns();
+
+            *taken = true;
+        }
+
+        return DAL_RETCODE_OK;
+    } else {
+        LOG_ERROR_WITH_LOCATION() << "mixed service type is not support." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+#endif
 }
 dal_ret_t
 dal_service_send_response(dal_service_t* service, dal_request_id_t* request_header, void* response)
@@ -370,8 +575,6 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
-
     eprosima::fastrtps::rtps::WriteParams wparams;
     dal_fastdds::copy_from_byte_array_to_fastrtps_guid(
         request_header->writer_guid, &wparams.related_sample_identity().writer_guid());
@@ -383,33 +586,75 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
     constexpr uint8_t entity_id_is_reader_bit = 0x04;
     const eprosima::fastrtps::rtps::GUID_t& related_guid =
         wparams.related_sample_identity().writer_guid();
-    if (related_guid.entityId.value[3] & entity_id_is_reader_bit != 0) {
-        // Related guid is a reader, so it is the response subscription guid.
-        // Wait for the response writer to be matched with it.
-        auto listener = service_impl->resp_writer_listener_;
-        auto writer_max_blocking_time =
-            service_impl->GetRespWriter()->get_qos().reliability().max_blocking_time;
-        auto max_blocking_time = std::chrono::seconds(writer_max_blocking_time.seconds) +
-                                 std::chrono::nanoseconds(writer_max_blocking_time.nanosec);
-        ClientPresentStatus ret = listener->check_for_subscription(related_guid, max_blocking_time);
-        if (ClientPresentStatus::GONE == ret) {
-            return DAL_RETCODE_OK;
-        } else if (ClientPresentStatus::MAYBE == ret) {
-            LOG_ERROR_WITH_LOCATION() << "client will not receivce response." << LOG_ENDL;
-            return DAL_RETCODE_TIMEOUT;
+
+    auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+    if (service_impl->type_ == DalServiceImpl::ServiceType::DDS_SERVICE) {
+#endif
+        if (related_guid.entityId.value[3] & entity_id_is_reader_bit != 0) {
+            // Related guid is a reader, so it is the response subscription guid.
+            // Wait for the response writer to be matched with it.
+            auto listener = service_impl->resp_writer_listener_;
+            auto writer_max_blocking_time =
+                service_impl->GetRespWriter()->get_qos().reliability().max_blocking_time;
+            auto max_blocking_time = std::chrono::seconds(writer_max_blocking_time.seconds) +
+                                     std::chrono::nanoseconds(writer_max_blocking_time.nanosec);
+            ClientPresentStatus ret =
+                listener->check_for_subscription(related_guid, max_blocking_time);
+            if (ClientPresentStatus::GONE == ret) {
+                return DAL_RETCODE_OK;
+            } else if (ClientPresentStatus::MAYBE == ret) {
+                LOG_ERROR_WITH_LOCATION() << "client will not receivce response." << LOG_ENDL;
+                return DAL_RETCODE_TIMEOUT;
+            }
         }
-    }
 
-    dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
-    sdata.data = const_cast<void*>(response);
-    sdata.impl = service_impl->resp_ts_;
-    if (service_impl->GetRespWriter()->write(&sdata, wparams)) {
-        return DAL_RETCODE_OK;
-    }
+        dal_fastrtps_shared_cpp::SerializedData sdata;
+        sdata.is_cdr_buffer = false;
+        sdata.data = const_cast<void*>(response);
+        sdata.impl = service_impl->resp_ts_;
+        if (service_impl->GetRespWriter()->write(&sdata, wparams)) {
+            return DAL_RETCODE_OK;
+        }
 
-    LOG_ERROR_WITH_LOCATION() << "send response failed." << LOG_ENDL;
-    return DAL_RETCODE_ERROR;
+        LOG_ERROR_WITH_LOCATION() << "send response failed." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+#ifdef DAL_ENABLE_DMABUFHEAP
+    } else if (service_impl->type_ == DalServiceImpl::ServiceType::DBH_SERVICE) {
+        if (related_guid.entityId.value[3] & entity_id_is_reader_bit != 0) {
+            // Related guid is a reader, so it is the response subscription guid.
+            // Wait for the response writer to be matched with it.
+            DataWriter* writer = reinterpret_cast<DataWriter*>(
+                service_impl->dbh_service->dbh_resp_writer_->dds_dbh_send_notify_writer_);
+            auto listener = service_impl->dbh_resp_writer_listener_;
+            auto writer_max_blocking_time = writer->get_qos().reliability().max_blocking_time;
+            auto max_blocking_time = std::chrono::seconds(writer_max_blocking_time.seconds) +
+                                     std::chrono::nanoseconds(writer_max_blocking_time.nanosec);
+            DbhClientPresentStatus ret =
+                listener->check_for_subscription(related_guid, max_blocking_time);
+            if (DbhClientPresentStatus::GONE == ret) {
+                return DAL_RETCODE_OK;
+            } else if (DbhClientPresentStatus::MAYBE == ret) {
+                LOG_ERROR_WITH_LOCATION() << "client will not receivce response." << LOG_ENDL;
+                return DAL_RETCODE_TIMEOUT;
+            }
+        }
+
+        std::lock_guard<std::mutex> lock(service_impl->mutex_);
+        auto dbh_resp_writer = service_impl->dbh_service->dbh_resp_writer_;
+        dbh_resp_writer->SetWriteParams(&wparams);
+        if (dbh_resp_writer->Write(response)) {
+            return DAL_RETCODE_OK;
+        }
+
+        return DAL_RETCODE_ERROR;
+
+    } else {
+        LOG_ERROR_WITH_LOCATION() << "mixed service type is not support." << LOG_ENDL;
+        return DAL_RETCODE_ERROR;
+    }
+#endif
 }
 
 void dal_service_set_on_request_callback(dal_service_t* service,
@@ -422,5 +667,16 @@ void dal_service_set_on_request_callback(dal_service_t* service,
     }
 
     auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
-    service_impl->req_reader_listener_->set_on_new_request_callback(on_request, user_data);
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+    if (service_impl->type_ == DalServiceImpl::ServiceType::DDS_SERVICE) {
+#endif
+        service_impl->req_reader_listener_->set_on_new_request_callback(on_request, user_data);
+#ifdef DAL_ENABLE_DMABUFHEAP
+    } else if (service_impl->type_ == DalServiceImpl::ServiceType::DBH_SERVICE) {
+        service_impl->dbh_req_reader_listener_->set_on_new_request_callback(on_request, user_data);
+    } else {
+        LOG_ERROR_WITH_LOCATION() << "mixed service type is not support." << LOG_ENDL;
+    }
+#endif
 }

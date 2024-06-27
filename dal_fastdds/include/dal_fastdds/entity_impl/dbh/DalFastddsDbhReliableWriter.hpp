@@ -46,17 +46,12 @@ public:
 
     bool Write(void* msg) override;
 
+    void SetWriteParams(void* params) override;
+
     dal_fastdds::GuidCountMap matched_readers_cnt_map_;
 
 private:
     void GenUUID(uint8_t* ptr);
-
-// !TODO: move to outside: dds_dbh_send_notify_writer_listener_ and dds_dbh_recv_notify_reader_listener_
-// private:
-//     DbhWriterReqWriterListener* writer_dbh_listener_ = nullptr;
-//     DbhWriterRespReaderListener* reader_dbh_listener_ = nullptr;
-
-    
 };
 
 #endif  // _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_

@@ -23,8 +23,8 @@
 class DalDbhClient
 {
 public:
-    DalDbhClient();
-    virtual ~DalDbhClient();
+    DalDbhClient() {};
+    virtual ~DalDbhClient() {};
 
 public: 
     DalDbhWriter* dbh_req_writer_;

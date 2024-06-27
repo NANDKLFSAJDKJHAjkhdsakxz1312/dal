@@ -173,14 +173,14 @@ bool DalFastddsDbhBestEffortWriter::WriteSendInfoMsg()
 
 bool DalFastddsDbhBestEffortWriter::WriteSendNotifyMsg()
 {
-    InstanceHandle_t f_handle;
+    // InstanceHandle_t f_handle;
     dal_fastrtps_shared_cpp::SerializedData sdata;
     sdata.is_cdr_buffer = false;
     sdata.data = static_cast<void*>(&dbh_send_notify_msg_);
     sdata.impl = dbh_send_notify_msg_ts_callbacks_;
 
     DataWriter* writer = reinterpret_cast<DataWriter*>(dds_dbh_send_notify_writer_);
-    if (DAL_RETCODE_OK != writer->write(&sdata, f_handle)) {
+    if (!writer->write(&sdata, wparams_)) {
         return false;
     }
     return true;
@@ -261,4 +261,9 @@ bool DalFastddsDbhBestEffortWriter::Write(void* msg)
     }
 
     return true;
+}
+
+void DalFastddsDbhBestEffortWriter::SetWriteParams(void* params)
+{
+    wparams_ = *(eprosima::fastrtps::rtps::WriteParams*)params;
 }

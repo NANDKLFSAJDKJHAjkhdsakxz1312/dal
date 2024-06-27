@@ -191,8 +191,14 @@ bool DalFastddsDbhReliableWriter::CreateDbhRecvNotifyReader()
     }
 
     DomainParticipant* participant = reinterpret_cast<DomainParticipant*>(dds_participant_);
-    Subscriber* sub = participant->create_subscriber(SUBSCRIBER_QOS_DEFAULT);
-    dds_dbh_recv_notify_subscriber_ = sub;
+    Subscriber* sub = nullptr;
+    if (!dds_dbh_recv_notify_subscriber_) {
+        sub = participant->create_subscriber(SUBSCRIBER_QOS_DEFAULT);
+        dds_dbh_recv_notify_subscriber_ = sub;
+    } else {
+        sub = reinterpret_cast<Subscriber*>(dds_dbh_recv_notify_subscriber_);
+    }
+
     Topic* topic = reinterpret_cast<Topic*>(dds_dbh_recv_notify_topic_);
     DataReaderQos* qos = static_cast<DataReaderQos*>(dds_dbh_recv_notify_reader_qos_);
     StatusMask* mask = static_cast<StatusMask*>(dds_dbh_recv_notify_reader_status_mask_);
@@ -353,4 +359,9 @@ void DalFastddsDbhReliableWriter::GenUUID(uint8_t* ptr)
     for (int i = 0; i < UUID_LEN; ++i) {
         ptr[i] = dis(gen);
     }
+}
+
+void DalFastddsDbhReliableWriter::SetWriteParams(void* params)
+{
+    return;
 }

@@ -39,7 +39,6 @@ void DbhWriterRespReaderListener::on_data_available(DataReader* reader)
         return;
     }
 
-    std::cout << "DbhWriterRespReaderListener on_data_available" << std::endl;
     SampleInfoSeq info_seq{1};
     dal_fastrtps_shared_cpp::SerializedData sdata;
     dal_builtin::msg::DalDmaBufHeapRecvNotifyMsg dbh_recv_notify_msg_;

@@ -27,11 +27,16 @@
 #include "dal_fastdds/listener_impl/cs/ServiceRespWriterListenerImpl.hpp"
 
 #ifdef DAL_ENABLE_DMABUFHEAP
-#include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
-#include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
+#    include "dal_dmabufheap/entity/DalDbhService.hpp"
+#    include "dal_fastdds/listener_impl/cs_dbh/DbhServiceRespWriterListenerImpl.hpp"
 #endif
 
 using namespace eprosima::fastdds::dds;
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+class DbhServiceReqReaderListenerImpl;
+class DbhServiceRespWriterListenerImpl;
+#endif
 
 class DalServiceImpl
 {
@@ -69,8 +74,9 @@ public:
     ServiceType type_ = ServiceType::DDS_SERVICE;
 
 #ifdef DAL_ENABLE_DMABUFHEAP
-    DalDataWriterImpl* dbh_resp_writer_impl_ = nullptr;
-    DalDataReaderImpl* dbh_req_reader_impl_ = nullptr;
+    DalDbhService* dbh_service = nullptr;
+    DbhServiceReqReaderListenerImpl* dbh_req_reader_listener_ = nullptr;
+    DbhServiceRespWriterListenerImpl* dbh_resp_writer_listener_ = nullptr;
 #endif
 
 public:
@@ -83,7 +89,7 @@ public:
     const message_type_support_callbacks_t* req_ts_;
     const message_type_support_callbacks_t* resp_ts_;
 
-private:
+public:
     DomainParticipant* f_participant_;
     Publisher* f_cs_publisher_;
     Subscriber* f_cs_subscriber_;
@@ -94,6 +100,8 @@ private:
     std::string resp_type_name_;
     std::string req_topic_name_;
     std::string resp_topic_name_;
+
+    std::mutex mutex_;
 };
 
 #endif  // _DAL_FASTDDS_DAL_SERVICE_IMPL_HPP_

@@ -25,14 +25,17 @@
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
 #ifdef DAL_ENABLE_DMABUFHEAP
-#include "dal_fastdds/entity_impl/DalDataWriterImpl.hpp"
-#include "dal_fastdds/entity_impl/DalDataReaderImpl.hpp"
+#include "dal_dmabufheap/entity/DalDbhClient.hpp"
 #endif
 
 using namespace eprosima::fastdds::dds;
 
 class ClientRespReaderListenerImpl;
 class ClientReqWriterListenerImpl;
+#ifdef DAL_ENABLE_DMABUFHEAP
+class DbhClientReqWriterListenerImpl;
+class DbhClientRespReaderListenerImpl;
+#endif
 
 class DalClientImpl
 {
@@ -69,8 +72,11 @@ public:
     ClientType type_ = ClientType::DDS_CLIENT;
 
 #ifdef DAL_ENABLE_DMABUFHEAP
-    DalDataWriterImpl* dbh_req_writer_impl_ = nullptr;
-    DalDataReaderImpl* dbh_resp_reader_impl_ = nullptr;
+    DalDbhClient* dbh_client = nullptr;
+    std::atomic_size_t dbh_req_writer_matched_count_;
+    std::atomic_size_t dbh_resp_reader_matched_count_;
+    DbhClientRespReaderListenerImpl* dbh_resp_reader_listener_;
+    DbhClientReqWriterListenerImpl* dbh_req_writer_listener_;
 #endif
 
 public:
@@ -85,7 +91,7 @@ public:
     const message_type_support_callbacks_t* req_ts_;
     const message_type_support_callbacks_t* resp_ts_;
 
-private:
+public:
     DomainParticipant* f_participant_;
     Publisher* f_cs_publisher_;
     Subscriber* f_cs_subscriber_;
@@ -96,6 +102,8 @@ private:
     std::string resp_type_name_;
     std::string req_topic_name_;
     std::string resp_topic_name_;
+
+    std::mutex mutex_;
 };
 
 #endif  // _DAL_FASTDDS_DAL_CLIENT_IMPL_HPP_

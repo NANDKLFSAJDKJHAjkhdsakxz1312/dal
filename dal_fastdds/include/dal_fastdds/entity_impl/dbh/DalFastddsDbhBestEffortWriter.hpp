@@ -35,6 +35,11 @@ public:
     bool WriteSendNotifyMsg() override;
 
     bool Write(void* msg) override;
+
+    void SetWriteParams(void* params) override;
+public:
+    eprosima::fastrtps::rtps::WriteParams wparams_;
+
 };
 
 #endif  // _DAL_FASTDDS_DBH_BEST_EFFORT_WRITER_HPP_

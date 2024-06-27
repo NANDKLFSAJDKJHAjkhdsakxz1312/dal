@@ -109,7 +109,6 @@ ReturnCode_t DalDataReaderImpl::DBHTake(void* data, SampleInfoSeq& info)
         return ReturnCode_t::RETCODE_ERROR;
     }
 
-    dbh_reader_->SetDbhRecvNotifyMsg();
     if (!dbh_reader_->GetMsgFromDbhBlock(data)) {
         LOG_ERROR_WITH_LOCATION() << "GetMsgFromDbhBlock failed" << std::endl;
         return ReturnCode_t::RETCODE_ERROR;
