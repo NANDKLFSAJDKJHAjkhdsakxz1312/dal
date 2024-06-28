@@ -74,9 +74,8 @@ public:
     ServiceType type_ = ServiceType::DDS_SERVICE;
 
 #ifdef DAL_ENABLE_DMABUFHEAP
+    bool ClearDbhResources();
     DalDbhService* dbh_service = nullptr;
-    DbhServiceReqReaderListenerImpl* dbh_req_reader_listener_ = nullptr;
-    DbhServiceRespWriterListenerImpl* dbh_resp_writer_listener_ = nullptr;
 #endif
 
 public:

@@ -23,10 +23,20 @@
 class DalDbhService
 {
 public:
-    DalDbhService() {};
-    virtual ~DalDbhService() {};
+    DalDbhService(){};
+    virtual ~DalDbhService()
+    {
+        if (nullptr != dbh_req_reader_) {
+            delete dbh_req_reader_;
+            dbh_req_reader_ = nullptr;
+        }
+        if (nullptr != dbh_resp_writer_) {
+            delete dbh_resp_writer_;
+            dbh_resp_writer_ = nullptr;
+        }
+    };
 
-public: 
+public:
     DalDbhReader* dbh_req_reader_;
     DalDbhWriter* dbh_resp_writer_;
 };

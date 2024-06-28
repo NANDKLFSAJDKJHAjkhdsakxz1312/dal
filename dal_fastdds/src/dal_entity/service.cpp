@@ -172,9 +172,8 @@ static dal_service_t* CreateDBHService(dal_domain_participant_t* participant,
 
     // create dbh req reader
     DalDbhReader* dbh_req_reader = new DalFastddsDbhBestEffortReader();
-    service_impl->dbh_req_reader_listener_ = new DbhServiceReqReaderListenerImpl(service_impl);
-
-    dbh_req_reader->dds_dbh_send_notify_reader_listener_ = service_impl->dbh_req_reader_listener_;
+    dbh_req_reader->dds_dbh_send_notify_reader_listener_ =
+        new DbhServiceReqReaderListenerImpl(service_impl);
     dbh_req_reader->origin_topic_name_ = service_impl->req_topic_name_;
     dbh_req_reader->dds_participant_ = f_participant;
     dbh_req_reader->dds_sub_ = service_impl->GetCSSubscriber();
@@ -199,7 +198,7 @@ static dal_service_t* CreateDBHService(dal_domain_participant_t* participant,
     *rmask << StatusMask::data_available();
     *rmask << StatusMask::subscription_matched();
 
-    if (dbh_req_reader->CreateDbhBuiltinEntities()) {
+    if (!dbh_req_reader->CreateDbhBuiltinEntities()) {
         LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
         delete dbh_req_reader;
         delete service_impl;
@@ -208,9 +207,8 @@ static dal_service_t* CreateDBHService(dal_domain_participant_t* participant,
 
     // create dbh resp writer
     DalDbhWriter* dbh_resp_writer = new DalFastddsDbhBestEffortWriter();
-    service_impl->dbh_resp_writer_listener_ = new DbhServiceRespWriterListenerImpl(service_impl);
-
-    dbh_resp_writer->dds_dbh_send_notify_writer_listener_ = service_impl->dbh_resp_writer_listener_;
+    dbh_resp_writer->dds_dbh_send_notify_writer_listener_ =
+        new DbhServiceRespWriterListenerImpl(service_impl);
     dbh_resp_writer->origin_topic_name_ = service_impl->resp_topic_name_;
     dbh_resp_writer->dds_participant_ = f_participant;
     dbh_resp_writer->dds_pub_ = service_impl->GetCSPublisher();
@@ -431,10 +429,21 @@ dal_ret_t dal_domain_participant_delete_service(dal_domain_participant_t* partic
         return DAL_RETCODE_BAD_PARAMETER;
     }
     auto service_impl = static_cast<DalServiceImpl*>(service->handle_);
-    if (!service_impl->Clear()) {
-        LOG_ERROR_WITH_LOCATION() << "clear service failed." << LOG_ENDL;
-        return DAL_RETCODE_ERROR;
+#ifdef DAL_ENABLE_DMABUFHEAP
+    if (service_impl->type_ == DalServiceImpl::ServiceType::DDS_SERVICE) {
+#endif
+        if (!service_impl->Clear()) {
+            LOG_ERROR_WITH_LOCATION() << "clear service failed." << LOG_ENDL;
+            return DAL_RETCODE_ERROR;
+        }
+#ifdef DAL_ENABLE_DMABUFHEAP
+    } else if (service_impl->type_ == DalServiceImpl::ServiceType::DBH_SERVICE) {
+        service_impl->ClearDbhResources();
+    } else {
+        LOG_ERROR_WITH_LOCATION() << "mixed service type is not support." << LOG_ENDL;
+        return DAL_RETCODE_BAD_PARAMETER;
     }
+#endif
     delete service_impl;
     dal_service_free(service);
 
@@ -520,7 +529,7 @@ dal_ret_t dal_service_take_request(dal_service_t* service,
 
         std::lock_guard<std::mutex> lock(service_impl->mutex_);
 
-        if (dbh_req_reader->RecvDbhSendNotifyMsg(&info_seq)) {
+        if (!dbh_req_reader->RecvDbhSendNotifyMsg(&info_seq)) {
             LOG_ERROR_WITH_LOCATION() << "RecvDbhSendNotifyMsg failed" << std::endl;
             return DAL_RETCODE_ERROR;
         }
@@ -536,10 +545,13 @@ dal_ret_t dal_service_take_request(dal_service_t* service,
             }
 
             const GUID_t& client_req_writer_guid = info_seq[0].sample_identity.writer_guid();
-            service_impl->dbh_resp_writer_listener_->endpoint_add_reader_and_writer(
-                client_resp_reader_guid, client_req_writer_guid);
 
-            if (dbh_req_reader->GetMsgFromDbhBlock(request)) {
+            auto resp_writer_listener = reinterpret_cast<DbhServiceRespWriterListenerImpl*>(
+                service_impl->dbh_service->dbh_resp_writer_->dds_dbh_send_notify_writer_listener_);
+            resp_writer_listener->endpoint_add_reader_and_writer(client_resp_reader_guid,
+                                                                 client_req_writer_guid);
+
+            if (!dbh_req_reader->GetMsgFromDbhBlock(request)) {
                 LOG_ERROR_WITH_LOCATION() << "GetMsgFromDbhBlock failed" << std::endl;
                 return DAL_RETCODE_ERROR;
             }
@@ -627,7 +639,8 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
             // Wait for the response writer to be matched with it.
             DataWriter* writer = reinterpret_cast<DataWriter*>(
                 service_impl->dbh_service->dbh_resp_writer_->dds_dbh_send_notify_writer_);
-            auto listener = service_impl->dbh_resp_writer_listener_;
+            auto listener = reinterpret_cast<DbhServiceRespWriterListenerImpl*>(
+                service_impl->dbh_service->dbh_resp_writer_->dds_dbh_send_notify_writer_listener_);
             auto writer_max_blocking_time = writer->get_qos().reliability().max_blocking_time;
             auto max_blocking_time = std::chrono::seconds(writer_max_blocking_time.seconds) +
                                      std::chrono::nanoseconds(writer_max_blocking_time.nanosec);
@@ -674,7 +687,9 @@ void dal_service_set_on_request_callback(dal_service_t* service,
         service_impl->req_reader_listener_->set_on_new_request_callback(on_request, user_data);
 #ifdef DAL_ENABLE_DMABUFHEAP
     } else if (service_impl->type_ == DalServiceImpl::ServiceType::DBH_SERVICE) {
-        service_impl->dbh_req_reader_listener_->set_on_new_request_callback(on_request, user_data);
+        auto req_reader_listener = reinterpret_cast<DbhServiceReqReaderListenerImpl*>(
+            service_impl->dbh_service->dbh_req_reader_->dds_dbh_send_notify_reader_listener_);
+        req_reader_listener->set_on_new_request_callback(on_request, user_data);
     } else {
         LOG_ERROR_WITH_LOCATION() << "mixed service type is not support." << LOG_ENDL;
     }

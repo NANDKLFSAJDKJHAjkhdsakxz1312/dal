@@ -49,28 +49,34 @@ DalDbhWriter::~DalDbhWriter()
 
     DataWriterQos* writer_qos = static_cast<DataWriterQos*>(dds_dbh_send_notify_writer_qos_);
     delete writer_qos;
+    writer_qos = nullptr;
 
     DataReaderQos* reader_qos = static_cast<DataReaderQos*>(dds_dbh_recv_notify_reader_qos_);
     delete reader_qos;
+    reader_qos = nullptr;
 
     StatusMask* writer_status_mask =
         static_cast<StatusMask*>(dds_dbh_send_notify_writer_status_mask_);
     delete writer_status_mask;
+    writer_status_mask = nullptr;
 
     StatusMask* reader_status_mask =
         static_cast<StatusMask*>(dds_dbh_recv_notify_reader_status_mask_);
     delete reader_status_mask;
+    reader_status_mask = nullptr;
 
     if (dds_dbh_send_notify_writer_listener_) {
         DataWriterListener* writer_listener =
             static_cast<DataWriterListener*>(dds_dbh_send_notify_writer_listener_);
         delete writer_listener;
+        dds_dbh_send_notify_writer_listener_ = nullptr;
     }
 
     if (dds_dbh_recv_notify_reader_listener_) {
         DataReaderListener* reader_listener =
             static_cast<DataReaderListener*>(dds_dbh_recv_notify_reader_listener_);
         delete reader_listener;
+        dds_dbh_recv_notify_reader_listener_ = nullptr;
     }
 }
 

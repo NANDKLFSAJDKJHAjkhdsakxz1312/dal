@@ -23,8 +23,6 @@ using namespace eprosima::fastdds::dds;
 DbhClientRespReaderListenerImpl::DbhClientRespReaderListenerImpl(DalClientImpl* dal_client_impl)
     : dal_client_impl_(dal_client_impl)
 {
-    reader_ = reinterpret_cast<DataReader*>(
-        dal_client_impl_->dbh_client->dbh_resp_reader_->dds_dbh_send_notify_reader_);
 }
 
 void DbhClientRespReaderListenerImpl::on_data_available(DataReader* reader)
@@ -59,12 +57,16 @@ void DbhClientRespReaderListenerImpl::on_subscription_matched(DataReader* reader
 
 size_t DbhClientRespReaderListenerImpl::get_unread_responses()
 {
+    auto reader_ = reinterpret_cast<DataReader*>(
+        dal_client_impl_->dbh_client->dbh_resp_reader_->dds_dbh_send_notify_reader_);
     return reader_->get_unread_count();
 }
 
 void DbhClientRespReaderListenerImpl::set_on_new_response_callback(
     dal_client_on_response_t callback, const void* user_data)
 {
+    auto reader_ = reinterpret_cast<DataReader*>(
+        dal_client_impl_->dbh_client->dbh_resp_reader_->dds_dbh_send_notify_reader_);
     // handle responses before client is created.
     if (callback) {
         auto unread_resp_cnt = get_unread_responses();

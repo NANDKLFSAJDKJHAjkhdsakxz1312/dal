@@ -40,7 +40,6 @@ public:
 
 private:
     DalServiceImpl* dal_service_impl_;
-    DataReader* reader_{nullptr};
     dal_service_on_request_t on_req_cb_{nullptr};
     const void* user_data_{nullptr};
     std::mutex on_new_req_mutex_;

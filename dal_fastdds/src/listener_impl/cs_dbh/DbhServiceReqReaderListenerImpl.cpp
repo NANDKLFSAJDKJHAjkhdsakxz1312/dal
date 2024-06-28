@@ -24,8 +24,6 @@ using namespace eprosima::fastdds::dds;
 DbhServiceReqReaderListenerImpl::DbhServiceReqReaderListenerImpl(DalServiceImpl* dal_service_impl)
     : dal_service_impl_(dal_service_impl)
 {
-    reader_ = reinterpret_cast<DataReader*>(
-        dal_service_impl_->dbh_service->dbh_req_reader_->dds_dbh_send_notify_reader_);
 }
 
 void DbhServiceReqReaderListenerImpl::on_data_available(DataReader* reader)
@@ -48,19 +46,25 @@ void DbhServiceReqReaderListenerImpl::on_subscription_matched(DataReader* reader
 
     auto guid = eprosima::fastrtps::rtps::iHandle2GUID(info.last_publication_handle);
     if (info.current_count_change == -1) {
-        dal_service_impl_->dbh_resp_writer_listener_->endpoint_erase_if_exists(
-            iHandle2GUID(info.last_publication_handle));
+        auto listener = reinterpret_cast<DbhServiceRespWriterListenerImpl*>(
+            dal_service_impl_->dbh_service->dbh_resp_writer_->dds_dbh_send_notify_writer_listener_);
+        listener->endpoint_erase_if_exists(iHandle2GUID(info.last_publication_handle));
     }
 }
 
 size_t DbhServiceReqReaderListenerImpl::get_unread_requests()
 {
+    auto reader_ = reinterpret_cast<DataReader*>(
+        dal_service_impl_->dbh_service->dbh_req_reader_->dds_dbh_send_notify_reader_);
     return reader_->get_unread_count();
 }
 
 void DbhServiceReqReaderListenerImpl::set_on_new_request_callback(dal_service_on_request_t callback,
                                                                   const void* user_data)
 {
+    auto reader_ = reinterpret_cast<DataReader*>(
+        dal_service_impl_->dbh_service->dbh_req_reader_->dds_dbh_send_notify_reader_);
+
     // handle reqonses before service is created.
     if (callback) {
         auto unread_req_cnt = get_unread_requests();

@@ -72,11 +72,11 @@ public:
     ClientType type_ = ClientType::DDS_CLIENT;
 
 #ifdef DAL_ENABLE_DMABUFHEAP
+    bool ClearDbhResources();
+
     DalDbhClient* dbh_client = nullptr;
     std::atomic_size_t dbh_req_writer_matched_count_;
     std::atomic_size_t dbh_resp_reader_matched_count_;
-    DbhClientRespReaderListenerImpl* dbh_resp_reader_listener_;
-    DbhClientReqWriterListenerImpl* dbh_req_writer_listener_;
 #endif
 
 public:

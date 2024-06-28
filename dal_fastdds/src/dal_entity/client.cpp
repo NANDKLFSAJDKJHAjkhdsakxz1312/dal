@@ -179,9 +179,8 @@ static dal_client_t* CreateDBHClient(dal_domain_participant_t* participant,
 
     // create dbh req writer (in service/client mode, only best effort dbh entity supported)
     DalDbhWriter* dbh_req_writer = new DalFastddsDbhBestEffortWriter();
-    client_impl->dbh_req_writer_listener_ = new DbhClientReqWriterListenerImpl(client_impl);
-
-    dbh_req_writer->dds_dbh_send_notify_writer_listener_ = client_impl->dbh_req_writer_listener_;
+    dbh_req_writer->dds_dbh_send_notify_writer_listener_ =
+        new DbhClientReqWriterListenerImpl(client_impl);
     dbh_req_writer->origin_topic_name_ = client_impl->req_topic_name_;
     dbh_req_writer->dds_participant_ = f_participant;
     dbh_req_writer->dds_pub_ = client_impl->GetCSPublisher();
@@ -219,9 +218,8 @@ static dal_client_t* CreateDBHClient(dal_domain_participant_t* participant,
 
     // create dbh resp reader (in service/client mode, only best effort dbh entity supported)
     DalDbhReader* dbh_resp_reader = new DalFastddsDbhBestEffortReader();
-    client_impl->dbh_resp_reader_listener_ = new DbhClientRespReaderListenerImpl(client_impl);
-
-    dbh_resp_reader->dds_dbh_send_notify_reader_listener_ = client_impl->dbh_resp_reader_listener_;
+    dbh_resp_reader->dds_dbh_send_notify_reader_listener_ =
+        new DbhClientRespReaderListenerImpl(client_impl);
     dbh_resp_reader->origin_topic_name_ = client_impl->resp_topic_name_;
     dbh_resp_reader->dds_participant_ = f_participant;
     dbh_resp_reader->dds_sub_ = client_impl->GetCSSubscriber();
@@ -439,10 +437,22 @@ dal_ret_t dal_domain_participant_delete_client(dal_domain_participant_t* partici
     }
 
     auto client_impl = static_cast<DalClientImpl*>(client->handle_);
-    if (!client_impl->Clear()) {
-        LOG_ERROR_WITH_LOCATION() << "clear client failed." << LOG_ENDL;
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+    if (client_impl->type_ == DalClientImpl::ClientType::DDS_CLIENT) {
+#endif
+        if (!client_impl->Clear()) {
+            LOG_ERROR_WITH_LOCATION() << "clear client failed." << LOG_ENDL;
+            return DAL_RETCODE_ERROR;
+        }
+#ifdef DAL_ENABLE_DMABUFHEAP
+    } else if (client_impl->type_ == DalClientImpl::ClientType::DBH_CLIENT) {
+        client_impl->ClearDbhResources();
+    } else {
+        LOG_ERROR_WITH_LOCATION() << "mixed client type is not support." << LOG_ENDL;
         return DAL_RETCODE_ERROR;
     }
+#endif
     delete client_impl;
     dal_client_free(client);
 
@@ -622,7 +632,9 @@ void dal_client_set_on_response_callback(dal_client_t* client,
         client_impl->resp_reader_listener_->set_on_new_response_callback(callback, user_data);
 #ifdef DAL_ENABLE_DMABUFHEAP
     } else if (client_impl->type_ == DalClientImpl::ClientType::DBH_CLIENT) {
-        client_impl->dbh_resp_reader_listener_->set_on_new_response_callback(callback, user_data);
+        auto resp_reader_listener = reinterpret_cast<DbhClientRespReaderListenerImpl*>(
+            client_impl->dbh_client->dbh_resp_reader_->dds_dbh_send_notify_reader_listener_);
+        resp_reader_listener->set_on_new_response_callback(callback, user_data);
     } else {
         LOG_ERROR_WITH_LOCATION() << "mixed client type is not support." << LOG_ENDL;
     }

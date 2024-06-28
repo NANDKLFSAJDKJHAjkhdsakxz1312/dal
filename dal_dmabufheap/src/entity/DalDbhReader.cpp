@@ -45,17 +45,21 @@ DalDbhReader::~DalDbhReader()
 
     DataWriterQos* writer_qos = static_cast<DataWriterQos*>(dds_dbh_recv_notify_writer_qos_);
     delete writer_qos;
+    writer_qos = nullptr;
 
     DataReaderQos* reader_qos = static_cast<DataReaderQos*>(dds_dbh_send_notify_reader_qos_);
     delete reader_qos;
+    reader_qos = nullptr;
 
     StatusMask* writer_status_mask =
         static_cast<StatusMask*>(dds_dbh_recv_notify_writer_status_mask_);
     delete writer_status_mask;
+    writer_status_mask = nullptr;
 
     StatusMask* reader_status_mask =
         static_cast<StatusMask*>(dds_dbh_send_notify_reader_status_mask_);
     delete reader_status_mask;
+    reader_status_mask = nullptr;
 }
 
 bool DalDbhReader::CreateDbhBuiltinEntities()

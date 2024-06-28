@@ -225,7 +225,7 @@ bool DalFastddsDbhBestEffortWriter::Write(void* msg)
         }
 
         if (is_debug_print_enabled_) {
-            LOG_ERROR_WITH_LOCATION() << "[dbh send notify writer ------>] md5sum = ";
+            std::cout << "[dbh send notify writer ------>] md5sum = ";
             dal_utils::PrintMD5(payload.data, estimated_size);
         }
 

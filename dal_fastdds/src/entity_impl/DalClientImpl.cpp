@@ -19,6 +19,8 @@
 #include "dal_fastdds/entity_impl/DalClientImpl.hpp"
 #include "dal_fastrtps_cpp/type_support_common.hpp"
 #include "dal_fastdds/listener_impl/cs/ClientRespReaderListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs_dbh/DbhClientRespReaderListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs_dbh/DbhClientReqWriterListenerImpl.hpp"
 
 using namespace dal_fastdds;
 using namespace eprosima::fastdds::dds;
@@ -179,3 +181,16 @@ bool DalClientImpl::Clear()
 
     return true;
 }
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+bool DalClientImpl::ClearDbhResources()
+{
+    if (!dbh_client)
+        return true;
+
+    delete dbh_client;
+    dbh_client = nullptr;
+
+    return true;
+}
+#endif

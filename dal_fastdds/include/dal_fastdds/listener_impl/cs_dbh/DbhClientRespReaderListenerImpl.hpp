@@ -44,8 +44,6 @@ private:
     dal_client_on_response_t on_resp_cb_{nullptr};
     const void* user_data_{nullptr};
     std::mutex on_new_resp_mutex_;
-
-    DataReader* reader_;
 };
 
 #endif  // _DAL_FASTDDS_DBH_CLIENT_RESP_READER_LISTENER_IMPL_HPP_
