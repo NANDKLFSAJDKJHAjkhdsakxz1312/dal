@@ -26,7 +26,14 @@ dal_ret_t dal_load_config_from_path(const char* path, void* config)
 {
     (void*)config;
 
+    ConfigManager::GetInstance()->clearSetting();
+    if (ConfigManager::GetInstance()->loadConfigProfileByEnv()) {
+        // if go to here, means env path takes effect.
+        return DAL_RETCODE_OK;
+    }
+
     do {
+        ConfigManager::GetInstance()->clearSetting();
         if (path == nullptr) {
             LOG_INFO() << "[configloader - api mode] path is invalid." << LOG_ENDL;
             break;
@@ -52,12 +59,6 @@ dal_ret_t dal_load_config_from_path(const char* path, void* config)
 
         return DAL_RETCODE_OK;
     } while (true);
-
-    ConfigManager::GetInstance()->clearSetting();
-    if (ConfigManager::GetInstance()->loadConfigProfileByEnv()) {
-        // if go to here, means env path takes effect.
-        return DAL_RETCODE_OK;
-    }
 
     return DAL_RETCODE_ERROR;
 }
