@@ -18,8 +18,6 @@ This program is released under the Apache 2.0 License.
 
 ## 相关文档
 
-userguide见
+userguide文档见：doc/UserGuide.md
 
-[]: ./UserGuide.md
-
-UserGuide.md
+api文档见：doc/bst-hanhai-dal-api.md
