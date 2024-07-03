@@ -104,7 +104,7 @@ static dal_service_t* CreateDDSService(dal_domain_participant_t* participant,
         return nullptr;
     }
 
-    service_impl->resp_writer_listener_ = new ServiceRespWriterListenerImpl(service_impl);
+    service_impl->resp_writer_listener_ = new ServiceRespWriterListenerImpl();
     if (!service_impl->resp_writer_listener_) {
         LOG_ERROR_WITH_LOCATION() << "create resp writer listener failed." << LOG_ENDL;
         return nullptr;
@@ -207,8 +207,7 @@ static dal_service_t* CreateDBHService(dal_domain_participant_t* participant,
 
     // create dbh resp writer
     DalDbhWriter* dbh_resp_writer = new DalFastddsDbhBestEffortWriter();
-    dbh_resp_writer->dds_dbh_send_notify_writer_listener_ =
-        new DbhServiceRespWriterListenerImpl(service_impl);
+    dbh_resp_writer->dds_dbh_send_notify_writer_listener_ = new DbhServiceRespWriterListenerImpl();
     dbh_resp_writer->origin_topic_name_ = service_impl->resp_topic_name_;
     dbh_resp_writer->dds_participant_ = f_participant;
     dbh_resp_writer->dds_pub_ = service_impl->GetCSPublisher();

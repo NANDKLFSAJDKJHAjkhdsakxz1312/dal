@@ -43,10 +43,7 @@ enum class ClientPresentStatus
 class ServiceRespWriterListenerImpl : public DataWriterListener
 {
 public:
-    explicit ServiceRespWriterListenerImpl(DalServiceImpl* dal_service_impl)
-        : dal_service_impl_(dal_service_impl)
-    {
-    }
+    explicit ServiceRespWriterListenerImpl() {}
 
     void on_publication_matched(DataWriter*, const PublicationMatchedStatus& info)
     {
@@ -121,7 +118,6 @@ public:
     }
 
 private:
-    DalServiceImpl* dal_service_impl_;
     std::unordered_set<GUID_t, hash_fastrtps_guid> matched_readers_set_;
     std::unordered_map<GUID_t, GUID_t, hash_fastrtps_guid> clients_endpoints_map_;
     std::mutex mutex_;
