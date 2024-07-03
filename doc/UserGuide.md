@@ -20,6 +20,7 @@ dal
 ├── dal_rticonnextdds        # 抽象层RTI Connext DDS实现。编译生成libdal_cyclonedds.so
 ├── dal_msg                  # 提供对自定义消息类型的支持，针对每个DDS实现都会生成相应的动态库
 ├── dal_msg_gen              # 自定义消息类型工具包，基于用户提供的idl文件，生成头文件和动态库
+├── dal_dmabufheap           # dal接入C1200统一内存管理所需源码
 ├── TestCases                # 简单的发布订阅通信case
 └── CMakeLists.txt
 ```
@@ -43,15 +44,21 @@ make && make install
 cmake -DBUILD_RTIDDS=1 ..
 ```
 
+默认情况下不会启动dmabufheap（C1200统一内存管理）功能，若要启用，在cmake命令加入参数
+
+```shell
+cmake -DDAL_ENABLE_DMABUFHEAP=ON ..
+```
+
 
 
 ## 自定义消息类型
 
 ### idl文件定义
 
-> 1. 本方案中，用package的方式管理具有相关性的一类消息类型，即相关联的一系列消息类型可以定义在同一个package内。生成代码后打包共享库的粒度也是package，这样可以减少生成共享库的数量。
+> 1. 本方案中，用package的方式管理具有相关性的一类消息类型，即相关联的一系列消息类型可以定义在同一个package内。生成代码后打包共享库的粒度也是package，这样可以减少生成共享库的数量
 >
-> 1. package和消息类型名之间还增加了命名空间`msg`，这样做是为“请求/响应”消息类型定义预留空间。用以区分“发布订阅”和“请求/响应”两种不同类型的消息类型定义
+> 1. package和消息类型名之间固定增加命名空间`msg`
 
 本示例说明：
 
@@ -144,7 +151,7 @@ python3 main.py ${dir}/my_package
 
       一个package中定义的所有idl,都存放在以package命名的路径下：
 
-      ![image-20230810173433605](./doc/images/gen_header.png)
+      ![image-20230810173433605](./images/gen_header.png)
 
       使用方式：用户将以package名的目录拷贝到自己的项目路径下，在cmake中包含目录即可
 
@@ -160,7 +167,7 @@ python3 main.py ${dir}/my_package
       lib${package名}__dalidl_typesupport_introspection_cpp.so
       ```
 
-      ![image-20230810173004362](./doc/images/gen_lib.png)
+      ![image-20230810173004362](./images/gen_lib.png)
 
       使用方式：用户将生成的共享库拷贝到应用程序同一目录，或者拷贝到/usr/lib下即可
 
@@ -168,7 +175,7 @@ python3 main.py ${dir}/my_package
 
 4. 用户使用
 
-   如果用户希望使用此消息类型，只需在cmake文件中包含头文件目录，并将生成的共享库拷贝到应用程序同一目录，或者拷贝到/usr/lib下即可。
+   如果用户希望使用此消息类型，只需在cmake文件中包含头文件目录，并将生成的共享库拷贝到应用程序同一目录，或者拷贝到`${LD_LIBRARY_PATH}`中包含的路径下即可。
 
    1. cmake
 
@@ -197,15 +204,13 @@ python3 main.py ${dir}/my_package
 
 
 
-## pubsub用例
-
-程序目录位于：`/usr/bin/dal/TestCases/Helloworld`
+## 发布/订阅demo
 
 源码目录位于：`${dal项目路径}/TestCases/HelloWorld`
 
 测试程序使用的消息类型的头文件的目录在：`${dal项目路径}/TestCases/HelloWorld/dalidl_generator_cpp`
 
-![image-20230810175454462](./doc/images/testcase.png)
+![image-20230810175454462](./images/testcase.png)
 
 ### talker
 
@@ -214,10 +219,8 @@ python3 main.py ${dir}/my_package
 ```shell
 // size: 默认消息对象AllAtype中可变数组包含的字节数目，可用于控制发送msg的size大小
 // freq：发送频率，单位为Hz
-./hmw_testcase_talker size freq
+./dal_testcase_talker size freq
 ```
-
-
 
 源码：
 
@@ -294,17 +297,13 @@ int main(int argc, char* argv[])
 }
 ```
 
-
-
 ### listener
 
 测试程序使用方式：
 
 ```shell
-./hmw_testcase_listener
+./dal_testcase_listener
 ```
-
-
 
 源码（仅分析创建datareader的过程）
 
@@ -351,6 +350,226 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 }
 ```
 
+## 服务/请求demo
+
+### service
+
+测试程序使用方式：
+
+```shell
+./dal_testcase_service
+```
+
+源码：
+
+```c++
+// 定义当service接收到request时的callback。其中参数user_data在service设置callback时传入，可传入任意类型的指针，在callback中转换为对应类型指针即可。本案例中将dal_service_t*类型的指针传入，在callback中恢复为dal_service_t*类型
+void on_request_callback(const void* user_data)
+{
+    dal_service_t* service = (dal_service_t*)user_data;
+    my_package::msg::AllType request;
+    dal_service_info_t header;
+    bool taken;
+
+    // service获取request
+    dal_ret_t ret = dal_service_take_request(service, &header, &request, &taken);
+    if (ret != DAL_RETCODE_OK) {
+        std::cout << "take request failed" << std::endl;
+        return;
+    } else {
+        std::cout << "request received" << std::endl;
+        std::cout << "    request.i8 = " << (int32_t)request.i8 << std::endl;
+        std::cout << "    request.i16 = " << request.i16 << std::endl;
+        std::cout << "    request.i32 = " << request.i32 << std::endl;
+        std::cout << "    request.i64 = " << request.i64 << std::endl;
+        std::cout << "    request.u8 = " << (int32_t)request.u8 << std::endl;
+        std::cout << "    request.u16 = " << request.u16 << std::endl;
+        std::cout << "    request.u32 = " << request.u32 << std::endl;
+        std::cout << "    request.u64 = " << request.u64 << std::endl;
+        std::cout << "    request.f32 = " << request.f32 << std::endl;
+        std::cout << "    request.f64 = " << request.f64 << std::endl;
+        std::cout << "    request.str = " << request.str << std::endl;
+    }
+
+    // 仅当taken为true表示service获取request成功
+    if (taken) {
+        request.i8 = request.i8 + 1;
+        request.i16 = request.i16 + 1;
+        request.i32 = request.i32 + 1;
+        request.i64 = request.i64 + 1;
+        request.u8 = request.u8 + 1;
+        request.u16 = request.u16 + 1;
+        request.u32 = request.u32 + 1;
+        request.u64 = request.u64 + 1;
+        request.f32 = request.f32 + 1;
+        request.f64 = request.f64 + 1;
+        request.str = "response";
+        // service发送response。需使用获取请求时传出的dal_service_info_t，此举保证了response只会发送给那些发起request的client,而非所有client
+        ret = dal_service_send_response(service, &header.request_id, &request);
+        if (ret != DAL_RETCODE_OK) {
+            std::cout << "send response failed" << std::endl;
+        } else {
+            std::cout << "send response success." << std::endl;
+        }
+    }
+}
+
+int main(int argc, char* argv[])
+{
+	...
+    // create participant
+    dal_domain_participant_t* part = dal_create_domain_participant_with_profile(
+        20, DAL_PARTICIPANT_QOS_DEFAULT, "dal_testcase_participant_profile", NULL, 0);
+
+    // register type
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(my_package::msg::AllType::FullyQualifiedName()));
+    dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
+
+    // 创建service。service的request类型和response类型都需要先创建dal_type_support_t，并注册到domain_participant上。
+    dal_service_t* service =
+        dal_domain_participant_create_service(part,
+                                              "HelloWorldService",
+                                              dal_type_support_get_type_name(ts),
+                                              dal_type_support_get_type_name(ts),
+                                              DAL_DATAREADER_QOS_DEFAULT,
+                                              DAL_DATAWRITER_QOS_DEFAULT);
+
+    if (!service) {
+        std::cout << "create service failed" << std::endl;
+        return -1;
+    }
+
+    // 为service设置接收到request时的callback。参数3可传入任意类型的指针，在callback中使用
+    dal_service_set_on_request_callback(service, on_request_callback, service);
+
+    while (!g_signal_received) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        std::cout << "service running..." << std::endl;
+    }
+
+    dal_delete_type_support(ts);
+    dal_domain_participant_delete_service(part, service);
+    dal_delete_domain_participant(part);
+}
+```
+
+
+
+### client
+
+测试程序使用方式：
+
+```shell
+./dal_testcase_client
+```
+
+源码：
+
+```c++
+// 定义当client接收到response时的callback。其中参数user_data在client设置callback时传入，可传入任意类型的指针，在callback中转换为对应类型指针即可。本案例中将dal_client_t*类型的指针传入，在callback中恢复为dal_client_t*类型
+void on_response_callback(const void* user_data)
+{
+    dal_client_t* client = (dal_client_t*)user_data;
+
+    dal_service_info_t header;
+    my_package::msg::AllType response;
+    bool taken = false;
+    dal_ret_t ret = dal_client_take_response(client, &header, &response, &taken);
+    if (DAL_RETCODE_OK != ret) {
+        std::cout << "take response failed, ret: " << ret << std::endl;
+        return;
+    }
+
+    if (taken) {
+        std::cout << "response taken:" << std::endl;
+        std::cout << "    response.i8 = " << (int32_t)response.i8 << std::endl;
+        std::cout << "    response.i16 = " << response.i16 << std::endl;
+        std::cout << "    response.i32 = " << response.i32 << std::endl;
+        std::cout << "    response.i64 = " << response.i64 << std::endl;
+        std::cout << "    response.u8 = " << (int32_t)response.u8 << std::endl;
+        std::cout << "    response.u16 = " << response.u16 << std::endl;
+        std::cout << "    response.u32 = " << response.u32 << std::endl;
+        std::cout << "    response.u64 = " << response.u64 << std::endl;
+        std::cout << "    response.f32 = " << response.f32 << std::endl;
+        std::cout << "    response.f64 = " << response.f64 << std::endl;
+        std::cout << "    response.str = " << response.str << std::endl;
+    }
+}
+
+int main(int argc, char* argv[])
+{
+    ...
+    // create participant
+    dal_domain_participant_t* part = dal_create_domain_participant_with_profile(
+        20, DAL_PARTICIPANT_QOS_DEFAULT, "dal_testcase_participant_profile", NULL, 0);
+
+    // register type
+    dal_type_support_t* ts =
+        dal_create_type_support((void*)(my_package::msg::AllType::FullyQualifiedName()));
+    dal_type_support_register_type(ts, part, dal_type_support_get_type_name(ts));
+
+    // 创建client。client的request类型和response类型都需要先创建dal_type_support_t，并注册到domain_participant上。
+    dal_client_t* client =
+        dal_domain_participant_create_client(part,
+                                              "HelloWorldService",
+                                              dal_type_support_get_type_name(ts),
+                                              dal_type_support_get_type_name(ts),
+                                              DAL_DATAWRITER_QOS_DEFAULT,
+                                              DAL_DATAREADER_QOS_DEFAULT);
+
+    if (!client) {
+        std::cout << "create client failed" << std::endl;
+        return -1;
+    }
+
+    // 为client设置接收到response时的callback。参数3可传入任意类型的指针，在callback中使用
+    dal_client_set_on_response_callback(client, on_response_callback, client);
+
+    // waiting for server is ready.
+    while (true) {
+        bool ready = false;
+        dal_client_check_server_is_available(client, &ready);
+        if (ready) {
+            break;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        std::cout << "wating for server..." << std::endl;
+    }
+
+    int32_t cnt = 0;
+    my_package::msg::AllType request;
+    while (!g_signal_received) {
+        request.i8 = cnt;
+        request.i16 = cnt;
+        request.i32 = cnt;
+        request.i64 = cnt;
+        request.u8 = cnt;
+        request.u16 = cnt;
+        request.u32 = cnt;
+        request.u64 = cnt;
+        request.f32 = cnt;
+        request.f64 = cnt;
+        request.str = "request";
+        
+        // client发送request
+        dal_ret_t ret = dal_client_send_request(client, &request);
+        if (ret != DAL_RETCODE_OK) {
+            std::cout << "send request failed, ret: " << ret << std::endl;
+        } else {
+            std::cout << "send request success" << std::endl;
+        }
+        cnt++;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+    }
+
+    dal_delete_type_support(ts);
+    dal_domain_participant_delete_client(part, client);
+    dal_delete_domain_participant(part);
+}
+```
+
 
 
 ## 切换DDS实现
@@ -380,9 +599,12 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 
 ### 优先级
 
-当前目录下的dal实现层共享库 > /usr/lib/dal实现层共享库。比如用户如果指定`DAL_IMPLEMENTATION=cyclonedds`，且在`/userdata/user`下执行`dal_testcase_listener`程序，则有限会查找`/userdata/user`是否存在`libdal_cyclonedds.so`共享库，没有的话再去查找`/usr/lib`下是否有此共享库。如果都没找到，进程将会直接结束。
+当前目录下的dal实现层共享库 > `${LD_LIBRARY_PATH}`/dal实现层共享库。比如用户如果指定`DAL_IMPLEMENTATION=cyclonedds`，且在`/userdata/user`下执行`dal_testcase_listener`程序，则有限会查找`/userdata/user`是否存在`libdal_cyclonedds.so`共享库，没有的话再去查找``${LD_LIBRARY_PATH}``下是否有此共享库。如果都没找到，进程将会直接结束。
 
+### 当前支持
 
+1. 发布/订阅通信支持：fastdds, cyclonedds, rticonnextdds
+2. 服务/请求通信支持：fastdds
 
 ### 安装rticonnextdds
 
@@ -403,17 +625,17 @@ void on_data_available_callback(dal_datareader_t* reader, void* data)
 ./rti_connext_dds-6.1.1-lm-x64Linux4gcc7.3.0.run
 ```
 
-![image-20230816181707988](./doc/images/rti_install_01.png)
+![image-20230816181707988](./images/rti_install_01.png)
 
 选择安装路径：
 
-![image-20230816181727922](./doc/images/rti_install_02.png)
+![image-20230816181727922](./images/rti_install_02.png)
 
-![image-20230816181903643](./doc/images/rti_install_03.png)
+![image-20230816181903643](./images/rti_install_03.png)
 
 安装完成后，安装路径中的目录结构如图
 
-![image-20230816181935397](./doc/images/rti_install_04.png)
+![image-20230816181935397](./images/rti_install_04.png)
 
 ##### 安装rti_connext_dds的arm补丁
 
@@ -433,11 +655,11 @@ arm补丁文件为rti_connext_dds-6.1.1-lm-target-armv8Linux4gcc7.3.0.rtipkg
 
 https://www.rti.com/products
 
-![image-20230817094013426](./doc/images/rti_01.png)
+![image-20230817094013426](./images/rti_01.png)
 
 填写此表单，就会将licence发到邮箱里：
 
-![](./doc/images/rti_02.png)
+![](./images/rti_02.png)
 
 #### sdk中使用
 
@@ -484,37 +706,51 @@ dal支持使用DDS原生的配置文件，其中
 
 dal支持3种配置QoS的方式（仅限fastdds和rticonnextdds。cyclonedds只支持通过代码配置QoS）：
 
-1. [api mode] 通过dal_load_config_from_path函数，指定配置文件路径
-2. [env mode] 通过环境变量DAL_CONFIG_PATH，指定配置文件方式
+1. [env mode] 通过环境变量DAL_CONFIG_PATH，指定配置文件方式
+2. [api mode] 通过dal_load_config_from_path函数，指定配置文件路径
 3. [code mode] 代码中设置QoS策略对象，传入创建entity的函数，设置QoS
 
 优先级为1 > 2 > 3。如果优先级高的方式生效，则优先级较低的方式就不会生效。
 
 具体流程如图所示：
 
-![image-20230811165931148](./doc/images/conf.png)
+![image-20230811165931148](./images/conf.png)
 
+### qos_profile
 
-
-### 推荐使用方式
-
-推荐在代码中设置QoS策略，以保证在使用不同DDS实现的情况下的QoS策略的统一性。如果需要临时修改QoS，则可编写配置文件，通过环境变量或者api的方式进行加载。
-
-### 配置文件模板
+在使用方式1和方式2指定配置文件来配置qos时，配置文件中包含多个`qos_profile`配置项，每个`qos_profile`配置项都有自己的`profile_name`，在调用dal的api创建entity时，需要选择以"_with_profile"结尾的api来创建entity，并在参数中传入`profile_name`，才能让`qos_profile`在某个entity生效。
 
 在dal的TestCases用例中，针对每种支持的DDS，提供了可使用的配置文件，用户可在此基础上进行修改后进行使用。路径位于：`${dal项目路径}/TestCases/HelloWorld/conf`。
 
-注意：用户不应修改配置文件中各个entity（如participant，datawriter等）标签中的profile_name，只需修改标签内的QoS策略即可：
+例如，在使用`dal_fastdds`时，fastdds配置文件如下，其中定义了datawriter的`qos_profile`，并指定了`profile_name`：
 
-fastdds配置文件：
+![image-20230811142542777](./images/fastdds_xml.png)
 
-![image-20230811142542777](./doc/images/fastdds_xml.png)
+那么，在创建datawriter时，如果希望此项`qos_profile`在此datawriter上生效，需要调用：
 
-rticonnextdds配置文件：
+![](./images/fastdds_xml2.png)
 
-![image-20230811142855606](./doc/images/rti_xml.png)
+## 启用dmabufheap
 
+当dal运行在C1200上时，可以使用C1200的统一内存管理方案`dmabufheap`来实现跨域的消息传输，当传递的消息对象较大时，使用该方式会比DDS默认使用rtps协议拥有更短的延时和更高的带宽。建议在跨域（如ADAS/DB/IVI之间）传输大包时使用此方式。
 
+### 使用方式
+
+1. 在发送方和接收方均创建json配置文件，指定需要通过`dmabufheap`传递消息的Topics和Services，可指定多个Topics和Services。参考如下
+
+```json
+{
+    "Topics": {
+        "DmabufHeap": ["HelloWorldTopic"]
+    },
+    "Services": {
+    	"DmabufHeap": ["HelloWorldService"]
+    }
+}
+```
+
+2. 在发送方和接收方均通过环境变量`DAL_TOPIC_TYPE_CONF`指定配置文件路径
+3. 启动程序，即可生效
 
 ## 注意事项
 
@@ -602,7 +838,7 @@ rticonnextdds配置文件：
    使用pip安装`em`模块：
 
    ```shell
-   pip3 install empy
+   pip3 install empy==3.3.4
    ```
 
 2. 使用代码生成python脚本时，找不到`lark`模块
@@ -612,9 +848,3 @@ rticonnextdds配置文件：
    ```shell
    pip3 install lark
    ```
-
-
-
-## 接口文档
-
-http://bstcd.stuffs.biz/auto-platform/bst-autoplatform/documents/blob/jia.ma/zh-hans/BST-platform-SDK-API-reference-manual/dal.md
