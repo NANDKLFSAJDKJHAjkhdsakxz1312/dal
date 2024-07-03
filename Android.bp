@@ -74,6 +74,7 @@ cc_library_shared {
         "dal_fastdds/src/converter/*.cpp",
         "dal_fastdds/src/listener_impl/*.cpp",
         "dal_fastdds/src/entity_impl/*.cpp",
+        "dal_fastdds/src/entity_impl/*/*.cpp",
         "dal_fastdds/src/utils/*.cpp",
         "dal_fastdds/src/rtps/*.cpp",
         "dal_fastdds/src/config_manager/*.cpp",
