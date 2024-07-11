@@ -194,9 +194,6 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
     if (name_elem) {
         flow_controller_name = std::string(name_elem->GetText());
         flow_control->name = flow_controller_name.c_str();
-
-        std::cout << "LoadFlowControlProfilesFromPathToParticipantQos: fc name: "
-                  << flow_controller_name << std::endl;
     }
 
     auto scheduler_elem = root->FirstChildElement("scheduler");
