@@ -23,13 +23,31 @@
 #include <fastdds/dds/publisher/Publisher.hpp>
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
-#include "dal_fastdds/listener_impl/ServiceReqReaderListenerImpl.hpp"
-#include "dal_fastdds/listener_impl/ServiceRespWriterListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs/ServiceReqReaderListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs/ServiceRespWriterListenerImpl.hpp"
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+#    include "dal_dmabufheap/entity/DalDbhService.hpp"
+#    include "dal_fastdds/listener_impl/cs_dbh/DbhServiceRespWriterListenerImpl.hpp"
+#endif
 
 using namespace eprosima::fastdds::dds;
 
+#ifdef DAL_ENABLE_DMABUFHEAP
+class DbhServiceReqReaderListenerImpl;
+class DbhServiceRespWriterListenerImpl;
+#endif
+
 class DalServiceImpl
 {
+public:
+    enum class ServiceType
+    {
+        DDS_SERVICE,
+        DBH_SERVICE,
+        MIX_SERVICE
+    };
+
 public:
     explicit DalServiceImpl(std::string service_name,
                             const message_type_support_callbacks_t* req_ts,
@@ -43,8 +61,6 @@ public:
     void SetCSPublisher(Publisher* publisher);
     Subscriber* GetCSSubscriber();
     void SetCSSubscriber(Subscriber* subscriber);
-    Topic* GetReqTopic();
-    Topic* GetRespTopic();
     DataWriter* GetRespWriter();
     void SetRespWriter(DataWriter* resp_writer);
     DataReader* GetReqReader();
@@ -54,6 +70,13 @@ public:
     bool GetFastddsRespType(TopicDescription*& topic, TypeSupport& type);
     bool GetFastddsReqTopic(TopicDescription*& topic_desc);
     bool GetFastddsRespTopic(TopicDescription*& topic_desc);
+
+    ServiceType type_ = ServiceType::DDS_SERVICE;
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+    bool ClearDbhResources();
+    DalDbhService* dbh_service = nullptr;
+#endif
 
 public:
     ServiceReqReaderListenerImpl* req_reader_listener_;
@@ -65,7 +88,7 @@ public:
     const message_type_support_callbacks_t* req_ts_;
     const message_type_support_callbacks_t* resp_ts_;
 
-private:
+public:
     DomainParticipant* f_participant_;
     Publisher* f_cs_publisher_;
     Subscriber* f_cs_subscriber_;
@@ -76,6 +99,8 @@ private:
     std::string resp_type_name_;
     std::string req_topic_name_;
     std::string resp_topic_name_;
+
+    std::mutex mutex_;
 };
 
 #endif  // _DAL_FASTDDS_DAL_SERVICE_IMPL_HPP_

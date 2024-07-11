@@ -1,5 +1,5 @@
-dal_linux = 0.0.3
-dal_fastdds_linux = 0.0.4
-dal_cyclonedds_linux = 0.0.3
-dal_greenstonedds_linux = 0.0.3
-dal_rticonnextdds_linux = 0.0.3
+dal_linux = 0.0.5
+dal_fastdds_linux = 0.0.5
+dal_cyclonedds_linux = 0.0.5
+dal_greenstonedds_linux = 0.0.5
+dal_rticonnextdds_linux = 0.0.5

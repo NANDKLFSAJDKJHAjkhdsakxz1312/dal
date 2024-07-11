@@ -35,10 +35,15 @@ public:
 
     bool IsDbhTopic(const std::string& topic);
     bool IsMixedTopic(const std::string& topic);
+    bool IsDbhService(const std::string& service);
+    bool IsMixedService(const std::string& service);
 
 private:
     std::unordered_set<std::string> dbh_topics_;
     std::unordered_set<std::string> mixed_topics_;
+
+    std::unordered_set<std::string> dbh_services_;
+    std::unordered_set<std::string> mixed_services_;
 };
 
 }  // namespace dal_dmabufheap

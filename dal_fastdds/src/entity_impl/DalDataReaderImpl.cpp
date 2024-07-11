@@ -104,12 +104,11 @@ ReturnCode_t DalDataReaderImpl::DBHTake(void* data, SampleInfoSeq& info)
 {
     std::lock_guard<std::mutex> lock(mutex_);
 
-    if (!dbh_reader_->RecvDbhSendNotifyMsg(info)) {
+    if (!dbh_reader_->RecvDbhSendNotifyMsg(&info)) {
         LOG_ERROR_WITH_LOCATION() << "RecvDbhSendNotifyMsg failed" << std::endl;
         return ReturnCode_t::RETCODE_ERROR;
     }
 
-    dbh_reader_->ParseDbhSendNotifyMsg();
     dbh_reader_->SetDbhRecvNotifyMsg();
     if (!dbh_reader_->GetMsgFromDbhBlock(data)) {
         LOG_ERROR_WITH_LOCATION() << "GetMsgFromDbhBlock failed" << std::endl;

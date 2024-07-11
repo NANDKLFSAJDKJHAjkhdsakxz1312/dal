@@ -24,14 +24,29 @@
 #include <fastdds/dds/subscriber/Subscriber.hpp>
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
 
+#ifdef DAL_ENABLE_DMABUFHEAP
+#include "dal_dmabufheap/entity/DalDbhClient.hpp"
+#endif
+
 using namespace eprosima::fastdds::dds;
 
 class ClientRespReaderListenerImpl;
 class ClientReqWriterListenerImpl;
+#ifdef DAL_ENABLE_DMABUFHEAP
+class DbhClientReqWriterListenerImpl;
+class DbhClientRespReaderListenerImpl;
+#endif
 
 class DalClientImpl
 {
 public:
+    enum class ClientType
+    {
+        DDS_CLIENT,
+        DBH_CLIENT,
+        MIX_CLIENT
+    };
+
     explicit DalClientImpl(std::string service_name,
                            const message_type_support_callbacks_t* req_ts,
                            const message_type_support_callbacks_t* resp_ts);
@@ -44,8 +59,6 @@ public:
     void SetCSPublisher(Publisher* publisher);
     Subscriber* GetCSSubscriber();
     void SetCSSubscriber(Subscriber* subscriber);
-    Topic* GetReqTopic();
-    Topic* GetRespTopic();
     DataWriter* GetReqWriter();
     void SetReqWriter(DataWriter* req_writer);
     DataReader* GetRespReader();
@@ -55,6 +68,16 @@ public:
     bool GetFastddsRespType(TopicDescription*& topic, TypeSupport& type);
     bool GetFastddsReqTopic(TopicDescription*& topic_desc);
     bool GetFastddsRespTopic(TopicDescription*& topic_desc);
+
+    ClientType type_ = ClientType::DDS_CLIENT;
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+    bool ClearDbhResources();
+
+    DalDbhClient* dbh_client = nullptr;
+    std::atomic_size_t dbh_req_writer_matched_count_;
+    std::atomic_size_t dbh_resp_reader_matched_count_;
+#endif
 
 public:
     std::atomic_size_t req_writer_matched_count_;
@@ -68,7 +91,7 @@ public:
     const message_type_support_callbacks_t* req_ts_;
     const message_type_support_callbacks_t* resp_ts_;
 
-private:
+public:
     DomainParticipant* f_participant_;
     Publisher* f_cs_publisher_;
     Subscriber* f_cs_subscriber_;
@@ -79,6 +102,8 @@ private:
     std::string resp_type_name_;
     std::string req_topic_name_;
     std::string resp_topic_name_;
+
+    std::mutex mutex_;
 };
 
 #endif  // _DAL_FASTDDS_DAL_CLIENT_IMPL_HPP_

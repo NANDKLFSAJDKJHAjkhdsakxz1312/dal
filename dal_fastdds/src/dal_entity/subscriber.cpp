@@ -31,9 +31,9 @@
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #ifdef DAL_ENABLE_DMABUFHEAP
-#include "dal_fastdds/dbh/DalDbhBestEffortReader.hpp"
-#include "dal_fastdds/dbh/DalDbhReliableReader.hpp"
-#include "dal_dmabufheap/DmaBufHeapTopicSelector.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhBestEffortReader.hpp"
+#    include "dal_fastdds/entity_impl/dbh/DalFastddsDbhReliableReader.hpp"
+#    include "dal_dmabufheap/DmaBufHeapTopicSelector.hpp"
 #endif
 #include "dal_fastrtps_shared_cpp/TypeSupport.hpp"
 #include "dalidl_typesupport_fastrtps_cpp/message_type_support.h"
@@ -286,22 +286,52 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
     if (topic_selector->IsDbhTopic(topic_name)) {
         DalDataReaderImpl* reader_handle_ = new DalDataReaderImpl(nullptr, nullptr);
         DalSubscriberImpl* sub_handle_ = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
+        DalDbhReader*& dbh_reader = reader_handle_->dbh_reader_;
 
         if (f_qos.reliability().kind == BEST_EFFORT_RELIABILITY_QOS) {
-            reader_handle_->dbh_reader_ = new DalDbhBestEffortReader();
+            dbh_reader = new DalFastddsDbhBestEffortReader();
         } else {
-            reader_handle_->dbh_reader_ = new DalDbhReliableReader();
+            dbh_reader = new DalFastddsDbhReliableReader();
+            dbh_reader->dds_dbh_recv_notify_writer_listener_ = nullptr;
+
+            DataWriterQos* wqos =
+                reinterpret_cast<DataWriterQos*>(dbh_reader->dds_dbh_recv_notify_writer_qos_);
+            wqos->reliability().kind = RELIABLE_RELIABILITY_QOS;
+            wqos->history().kind = KEEP_ALL_HISTORY_QOS;
+            wqos->history().depth = 5;
+            wqos->durability().kind = VOLATILE_DURABILITY_QOS;
+
+#    ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+            wqos->data_sharing().off();
+#    endif
         }
 
-        reader_handle_->dbh_reader_->SetFastddsDomainParticipant(
-            sub_handle_->FastddsDomainParticipant());
-        reader_handle_->dbh_reader_->SetFastddsSubscriber(f_sub);
-        reader_handle_->dbh_reader_->SetDbhSendNotifyReaderListener(f_listener);
-        reader_handle_->dbh_reader_->SetDbhSendNotifyReaderQos(f_qos);
-        reader_handle_->dbh_reader_->SetDbhSendNotifyReaderStatusMask(f_mask);
-        reader_handle_->dbh_reader_->SetTypeSupport(d_reader->type_support_impl_);
-        reader_handle_->dbh_reader_->SetOriginTopicName(topic_name);
-        if (!reader_handle_->dbh_reader_->CreateDbhBuiltinEntities()) {
+        dbh_reader->origin_topic_name_ = topic_name;
+        dbh_reader->dds_participant_ = sub_handle_->FastddsDomainParticipant();
+        dbh_reader->dds_sub_ = f_sub;
+        dbh_reader->dds_dbh_send_notify_reader_listener_ = f_listener;
+
+        DataReaderQos* rqos =
+            reinterpret_cast<DataReaderQos*>(dbh_reader->dds_dbh_send_notify_reader_qos_);
+        rqos->reliability().kind = RELIABLE_RELIABILITY_QOS;
+        rqos->history().kind = KEEP_ALL_HISTORY_QOS;
+        rqos->history().depth = 5;
+        rqos->durability().kind = VOLATILE_DURABILITY_QOS;
+
+#    ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
+        rqos->data_sharing().off();
+#    endif
+
+        StatusMask* mask =
+            static_cast<StatusMask*>(dbh_reader->dds_dbh_send_notify_reader_status_mask_);
+        *mask << f_mask;
+
+        dbh_reader->msg_ts_callbacks_ =
+            static_cast<const message_type_support_callbacks_t*>(d_reader->type_support_impl_);
+        dbh_reader->msg_ts_ =
+            new (std::nothrow) MessageTypeSupport_cpp(dbh_reader->msg_ts_callbacks_);
+
+        if (!dbh_reader->CreateDbhBuiltinEntities()) {
             LOG_ERROR_WITH_LOCATION() << "create dbh builtin entities failed." << LOG_ENDL;
             delete reader_handle_;
             dal_datareader_free(d_reader);
@@ -310,8 +340,9 @@ static dal_datareader_t* DalCreateDataReaderByTopicType(dal_subscriber_t* sub,
 
         // d_reader could be created in on_subscription_matched, check it first.
         // EntityMappingAddDataReader(f_reader, d_reader);
-        dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(
-            reader_handle_->dbh_reader_->GetDbhSendNotifyReader(), d_reader);
+        DataReader* f_reader =
+            reinterpret_cast<DataReader*>(dbh_reader->dds_dbh_send_notify_reader_);
+        dal_datareader_t* d_reader_tmp = EntityMappingGetOrAddDataReader(f_reader, d_reader);
         if (d_reader_tmp != d_reader) {
             dal_datareader_free(d_reader);
             d_reader_tmp->type_support_impl_ = topic_desc->type_support_impl_;
@@ -484,7 +515,8 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
         EntityMappingRemoveDataReader(f_reader);
 #ifdef DAL_ENABLE_DMABUFHEAP
     } else if (reader_impl->type_ == DalDataReaderImpl::ReaderType::DBH_READER) {
-        DataReader* f_reader = reader_impl->dbh_reader_->GetDbhSendNotifyReader();
+        DataReader* f_reader =
+            reinterpret_cast<DataReader*>(reader_impl->dbh_reader_->dds_dbh_send_notify_reader_);
         EntityMappingRemoveDataReader(f_reader);
 
     } else {

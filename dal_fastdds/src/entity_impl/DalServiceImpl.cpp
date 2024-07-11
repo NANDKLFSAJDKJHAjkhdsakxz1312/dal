@@ -18,6 +18,8 @@
 #include "dal_fastdds/utils/TopicAndTypeHelper.hpp"
 #include "dal_fastdds/entity_impl/DalServiceImpl.hpp"
 #include "dal_fastrtps_cpp/type_support_common.hpp"
+#include "dal_fastdds/listener_impl/cs_dbh/DbhServiceReqReaderListenerImpl.hpp"
+#include "dal_fastdds/listener_impl/cs_dbh/DbhServiceRespWriterListenerImpl.hpp"
 
 using namespace dal_fastdds;
 using namespace eprosima::fastdds::dds;
@@ -34,9 +36,7 @@ DalServiceImpl::DalServiceImpl(std::string service_name,
     resp_ts_ = resp_ts;
 }
 
-DalServiceImpl::~DalServiceImpl()
-{
-}
+DalServiceImpl::~DalServiceImpl() {}
 
 DomainParticipant* DalServiceImpl::GetParticipant()
 {
@@ -180,3 +180,16 @@ bool DalServiceImpl::Clear()
 
     return true;
 }
+
+#ifdef DAL_ENABLE_DMABUFHEAP
+bool DalServiceImpl::ClearDbhResources()
+{
+    if (!dbh_service)
+        return true;
+
+    delete dbh_service;
+    dbh_service = nullptr;
+
+    return true;
+}
+#endif

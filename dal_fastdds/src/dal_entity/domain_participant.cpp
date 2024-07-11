@@ -140,6 +140,7 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         return nullptr;
     }
 
+
     // if user doesn't call api to load config file, we will try to load config file by env.
     if (ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_API &&
         ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_ENV) {
@@ -167,6 +168,9 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
                 dal_domain_participant_free(participant);
                 return nullptr;
             }
+        } else {
+            // at least loading flow controller xml.
+            QosConverter::GetInstance()->LoadFlowControlProfilesFromPathToParticipantQos(&f_qos);
         }
     } else {
         d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);

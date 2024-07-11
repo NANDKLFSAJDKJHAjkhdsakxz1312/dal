@@ -147,26 +147,26 @@ void QosConverter::AddUnicastLocatorsToWhiteList(SEQUENCE_BASE* seq, DomainParti
     free(d_locator);
 }
 
-inline std::string GetFlowControlProfilePathFromFastddsProfilePath(const std::string& path)
+static bool ends_with(const std::string& str, const std::string& suffix)
 {
-    if (path.empty())
-        return "";
-
-    uint32_t r_idx = 0;
-    if ((r_idx = path.rfind('/', path.length())) == std::string::npos) {
-        return "fastdds_flowcontroller_profiles.xml";
-    }
-
-    return path.substr(0, r_idx + 1).append("fastdds_flowcontroller_profiles.xml");
+    return str.size() >= suffix.size() &&
+           str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
 void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainParticipantQos* f_qos)
 {
-    auto flowcontrol_profiles_path =
-        GetFlowControlProfilePathFromFastddsProfilePath(ConfigManager::GetInstance()->getFastddsProfilePath());
-
-    if (flowcontrol_profiles_path.empty())
+    const char* env_p = std::getenv("DAL_FASTDDS_FLOW_CONTROLLER_CONFIG_PATH");
+    if (env_p == nullptr) {
         return;
+    }
+
+    std::string flowcontrol_profiles_path(env_p);
+
+    if (!ends_with(flowcontrol_profiles_path, ".xml")) {
+        LOG_INFO() << "DAL_FASTDDS_FLOW_CONTROLLER_CONFIG_PATH file does not end with .xml: "
+                   << flowcontrol_profiles_path << std::endl;
+        return;
+    }
 
     XMLDocument doc;
     XMLError xml_ret;
@@ -194,6 +194,9 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
     if (name_elem) {
         flow_controller_name = std::string(name_elem->GetText());
         flow_control->name = flow_controller_name.c_str();
+
+        std::cout << "LoadFlowControlProfilesFromPathToParticipantQos: fc name: "
+                  << flow_controller_name << std::endl;
     }
 
     auto scheduler_elem = root->FirstChildElement("scheduler");
@@ -202,16 +205,13 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
         if (scheduler.compare("ROUND_ROBIN") == 0) {
             flow_control->scheduler =
                 eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::ROUND_ROBIN;
-        }
-        else if (scheduler.compare("HIGH_PRIORITY") == 0) {
+        } else if (scheduler.compare("HIGH_PRIORITY") == 0) {
             flow_control->scheduler =
                 eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY;
-        }
-        else if (scheduler.compare("PRIORITY_WITH_RESERVATION") == 0) {
+        } else if (scheduler.compare("PRIORITY_WITH_RESERVATION") == 0) {
             flow_control->scheduler =
                 eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::PRIORITY_WITH_RESERVATION;
-        }
-        else {
+        } else {
             flow_control->scheduler = eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::FIFO;
         }
     }
@@ -226,13 +226,15 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
         flow_control->period_ms = period_elem->IntText();
     }
 
+    LOG_INFO() << "[fastdds flow controller] config file [" << flowcontrol_profiles_path
+               << "] takes effect." << std::endl;
+
     f_qos->flow_controllers().push_back(flow_control);
 }
 
 dal_ret_t QosConverter::ConvertParticipantQosFromDalToFastdds(dal_domain_participant_qos_t* d_qos,
                                                               DomainParticipantQos* f_qos)
 {
-    
     if (d_qos == DAL_PARTICIPANT_QOS_DEFAULT) {
         (*f_qos) = PARTICIPANT_QOS_DEFAULT;
         return DAL_RETCODE_OK;
@@ -258,7 +260,7 @@ dal_ret_t QosConverter::ConvertParticipantQosFromDalToFastdds(dal_domain_partici
     if (SIZE_SEQUENCE(dal_locator_t, &d_qos->unicast_locator_seq) > 0) {
         f_qos->transport().use_builtin_transports = false;
     }
-    
+
     if (DAL_RETCODE_OK !=
         SetMulticastLocatorsToFastddsParticipantQos(&d_qos->multicast_locator_seq, f_qos)) {
         return DAL_RETCODE_BAD_PARAMETER;
@@ -490,6 +492,12 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToFastdds(dal_topic_qos_t* d_qos, 
     return DAL_RETCODE_OK;
 }
 
+void QosConverter::SetFlowControllerNameToDataWriterQos(DataWriterQos* f_qos, std::string& name)
+{
+    f_qos->publish_mode().flow_controller_name = name.c_str();
+    std::cout << "ConvertDataWriterQosFromDalToFastdds: fc name: " << name << std::endl;
+}
+
 dal_ret_t QosConverter::ConvertDataWriterQosFromDalToFastdds(dal_datawriter_qos_t* d_qos,
                                                              DataWriterQos* f_qos)
 {
@@ -625,7 +633,7 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToFastdds(dal_datawriter_qos_
 
     // flow controller
     if (is_flow_controller_profiles_exist && !flow_controller_name.empty()) {
-        f_qos->publish_mode().flow_controller_name = flow_controller_name.c_str();
+        SetFlowControllerNameToDataWriterQos(f_qos, flow_controller_name);
     }
 
 #ifdef DAL_FASTDDS_DATA_SHARING_DISABLED

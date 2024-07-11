@@ -37,9 +37,9 @@ set (SOURCES
     src/listener_impl/TopicListenerImpl.cpp
     src/listener_impl/DataWriterListenerImpl.cpp
     src/listener_impl/DataReaderListenerImpl.cpp
-    src/listener_impl/ClientRespReaderListenerImpl.cpp
-    src/listener_impl/ClientReqWriterListenerImpl.cpp
-    src/listener_impl/ServiceReqReaderListenerImpl.cpp
+    src/listener_impl/cs/ClientRespReaderListenerImpl.cpp
+    src/listener_impl/cs/ClientReqWriterListenerImpl.cpp
+    src/listener_impl/cs/ServiceReqReaderListenerImpl.cpp
     src/entity_impl/DalDomainParticipantImpl.cpp
     src/entity_impl/DalPublisherImpl.cpp
     src/entity_impl/DalSubscriberImpl.cpp
@@ -72,15 +72,18 @@ set(INCLUDE_DIRS
 
 if (DAL_ENABLE_DMABUFHEAP)
     list(APPEND SOURCES
-        src/dbh/DalDbhWriter.cpp
-        src/dbh/DalDbhBestEffortWriter.cpp
-        src/dbh/DalDbhReliableWriter.cpp
-        src/dbh/DalDbhReader.cpp
-        src/dbh/DalDbhBestEffortReader.cpp
-        src/dbh/DalDbhReliableReader.cpp
-        src/listener_impl/DataWriterListenerImplDbhExtend.cpp
-        src/listener_impl/DataReaderListenerImplDbhExtend.cpp
-        src/listener_impl/DataReaderListenerImplDbhInfo.cpp
+        src/entity_impl/dbh/DalFastddsDbhBestEffortWriter.cpp
+        src/entity_impl/dbh/DalFastddsDbhReliableWriter.cpp
+        src/entity_impl/dbh/DalFastddsDbhBestEffortReader.cpp
+        src/entity_impl/dbh/DalFastddsDbhReliableReader.cpp
+        src/listener_impl/dbh/DbhWriterReqWriterListener.cpp
+        src/listener_impl/dbh/DbhWriterRespReaderListener.cpp
+        src/listener_impl/dbh/DbhInfoReaderListener.cpp
+        src/listener_impl/cs_dbh/DbhClientReqWriterListenerImpl.cpp
+        src/listener_impl/cs_dbh/DbhClientRespReaderListenerImpl.cpp
+        src/listener_impl/cs_dbh/DbhServiceReqReaderListenerImpl.cpp
+        ../dal_dmabufheap/src/entity/DalDbhWriter.cpp
+        ../dal_dmabufheap/src/entity/DalDbhReader.cpp
         ../dal_dmabufheap/src/DmaBufHeapManager.cpp
         ../dal_dmabufheap/src/DmaBufHeapTopicSelector.cpp
         ../dal_dmabufheap/src/FdStrConverter.cpp
@@ -111,6 +114,10 @@ target_link_libraries(dal_fastdds PUBLIC
 
 if (DAL_ENABLE_DMABUFHEAP)
 target_link_libraries(dal_fastdds PUBLIC dmabufheap)
+endif()
+
+if(DAL_ENABLE_DMABUFHEAP)
+    target_compile_definitions(dal_fastdds PRIVATE DAL_ENABLE_DMABUFHEAP)
 endif()
 
 add_subdirectory(test)

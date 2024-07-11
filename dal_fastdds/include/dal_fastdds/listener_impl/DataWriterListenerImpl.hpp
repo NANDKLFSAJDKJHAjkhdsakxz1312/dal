@@ -29,7 +29,7 @@ class DataWriterListenerImpl : public DataWriterListener
 {
 public:
     explicit DataWriterListenerImpl(dal_datawriter_listener_callbacks_t callbacks);
-    ~DataWriterListenerImpl() override;
+    virtual ~DataWriterListenerImpl() override;
 
     void on_liveliness_lost(DataWriter* writer, const LivelinessLostStatus& status) override;
 
