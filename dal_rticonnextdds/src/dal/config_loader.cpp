@@ -25,8 +25,6 @@
 
 dal_ret_t dal_load_config_from_path(const char* path, void* config)
 {
-    (void*)config;
-
     ConfigManager::GetInstance()->clearSetting();
     if (ConfigManager::GetInstance()->loadConfigProfileByEnv()) {
         // if go to here, means env path takes effect.

@@ -145,6 +145,60 @@ dal_ret_t StatusConverter::ConvertRequestedDeadlineMissedStatusFromFastddsToDal(
     return DAL_RETCODE_OK;
 }
 
+static dal_qos_policy_e convertToDalQosPolicy(QosPolicyId_t policy)
+{
+    switch (policy) {
+        case INVALID_QOS_POLICY_ID:
+            return DAL_INVALID_QOS_POLICY_ID;
+        case USERDATA_QOS_POLICY_ID:
+            return DAL_USERDATA_QOS_POLICY_ID;
+        case DURABILITY_QOS_POLICY_ID:
+            return DAL_DURABILITY_QOS_POLICY_ID;
+        case PRESENTATION_QOS_POLICY_ID:
+            return DAL_PRESENTATION_QOS_POLICY_ID;
+        case DEADLINE_QOS_POLICY_ID:
+            return DAL_DEADLINE_QOS_POLICY_ID;
+        case LATENCYBUDGET_QOS_POLICY_ID:
+            return DAL_LATENCYBUDGET_QOS_POLICY_ID;
+        case OWNERSHIP_QOS_POLICY_ID:
+            return DAL_OWNERSHIP_QOS_POLICY_ID;
+        case OWNERSHIPSTRENGTH_QOS_POLICY_ID:
+            return DAL_OWNERSHIPSTRENGTH_QOS_POLICY_ID;
+        case LIVELINESS_QOS_POLICY_ID:
+            return DAL_LIVELINESS_QOS_POLICY_ID;
+        case TIMEBASEDFILTER_QOS_POLICY_ID:
+            return DAL_TIMEBASEDFILTER_QOS_POLICY_ID;
+        case PARTITION_QOS_POLICY_ID:
+            return DAL_PARTITION_QOS_POLICY_ID;
+        case RELIABILITY_QOS_POLICY_ID:
+            return DAL_RELIABILITY_QOS_POLICY_ID;
+        case DESTINATIONORDER_QOS_POLICY_ID:
+            return DAL_DESTINATIONORDER_QOS_POLICY_ID;
+        case HISTORY_QOS_POLICY_ID:
+            return DAL_HISTORY_QOS_POLICY_ID;
+        case RESOURCELIMITS_QOS_POLICY_ID:
+            return DAL_RESOURCELIMITS_QOS_POLICY_ID;
+        case ENTITYFACTORY_QOS_POLICY_ID:
+            return DAL_ENTITYFACTORY_QOS_POLICY_ID;
+        case WRITERDATALIFECYCLE_QOS_POLICY_ID:
+            return DAL_WRITERDATALIFECYCLE_QOS_POLICY_ID;
+        case READERDATALIFECYCLE_QOS_POLICY_ID:
+            return DAL_READERDATALIFECYCLE_QOS_POLICY_ID;
+        case TOPICDATA_QOS_POLICY_ID:
+            return DAL_TOPICDATA_QOS_POLICY_ID;
+        case GROUPDATA_QOS_POLICY_ID:
+            return DAL_GROUPDATA_QOS_POLICY_ID;
+        case TRANSPORTPRIORITY_QOS_POLICY_ID:
+            return DAL_TRANSPORTPRIORITY_QOS_POLICY_ID;
+        case LIFESPAN_QOS_POLICY_ID:
+            return DAL_LIFESPAN_QOS_POLICY_ID;
+        case DURABILITYSERVICE_QOS_POLICY_ID:
+            return DAL_DURABILITYSERVICE_QOS_POLICY_ID;
+        default:
+            return DAL_INVALID_QOS_POLICY_ID;
+    }
+}
+
 dal_ret_t StatusConverter::ConvertOfferedIncompatibleQosStatusFromFastddsToDal(
     const OfferedIncompatibleQosStatus* f_status, dal_offered_incompatible_qos_status_t* d_status)
 {
@@ -154,13 +208,14 @@ dal_ret_t StatusConverter::ConvertOfferedIncompatibleQosStatusFromFastddsToDal(
 
     d_status->total_count = f_status->total_count;
     d_status->total_count_change = f_status->total_count_change;
-    d_status->last_policy_id = static_cast<dal_qos_policy_e>(f_status->last_policy_id);
+    d_status->last_policy_id = convertToDalQosPolicy(f_status->last_policy_id);
     // TODO: QosPolicyCountSeq
     return DAL_RETCODE_OK;
 }
 
 dal_ret_t StatusConverter::ConvertRequestedIncompatibleQosStatusFromFastddsToDal(
-    const RequestedIncompatibleQosStatus* f_status, dal_requested_incompatible_qos_status_t* d_status)
+    const RequestedIncompatibleQosStatus* f_status,
+    dal_requested_incompatible_qos_status_t* d_status)
 {
     if (f_status == nullptr || d_status == nullptr) {
         return DAL_RETCODE_BAD_PARAMETER;
@@ -168,7 +223,7 @@ dal_ret_t StatusConverter::ConvertRequestedIncompatibleQosStatusFromFastddsToDal
 
     d_status->total_count = f_status->total_count;
     d_status->total_count_change = f_status->total_count_change;
-    d_status->last_policy_id = static_cast<dal_qos_policy_e>(f_status->last_policy_id);
+    d_status->last_policy_id = convertToDalQosPolicy(f_status->last_policy_id);
     // TODO: QosPolicyCountSeq
     return DAL_RETCODE_OK;
 }
