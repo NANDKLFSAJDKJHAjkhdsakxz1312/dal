@@ -730,6 +730,51 @@ dal支持3种配置QoS的方式（仅限fastdds和rticonnextdds。cyclonedds只�
 
 ![](./images/fastdds_xml2.png)
 
+### 启用流控
+
+当使用dal_fastdds时，为DataWriter，Service的response_writer,Client的request_writer（这儿这本质也是DataWriter）配置流量控制功能。只需设置环境变量`DAL_FASTDDS_FLOW_CONTROLLER_CONFIG_PATH`为配置文件路径即可。
+
+配置文件格式为xml，需要在`<flow_controllers>`中定义1个或多个`<flow_controller>`，`<flow_controller>`的属性为
+
+1. `topic_name`：DataWriter的Topic名，如果要为Service的response_writer设置流控，就为`${Service名}Reply`，如果要为Client的request_writer设置流控，就为`${Service名}Request`
+2. `scheduler`：调度策略，可在`FIFO`，`ROUND_ROBIN`，`HIGH_PRIORITY`,`PRIORITY_WITH_RESERVATION`中选择一个
+3. `max_bytes_per_period`：每个流控周期允许通过的字节数
+4. `period_ms`：流控周期，单位为毫秒
+
+例如，要为以下3个DataWriter配置流控策略：
+
+- 为Topic名为`HelloWorldTopic`的DataWriter配置流控策略`流控算法为HIGH_PRIORITY，允许每10ms通过117464字节数据`
+- 为Service名为`HelloWorldService`的Service的response_writer配置流控策略`流控算法为ROUND_ROBIN，允许每1ms通过6550字节数据`
+- 为Service名为`HelloWorldService`的Client的request_writer配置流控策略`流控算法为PRIORITY_WITH_RESERVATION，允许每5ms通过65530字节数据`
+
+则配置文件为：
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<flow_controllers>
+    <flow_controller>
+        <topic_name>HelloWorldTopic</topic_name>
+        <scheduler>HIGH_PRIORITY</scheduler>
+        <max_bytes_per_period>117464</max_bytes_per_period>
+        <period_ms>10</period_ms>
+    </flow_controller>
+    <flow_controller>
+        <topic_name>HelloWorldServiceReply</topic_name>
+        <scheduler>ROUND_ROBIN</scheduler>
+        <max_bytes_per_period>6550</max_bytes_per_period>
+        <period_ms>1</period_ms>
+    </flow_controller>
+    <flow_controller>
+        <topic_name>HelloWorldServiceRequest</topic_name>
+        <scheduler>PRIORITY_WITH_RESERVATION</scheduler>
+        <max_bytes_per_period>65530</max_bytes_per_period>
+        <period_ms>5</period_ms>
+    </flow_controller>
+</flow_controllers>
+```
+
+注意：只有DataWriter的publishMode.kind为ASYNCHRONOUS才能设置流控，如果已经在fastdds的qos配置文件中为某个DataWriter的publishMode.kind设置为SYNCHRONOUS，则无法再为此DataWriter设置流控。
+
 ## 启用dmabufheap
 
 当dal运行在C1200上时，可以使用C1200的统一内存管理方案`dmabufheap`来实现跨域的消息传输，当传递的消息对象较大时，使用该方式会比DDS默认使用rtps协议拥有更短的延时和更高的带宽。建议在跨域（如ADAS/DB/IVI之间）传输大包时使用此方式。
