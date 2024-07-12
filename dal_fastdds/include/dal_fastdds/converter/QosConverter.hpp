@@ -17,6 +17,7 @@
 #ifndef _DAL_FASTDDS_QOS_CONVERTER_HPP_
 #define _DAL_FASTDDS_QOS_CONVERTER_HPP_
 
+#include <unordered_set>
 #include "dal/ret_type.h"
 #include "dal/locator.h"
 #include "dal/domain_participant.h"
@@ -66,8 +67,7 @@ public:
     dal_ret_t ConvertDataReaderQosFromDalToFastdds(dal_datareader_qos_t* d_qos,
                                                    DataReaderQos* f_qos);
 
-    bool is_flow_controller_profiles_exist;
-    std::string flow_controller_name;
+    std::unordered_set<std::string> fc_names;
 };
 
 #endif  // _DAL_FASTDDS_QOS_CONVERTER_HPP_

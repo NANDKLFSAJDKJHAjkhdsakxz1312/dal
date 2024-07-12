@@ -31,11 +31,7 @@ using namespace tinyxml2;
 
 QosConverter* QosConverter::singleton_ = nullptr;
 
-QosConverter::QosConverter()
-{
-    is_flow_controller_profiles_exist = false;
-    flow_controller_name = "";
-}
+QosConverter::QosConverter() {}
 
 QosConverter* QosConverter::GetInstance()
 {
@@ -178,55 +174,87 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
         return;
     }
 
-    auto flow_control = std::make_shared<eprosima::fastdds::rtps::FlowControllerDescriptor>();
-
     if (xml_ret != XML_SUCCESS) {
         LOG_ERROR_WITH_LOCATION() << "Error loading flowcontrol XML file" << LOG_ENDL;
     }
 
-    is_flow_controller_profiles_exist = true;
-
-    auto root = doc.RootElement();
-    if (!root)
+    XMLElement* root = doc.FirstChildElement("flow_controllers");
+    if (!root) {
+        LOG_ERROR_WITH_LOCATION() << "No root <flow_controllers> element found." << LOG_ENDL;
         return;
-
-    auto name_elem = root->FirstChildElement("name");
-    if (name_elem) {
-        flow_controller_name = std::string(name_elem->GetText());
-        flow_control->name = flow_controller_name.c_str();
     }
 
-    auto scheduler_elem = root->FirstChildElement("scheduler");
-    if (scheduler_elem) {
-        auto scheduler = std::string(scheduler_elem->GetText());
-        if (scheduler.compare("ROUND_ROBIN") == 0) {
+    for (XMLElement* flow_controller = root->FirstChildElement("flow_controller"); flow_controller;
+         flow_controller = flow_controller->NextSiblingElement("flow_controller")) {
+        auto topic_name = flow_controller->FirstChildElement("topic_name");
+        if (!topic_name) {
+            LOG_ERROR_WITH_LOCATION()
+                << "No <topic_name> in element <flow_controllers>, flow controller is not working."
+                << LOG_ENDL;
+            fc_names.clear();
+            return;
+        }
+
+        auto scheduler = flow_controller->FirstChildElement("scheduler");
+        if (!scheduler) {
+            LOG_ERROR_WITH_LOCATION()
+                << "No <scheduler> in element <flow_controllers>, flow controller is not working."
+                << LOG_ENDL;
+            fc_names.clear();
+            return;
+        }
+
+        auto max_bytes_per_period = flow_controller->FirstChildElement("max_bytes_per_period");
+        if (!max_bytes_per_period) {
+            LOG_ERROR_WITH_LOCATION() << "No <max_bytes_per_period> in element <flow_controllers>, "
+                                         "flow controller is not working."
+                                      << LOG_ENDL;
+            fc_names.clear();
+            return;
+        }
+
+        auto period_ms = flow_controller->FirstChildElement("period_ms");
+        if (!period_ms) {
+            LOG_ERROR_WITH_LOCATION()
+                << "No <period_ms> in element <flow_controllers>, flow controller is not working."
+                << LOG_ENDL;
+            fc_names.clear();
+            return;
+        }
+
+        auto topic_name_str = std::string(topic_name->GetText());
+        auto it = fc_names.find(topic_name_str);
+        if (it != fc_names.end()) {
+            LOG_INFO() << "flow controller name [" << topic_name_str << "] has already been used."
+                       << LOG_ENDL;
+            continue;
+        }
+
+        auto result = fc_names.insert(topic_name_str);
+
+        auto flow_control = std::make_shared<eprosima::fastdds::rtps::FlowControllerDescriptor>();
+        flow_control->name = result.first->c_str();
+        auto scheduler_name = std::string(scheduler->GetText());
+        if (scheduler_name.compare("ROUND_ROBIN") == 0) {
             flow_control->scheduler =
                 eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::ROUND_ROBIN;
-        } else if (scheduler.compare("HIGH_PRIORITY") == 0) {
+        } else if (scheduler_name.compare("HIGH_PRIORITY") == 0) {
             flow_control->scheduler =
                 eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::HIGH_PRIORITY;
-        } else if (scheduler.compare("PRIORITY_WITH_RESERVATION") == 0) {
+        } else if (scheduler_name.compare("PRIORITY_WITH_RESERVATION") == 0) {
             flow_control->scheduler =
                 eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::PRIORITY_WITH_RESERVATION;
         } else {
             flow_control->scheduler = eprosima::fastdds::rtps::FlowControllerSchedulerPolicy::FIFO;
         }
+        flow_control->max_bytes_per_period = max_bytes_per_period->IntText();
+        flow_control->period_ms = period_ms->IntText();
+
+        f_qos->flow_controllers().push_back(flow_control);
     }
 
-    auto max_bytes_elem = root->FirstChildElement("max_bytes_per_period");
-    if (max_bytes_elem) {
-        flow_control->max_bytes_per_period = max_bytes_elem->IntText();
-    }
-
-    auto period_elem = root->FirstChildElement("period_ms");
-    if (period_elem) {
-        flow_control->period_ms = period_elem->IntText();
-    }
-
-    LOG_INFO() << "[fastdds flow controller] config file [" << flowcontrol_profiles_path
-               << "] takes effect." << std::endl;
-
-    f_qos->flow_controllers().push_back(flow_control);
+    LOG_INFO() << "[dal_fastdds] fastdds flow controller config works: "
+               << flowcontrol_profiles_path << "." << LOG_ENDL;
 }
 
 dal_ret_t QosConverter::ConvertParticipantQosFromDalToFastdds(dal_domain_participant_qos_t* d_qos,
@@ -491,8 +519,12 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToFastdds(dal_topic_qos_t* d_qos, 
 
 void QosConverter::SetFlowControllerNameToDataWriterQos(DataWriterQos* f_qos, std::string& name)
 {
-    f_qos->publish_mode().flow_controller_name = name.c_str();
-    std::cout << "ConvertDataWriterQosFromDalToFastdds: fc name: " << name << std::endl;
+    auto it = fc_names.find(name);
+    if (it != fc_names.end()) {
+        f_qos->publish_mode().flow_controller_name = name.c_str();
+        LOG_INFO() << "[dal_fastdds] fastdds flow controller \"" << name << "\" works." << LOG_ENDL;
+    }
+    
 }
 
 dal_ret_t QosConverter::ConvertDataWriterQosFromDalToFastdds(dal_datawriter_qos_t* d_qos,
@@ -627,11 +659,6 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToFastdds(dal_datawriter_qos_
 
     f_qos->writer_data_lifecycle().autodispose_unregistered_instances =
         d_qos->writer_data_lifecycle.autodispose_unregistered_instances;
-
-    // flow controller
-    if (is_flow_controller_profiles_exist && !flow_controller_name.empty()) {
-        SetFlowControllerNameToDataWriterQos(f_qos, flow_controller_name);
-    }
 
 #ifdef DAL_FASTDDS_DATA_SHARING_DISABLED
     f_qos->data_sharing().off();

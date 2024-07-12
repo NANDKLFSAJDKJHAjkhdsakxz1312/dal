@@ -221,6 +221,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     EntityMappingAddTopic(f_topic, d_topic);
 
     DalTopicImpl* handle_ = new DalTopicImpl(f_topic, f_listener);
+    handle_->topic_name_ = std::string(topic_name);
     handle_->SetFastddsDomainParticipant(f_participant);
     d_topic->handle_ = handle_;
     return d_topic;
@@ -305,6 +306,7 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
     EntityMappingAddTopic(f_topic, d_topic);
 
     DalTopicImpl* handle_ = new DalTopicImpl(f_topic, f_listener);
+    handle_->topic_name_ = std::string(topic_name);
     handle_->SetFastddsDomainParticipant(f_participant);
     d_topic->handle_ = handle_;
     return d_topic;

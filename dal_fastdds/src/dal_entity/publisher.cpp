@@ -440,8 +440,11 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
         return nullptr;
     }
 
+    std::string topic_name = (reinterpret_cast<DalTopicImpl*>(topic->handle_))->topic_name_;
+
     DataWriterQos f_qos;
     QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(qos, &f_qos);
+    QosConverter::GetInstance()->SetFlowControllerNameToDataWriterQos(&f_qos, topic_name);
     f_qos.endpoint().history_memory_policy =
         eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
 
@@ -479,12 +482,6 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
         try {
             Publisher* f_pub = get_fastdds_publisher(pub);
             f_pub->get_datawriter_qos_from_profile(profile_name, f_qos);
-
-            if (QosConverter::GetInstance()->is_flow_controller_profiles_exist &&
-                !QosConverter::GetInstance()->flow_controller_name.empty()) {
-                QosConverter::GetInstance()->SetFlowControllerNameToDataWriterQos(
-                    &f_qos, QosConverter::GetInstance()->flow_controller_name);
-            }
         }
         catch (...) {
             LOG_ERROR_WITH_LOCATION() << "load xml failed, datawriter qos profile[" << profile_name
@@ -494,6 +491,9 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
     } else {
         QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(qos, &f_qos);
     }
+
+    std::string topic_name = (reinterpret_cast<DalTopicImpl*>(topic->handle_))->topic_name_;
+    QosConverter::GetInstance()->SetFlowControllerNameToDataWriterQos(&f_qos, topic_name);
     f_qos.endpoint().history_memory_policy =
         eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
 

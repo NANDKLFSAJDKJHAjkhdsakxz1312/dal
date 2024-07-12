@@ -320,7 +320,10 @@ dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* p
 #endif
 
     DataWriterQos f_wqos;
+    std::string resp_writer_topic_name = std::string(service_name) + "Reply";
     QosConverter::GetInstance()->ConvertDataWriterQosFromDalToFastdds(response_writer_qos, &f_wqos);
+    QosConverter::GetInstance()->SetFlowControllerNameToDataWriterQos(&f_wqos,
+                                                                      resp_writer_topic_name);
     f_wqos.endpoint().history_memory_policy =
         eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
 
@@ -399,6 +402,10 @@ dal_domain_participant_create_service_with_profile(dal_domain_participant_t* par
             }
         }
     }
+
+    std::string resp_writer_topic_name = std::string(service_name) + "Reply";
+    QosConverter::GetInstance()->SetFlowControllerNameToDataWriterQos(&f_wqos,
+                                                                      resp_writer_topic_name);
     f_wqos.endpoint().history_memory_policy =
         eprosima::fastrtps::rtps::MemoryManagementPolicy::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
 
