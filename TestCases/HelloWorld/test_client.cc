@@ -121,7 +121,7 @@ int main(int argc, char* argv[])
     dal_client_set_on_response_callback(client, on_response_callback, client);
 
     // waiting for server is ready.
-    while (true) {
+    while (!g_signal_received) {
         bool ready = false;
         dal_client_check_server_is_available(client, &ready);
         if (ready) {

@@ -73,6 +73,7 @@ cc_library_shared {
         "dal_fastdds/src/dal_entity/*.cpp",
         "dal_fastdds/src/converter/*.cpp",
         "dal_fastdds/src/listener_impl/*.cpp",
+        "dal_fastdds/src/listener_impl/*/*.cpp",
         "dal_fastdds/src/entity_impl/*.cpp",
         "dal_fastdds/src/entity_impl/*/*.cpp",
         "dal_fastdds/src/utils/*.cpp",
@@ -80,6 +81,7 @@ cc_library_shared {
         "dal_fastdds/src/config_manager/*.cpp",
         "dal_fastdds/src/dbh/*.cpp",
         "dal_dmabufheap/src/*.cpp",
+        "dal_dmabufheap/src/*/*.cpp",
         "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_cpp/dal_builtin/msg/*.cpp",
         "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_fastrtps_cpp/dal_builtin/msg/detail/dds_fastrtps/*.cpp",
         "dal_dmabufheap/dmabufheap_typesupport/dal_builtin/dalidl_typesupport_introspection_cpp/dal_builtin/msg/detail/*.cpp",
@@ -119,7 +121,8 @@ cc_library_shared {
         "libdmabufheap_bst",
     ],
     cppflags: [
-        "-DDAL_FASTDDS_DATA_SHARING_DISABLED"
+        "-DDAL_FASTDDS_DATA_SHARING_DISABLED",
+        "-DDAL_ENABLE_DMABUFHEAP=ON",
     ],
     export_include_dirs: ["."],
     required: [],
@@ -230,7 +233,7 @@ cc_defaults {
 }
 
 cc_binary {
-    name:"dal_test_listener",
+    name:"dal_testcase_listener",
     defaults:[
         "dal_testcase_compile_flags"
     ],
@@ -250,7 +253,7 @@ cc_binary {
 }
 
 cc_binary {
-    name:"dal_test_talker",
+    name:"dal_testcase_talker",
     defaults:[
         "dal_testcase_compile_flags"
     ],
@@ -270,12 +273,52 @@ cc_binary {
 }
 
 cc_binary {
-    name:"test_inner_proc_pubsub",
+    name:"dal_testcase_inner_proc_pubsub",
     defaults:[
         "dal_testcase_compile_flags"
     ],
     srcs:[
         "TestCases/HelloWorld/test_inner_proc_pubsub.cc"
+    ],
+    local_include_dirs:[
+        "TestCases/HelloWorld/dalidl_generator_cpp",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+    ],
+    shared_libs:[
+        "libdal"
+    ],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_binary {
+    name:"dal_testcase_service",
+    defaults:[
+        "dal_testcase_compile_flags"
+    ],
+    srcs:[
+        "TestCases/HelloWorld/test_service.cc"
+    ],
+    local_include_dirs:[
+        "TestCases/HelloWorld/dalidl_generator_cpp",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+    ],
+    shared_libs:[
+        "libdal"
+    ],
+    vendor: true,
+    compile_multilib: "64",
+}
+
+cc_binary {
+    name:"dal_testcase_client",
+    defaults:[
+        "dal_testcase_compile_flags"
+    ],
+    srcs:[
+        "TestCases/HelloWorld/test_client.cc"
     ],
     local_include_dirs:[
         "TestCases/HelloWorld/dalidl_generator_cpp",
