@@ -322,33 +322,6 @@ static void on_subscription_matched_participant(dds_entity_t reader,
     delete reader_impl;
 }
 
-static void on_participant_discovery(dds_entity_t participant, void* info)
-{
-    // dds_entity_t waitset = dds_create_waitset(DDS_CYCLONEDDS_HANDLE);
-    // if (waitset < 0) {
-    //     LOG_ERROR() << "DalDataReaderImpl failed to create waitset." << LOG_ENDL;
-    //     return;
-    // }
-
-    // sd_participant_ = dds_create_reader(this->ppant, DDS_BUILTIN_TOPIC_DCPSPARTICIPANT, nullptr, nullptr);
-    // if (sd_participant_) {
-    //     LOG_ERROR() << "DalDataReaderImpl create cyclone DCPSParticipant reader failed." << LOG_ENDL;
-    //     return;
-    // }
-
-    // if (dds_set_status_mask(sd_participant_, DDS_DATA_AVAILABLE_STATUS) < 0) {
-    //     LOG_ERROR() << "DalDataReaderImpl set status mask of cyclone DCPSParticipant reader failed." << LOG_ENDL;
-    //     return;
-    // }
-
-    // if (dds_waitset_attach(waitset, sd_participant_, 0) < 0) {
-    //     LOG_ERROR() << "DalDataReaderImpl failed to attach entities to waitset." << LOG_ENDL;
-    //     delete(waitset);
-    //     return;
-    // }
-}
-
-
 DomainParticipantListenerImpl::DomainParticipantListenerImpl(
     dal_domain_participant_listener_callbacks_t callbacks)
 {

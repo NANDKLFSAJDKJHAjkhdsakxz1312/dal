@@ -39,7 +39,12 @@ DalFastddsDbhReliableWriter::~DalFastddsDbhReliableWriter()
     //     delete writer_dbh_listener_;
     // if (reader_dbh_listener_)
     //     delete reader_dbh_listener_;
-    if (!SendCloseFdsDbhInfo()) {
+    try {
+        if (!SendCloseFdsDbhInfo()) {
+            LOG_ERROR_WITH_LOCATION() << "SendCloseFdsDbhInfo failed" << std::endl;
+        }
+    }
+    catch (const std::length_error& e) {
         LOG_ERROR_WITH_LOCATION() << "SendCloseFdsDbhInfo failed" << std::endl;
     }
 
