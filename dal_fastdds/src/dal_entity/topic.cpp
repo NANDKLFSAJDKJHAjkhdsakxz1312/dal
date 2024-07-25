@@ -44,7 +44,7 @@ using namespace eprosima::fastdds::dds;
 
 dal_type_support_t* dal_create_type_support(void* type_support)
 {
-    if (!type_support) {
+    if (type_support == nullptr) {
         LOG_ERROR() << "TypeSupport is null. " << LOG_ENDL;
         return nullptr;
     }
@@ -57,21 +57,21 @@ dal_type_support_t* dal_create_type_support(void* type_support)
     }
 
     void* func = MsgLibLoader::getFunction(fqname);
-    if (!func) {
+    if (func == nullptr) {
         LOG_ERROR() << "Get function failed." << LOG_ENDL;
         return nullptr;
     }
 
     const dalidl_message_type_support_t* ts_handles =
         reinterpret_cast<const dalidl_message_type_support_t* (*)()>(func)();
-    if (!ts_handles) {
+    if (ts_handles == nullptr) {
         LOG_ERROR() << "Get message type supports failed." << LOG_ENDL;
         return nullptr;
     }
 
     const dalidl_message_type_support_t* ts_handle =
         get_message_typesupport_handle(ts_handles, DAL_FASTRTPS_CPP_TYPESUPPORT_CPP);
-    if (!ts_handle) {
+    if (ts_handle == nullptr) {
         LOG_ERROR() << "Get message type support handle failed." << LOG_ENDL;
         return nullptr;
     }
@@ -92,7 +92,7 @@ dal_type_support_t* dal_create_type_support(void* type_support)
 
 dal_ret_t dal_delete_type_support(dal_type_support_t* ts)
 {
-    if (ts == nullptr || ts->handle_ == nullptr)
+    if ((ts == nullptr) || (ts->handle_ == nullptr))
         return DAL_RETCODE_BAD_PARAMETER;
 
     delete reinterpret_cast<TypeSupport*>(ts->handle_);
@@ -120,11 +120,11 @@ dal_ret_t dal_type_support_register_type(dal_type_support_t* ts,
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    if (type_name == nullptr || strlen(type_name) == 0)
+    if ((type_name == nullptr) || (strlen(type_name) == 0))
         return DAL_RETCODE_BAD_PARAMETER;
 
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -141,14 +141,14 @@ dal_topic_listener_t* dal_create_topic_listener(dal_topic_listener_callbacks_t c
         return nullptr;
     }
     listener->handle_ = new TopicListenerImpl(callbacks);
-    if (!listener->handle_)
+    if (listener->handle_ == nullptr)
         LOG_ERROR() << "TopicListenerImpl memory allocation failed." << LOG_ENDL;
     return listener;
 }
 
 dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
 {
-    if (!listener || !listener->handle_) {
+    if ((listener == nullptr) || (listener->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -169,25 +169,26 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
-    if (!topic_name || !type_name || strlen(topic_name) == 0 || strlen(type_name) == 0) {
+    if ((topic_name == nullptr) || (type_name == nullptr) || (strlen(topic_name) == 0) ||
+        (strlen(type_name) == 0)) {
         LOG_ERROR_WITH_LOCATION() << "topic or type name is invalid parameter." << LOG_ENDL;
         return nullptr;
     }
 
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     auto d_topic = dal_topic_allocate();
-    if (!d_topic) {
+    if (d_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
     auto ts_impl = MsgLibLoader::typeSupportMap_[type_name];
-    if (!ts_impl) {
+    if (ts_impl == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "type support not created." << LOG_ENDL;
         dal_topic_free(d_topic);
         return nullptr;
@@ -212,7 +213,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
 
     auto f_listener = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
     auto f_topic = f_participant->create_topic(topic_name, type_name, f_qos, f_listener, f_mask);
-    if (!f_topic) {
+    if (f_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         dal_topic_free(d_topic);
         return nullptr;
@@ -235,32 +236,33 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
                                                               dal_topic_listener_t* listener,
                                                               dal_status_mask_t mask)
 {
-    if (!profile_name || strlen(profile_name) == 0) {
+    if ((profile_name == nullptr) || (strlen(profile_name) == 0)) {
         return dal_domain_participant_create_topic(
             participant, topic_name, type_name, qos, listener, mask);
     }
 
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
-    if (!topic_name || !type_name || strlen(topic_name) == 0 || strlen(type_name) == 0) {
+    if ((topic_name == nullptr) || (type_name == nullptr) || (strlen(topic_name) == 0) ||
+        (strlen(type_name) == 0)) {
         LOG_ERROR_WITH_LOCATION() << "topic or type name is invalid parameter." << LOG_ENDL;
         return nullptr;
     }
 
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     auto d_topic = dal_topic_allocate();
-    if (!d_topic) {
+    if (d_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
     auto ts_impl = MsgLibLoader::typeSupportMap_[type_name];
-    if (!ts_impl) {
+    if (ts_impl == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "type support not created." << LOG_ENDL;
         dal_topic_free(d_topic);
         return nullptr;
@@ -297,7 +299,7 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
 
     auto f_listener = listener ? reinterpret_cast<TopicListenerImpl*>(listener->handle_) : nullptr;
     auto f_topic = f_participant->create_topic(topic_name, type_name, f_qos, f_listener, f_mask);
-    if (!f_topic) {
+    if (f_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         dal_topic_free(d_topic);
         return nullptr;
@@ -316,18 +318,18 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
                                               dal_topic_t* topic)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
     Topic* f_topic = get_fastdds_topic(topic);
-    if (!f_topic) {
+    if (f_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds topic failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    if (!f_participant || !f_topic) {
+    if (f_participant == nullptr || (f_topic == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "fastdds topic or participant is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
