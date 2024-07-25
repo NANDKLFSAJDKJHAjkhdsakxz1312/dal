@@ -23,7 +23,7 @@ bool Fds2Str(const std::vector<int32_t>& fds, std::string& result)
     std::ostringstream oss;
     for (size_t i = 0; i < fds.size(); ++i) {
         oss << fds[i];
-        if (i != fds.size() - 1) {
+        if (i != (fds.size() - 1)) {
             oss << " ";
         }
     }

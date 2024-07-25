@@ -28,7 +28,7 @@ static void on_data_on_readers_subscriber(dds_entity_t subscriber, void* arg)
 
     dal_subscriber_t dal_sub;
     DalSubscriberImpl* sub_impl = new DalSubscriberImpl(subscriber, nullptr);
-    if (!sub_impl) {
+    if (sub_impl == nullptr) {
         LOG_ERROR() << "DalSubscriberImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -49,7 +49,7 @@ static void on_sample_lost_subscriber(dds_entity_t reader, const dds_sample_lost
     dal_datareader_t dal_reader;
     dal_sample_lost_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -70,7 +70,7 @@ static void on_data_available_subscriber(dds_entity_t reader, void* arg)
 
     dal_datareader_t dal_reader;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -92,7 +92,7 @@ static void on_sample_rejected_subscriber(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_sample_rejected_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -115,7 +115,7 @@ static void on_liveliness_changed_subscriber(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_liveliness_changed_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -138,7 +138,7 @@ static void on_requested_deadline_missed_subscriber(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_requested_deadline_missed_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -161,7 +161,7 @@ static void on_requested_incompatible_qos_subscriber(
     dal_datareader_t dal_reader;
     dal_requested_incompatible_qos_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -184,7 +184,7 @@ static void on_subscription_matched_subscriber(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_subscription_matched_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }

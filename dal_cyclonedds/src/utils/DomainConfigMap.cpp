@@ -39,7 +39,7 @@ void DomainConfigMap::AddDomainConfig(uint32_t domainId, dds_entity_t domainConf
             LOG_ERROR_WITH_LOCATION() << "test error log with location" << LOG_ENDL;
             return;
         }
-        ++(map_[domainId].second);
+        map_[domainId].second = map_[domainId].second + 1;
     }
 }
 
@@ -58,7 +58,7 @@ bool DomainConfigMap::DeleteDomainConfig(uint32_t domainId)
 {
     std::lock_guard<std::mutex> lkg(mutex_);
     if (map_.find(domainId) != map_.end()) {
-        --(map_[domainId].second);
+        map_[domainId].second = map_[domainId].second - 1;
         if (map_[domainId].second == 0) {
             dds_entity_t config = map_[domainId].first;
             map_.erase(domainId);

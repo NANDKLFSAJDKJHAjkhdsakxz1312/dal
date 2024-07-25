@@ -32,7 +32,7 @@ StatusConverter* StatusConverter::GetInstance()
 dal_ret_t StatusConverter::ConvertInconsistentTopicStatusFromCycloneddsToDal(
     const dds_inconsistent_topic_status_t* c_status, dal_inconsistent_topic_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -45,7 +45,7 @@ dal_ret_t
 StatusConverter::ConvertSampleLostStatusFromCycloneddsToDal(const dds_sample_lost_status_t* c_status,
                                                          dal_sample_lost_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -58,7 +58,7 @@ dal_ret_t
 StatusConverter::ConvertSampleRejectedStatusFromCycloneddsToDal(const dds_sample_rejected_status_t* c_status,
                                                              dal_sample_rejected_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -91,7 +91,7 @@ dal_ret_t
 StatusConverter::ConvertLivelinessLostStatusFromCycloneddsToDal(const dds_liveliness_lost_status_t* c_status,
                                                              dal_liveliness_lost_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -103,7 +103,7 @@ StatusConverter::ConvertLivelinessLostStatusFromCycloneddsToDal(const dds_liveli
 dal_ret_t StatusConverter::ConvertLivelinessChangedStatusFromCycloneddsToDal(
     const dds_liveliness_changed_status_t* c_status, dal_liveliness_changed_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -120,7 +120,7 @@ dal_ret_t StatusConverter::ConvertLivelinessChangedStatusFromCycloneddsToDal(
 dal_ret_t StatusConverter::ConvertOfferedDeadlineMissedStatusFromCycloneddsToDal(
     const dds_offered_deadline_missed_status_t* c_status, dal_offered_deadline_missed_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -135,7 +135,7 @@ dal_ret_t StatusConverter::ConvertOfferedDeadlineMissedStatusFromCycloneddsToDal
 dal_ret_t StatusConverter::ConvertRequestedDeadlineMissedStatusFromCycloneddsToDal(
     const dds_requested_deadline_missed_status_t* c_status, dal_requested_deadline_missed_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -150,7 +150,7 @@ dal_ret_t StatusConverter::ConvertRequestedDeadlineMissedStatusFromCycloneddsToD
 dal_ret_t StatusConverter::ConvertOfferedIncompatibleQosStatusFromCycloneddsToDal(
     const dds_offered_incompatible_qos_status_t* c_status, dal_offered_incompatible_qos_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -164,7 +164,7 @@ dal_ret_t StatusConverter::ConvertOfferedIncompatibleQosStatusFromCycloneddsToDa
 dal_ret_t StatusConverter::ConvertRequestedIncompatibleQosStatusFromCycloneddsToDal(
     const dds_requested_incompatible_qos_status_t* c_status, dal_requested_incompatible_qos_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -178,7 +178,7 @@ dal_ret_t StatusConverter::ConvertRequestedIncompatibleQosStatusFromCycloneddsTo
 dal_ret_t StatusConverter::ConvertPublicationMatchedStatusFromCycloneddsToDal(
     const dds_publication_matched_status_t* c_status, dal_publication_matched_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -196,7 +196,7 @@ dal_ret_t StatusConverter::ConvertPublicationMatchedStatusFromCycloneddsToDal(
 dal_ret_t StatusConverter::ConvertSubscriptionMatchedStatusFromCycloneddsToDal(
     const dds_subscription_matched_status_t* c_status, dal_subscription_matched_status_t* d_status)
 {
-    if (c_status == nullptr || d_status == nullptr) {
+    if ((c_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 

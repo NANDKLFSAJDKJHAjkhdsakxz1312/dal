@@ -69,7 +69,7 @@ typedef struct SEQUENCE_BASE
 #define COPY_SEQUENCE(Type, desc, source)                                                          \
     ({                                                                                             \
         int ret = -1;                                                                              \
-        if (CHECK_SEQUENCE_TYPE(Type, desc) == 0 && CHECK_SEQUENCE_TYPE(Type, source) == 0) {      \
+        if ((CHECK_SEQUENCE_TYPE(Type, desc) == 0) && (CHECK_SEQUENCE_TYPE(Type, source) == 0)) {  \
             (desc)->_size = (source)->_size;                                                       \
             (desc)->_capacity = (source)->_capacity;                                               \
             (desc)->_element_size = (source)->_element_size;                                       \
@@ -146,7 +146,7 @@ typedef struct SEQUENCE_BASE
 #define GET_ELEMENT_SEQUENCE(Type, sequence, index, out_element)                                   \
     ({                                                                                             \
         int ret = -1;                                                                              \
-        if ((index) < (sequence)->_size && CHECK_SEQUENCE_TYPE(Type, sequence) == 0) {             \
+        if (((index) < (sequence)->_size) && (CHECK_SEQUENCE_TYPE(Type, sequence) == 0)) {         \
             *(out_element) = *(((Type*)(sequence)->_handle) + (index));                            \
             ret = 0;                                                                               \
         }                                                                                          \
@@ -156,7 +156,7 @@ typedef struct SEQUENCE_BASE
 #define SET_ELEMENT_SEQUENCE(Type, sequence, index, element)                                       \
     ({                                                                                             \
         int ret = -1;                                                                              \
-        if ((index) < (sequence)->_size && CHECK_SEQUENCE_TYPE(Type, sequence) == 0) {             \
+        if (((index) < (sequence)->_size) && (CHECK_SEQUENCE_TYPE(Type, sequence) == 0)) {         \
             *(((Type*)(sequence)->_handle) + index) = element;                                     \
             ret = 0;                                                                               \
         }                                                                                          \

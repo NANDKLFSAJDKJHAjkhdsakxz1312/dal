@@ -141,7 +141,7 @@ dal_ret_t dal_type_support_register_type(dal_type_support_t* ts,
                                          dal_domain_participant_t* participant,
                                          const char* type_name)
 {
-    if (ts == nullptr || participant == nullptr)
+    if ((ts == nullptr) || (participant == nullptr))
         return DAL_RETCODE_BAD_PARAMETER;
 
     if (type_name == nullptr || strlen(type_name) == 0)
@@ -210,7 +210,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     std::string type_name_str = std::string(type_name);
     auto sertype =
         TopicSertypeManager::GetInstance()->GetTopicSerType(c_participant, type_name_str);
-    if (!sertype) {
+    if (sertype == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "not registered type_name." << LOG_ENDL;
         return nullptr;
     }

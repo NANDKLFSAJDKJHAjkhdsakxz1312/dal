@@ -29,33 +29,35 @@ static void SetDomainParticipantQosPresent(dds_qos_t* qos)
 
 static void SetTopicQosPresent(dds_qos_t* qos)
 {
-    qos->present |= QP_TOPIC_DATA | QP_DURABILITY | QP_DURABILITY_SERVICE | QP_DEADLINE |
-                    QP_LATENCY_BUDGET | QP_LIVELINESS | QP_RELIABILITY | QP_DESTINATION_ORDER |
-                    QP_HISTORY | QP_RESOURCE_LIMITS | QP_TRANSPORT_PRIORITY | QP_LIFESPAN |
-                    QP_OWNERSHIP;
+    qos->present |= static_cast<uint64_t>(
+        QP_TOPIC_DATA | QP_DURABILITY | QP_DURABILITY_SERVICE | QP_DEADLINE | QP_LATENCY_BUDGET |
+        QP_LIVELINESS | QP_RELIABILITY | QP_DESTINATION_ORDER | QP_HISTORY | QP_RESOURCE_LIMITS |
+        QP_TRANSPORT_PRIORITY | QP_LIFESPAN | QP_OWNERSHIP);
 }
 
 static void SetPubSubQosPresent(dds_qos_t* qos)
 {
-    qos->present |= QP_PRESENTATION;
+    qos->present |= static_cast<uint64_t>(QP_PRESENTATION);
 }
 
 static void SetDataWriterQosPresent(dds_qos_t* qos)
 {
-    qos->present |= QP_DURABILITY | QP_DURABILITY_SERVICE | QP_DEADLINE | QP_LATENCY_BUDGET |
-                    QP_LIVELINESS | QP_RELIABILITY | QP_DESTINATION_ORDER | QP_HISTORY |
-                    QP_RESOURCE_LIMITS | QP_TRANSPORT_PRIORITY | QP_LIFESPAN |
-                    // QP_USER_DATA |   // TODO!: enable USER_DATA present will cause cyberRT
-                    // manager write fail.
-                    QP_OWNERSHIP | QP_OWNERSHIP_STRENGTH | QP_ADLINK_WRITER_DATA_LIFECYCLE;
+    qos->present |= static_cast<uint64_t>(
+        QP_DURABILITY | QP_DURABILITY_SERVICE | QP_DEADLINE | QP_LATENCY_BUDGET | QP_LIVELINESS |
+        QP_RELIABILITY | QP_DESTINATION_ORDER | QP_HISTORY | QP_RESOURCE_LIMITS |
+        QP_TRANSPORT_PRIORITY | QP_LIFESPAN |
+        // QP_USER_DATA |   // TODO!: enable USER_DATA present will cause cyberRT
+        // manager write fail.
+        QP_OWNERSHIP | QP_OWNERSHIP_STRENGTH | QP_ADLINK_WRITER_DATA_LIFECYCLE);
 }
 static void SetDataReaderQosPresent(dds_qos_t* qos)
 {
-    qos->present |= QP_DURABILITY | QP_DEADLINE | QP_LATENCY_BUDGET | QP_LIVELINESS |
-                    QP_RELIABILITY | QP_DESTINATION_ORDER | QP_HISTORY | QP_RESOURCE_LIMITS |
-                    // QP_USER_DATA |    // TODO!: enable USER_DATA present will cause cyberRT
-                    // manager write fail.
-                    QP_OWNERSHIP | QP_TIME_BASED_FILTER | QP_ADLINK_READER_DATA_LIFECYCLE;
+    qos->present |= static_cast<uint64_t>(
+        QP_DURABILITY | QP_DEADLINE | QP_LATENCY_BUDGET | QP_LIVELINESS | QP_RELIABILITY |
+        QP_DESTINATION_ORDER | QP_HISTORY | QP_RESOURCE_LIMITS |
+        // QP_USER_DATA |    // TODO!: enable USER_DATA present will cause cyberRT
+        // manager write fail.
+        QP_OWNERSHIP | QP_TIME_BASED_FILTER | QP_ADLINK_READER_DATA_LIFECYCLE);
 }
 
 static bool exceedsMaxNanoseconds(const dal_duration_t& dur)
@@ -67,7 +69,7 @@ static bool exceedsMaxNanoseconds(const dal_duration_t& dur)
         return true;
     }
 
-    else if (dur.sec == MAX_SEC && dur.nanosec > MAX_NANOSEC) {
+    else if ((dur.sec == MAX_SEC) && (dur.nanosec > MAX_NANOSEC)) {
         return true;
     }
 
@@ -83,7 +85,7 @@ static dds_duration_t ConvertTimeDurtaitonFromDalToCyclonedds(const dal_duration
         return __INT64_MAX__;
     }
 
-    if (dur.sec == DAL_INFINITE_SECONDS && dur.nanosec == DAL_INFINITE_NANOSECONDS) {
+    if ((dur.sec == DAL_INFINITE_SECONDS) && (dur.nanosec == DAL_INFINITE_NANOSECONDS)) {
         return __INT64_MAX__;
     }
 
@@ -112,7 +114,7 @@ dal_ret_t QosConverter::SetUnicastToCycloneddsParticipantQos(dal_domain_particip
     auto seq = &d_qos->unicast_locator_seq;
 
     std::string expand_env_prefix = "";
-    if (!getenv("CYCLONEDDS_URI")) {
+    if (getenv("CYCLONEDDS_URI") == nullptr) {
         expand_env_prefix = "${CYCLONEDDS_URI}${CYCLONEDDS_URI:+,}";
     }
 
@@ -274,10 +276,10 @@ dal_ret_t QosConverter::ConvertPublisherQosFromDalToCyclonedds(dal_publisher_qos
             GET_ELEMENT_SEQUENCE(octet, &d_qos->group_data.value, i, &val);
             memcpy(c_qos->group_data.value + i, &val, sizeof(uint8_t));
         }
-        c_qos->present |= QP_GROUP_DATA;
+        c_qos->present |= static_cast<uint64_t>(QP_GROUP_DATA);
     }
 
-    if (d_qos->partition.name.n > 0 && d_qos->partition.name.strs) {
+    if ((d_qos->partition.name.n > 0) && (d_qos->partition.name.strs != nullptr)) {
         dds_qset_partition(
             c_qos, d_qos->partition.name.n, (const char**)d_qos->partition.name.strs);
     }
@@ -325,10 +327,10 @@ dal_ret_t QosConverter::ConvertSubscriberQosFromDalToCyclonedds(dal_subscriber_q
             GET_ELEMENT_SEQUENCE(octet, &d_qos->group_data.value, i, &val);
             memcpy(c_qos->group_data.value + i, &val, sizeof(uint8_t));
         }
-        c_qos->present |= QP_GROUP_DATA;
+        c_qos->present |= static_cast<uint64_t>(QP_GROUP_DATA);
     }
 
-    if (d_qos->partition.name.n > 0 && d_qos->partition.name.strs) {
+    if ((d_qos->partition.name.n > 0) && (d_qos->partition.name.strs != nullptr)) {
         dds_qset_partition(
             c_qos, d_qos->partition.name.n, (const char**)d_qos->partition.name.strs);
     }
@@ -368,7 +370,7 @@ dal_ret_t QosConverter::ConvertTopicQosFromDalToCyclonedds(dal_topic_qos_t* d_qo
             break;
     }
     c_qos->history.depth = d_qos->history.depth;
-    c_qos->present |= QP_HISTORY;
+    c_qos->present |= static_cast<uint64_t>(QP_HISTORY);
 
     c_qos->durability_service.service_cleanup_delay =
         ConvertTimeDurtaitonFromDalToCyclonedds(d_qos->durability_service.service_cleanup_delay);
@@ -483,7 +485,7 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToCyclonedds(dal_datawriter_q
         return DAL_RETCODE_OK;
     }
 
-    c_qos->present |= QP_TIME_BASED_FILTER;
+    c_qos->present |= static_cast<uint64_t>(QP_TIME_BASED_FILTER);
 
     switch (d_qos->history.kind) {
         default:
@@ -495,7 +497,7 @@ dal_ret_t QosConverter::ConvertDataWriterQosFromDalToCyclonedds(dal_datawriter_q
             break;
     }
     c_qos->history.depth = d_qos->history.depth;
-    c_qos->present |= QP_HISTORY;
+    c_qos->present |= static_cast<uint64_t>(QP_HISTORY);
 
     c_qos->durability_service.service_cleanup_delay =
         ConvertTimeDurtaitonFromDalToCyclonedds(d_qos->durability_service.service_cleanup_delay);
@@ -649,7 +651,7 @@ dal_ret_t QosConverter::ConvertDataReaderQosFromDalToCyclonedds(dal_datareader_q
             break;
     }
     c_qos->history.depth = d_qos->history.depth;
-    c_qos->present |= QP_HISTORY;
+    c_qos->present |= static_cast<uint64_t>(QP_HISTORY);
 
     switch (d_qos->durability.kind) {
         default:

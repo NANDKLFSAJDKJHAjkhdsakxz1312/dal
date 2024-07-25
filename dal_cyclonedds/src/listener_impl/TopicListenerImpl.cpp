@@ -30,7 +30,7 @@ static void on_inconsistent_topic(dds_entity_t topic,
     dal_inconsistent_topic_status_t dal_status;
 
     DalTopicImpl* topic_impl = new DalTopicImpl(topic, nullptr);
-    if (!topic_impl) {
+    if (topic_impl == nullptr) {
         LOG_ERROR() << "DalTopicImpl memory allocation failed." << LOG_ENDL;
         return;
     }

@@ -246,7 +246,7 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     }
 
     dal_datareader_t* d_reader = dal_datareader_allocate();
-    if (!d_reader) {
+    if (d_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -346,7 +346,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    if (!d_sample_info) {
+    if (d_sample_info == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "sample_info is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -376,7 +376,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    if (!d_sample_info) {
+    if (d_sample_info == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "sample_info is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }

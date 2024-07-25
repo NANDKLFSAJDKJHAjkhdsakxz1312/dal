@@ -30,7 +30,7 @@
 
 inline dds_entity_t get_cyclone_domain_participant(dal_domain_participant_t* participant)
 {
-    if (!participant || !participant->handle_) {
+    if ((participant == nullptr) || (participant->handle_ == nullptr)) {
         return -1;
     }
     return reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_)
@@ -39,7 +39,7 @@ inline dds_entity_t get_cyclone_domain_participant(dal_domain_participant_t* par
 
 inline dds_entity_t get_cyclone_publisher(dal_publisher_t* publisher)
 {
-    if (!publisher || !publisher->handle_) {
+    if ((publisher == nullptr) || (publisher->handle_ == nullptr)) {
         return -1;
     }
     return reinterpret_cast<DalPublisherImpl*>(publisher->handle_)->CycloneddsPublisher();
@@ -47,7 +47,7 @@ inline dds_entity_t get_cyclone_publisher(dal_publisher_t* publisher)
 
 inline dds_entity_t get_cyclone_subscriber(dal_subscriber_t* subscriber)
 {
-    if (!subscriber || !subscriber->handle_) {
+    if ((subscriber == nullptr) || (subscriber->handle_ == nullptr)) {
         return -1;
     }
     return reinterpret_cast<DalSubscriberImpl*>(subscriber->handle_)->CycloneddsSubscriber();
@@ -55,7 +55,7 @@ inline dds_entity_t get_cyclone_subscriber(dal_subscriber_t* subscriber)
 
 inline dds_entity_t get_cyclone_topic(dal_topic_t* topic)
 {
-    if (!topic || !topic->handle_) {
+    if ((topic == nullptr) || (topic->handle_ == nullptr)) {
         return -1;
     }
     return reinterpret_cast<DalTopicImpl*>(topic->handle_)->CycloneddsTopic();
@@ -63,7 +63,7 @@ inline dds_entity_t get_cyclone_topic(dal_topic_t* topic)
 
 inline dds_entity_t get_cyclone_topic_desc(dal_topic_description_t* topic_desc)
 {
-    if (!topic_desc || !topic_desc->handle_) {
+    if ((topic_desc == nullptr) || (topic_desc->handle_ == nullptr)) {
         return -1;
     }
     return reinterpret_cast<DalTopicImpl*>(topic_desc->handle_)->CycloneddsTopic();
@@ -71,7 +71,7 @@ inline dds_entity_t get_cyclone_topic_desc(dal_topic_description_t* topic_desc)
 
 inline dds_entity_t get_cyclone_datawriter(dal_datawriter_t* datawriter)
 {
-    if (!datawriter || !datawriter->handle_) {
+    if ((datawriter == nullptr) || (datawriter->handle_ == nullptr)) {
         return -1;
     }
     return reinterpret_cast<DalDataWriterImpl*>(datawriter->handle_)->CycloneddsDataWriter();
@@ -79,7 +79,7 @@ inline dds_entity_t get_cyclone_datawriter(dal_datawriter_t* datawriter)
 
 inline dds_entity_t get_cyclone_datareader(dal_datareader_t* datareader)
 {
-    if (!datareader || !datareader->handle_) {
+    if ((datareader == nullptr) || (datareader->handle_ == nullptr)) {
         return -1;
     }
     return reinterpret_cast<DalDataReaderImpl*>(datareader->handle_)->CycloneddsDataReader();

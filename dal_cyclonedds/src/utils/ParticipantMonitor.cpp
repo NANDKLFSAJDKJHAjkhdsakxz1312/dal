@@ -62,8 +62,8 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void* arg)
     callback_info_s* callback_info = nullptr;
     int builtin_rc = 0;
     builtin_rc = dds_take(reader, &builtin_samples, &builtin_infos, 1, 1);
-    if (builtin_rc > 0 &&
-        (builtin_infos.instance_state == DDS_IST_NOT_ALIVE_DISPOSED || builtin_infos.valid_data)) {
+    if ((builtin_rc > 0) && ((builtin_infos.instance_state == DDS_IST_NOT_ALIVE_DISPOSED) ||
+                             builtin_infos.valid_data == DAL_TRUE)) {
         builtin_msg = (dds_builtintopic_participant_t*)builtin_samples;
         callback_info = reinterpret_cast<callback_info_s*>(arg);
     }
@@ -94,7 +94,7 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void* arg)
     memcpy((uint8_t*)&d_info.guid, builtin_msg->key.v, GUID_SIZE);
 
     // if dal_cyclonedds receive other DDS's pdp msg, just ignore it.
-    if (!part_info) {
+    if (part_info == nullptr) {
         dds_return_loan(reader, &builtin_samples, 1);
         return;
     }
@@ -114,8 +114,8 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void* arg)
     } else if (d_info.status == DAL_PARTICIPANT_OFFLINE_ABNORMALLY) {
         std::string name;
         bool ret = ParticipantGuidMapFind(DalGuidForMap(d_info.guid), name);
-        if (ret && name.length() > 0) {
-            d_info.participant_name.str = (char *)malloc(name.length() + 1);
+        if (ret && (name.length() > 0)) {
+            d_info.participant_name.str = (char*)malloc(name.length() + 1);
             memcpy(d_info.participant_name.str, name.c_str(), name.length());
             d_info.participant_name.length = name.length();
             d_info.participant_name.str[name.length()] = '\0';
@@ -127,7 +127,7 @@ void ParticipantMonitor::ProcessCallback(dds_entity_t reader, void* arg)
 
     (callback_info->callback_)(&d_info, callback_info->data_);
 
-    if (d_info.participant_name.str && d_info.participant_name.length > 0) {
+    if ((d_info.participant_name.str != nullptr) && (d_info.participant_name.length > 0)) {
         free(d_info.participant_name.str);
     }
 
