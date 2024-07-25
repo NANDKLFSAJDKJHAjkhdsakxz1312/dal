@@ -98,7 +98,7 @@ typedef struct SEQUENCE_BASE
     ({                                                                                             \
         int ret = -1;                                                                              \
         if (CHECK_SEQUENCE_TYPE(Type, sequence) == 0) {                                            \
-            if ((sequence)->_size >= (sequence)->_capacity) {                                      \
+            if (((sequence)->_size) >= (sequence)->_capacity) {                                    \
                 uint8_t* tmp_handle = (sequence)->_handle;                                         \
                 (sequence)->_handle = (uint8_t*)malloc(                                            \
                     ((sequence)->_capacity + DAL_DEFAULT_CAPACITY) * (sequence)->_element_size);   \
@@ -107,7 +107,7 @@ typedef struct SEQUENCE_BASE
                        (sequence)->_capacity*(sequence)->_element_size);                           \
                 (sequence)->_capacity += DAL_DEFAULT_CAPACITY;                                     \
             }                                                                                      \
-            *(((Type*)(sequence)->_handle) + (sequence)->_size) = (element);                       \
+            *(((Type*)(sequence)->_handle) + ((sequence)->_size)) = (element);                     \
             ++((sequence)->_size);                                                                 \
             ret = 0;                                                                               \
         }                                                                                          \
@@ -117,12 +117,12 @@ typedef struct SEQUENCE_BASE
 #define PUSH_BACK_SEQUENCE_ARRAY(Type, sequence, elements, len)                                    \
     ({                                                                                             \
         int ret = -1;                                                                              \
-        if ((sequence)->_size + (len) <= (sequence)->_capacity) {                                  \
+        if (((sequence)->_size) + (len) <= (sequence)->_capacity) {                                \
             if (CHECK_SEQUENCE_TYPE(Type, sequence) == 0) {                                        \
-                uint64_t offset_ = (sequence)->_size * (sequence)->_element_size;                  \
+                uint64_t offset_ = ((sequence)->_size) * (sequence)->_element_size;                \
                 memcpy(                                                                            \
                     (sequence)->_handle + offset_, (elements), (len) * (sequence)->_element_size); \
-                (sequence)->_size += len;                                                          \
+                ((sequence)->_size) += len;                                                        \
                 ret = 0;                                                                           \
             }                                                                                      \
         };                                                                                         \
@@ -133,7 +133,7 @@ typedef struct SEQUENCE_BASE
     ({                                                                                             \
         int ret = -1;                                                                              \
         if (CHECK_SEQUENCE_TYPE(Type, sequence) == 0) {                                            \
-            if ((sequence)->_size > 0) {                                                           \
+            if (((sequence)->_size) > 0) {                                                         \
                 (sequence)->_size--;                                                               \
                 ret = 0;                                                                           \
             }                                                                                      \
@@ -146,7 +146,7 @@ typedef struct SEQUENCE_BASE
 #define GET_ELEMENT_SEQUENCE(Type, sequence, index, out_element)                                   \
     ({                                                                                             \
         int ret = -1;                                                                              \
-        if (((index) < (sequence)->_size) && (CHECK_SEQUENCE_TYPE(Type, sequence) == 0)) {         \
+        if (((index) < ((sequence)->_size)) && (CHECK_SEQUENCE_TYPE(Type, sequence) == 0)) {       \
             *(out_element) = *(((Type*)(sequence)->_handle) + (index));                            \
             ret = 0;                                                                               \
         }                                                                                          \
@@ -156,7 +156,7 @@ typedef struct SEQUENCE_BASE
 #define SET_ELEMENT_SEQUENCE(Type, sequence, index, element)                                       \
     ({                                                                                             \
         int ret = -1;                                                                              \
-        if (((index) < (sequence)->_size) && (CHECK_SEQUENCE_TYPE(Type, sequence) == 0)) {         \
+        if (((index) < ((sequence)->_size)) && (CHECK_SEQUENCE_TYPE(Type, sequence) == 0)) {       \
             *(((Type*)(sequence)->_handle) + index) = element;                                     \
             ret = 0;                                                                               \
         }                                                                                          \

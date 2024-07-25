@@ -38,7 +38,7 @@ dal_ret_t
 InstanceHandleConverter::ConvertInstanceHandleFromDalToFastdds(dal_instance_handle_t* d_handle,
                                                                InstanceHandle_t* f_handle)
 {
-    if (f_handle == nullptr || d_handle == nullptr)
+    if ((f_handle == nullptr) || (d_handle == nullptr))
         return DAL_RETCODE_BAD_PARAMETER;
     if (memcmp(d_handle, &DAL_HANDLE_NIL, sizeof(dal_instance_handle_t)) == 0) {
         (*f_handle) = HANDLE_NIL;
@@ -68,28 +68,28 @@ dal_ret_t
 InstanceHandleConverter::ConvertInstanceHandleFromFastddsToDal(const InstanceHandle_t* f_handle,
                                                                dal_instance_handle_t* d_handle)
 {
-    if (f_handle == nullptr || d_handle == nullptr)
+    if ((f_handle == nullptr) || (d_handle == nullptr))
         return DAL_RETCODE_BAD_PARAMETER;
     if ((*f_handle) == HANDLE_NIL) {
         (*d_handle) = DAL_HANDLE_NIL;
         return DAL_RETCODE_OK;
     }
-    d_handle->segment_0_ = static_cast<uint32_t>((f_handle->value)[0]) |
-                           static_cast<uint32_t>((f_handle->value)[1]) << bit_8 |
-                           static_cast<uint32_t>((f_handle->value)[2]) << bit_16 |
-                           static_cast<uint32_t>((f_handle->value)[3]) << bit_24;
-    d_handle->segment_1_ = static_cast<uint32_t>((f_handle->value)[4]) |
-                           static_cast<uint32_t>((f_handle->value)[5]) << bit_8 |
-                           static_cast<uint32_t>((f_handle->value)[6]) << bit_16 |
-                           static_cast<uint32_t>((f_handle->value)[7]) << bit_24;
-    d_handle->segment_2_ = static_cast<uint32_t>((f_handle->value)[8]) |
-                           static_cast<uint32_t>((f_handle->value)[9]) << bit_8 |
-                           static_cast<uint32_t>((f_handle->value)[10]) << bit_16 |
-                           static_cast<uint32_t>((f_handle->value)[11]) << bit_24;
-    d_handle->segment_3_ = static_cast<uint32_t>((f_handle->value)[12]) |
-                           static_cast<uint32_t>((f_handle->value)[13]) << bit_8 |
-                           static_cast<uint32_t>((f_handle->value)[14]) << bit_16 |
-                           static_cast<uint32_t>((f_handle->value)[15]) << bit_24;
+    d_handle->segment_0_ = (static_cast<uint32_t>((f_handle->value)[0])) |
+                           (static_cast<uint32_t>((f_handle->value)[1]) << bit_8) |
+                           (static_cast<uint32_t>((f_handle->value)[2]) << bit_16) |
+                           (static_cast<uint32_t>((f_handle->value)[3]) << bit_24);
+    d_handle->segment_1_ = (static_cast<uint32_t>((f_handle->value)[4])) |
+                           (static_cast<uint32_t>((f_handle->value)[5]) << bit_8) |
+                           (static_cast<uint32_t>((f_handle->value)[6]) << bit_16) |
+                           (static_cast<uint32_t>((f_handle->value)[7]) << bit_24);
+    d_handle->segment_2_ = (static_cast<uint32_t>((f_handle->value)[8])) |
+                           (static_cast<uint32_t>((f_handle->value)[9]) << bit_8) |
+                           (static_cast<uint32_t>((f_handle->value)[10]) << bit_16) |
+                           (static_cast<uint32_t>((f_handle->value)[11]) << bit_24);
+    d_handle->segment_3_ = (static_cast<uint32_t>((f_handle->value)[12])) |
+                           (static_cast<uint32_t>((f_handle->value)[13]) << bit_8) |
+                           (static_cast<uint32_t>((f_handle->value)[14]) << bit_16) |
+                           (static_cast<uint32_t>((f_handle->value)[15]) << bit_24);
 
     return DAL_RETCODE_OK;
 }

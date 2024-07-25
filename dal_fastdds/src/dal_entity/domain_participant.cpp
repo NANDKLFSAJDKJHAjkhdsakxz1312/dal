@@ -40,7 +40,7 @@ dal_create_domain_participant_listener(dal_domain_participant_listener_callbacks
         return nullptr;
     }
     listener->handle_ = (new DomainParticipantListenerImpl(callbacks));
-    if (!listener->handle_) {
+    if (listener->handle_ == nullptr) {
         LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed." << LOG_ENDL;
         dal_domain_participant_listener_free(listener);
         return nullptr;
@@ -51,7 +51,7 @@ dal_create_domain_participant_listener(dal_domain_participant_listener_callbacks
 
 dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener_t* listener)
 {
-    if (!listener || !listener->handle_) {
+    if ((listener == nullptr) || (listener->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -70,14 +70,14 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
 {
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
-    if (domain_id < 0 || domain_id > DAL_DOMAIN_ID_MAX) {
+    if ((domain_id < 0) || (domain_id > DAL_DOMAIN_ID_MAX)) {
         LOG_ERROR_WITH_LOCATION()
             << "domain_id is invalid, a number between 0 and 160 is recommended" << LOG_ENDL;
         return nullptr;
     }
 
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
-    if (!participant) {
+    if (participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -103,7 +103,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
 
     DomainParticipant* f_participant = DomainParticipantFactory::get_instance()->create_participant(
         domain_id, f_qos, f_listener, f_mask);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         return nullptr;
@@ -122,28 +122,27 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
                                            dal_domain_participant_listener_t* listener,
                                            dal_status_mask_t mask)
 {
-    if (!profile_name || strlen(profile_name) == 0) {
+    if ((profile_name == nullptr) || (strlen(profile_name) == 0)) {
         return dal_create_domain_participant(domain_id, qos, listener, mask);
     }
 
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
-    if (domain_id < 0 || domain_id > DAL_DOMAIN_ID_MAX) {
+    if ((domain_id < 0) || (domain_id > DAL_DOMAIN_ID_MAX)) {
         LOG_ERROR_WITH_LOCATION()
             << "domain_id is invalid, a number between 0 and 160 is recommended" << LOG_ENDL;
         return nullptr;
     }
 
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
-    if (!participant) {
+    if (participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
         return nullptr;
     }
 
-
     // if user doesn't call api to load config file, we will try to load config file by env.
-    if (ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_API &&
-        ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_ENV) {
+    if ((ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_API) &&
+        (ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_ENV)) {
         ConfigManager::GetInstance()->loadConfigProfileByEnv();
     }
 
@@ -161,7 +160,7 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         }
 
         const char* env_enable = getenv("CYBER_DAL_ENABLE");
-        if (env_enable && strcmp(env_enable, "true") == 0) {
+        if ((env_enable != nullptr) && (strcmp(env_enable, "true") == 0)) {
             d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);
             if (DAL_RETCODE_OK != d_ret) {
                 LOG_ERROR_WITH_LOCATION() << "convert domain participant qos failed." << LOG_ENDL;
@@ -194,7 +193,7 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
 
     DomainParticipant* f_participant = DomainParticipantFactory::get_instance()->create_participant(
         domain_id, f_qos, f_listener, f_mask);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         return nullptr;
@@ -216,7 +215,7 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     }
 
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -243,7 +242,7 @@ dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant
 {
     dal_guid_t d_guid = {};
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return d_guid;
     }
@@ -258,7 +257,7 @@ dal_ret_t dal_domain_participant_listener_set_participant_monitor_callback(
     dal_participant_monitor_callback callback,
     void* callback_data)
 {
-    if (!listener || !listener->handle_) {
+    if ((listener == nullptr) || (listener->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -271,7 +270,7 @@ dal_ret_t dal_domain_participant_listener_set_participant_monitor_callback(
 dal_ret_t dal_domain_participant_delete_contained_entities(dal_domain_participant_t* participant)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
