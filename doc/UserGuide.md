@@ -129,6 +129,12 @@ module my_package {
 cd /opt/bstos/linux-23/sysroots/aarch64-bst-linux/usr/bin/dal-generator/dal_msg_gen
 ```
 
+3. 设置环境变量，指定python路径
+
+```shell
+export PYTHONPATH=/opt/bstos/linux-23/sysroots/aarch64-bst-linux/usr/lib/python3.7/site-packages
+```
+
 3. 执行python脚本，生成代码
 
 - 参数1：main.py，代码生成的python脚本
