@@ -120,7 +120,7 @@ module my_package {
 };
 ```
 
-### 代码生成
+### 代码生成——在ADAS或DB平台使用
 
 1. 在SDK中安装`dal-generator`安装包
 2. 在SDK中进入`dal-generator`目录内，通常为
@@ -201,6 +201,29 @@ python3 main.py ${dir}/my_package
         msg.under.un_int_arr = std::vector<int32_t>(1, 8);
         ...
         ```
+
+### 代码生成——在IVI平台使用
+
+1. 登陆Android编译服务器，进入安卓工程根目录`AOSP`，执行脚本
+
+   > source build/envsetup.sh && lunch bst_c1200_aaos-userdebug
+
+2. 进入`dal/dal_msg_gen`目录，通常为`{AOSP}/vendor/bst/soa/DAL/dal/dal_msg_gen`
+
+3. 执行shell脚本，并指定定义消息类型的package的目录
+
+   > ```
+   > source android_main.sh {package目录}
+   > ```
+
+4. 等待脚本执行完成，
+
+   1. 所需h文件在`dal/dal_msg_gen/build/${pkg_name}/dalidl_generator_cpp`中
+   2. 所需共享库在`dal/dal_msg_gen/build`/中
+
+   以package_name为`test_pkg`为例
+
+   ![image-20240730110939019](/home/majia/bst_repo/dal/doc/images/ivi_msg_gen.png)
 
 ## 发布/订阅demo
 
