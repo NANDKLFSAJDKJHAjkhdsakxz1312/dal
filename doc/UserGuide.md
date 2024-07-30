@@ -208,18 +208,18 @@ python3 main.py ${dir}/my_package
 
    > source build/envsetup.sh && lunch bst_c1200_aaos-userdebug
 
-2. 进入`dal/dal_msg_gen`目录，通常为`{AOSP}/vendor/bst/soa/DAL/dal/dal_msg_gen`
+2. 进入`dal/dal_msg_gen`目录，通常为`${AOSP}/vendor/bst/soa/DAL/dal/dal_msg_gen`
 
 3. 执行shell脚本，并指定定义消息类型的package的目录
 
    > ```
-   > source android_main.sh {package目录}
+   > source android_main.sh ${package目录}
    > ```
 
 4. 等待脚本执行完成，
 
    1. 所需h文件在`dal/dal_msg_gen/build/${pkg_name}/dalidl_generator_cpp`中
-   2. 所需共享库在`dal/dal_msg_gen/build`/中
+   2. 所需共享库在`dal/dal_msg_gen/build/${pkg_name}/libs`中
 
    以package_name为`test_pkg`为例
 
