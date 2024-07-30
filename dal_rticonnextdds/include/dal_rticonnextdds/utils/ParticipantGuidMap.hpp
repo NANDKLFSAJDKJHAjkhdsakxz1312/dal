@@ -53,7 +53,7 @@ struct DalGuidForMap
     {
         std::size_t hash = 0;
         for (int i = 0; i < sizeof(data); ++i) {
-            hash = hash * 31 + data[i];
+            hash = (hash * 31) + data[i];
         }
         return hash;
     }

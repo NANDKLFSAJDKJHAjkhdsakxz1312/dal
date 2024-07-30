@@ -22,6 +22,14 @@ dal
 └── CMakeLists.txt
 ```
 
+## 开发指南
+
+Linux平台上，需要确保bst-hanhai-dal的包安装到单板或者sdk上，下面以1.4.2.0版本为例，该模块对应的软件包及其依赖包如下：
+
+| 普通包                                | 开发包                                    | demo包                                     | 代码生成工具包                                  | 依赖包                                                       |
+| ------------------------------------- | ----------------------------------------- | ------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------ |
+| bst-hanhai-dal_1.4.2.0-r0_aarch64.bpk | bst-hanhai-dal-dev_1.4.2.0-r0_aarch64.bpk | bst-hanhai-dal-demo_1.4.2.0-r0_aarch64.bpk | bst-hanhai-dal-generator_1.4.2.0-r0_aarch64.bpk | fastcdr (>= 1.0.21.0)                                                                                                        hanhai-cyclonedds (>= 0.10.3.0)                                                                                              hanhai-dal-rticonnextdds (>= 1.3.2.10)                                                                                       hanhai-fastdds (>= 2.6.2.4)                                                                                                  hanhai-libdmabufheap (>= 1.2.2.0)                                                                                                                                                                                                  libtinyxml2-7 (>= 7.0.1) |
+
 ## 构建
 
 在该项目路径下，执行
@@ -39,7 +47,7 @@ make && make install
 cmake -DBUILD_RTIDDS=1 ..
 ```
 
-默认情况下不会启动dmabufheap（C1200统一内存管理）功能，若要启用，在cmake命令加入参数
+从源码仓库编译时，默认情况下不会启动dmabufheap（C1200统一内存管理）功能，若要启用，在cmake命令加入参数。而`bst-hanhai-dal`包中默认已经启用
 
 ```shell
 cmake -DDAL_ENABLE_DMABUFHEAP=ON ..
@@ -119,6 +127,12 @@ module my_package {
 
 ```shell
 cd /opt/bstos/linux-23/sysroots/aarch64-bst-linux/usr/bin/dal-generator/dal_msg_gen
+```
+
+3. 设置环境变量，指定python路径
+
+```shell
+export PYTHONPATH=/opt/bstos/linux-23/sysroots/aarch64-bst-linux/usr/lib/python3.7/site-packages
 ```
 
 3. 执行python脚本，生成代码

@@ -32,7 +32,7 @@ using namespace eprosima::fastdds::dds;
 
 inline DomainParticipant* get_fastdds_domain_participant(dal_domain_participant_t* participant)
 {
-    if (!participant || !participant->handle_) {
+    if ((participant == nullptr) || (participant->handle_ == nullptr)) {
         return nullptr;
     }
 
@@ -42,7 +42,7 @@ inline DomainParticipant* get_fastdds_domain_participant(dal_domain_participant_
 
 inline Publisher* get_fastdds_publisher(dal_publisher_t* publisher)
 {
-    if (!publisher || !publisher->handle_) {
+    if ((publisher == nullptr) || (publisher->handle_ == nullptr)) {
         return nullptr;
     }
 
@@ -51,7 +51,7 @@ inline Publisher* get_fastdds_publisher(dal_publisher_t* publisher)
 
 inline DataWriter* get_fastdds_datawriter(dal_datawriter_t* datawriter)
 {
-    if (!datawriter || !datawriter->handle_) {
+    if ((datawriter == nullptr) || (datawriter->handle_ == nullptr)) {
         return nullptr;
     }
 
@@ -60,7 +60,7 @@ inline DataWriter* get_fastdds_datawriter(dal_datawriter_t* datawriter)
 
 inline Topic* get_fastdds_topic(dal_topic_t* topic)
 {
-    if (!topic || !topic->handle_) {
+    if ((topic == nullptr) || (topic->handle_ == nullptr)) {
         return nullptr;
     }
 
@@ -70,7 +70,7 @@ inline Topic* get_fastdds_topic(dal_topic_t* topic)
 
 inline Topic* get_fastdds_topic_desc(dal_topic_description_t* topic_desc)
 {
-    if (!topic_desc || !topic_desc->handle_) {
+    if ((topic_desc == nullptr) || (topic_desc->handle_ == nullptr)) {
         return nullptr;
     }
 
@@ -79,7 +79,7 @@ inline Topic* get_fastdds_topic_desc(dal_topic_description_t* topic_desc)
 
 inline Subscriber* get_fastdds_subscriber(dal_subscriber_t* subscriber)
 {
-    if (!subscriber || !subscriber->handle_) {
+    if ((subscriber == nullptr) || (subscriber->handle_ == nullptr)) {
         return nullptr;
     }
 
@@ -88,7 +88,7 @@ inline Subscriber* get_fastdds_subscriber(dal_subscriber_t* subscriber)
 
 inline DataReader* get_fastdds_datareader(dal_datareader_t* datareader)
 {
-    if (!datareader || !datareader->handle_) {
+    if ((datareader == nullptr) || (datareader->handle_ == nullptr)) {
         return nullptr;
     }
 

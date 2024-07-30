@@ -179,7 +179,7 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
     }
 
     XMLElement* root = doc.FirstChildElement("flow_controllers");
-    if (!root) {
+    if (root == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "No root <flow_controllers> element found." << LOG_ENDL;
         return;
     }

@@ -31,6 +31,18 @@ public:
         memcpy(uuid_, bd.uuid_, UUID_LEN);
     }
 
+    BufferDescriptor& operator=(const BufferDescriptor& bd)
+    {
+        if (this != &bd) {
+            dbh_block_ = bd.dbh_block_;
+            msg_size_ = bd.msg_size_;
+            ref_cnt_initial_ = bd.ref_cnt_initial_;
+            ref_cnt_.store(bd.ref_cnt_.load());
+            memcpy(uuid_, bd.uuid_, UUID_LEN);
+        }
+        return *this;
+    }
+
     ~BufferDescriptor() {}
 
 public:
@@ -83,10 +95,16 @@ public:
 
     bool Destroty()
     {
-        dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
-        for (int i = 0; i < capacity_; i++) {
-            if (!h->DestroyBlock(&buffer_[i].dbh_block_))
-                return false;
+        try {
+            dal_dmabufheap::DmaBufHeapManager* h = dal_dmabufheap::DmaBufHeapManager::GetInstance();
+            for (int i = 0; i < capacity_; i++) {
+                if (!h->DestroyBlock(&buffer_[i].dbh_block_))
+                    return false;
+            }
+        }
+        catch (const std::exception& e) {
+            std::cerr << "[DmaBufHeapManager::DestroyBlock] Exception: " << e.what() << std::endl;
+            return false;
         }
         return true;
     }
@@ -121,7 +139,7 @@ public:
     {
         std::vector<int> fds;
         for (const auto& bd : buffer_) {
-            if (bd.dbh_block_.global_fd != -1 && bd.dbh_block_.dmabuf_fd != -1) {
+            if ((bd.dbh_block_.global_fd != -1) && (bd.dbh_block_.dmabuf_fd != -1)) {
                 fds.push_back(bd.dbh_block_.global_fd);
             }
         }

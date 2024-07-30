@@ -29,7 +29,7 @@ static void on_liveliness_lost_writer(dds_entity_t writer,
     dal_datawriter_t dal_writer;
     dal_liveliness_lost_status_t dal_status;
     DalDataWriterImpl* writer_impl = new DalDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
+    if (writer_impl == nullptr) {
         LOG_ERROR() << "DalDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -53,7 +53,7 @@ static void on_offered_deadline_missed_writer(dds_entity_t writer,
     dal_datawriter_t dal_writer;
     dal_offered_deadline_missed_status_t dal_status;
     DalDataWriterImpl* writer_impl = new DalDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
+    if (writer_impl == nullptr) {
         LOG_ERROR() << "DalDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -77,7 +77,7 @@ static void on_offered_incompatible_qos_writer(dds_entity_t writer,
     dal_datawriter_t dal_writer;
     dal_offered_incompatible_qos_status_t dal_status;
     DalDataWriterImpl* writer_impl = new DalDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
+    if (writer_impl == nullptr) {
         LOG_ERROR() << "DalDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -101,7 +101,7 @@ static void on_publication_matched_writer(dds_entity_t writer,
     dal_datawriter_t dal_writer;
     dal_publication_matched_status_t dal_status;
     DalDataWriterImpl* writer_impl = new DalDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
+    if (writer_impl == nullptr) {
         LOG_ERROR() << "DalDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
     }

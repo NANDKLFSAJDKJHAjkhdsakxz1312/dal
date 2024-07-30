@@ -53,7 +53,7 @@ dal_create_publisher_listener(dal_publisher_listener_callbacks_t callbacks)
         return nullptr;
     }
     listener->handle_ = new PublisherListenerImpl(callbacks);
-    if (!listener->handle_) {
+    if (listener->handle_ == nullptr) {
         LOG_ERROR() << "PublisherListenerImpl memory allocation failed." << LOG_ENDL;
         dal_publisher_listener_free(listener);
         return nullptr;
@@ -64,7 +64,7 @@ dal_create_publisher_listener(dal_publisher_listener_callbacks_t callbacks)
 
 dal_ret_t dal_delete_publisher_listener(dal_publisher_listener_t* listener)
 {
-    if (!listener || !listener->handle_) {
+    if ((listener == nullptr) || (listener->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -82,13 +82,13 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
                                                          dal_status_mask_t mask)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     dal_publisher_t* d_pub = dal_publisher_allocate();
-    if (!d_pub) {
+    if (d_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -103,7 +103,7 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
         listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
 
     auto f_pub = f_participant->create_publisher(f_qos, f_listener, f_mask);
-    if (!f_pub) {
+    if (f_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
         dal_publisher_free(d_pub);
         return nullptr;
@@ -124,18 +124,18 @@ dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* p
                                                      dal_publisher_listener_t* listener,
                                                      dal_status_mask_t mask)
 {
-    if (!profile_name || strlen(profile_name) == 0) {
+    if ((profile_name == nullptr) || (strlen(profile_name) == 0)) {
         return dal_domain_participant_create_publisher(participant, qos, listener, mask);
     }
 
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     dal_publisher_t* d_pub = dal_publisher_allocate();
-    if (!d_pub) {
+    if (d_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -162,7 +162,7 @@ dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* p
         listener ? reinterpret_cast<PublisherListenerImpl*>(listener->handle_) : nullptr;
 
     auto f_pub = f_participant->create_publisher(f_qos, f_listener, f_mask);
-    if (!f_pub) {
+    if (f_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
         dal_publisher_free(d_pub);
         return nullptr;
@@ -180,13 +180,13 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
                                                   dal_publisher_t* pub)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
     Publisher* f_pub = get_fastdds_publisher(pub);
-    if (!f_pub) {
+    if (f_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -217,7 +217,7 @@ dal_create_datawriter_listener(dal_datawriter_listener_callbacks_t callbacks)
         return nullptr;
     }
     listener->handle_ = new DataWriterListenerImpl(callbacks);
-    if (!listener->handle_) {
+    if (listener->handle_ == nullptr) {
         LOG_ERROR() << "DataWriterListenerImpl memory allocation failed." << LOG_ENDL;
         dal_datawriter_listener_free(listener);
         return nullptr;
@@ -228,7 +228,7 @@ dal_create_datawriter_listener(dal_datawriter_listener_callbacks_t callbacks)
 
 dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
 {
-    if (!listener || !listener->handle_) {
+    if ((listener == nullptr) || (listener->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -242,24 +242,24 @@ dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
 
 static bool DalCreateDataWriterParaCheck(dal_publisher_t* pub, dal_topic_t* topic)
 {
-    if (!pub || !pub->handle_) {
+    if ((pub == nullptr) || (pub->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "publisher is nullptr." << LOG_ENDL;
         return false;
     }
 
     Publisher* f_pub = get_fastdds_publisher(pub);
-    if (!f_pub) {
+    if (f_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
         return false;
     }
 
     Topic* f_topic = get_fastdds_topic(topic);
-    if (!f_topic) {
+    if (f_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds topic failed." << LOG_ENDL;
         return false;
     }
 
-    if (!topic->type_support_impl_) {
+    if (topic->type_support_impl_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "topic type support is nullptr." << LOG_ENDL;
         return false;
     }
@@ -277,7 +277,7 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
     Topic* f_topic = get_fastdds_topic(topic);
     std::string topic_name = f_topic->get_name();
     dal_datawriter_t* d_writer = dal_datawriter_allocate();
-    if (!d_writer) {
+    if (d_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -400,7 +400,7 @@ static dal_datawriter_t* DalCreateDataWriterByTopicType(dal_publisher_t* pub,
     } else {
 #endif
         auto f_writer = f_pub->create_datawriter(f_topic, f_qos, f_listener, f_mask);
-        if (!f_writer) {
+        if (f_writer == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
             dal_datawriter_free(d_writer);
             return nullptr;
@@ -468,7 +468,7 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
                                                                dal_datawriter_listener_t* listener,
                                                                dal_status_mask_t mask)
 {
-    if (!profile_name || strlen(profile_name) == 0) {
+    if ((profile_name == nullptr) || strlen(profile_name) == 0) {
         return dal_publisher_create_datawriter(pub, topic, qos, listener, mask);
     }
 
@@ -512,12 +512,12 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
 
 static bool DalDeleteDataWriterParaCheck(dal_publisher_t* pub, dal_datawriter_t* writer)
 {
-    if (!pub || !pub->handle_) {
+    if ((pub == nullptr) || (pub->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "param pub invalid." << LOG_ENDL;
         return false;
     }
 
-    if (!writer || !writer->handle_) {
+    if ((writer == nullptr) || (writer->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "param writer invalid." << LOG_ENDL;
         return false;
     }
@@ -537,13 +537,13 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
     if (writer_impl->type_ == DalDataWriterImpl::WriterType::DDS_WRITER) {
 #endif
         Publisher* f_pub = get_fastdds_publisher(pub);
-        if (!f_pub) {
+        if (f_pub == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "get fastdds publisher failed." << LOG_ENDL;
             return DAL_RETCODE_BAD_PARAMETER;
         }
 
         DataWriter* f_writer = get_fastdds_datawriter(writer);
-        if (!f_writer) {
+        if (f_writer == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
             return DAL_RETCODE_BAD_PARAMETER;
         }
@@ -575,12 +575,12 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
 
 static bool DalWriteParaCheck(dal_datawriter_t* writer, dal_data data)
 {
-    if (!writer || !writer->handle_) {
+    if ((writer == nullptr) || (writer->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "param writer invalid." << LOG_ENDL;
         return false;
     }
 
-    if (!data) {
+    if (data == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "param data invalid." << LOG_ENDL;
         return false;
     }
@@ -608,7 +608,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
     if (writer_impl->type_ == DalDataWriterImpl::WriterType::DDS_WRITER) {
 #endif
         DataWriter* f_writer = get_fastdds_datawriter(writer);
-        if (!f_writer) {
+        if (f_writer == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
             return DAL_RETCODE_BAD_PARAMETER;
         }
@@ -617,7 +617,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
         return RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(f_ret);
 #ifdef DAL_ENABLE_DMABUFHEAP
     } else if (writer_impl->type_ == DalDataWriterImpl::WriterType::DBH_WRITER) {
-        if (!writer_impl->dbh_writer_) {
+        if (writer_impl->dbh_writer_ == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "dbh_writer is nullptr." << LOG_ENDL;
             return DAL_RETCODE_ERROR;
         }
@@ -640,11 +640,11 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
     ReturnCode_t f_ret = DAL_RETCODE_OK;
 
     DataWriter* f_writer = get_fastdds_datawriter(writer);
-    if (!f_writer) {
+    if (f_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
-    if (!write_params) {
+    if (write_params == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "write params is nullptr." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -666,7 +666,7 @@ dal_guid_t dal_datawriter_get_guid(dal_datawriter_t* writer)
 {
     dal_guid_t d_guid = {};
     DataWriter* f_writer = get_fastdds_datawriter(writer);
-    if (!f_writer) {
+    if (f_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds datawriter failed." << LOG_ENDL;
         return d_guid;
     }

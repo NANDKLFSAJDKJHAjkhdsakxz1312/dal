@@ -32,7 +32,7 @@ static void on_inconsistent_topic_participant(dds_entity_t topic,
     dal_topic_t dal_topic;
     dal_inconsistent_topic_status_t dal_status;
     DalTopicImpl* topic_impl = new DalTopicImpl(topic, nullptr);
-    if (!topic_impl) {
+    if (topic_impl == nullptr) {
         LOG_ERROR() << "DalTopicImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -56,7 +56,7 @@ static void on_liveliness_lost_participant(dds_entity_t writer,
     dal_datawriter_t dal_writer;
     dal_liveliness_lost_status_t dal_status;
     DalDataWriterImpl* writer_impl = new DalDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
+    if (writer_impl == nullptr) {
         LOG_ERROR() << "DalDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -80,7 +80,7 @@ static void on_offered_deadline_missed_participant(dds_entity_t writer,
     dal_datawriter_t dal_writer;
     dal_offered_deadline_missed_status_t dal_status;
     DalDataWriterImpl* writer_impl = new DalDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
+    if (writer_impl == nullptr) {
         LOG_ERROR() << "DalDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -104,7 +104,7 @@ static void on_offered_incompatible_qos_participant(dds_entity_t writer,
     dal_datawriter_t dal_writer;
     dal_offered_incompatible_qos_status_t dal_status;
     DalDataWriterImpl* writer_impl = new DalDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
+    if (writer_impl == nullptr) {
         LOG_ERROR() << "DalDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -125,7 +125,7 @@ static void on_data_on_readers_participant(dds_entity_t subscriber, void* arg)
 
     dal_subscriber_t dal_sub;
     DalSubscriberImpl* sub_impl = new DalSubscriberImpl(subscriber, nullptr);
-    if (!sub_impl) {
+    if (sub_impl == nullptr) {
         LOG_ERROR() << "DalSubscriberImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -146,7 +146,7 @@ static void on_sample_lost_participant(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_sample_lost_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -167,7 +167,7 @@ static void on_data_available_participant(dds_entity_t reader, void* arg)
 
     dal_datareader_t dal_reader;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -189,7 +189,7 @@ static void on_sample_rejected_participant(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_sample_rejected_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -213,7 +213,7 @@ static void on_liveliness_changed_participant(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_liveliness_changed_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -237,7 +237,7 @@ static void on_requested_deadline_missed_participant(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_requested_deadline_missed_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -261,7 +261,7 @@ static void on_requested_incompatible_qos_participant(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_requested_incompatible_qos_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -285,7 +285,7 @@ static void on_publication_matched_participant(dds_entity_t writer,
     dal_datawriter_t dal_writer;
     dal_publication_matched_status_t dal_status;
     DalDataWriterImpl* writer_impl = new DalDataWriterImpl(writer, nullptr);
-    if (!writer_impl) {
+    if (writer_impl == nullptr) {
         LOG_ERROR() << "DalDataWriterImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -309,7 +309,7 @@ static void on_subscription_matched_participant(dds_entity_t reader,
     dal_datareader_t dal_reader;
     dal_subscription_matched_status_t dal_status;
     DalDataReaderImpl* reader_impl = new DalDataReaderImpl(reader, nullptr);
-    if (!reader_impl) {
+    if (reader_impl == nullptr) {
         LOG_ERROR() << "DalDataReaderImpl memory allocation failed." << LOG_ENDL;
         return;
     }
@@ -321,33 +321,6 @@ static void on_subscription_matched_participant(dds_entity_t reader,
     (callbacks_->on_subscription_matched)(&dal_reader, &dal_status, data);
     delete reader_impl;
 }
-
-static void on_participant_discovery(dds_entity_t participant, void* info)
-{
-    // dds_entity_t waitset = dds_create_waitset(DDS_CYCLONEDDS_HANDLE);
-    // if (waitset < 0) {
-    //     LOG_ERROR() << "DalDataReaderImpl failed to create waitset." << LOG_ENDL;
-    //     return;
-    // }
-
-    // sd_participant_ = dds_create_reader(this->ppant, DDS_BUILTIN_TOPIC_DCPSPARTICIPANT, nullptr, nullptr);
-    // if (sd_participant_) {
-    //     LOG_ERROR() << "DalDataReaderImpl create cyclone DCPSParticipant reader failed." << LOG_ENDL;
-    //     return;
-    // }
-
-    // if (dds_set_status_mask(sd_participant_, DDS_DATA_AVAILABLE_STATUS) < 0) {
-    //     LOG_ERROR() << "DalDataReaderImpl set status mask of cyclone DCPSParticipant reader failed." << LOG_ENDL;
-    //     return;
-    // }
-
-    // if (dds_waitset_attach(waitset, sd_participant_, 0) < 0) {
-    //     LOG_ERROR() << "DalDataReaderImpl failed to attach entities to waitset." << LOG_ENDL;
-    //     delete(waitset);
-    //     return;
-    // }
-}
-
 
 DomainParticipantListenerImpl::DomainParticipantListenerImpl(
     dal_domain_participant_listener_callbacks_t callbacks)

@@ -55,8 +55,12 @@ bool DmaBufHeapManager::CreateBlock(uint32_t size, Block* block)
         std::cout << "[DmaBufHeapManager::CreateBlock] dmabuf_heap_alloc failed." << std::endl;
         return false;
     }
-    auto p =
-        mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_POPULATE, block->dmabuf_fd, 0);
+    auto p = mmap(NULL,
+                  size,
+                  static_cast<int>(PROT_READ | PROT_WRITE),
+                  static_cast<int>(MAP_SHARED | MAP_POPULATE),
+                  block->dmabuf_fd,
+                  0);
     if (p == MAP_FAILED) {
         std::cout << "[DmaBufHeapManager::CreateBlock] mmap failed." << std::endl;
         return false;
@@ -107,7 +111,12 @@ bool DmaBufHeapManager::GetMappedBlock(Block* block)
         return false;
     }
 
-    auto p = mmap(NULL, block->size, PROT_READ, MAP_SHARED | MAP_POPULATE, block->dmabuf_fd, 0);
+    auto p = mmap(NULL,
+                  block->size,
+                  static_cast<int>(PROT_READ),
+                  static_cast<int>(MAP_SHARED | MAP_POPULATE),
+                  block->dmabuf_fd,
+                  0);
     if (p == MAP_FAILED) {
         std::cout << "[DmaBufHeapManager::GetMappedBlock] mmap failed." << std::endl;
         return false;
@@ -177,7 +186,7 @@ bool DmaBufHeapManager::WriteAndSyncBlock(Block* block, uint32_t pos, void* data
         return false;
     }
 
-    if (pos + size > block->size) {
+    if ((pos + size) > block->size) {
         std::cout << "[DmaBufHeapManager::WriteAndSyncBlock] pos + size > block->size."
                   << std::endl;
         return false;
@@ -222,7 +231,7 @@ bool DmaBufHeapManager::SyncAndReadBlock(Block* block, uint32_t pos, void* data,
         return false;
     }
 
-    if (pos + size > block->size) {
+    if ((pos + size) > block->size) {
         std::cout << "[DmaBufHeapManager::SyncAndReadBlock] pos + size > block->size." << std::endl;
         return false;
     }
@@ -273,7 +282,8 @@ bool DmaBufHeapManager::SyncBlockReadMode(Block* block)
     }
 
     if (block->ptr == MAP_FAILED) {
-        std::cout << "[DmaBufHeapManager::SyncBlockReadMode] block->ptr == MAP_FAILED." << std::endl;
+        std::cout << "[DmaBufHeapManager::SyncBlockReadMode] block->ptr == MAP_FAILED."
+                  << std::endl;
         return false;
     }
 

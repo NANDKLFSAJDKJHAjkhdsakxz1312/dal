@@ -246,7 +246,7 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     }
 
     dal_datawriter_t* d_writer = dal_datawriter_allocate();
-    if (!d_writer) {
+    if (d_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
         return nullptr;
     }

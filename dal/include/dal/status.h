@@ -25,8 +25,8 @@
 extern "C" {
 #endif
 
-typedef unsigned long dal_status_mask_t;
-typedef unsigned long dal_status_kind_t;
+typedef uint32_t dal_status_mask_t;
+typedef uint32_t dal_status_kind_t;
 #define DAL_ANY_STATUS (dal_status_mask_t)(0x7fe7u)
 #define DAL_NONE_STATUS (dal_status_mask_t)(0)
 // StatusKind
@@ -44,13 +44,13 @@ typedef unsigned long dal_status_kind_t;
 #define DAL_PUBLICATION_MATCHED_STATUS (dal_status_kind_t)(0x0001 << 13)
 #define DAL_SUBSCRIPTION_MATCHED_STATUS (dal_status_kind_t)(0x0001 << 14)
 
-typedef unsigned long dal_sample_state_mask_t;
+typedef uint32_t dal_sample_state_mask_t;
 #define DAL_ANY_SAMPLE_STATE (dal_sample_state_mask_t)(0xffff)
 
-typedef unsigned long dal_view_state_mask_t;
+typedef uint32_t dal_view_state_mask_t;
 #define DAL_ANY_VIEW_STATE (dal_view_state_mask_t)(0xffff)
 
-typedef unsigned long dal_instance_mask_t;
+typedef uint32_t dal_instance_mask_t;
 // #define DAL_ANY_INSTANCE_STATE (dal_instance_mask_t)(0xffff)
 // #define DAL_NOT_ALIVE_INSTANCE_STATE (dal_instance_mask_t)(0x006)
 

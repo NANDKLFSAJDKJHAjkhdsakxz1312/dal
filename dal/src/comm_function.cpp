@@ -30,8 +30,8 @@
 inline bool icasecompare(const std::string& a, const std::string& b)
 {
     if (a.length() == b.length()) {
-        return std::equal(a.begin(), a.end(), b.begin(), [](char ch_a, char ch_b) {
-            return tolower(ch_a) == tolower(ch_b);
+        return std::equal(a.begin(), a.end(), b.begin(), [](char ch_a, char ch_b) -> bool {
+            return static_cast<char>(tolower(ch_a)) == static_cast<char>(tolower(ch_b));
         });
     } else {
         return false;
@@ -43,11 +43,11 @@ inline std::string get_plugin_path()
     // get dds implementation
     std::string ddsImpl = "fastdds";
     const char* env = getenv("DAL_IMPLEMENTATION");
-    if (env == nullptr || std::string(env).empty()) {
+    if ((env == nullptr) || std::string(env).empty()) {
         ddsImpl = "fastdds";
         setenv("DAL_IMPLEMENTATION", "fastdds", 1);
     } else {
-        for (int i = 0; i < sizeof(dal_dds_impls) / sizeof(dal_dds_impls[0]); i++) {
+        for (int i = 0; i < (sizeof(dal_dds_impls) / sizeof(dal_dds_impls[0])); i++) {
             if (icasecompare(env, dal_dds_impls[i])) {
                 ddsImpl = dal_dds_impls[i];
                 std::transform(ddsImpl.begin(), ddsImpl.end(), ddsImpl.begin(), tolower);

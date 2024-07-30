@@ -29,7 +29,7 @@ DmaBufHeapTopicSelector* DmaBufHeapTopicSelector::singleton_ = nullptr;
 DmaBufHeapTopicSelector::DmaBufHeapTopicSelector()
 {
     const char* env_value = std::getenv("DAL_TOPIC_TYPE_CONF");
-    if (!env_value)
+    if (env_value == nullptr)
         return;
 
     std::ifstream file(env_value);
@@ -54,11 +54,11 @@ DmaBufHeapTopicSelector::DmaBufHeapTopicSelector()
             const json& value = pair.value();
 
             // 将字符串放入相应的集合中
-            if (key == "DmabufHeap" && value.is_array()) {
+            if ((key == "DmabufHeap") && value.is_array()) {
                 for (const std::string& topic : value) {
                     dbh_topics_.insert(topic);
                 }
-            } else if (key == "Mixed" && value.is_array()) {
+            } else if ((key == "Mixed") && value.is_array()) {
                 for (const std::string& topic : value) {
                     mixed_topics_.insert(topic);
                 }
