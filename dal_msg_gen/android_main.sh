@@ -60,10 +60,10 @@ source_file1="${base_path}lib${PKG_NAME}__dalidl_typesupport_cpp.so"
 source_file2="${base_path}lib${PKG_NAME}__dalidl_typesupport_fastrtps_cpp.so"
 source_file3="${base_path}lib${PKG_NAME}__dalidl_typesupport_introspection_cpp.so"
 
-echo "${PKG_NAME}"
-echo "${source_file1}"
-echo "${source_file2}"
-echo "${source_file3}"
+# echo "${PKG_NAME}"
+# echo "${source_file1}"
+# echo "${source_file2}"
+# echo "${source_file3}"
 
 move_and_cd() {
     echo "Android.bp.bk is recoverd to Android.bp."
