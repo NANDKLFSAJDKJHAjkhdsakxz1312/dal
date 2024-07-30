@@ -223,7 +223,7 @@ python3 main.py ${dir}/my_package
 
    以package_name为`test_pkg`为例
 
-   ![image-20240730110939019](/home/majia/bst_repo/dal/doc/images/ivi_msg_gen.png)
+   ![image-20240730110939019](./images/ivi_msg_gen.png)
 
 ## 发布/订阅demo
 
