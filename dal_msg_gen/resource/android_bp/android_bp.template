@@ -21,6 +21,8 @@ cc_library_shared {
         "dal_msg/include/dalidl_typesupport_interface",
         "dal_msg_gen/build/${PKG_NAME}/dalidl_generator_cpp",
     ],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_library_shared {
@@ -53,6 +55,8 @@ cc_library_shared {
         "libfastrtps",
         "libfastcdr",
     ],
+    vendor: true,
+    compile_multilib: "64",
 }
 
 cc_library_shared {
@@ -81,4 +85,6 @@ cc_library_shared {
         "dal_msg_gen/build/${PKG_NAME}/dalidl_generator_cpp",
         "dal_msg_gen/build/${PKG_NAME}/dalidl_typesupport_introspection_cpp",
     ],
+    vendor: true,
+    compile_multilib: "64",
 }

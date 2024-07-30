@@ -56,8 +56,6 @@ def append_android_bp(pkg_name):
         target_file.write(replaced_content)
     
     print("new Android.bp is generated. origin file is renamed to 'Android.bp.bk'")
-    print("you can run 'mm' to compile to get package[" + pkg_name + "] libraries.")
-    print("After compiling please remember to recover origin Android.bp")
 
 def recover_android_bp():
     parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
