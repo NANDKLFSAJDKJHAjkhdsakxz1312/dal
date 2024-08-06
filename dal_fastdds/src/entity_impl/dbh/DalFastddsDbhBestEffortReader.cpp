@@ -55,7 +55,7 @@ dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__m
 
 bool DalFastddsDbhBestEffortReader::CreateDbhTopic()
 {
-    if (origin_topic_name_.length() == 0 || origin_topic_name_ == "") {
+    if ((origin_topic_name_.length() == 0) || (origin_topic_name_ == "")) {
         LOG_ERROR_WITH_LOCATION() << "origin topic name is empty" << std::endl;
         return false;
     }
@@ -65,7 +65,7 @@ bool DalFastddsDbhBestEffortReader::CreateDbhTopic()
     dds_dbh_recv_notify_topic_name_ = origin_topic_name_ + "_dbh_recv_notify";
     dds_dbh_info_topic_name_ = origin_topic_name_ + "_dbh_info";
 
-    if (!dds_participant_) {
+    if (dds_participant_ == nullptr) {
         return false;
     }
 
@@ -84,7 +84,7 @@ bool DalFastddsDbhBestEffortReader::CreateDbhTopic()
     send_notify_ts->register_type(fastdds_participant_);
     dds_dbh_send_notify_topic_ = fastdds_participant_->create_topic(
         dds_dbh_send_notify_topic_name_, send_notify_type_name, TOPIC_QOS_DEFAULT);
-    if (!dds_dbh_send_notify_topic_)
+    if (dds_dbh_send_notify_topic_ == nullptr)
         return false;
 
     // We don't load lib but call func directly.
@@ -98,7 +98,7 @@ bool DalFastddsDbhBestEffortReader::CreateDbhTopic()
     dbh_info_ts->register_type(fastdds_participant_);
     dds_dbh_info_topic_ = fastdds_participant_->create_topic(
         dds_dbh_info_topic_name_, dbh_info_type_name, TOPIC_QOS_DEFAULT);
-    if (!dds_dbh_info_topic_)
+    if (dds_dbh_info_topic_ == nullptr)
         return false;
 
     return true;
@@ -201,7 +201,7 @@ bool DalFastddsDbhBestEffortReader::GetMsgFromDbhBlock(void* msg)
 
     auto curr_block_ =
         GetDbhBlockFromMap(dbh_send_notify_msg_.global_fd, dbh_send_notify_msg_.mmap_size);
-    if (!curr_block_) {
+    if (curr_block_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "GetDbhBlockFromMap failed" << std::endl;
         return false;
     }

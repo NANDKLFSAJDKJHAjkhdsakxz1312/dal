@@ -68,8 +68,8 @@ dal_ret_t dal_delete_subscriber_listener(dal_subscriber_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
     dal_subscriber_listener_free(listener);
-    reinterpret_cast<dal_subscriber_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -82,13 +82,13 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
     dal_ret_t ret = DAL_RETCODE_OK;
 
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     dal_subscriber_t* d_sub = dal_subscriber_allocate();
-    if (!d_sub) {
+    if (d_sub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -117,7 +117,7 @@ dal_subscriber_t* dal_domain_participant_create_subscriber(dal_domain_participan
         r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
 
     delete r_qos;
-    if (!r_sub) {
+    if (r_sub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
         dal_subscriber_free(d_sub);
         return nullptr;
@@ -142,13 +142,13 @@ dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* 
     dal_ret_t ret = DAL_RETCODE_OK;
 
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     dal_subscriber_t* d_sub = dal_subscriber_allocate();
-    if (!d_sub) {
+    if (d_sub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal subscriber allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -181,7 +181,7 @@ dal_domain_participant_create_subscriber_with_profile(dal_domain_participant_t* 
         r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
 
     delete r_qos;
-    if (!r_sub) {
+    if (r_sub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create subscriber failed." << LOG_ENDL;
         dal_subscriber_free(d_sub);
         return nullptr;
@@ -196,13 +196,13 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
                                                    dal_subscriber_t* sub)
 {
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
     DDS_Subscriber* r_sub = get_rtidds_subscriber(sub);
-    if (!r_sub) {
+    if (r_sub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds subscriber failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -217,8 +217,8 @@ dal_ret_t dal_domain_participant_delete_subscriber(dal_domain_participant_t* par
 
     auto sub_impl = reinterpret_cast<DalSubscriberImpl*>(sub->handle_);
     delete sub_impl;
+    sub_impl = nullptr;
     dal_subscriber_free(sub);
-    reinterpret_cast<dal_subscriber_t*>(sub)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -257,8 +257,8 @@ dal_ret_t dal_delete_datareader_listener(dal_datareader_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
     dal_datareader_listener_free(listener);
-    reinterpret_cast<dal_datareader_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -280,13 +280,13 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
     DDS_Subscriber* r_sub = get_rtidds_subscriber(sub);
-    if (!r_sub) {
+    if (r_sub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds subscriber failed." << LOG_ENDL;
         return nullptr;
     }
 
     DDS_Topic* r_topic = get_rtidds_topic_desc(topic_desc);
-    if (!r_topic) {
+    if (r_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds topic failed." << LOG_ENDL;
         return nullptr;
     }
@@ -297,7 +297,7 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
     }
 
     dal_datareader_t* d_reader = dal_datareader_allocate();
-    if (!d_reader) {
+    if (d_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -345,7 +345,7 @@ dal_datareader_t* dal_subscriber_create_datareader(dal_subscriber_t* sub,
         r_sub, topicDesc, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
 
     delete r_qos;
-    if (!r_reader) {
+    if (r_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
         dal_datareader_free(d_reader);
         return nullptr;
@@ -370,13 +370,13 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
     DDS_Subscriber* r_sub = get_rtidds_subscriber(sub);
-    if (!r_sub) {
+    if (r_sub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds subscriber failed." << LOG_ENDL;
         return nullptr;
     }
 
     DDS_Topic* r_topic = get_rtidds_topic_desc(topic_desc);
-    if (!r_topic) {
+    if (r_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds topic failed." << LOG_ENDL;
         return nullptr;
     }
@@ -387,7 +387,7 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
     }
 
     dal_datareader_t* d_reader = dal_datareader_allocate();
-    if (!d_reader) {
+    if (d_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal datareader allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -440,7 +440,7 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
         r_sub, topicDesc, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
 
     delete r_qos;
-    if (!r_reader) {
+    if (r_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create datareader failed." << LOG_ENDL;
         dal_datareader_free(d_reader);
         return nullptr;
@@ -454,13 +454,13 @@ dal_datareader_t* dal_subscriber_create_datareader_with_profile(dal_subscriber_t
 dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader_t* reader)
 {
     DDS_Subscriber* r_sub = get_rtidds_subscriber(sub);
-    if (!r_sub) {
+    if (r_sub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds subscriber failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
     DDS_DataReader* r_reader = get_rtidds_datareader(reader);
-    if (!r_reader) {
+    if (r_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds datareader failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -475,8 +475,9 @@ dal_ret_t dal_subscriber_delete_datareader(dal_subscriber_t* sub, dal_datareader
 
     auto reader_impl = reinterpret_cast<DalDataReaderImpl*>(reader->handle_);
     delete reader_impl;
+    reader_impl = nullptr;
     dal_datareader_free(reader);
-    reinterpret_cast<dal_datareader_t*>(reader)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 
@@ -485,7 +486,7 @@ dal_ret_t dal_datareader_read_next_sample(dal_datareader_t* reader,
                                           dal_sample_info_t* d_sample_info)
 {
     DDS_DataReader* r_reader = get_rtidds_datareader(reader);
-    if (!r_reader) {
+    if (r_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds datareader failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -569,7 +570,7 @@ dal_ret_t dal_datareader_take_next_sample(dal_datareader_t* reader,
                                           dal_sample_info_t* d_sample_info)
 {
     DDS_DataReader* r_reader = get_rtidds_datareader(reader);
-    if (!r_reader) {
+    if (r_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds datareader failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -654,7 +655,7 @@ dal_guid_t dal_datareader_get_guid(dal_datareader_t* reader)
     DDS_GUID_t r_guid;
 
     DDS_DataReader* r_reader = get_rtidds_datareader(reader);
-    if (!r_reader) {
+    if (r_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds datareader failed." << LOG_ENDL;
         return d_guid;
     }

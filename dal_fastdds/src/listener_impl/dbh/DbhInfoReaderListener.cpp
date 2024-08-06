@@ -26,7 +26,7 @@ DbhInfoReaderListener::DbhInfoReaderListener(
     : dbh_info_ts_callbacks_(ts_callbacks), dbh_reader_(dbh_reader)
 {
     const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
-    if (env_var_value != nullptr && std::atoi(env_var_value) == 1) {
+    if ((env_var_value != nullptr) && (std::atoi(env_var_value) == 1)) {
         is_debug_print_enabled_ = true;
     }
 }
@@ -56,7 +56,7 @@ void DbhInfoReaderListener::on_data_available(DataReader* reader)
             return;
         }
 
-        if (!dbh_reader_) {
+        if (dbh_reader_ == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "dbh_reader is nullptr" << std::endl;
             return;
         }

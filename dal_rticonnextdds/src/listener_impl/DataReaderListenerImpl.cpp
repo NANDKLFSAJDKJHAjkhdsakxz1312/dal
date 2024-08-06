@@ -103,7 +103,7 @@ void DataReaderListenerImpl::on_requested_deadline_missed(
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -125,7 +125,7 @@ void DataReaderListenerImpl::on_liveliness_changed(void* listener_data,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -146,7 +146,7 @@ void DataReaderListenerImpl::on_requested_incompatible_qos(
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -169,7 +169,7 @@ void DataReaderListenerImpl::on_sample_rejected(void* listener_data,
     }
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -189,7 +189,7 @@ void DataReaderListenerImpl::on_data_available(void* listener_data, DDS_DataRead
     }
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -208,7 +208,7 @@ void DataReaderListenerImpl::on_sample_lost(void* listener_data,
     }
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -229,7 +229,7 @@ void DataReaderListenerImpl::on_subscription_matched(void* listener_data,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 

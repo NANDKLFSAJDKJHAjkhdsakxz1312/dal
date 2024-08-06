@@ -28,7 +28,7 @@ ClientReqWriterListenerImpl::ClientReqWriterListenerImpl(DalClientImpl* dal_clie
 void ClientReqWriterListenerImpl::on_publication_matched(DataWriter*,
                                                          const PublicationMatchedStatus& info)
 {
-    if (!dal_client_impl_) {
+    if (dal_client_impl_ == nullptr) {
         return;
     }
 

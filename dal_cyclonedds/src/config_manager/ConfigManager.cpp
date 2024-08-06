@@ -25,7 +25,7 @@ ConfigManager* ConfigManager::GetInstance()
 bool ConfigManager::loadConfigProfileByEnv()
 {
     const char* path = getenv(DAL_CONFIG_FILE_PATH_ENV);
-    if (!path || std::string(path).empty())
+    if ((path == nullptr) || std::string(path).empty())
         return false;
 
     std::string pathStr = path;

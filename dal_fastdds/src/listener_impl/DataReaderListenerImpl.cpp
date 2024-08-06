@@ -33,7 +33,7 @@ void DataReaderListenerImpl::on_sample_lost(DataReader* reader, const SampleLost
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     };
     dal_sample_lost_status_t dal_status;
@@ -49,7 +49,7 @@ void DataReaderListenerImpl::on_data_available(DataReader* reader)
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -64,7 +64,7 @@ void DataReaderListenerImpl::on_sample_rejected(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -83,7 +83,7 @@ void DataReaderListenerImpl::on_liveliness_changed(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -103,7 +103,7 @@ void DataReaderListenerImpl::on_requested_deadline_missed(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -122,7 +122,7 @@ void DataReaderListenerImpl::on_requested_incompatible_qos(
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -141,7 +141,7 @@ void DataReaderListenerImpl::on_subscription_matched(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         dal_datareader_t* dal_reader_tmp = dal_datareader_allocate();
         dal_reader = EntityMappingGetOrAddDataReader(reader, dal_reader_tmp);
         if (dal_reader_tmp != dal_reader) {

@@ -154,7 +154,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_qos)
 
     DDS_FlowController* fc_838Mbps = DDS_DomainParticipant_create_flowcontroller(
         r_qos, "RTIDDS_FlowController_838Mbps", &fc_property_838Mbps);
-    if (!fc_838Mbps) {
+    if (fc_838Mbps == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
 
@@ -169,7 +169,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_qos)
 
     DDS_FlowController* fc_628Mbps = DDS_DomainParticipant_create_flowcontroller(
         r_qos, "RTIDDS_FlowController_628Mbps", &fc_property_628Mbps);
-    if (!fc_628Mbps) {
+    if (fc_628Mbps == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
 
@@ -184,7 +184,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_qos)
 
     DDS_FlowController* fc_420Mbps = DDS_DomainParticipant_create_flowcontroller(
         r_qos, "RTIDDS_FlowController_420Mbps", &fc_property_420Mbps);
-    if (!fc_420Mbps) {
+    if (fc_420Mbps == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
 
@@ -199,7 +199,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_qos)
 
     DDS_FlowController* fc_209Mbps = DDS_DomainParticipant_create_flowcontroller(
         r_qos, "RTIDDS_FlowController_209Mbps", &fc_property_209Mbps);
-    if (!fc_209Mbps) {
+    if (fc_209Mbps == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
 
@@ -214,7 +214,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_qos)
 
     DDS_FlowController* fc_100Mbps = DDS_DomainParticipant_create_flowcontroller(
         r_qos, "RTIDDS_FlowController_100Mbps", &fc_property_100Mbps);
-    if (!fc_100Mbps) {
+    if (fc_100Mbps == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
 
@@ -229,7 +229,7 @@ void QosConverter::CreateFlowController(DDS_DomainParticipant* r_qos)
 
     DDS_FlowController* fc_52Mbps = DDS_DomainParticipant_create_flowcontroller(
         r_qos, "RTIDDS_FlowController_52Mbps", &fc_property_52Mbps);
-    if (!fc_52Mbps) {
+    if (fc_52Mbps == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "Create flow controller failed" << LOG_ENDL;
     }
 }

@@ -28,7 +28,7 @@ DbhClientReqWriterListenerImpl::DbhClientReqWriterListenerImpl(DalClientImpl* da
 void DbhClientReqWriterListenerImpl::on_publication_matched(DataWriter*,
                                                             const PublicationMatchedStatus& info)
 {
-    if (!dal_client_impl_) {
+    if (dal_client_impl_ == nullptr) {
         return;
     }
 

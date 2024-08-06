@@ -38,7 +38,7 @@ void DomainParticipantListenerImpl::on_inconsistent_topic(Topic* topic,
         return;
 
     dal_topic_t* dal_topic = EntityMappingGetTopic(topic);
-    if (!dal_topic) {
+    if (dal_topic == nullptr) {
         return;
     }
 
@@ -57,7 +57,7 @@ void DomainParticipantListenerImpl::on_liveliness_lost(DataWriter* writer,
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -76,7 +76,7 @@ void DomainParticipantListenerImpl::on_offered_deadline_missed(
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -95,7 +95,7 @@ void DomainParticipantListenerImpl::on_offered_incompatible_qos(
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -113,7 +113,7 @@ void DomainParticipantListenerImpl::on_data_on_readers(Subscriber* sub)
         return;
 
     dal_subscriber_t* dal_sub = EntityMappingGetSubscriber(sub);
-    if (!dal_sub) {
+    if (dal_sub == nullptr) {
         return;
     }
 
@@ -128,7 +128,7 @@ void DomainParticipantListenerImpl::on_sample_lost(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -145,7 +145,7 @@ void DomainParticipantListenerImpl::on_data_available(DataReader* reader)
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -160,7 +160,7 @@ void DomainParticipantListenerImpl::on_sample_rejected(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -179,7 +179,7 @@ void DomainParticipantListenerImpl::on_liveliness_changed(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -198,7 +198,7 @@ void DomainParticipantListenerImpl::on_requested_deadline_missed(DataReader* rea
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -217,7 +217,7 @@ void DomainParticipantListenerImpl::on_requested_incompatible_qos(
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -236,7 +236,7 @@ void DomainParticipantListenerImpl::on_publication_matched(DataWriter* writer,
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -255,7 +255,7 @@ void DomainParticipantListenerImpl::on_subscription_matched(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -281,7 +281,7 @@ void DomainParticipantListenerImpl::set_participant_monitor_callback_data(void* 
 void DomainParticipantListenerImpl::on_participant_discovery(DomainParticipant* participant,
                                                              ParticipantDiscoveryInfo&& info)
 {
-    if (!participant_monitor_callback_)
+    if (participant_monitor_callback_ == nullptr)
         return;
 
     dal_participant_monitor_info_t monitor_info;

@@ -86,7 +86,7 @@ void DalClientImpl::SetRespReader(DataReader* resp_reader)
 
 bool DalClientImpl::GetFastddsReqType(TopicDescription*& topic, TypeSupport& type)
 {
-    if (!f_participant_) {
+    if (f_participant_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "participant is null" << LOG_ENDL;
         return false;
     }
@@ -98,9 +98,9 @@ bool DalClientImpl::GetFastddsReqType(TopicDescription*& topic, TypeSupport& typ
         return false;
     }
 
-    if (!type) {
+    if (type == nullptr) {
         auto tsupport = new (std::nothrow) MessageTypeSupport_cpp(req_ts_);
-        if (!tsupport) {
+        if (tsupport == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "allocate req MessageTypeSupport failed." << LOG_ENDL;
             return false;
         }
@@ -112,7 +112,7 @@ bool DalClientImpl::GetFastddsReqType(TopicDescription*& topic, TypeSupport& typ
 
 bool DalClientImpl::GetFastddsRespType(TopicDescription*& topic, TypeSupport& type)
 {
-    if (!f_participant_) {
+    if (f_participant_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "participant is null" << LOG_ENDL;
         return false;
     }
@@ -126,7 +126,7 @@ bool DalClientImpl::GetFastddsRespType(TopicDescription*& topic, TypeSupport& ty
 
     if (!type) {
         auto tsupport = new (std::nothrow) MessageTypeSupport_cpp(resp_ts_);
-        if (!tsupport) {
+        if (tsupport == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "allocate resp MessageTypeSupport failed." << LOG_ENDL;
             return false;
         }
@@ -138,10 +138,10 @@ bool DalClientImpl::GetFastddsRespType(TopicDescription*& topic, TypeSupport& ty
 
 bool DalClientImpl::GetFastddsReqTopic(TopicDescription*& topic_desc)
 {
-    if (!topic_desc) {
+    if (topic_desc == nullptr) {
         topic_desc =
             f_participant_->create_topic(req_topic_name_, req_type_name_, TOPIC_QOS_DEFAULT);
-        if (!topic_desc) {
+        if (topic_desc == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "create request topic " << req_topic_name_ << " with type "
                                       << req_type_name_ << " failed." << LOG_ENDL;
             return false;
@@ -152,10 +152,10 @@ bool DalClientImpl::GetFastddsReqTopic(TopicDescription*& topic_desc)
 
 bool DalClientImpl::GetFastddsRespTopic(TopicDescription*& topic_desc)
 {
-    if (!topic_desc) {
+    if (topic_desc == nullptr) {
         topic_desc =
             f_participant_->create_topic(resp_topic_name_, resp_type_name_, TOPIC_QOS_DEFAULT);
-        if (!topic_desc) {
+        if (topic_desc == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "create response topic " << resp_topic_name_
                                       << " with type " << resp_type_name_ << " failed." << LOG_ENDL;
             return false;
@@ -185,7 +185,7 @@ bool DalClientImpl::Clear()
 #ifdef DAL_ENABLE_DMABUFHEAP
 bool DalClientImpl::ClearDbhResources()
 {
-    if (!dbh_client)
+    if (dbh_client == nullptr)
         return true;
 
     delete dbh_client;

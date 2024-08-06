@@ -84,7 +84,7 @@ dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__m
 
 bool DalFastddsDbhReliableWriter::CreateDbhTopic()
 {
-    if (origin_topic_name_.length() == 0 || origin_topic_name_ == "") {
+    if ((origin_topic_name_.length() == 0) || (origin_topic_name_ == "")) {
         LOG_ERROR_WITH_LOCATION() << "origin topic name is empty" << std::endl;
         return false;
     }
@@ -93,7 +93,7 @@ bool DalFastddsDbhReliableWriter::CreateDbhTopic()
     dds_dbh_recv_notify_topic_name_ = origin_topic_name_ + "_dbh_recv_notify";
     dds_dbh_info_topic_name_ = origin_topic_name_ + "_dbh_info";
 
-    if (!dds_participant_) {
+    if (dds_participant_ == nullptr) {
         return false;
     }
 
@@ -112,7 +112,7 @@ bool DalFastddsDbhReliableWriter::CreateDbhTopic()
     send_notify_ts->register_type(fastdds_participant_);
     dds_dbh_send_notify_topic_ = fastdds_participant_->create_topic(
         dds_dbh_send_notify_topic_name_, send_notify_type_name, TOPIC_QOS_DEFAULT);
-    if (!dds_dbh_send_notify_topic_)
+    if (dds_dbh_send_notify_topic_ == nullptr)
         return false;
 
     // We don't load lib but call func directly.
@@ -127,7 +127,7 @@ bool DalFastddsDbhReliableWriter::CreateDbhTopic()
     recv_notify_ts->register_type(fastdds_participant_);
     dds_dbh_recv_notify_topic_ = fastdds_participant_->create_topic(
         dds_dbh_recv_notify_topic_name_, recv_notify_type_name, TOPIC_QOS_DEFAULT);
-    if (!dds_dbh_recv_notify_topic_)
+    if (dds_dbh_recv_notify_topic_ == nullptr)
         return false;
 
     // We don't load lib but call func directly.
@@ -141,7 +141,7 @@ bool DalFastddsDbhReliableWriter::CreateDbhTopic()
     dbh_info_ts->register_type(fastdds_participant_);
     dds_dbh_info_topic_ = fastdds_participant_->create_topic(
         dds_dbh_info_topic_name_, dbh_info_type_name, TOPIC_QOS_DEFAULT);
-    if (!dds_dbh_info_topic_)
+    if (dds_dbh_info_topic_ == nullptr)
         return false;
 
     return true;
@@ -191,13 +191,13 @@ bool DalFastddsDbhReliableWriter::CreateDbhSendNotifyWriter()
 
 bool DalFastddsDbhReliableWriter::CreateDbhRecvNotifyReader()
 {
-    if (!ringbuffer_) {
+    if (ringbuffer_ == nullptr) {
         ringbuffer_ = new BufferDescriptorRingBuffer(RINGBUFFER_LEN);
     }
 
     DomainParticipant* participant = reinterpret_cast<DomainParticipant*>(dds_participant_);
     Subscriber* sub = nullptr;
-    if (!dds_dbh_recv_notify_subscriber_) {
+    if (dds_dbh_recv_notify_subscriber_ == nullptr) {
         sub = participant->create_subscriber(SUBSCRIBER_QOS_DEFAULT);
         dds_dbh_recv_notify_subscriber_ = sub;
     } else {
@@ -279,7 +279,7 @@ bool DalFastddsDbhReliableWriter::Write(void* msg)
         MessageTypeSupport_cpp* ts = reinterpret_cast<MessageTypeSupport_cpp*>(msg_ts_);
         if (ts->serializeROSmessage(msg, ser, msg_ts_callbacks_)) {
             payload.encapsulation =
-                ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS ? CDR_BE : CDR_LE;
+                (ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS) ? CDR_BE : CDR_LE;
             payload.length = (uint32_t)ser.getSerializedDataLength();
         } else {
             LOG_ERROR_WITH_LOCATION() << "serializeROSmessage failed." << std::endl;
@@ -298,19 +298,19 @@ bool DalFastddsDbhReliableWriter::Write(void* msg)
         // avoid segment fault when SerializedPayload_t destructor is called.
         payload.data = nullptr;
 
-        uint8_t uuid[UUID_LEN];
+        std::array<uint8_t, UUID_LEN> uuid;
         GenUUID(uuid);
 
         // set BufferDescriptor
         buffer_desc_.ref_cnt_.store(matched_readers_cnt_map_.Get(guid));
         buffer_desc_.ref_cnt_initial_ = buffer_desc_.ref_cnt_.load();
-        memcpy(buffer_desc_.uuid_, uuid, UUID_LEN);
+        memcpy(buffer_desc_.uuid_, uuid.data(), UUID_LEN);
 
         // set send notify msg.
         dbh_send_notify_msg_.msg_size = estimated_size;
         dbh_send_notify_msg_.global_fd = block_tmp_.global_fd;
         dbh_send_notify_msg_.mmap_size = block_tmp_.size;
-        memcpy(dbh_send_notify_msg_.uuid.data(), uuid, UUID_LEN);
+        memcpy(dbh_send_notify_msg_.uuid.data(), uuid.data(), UUID_LEN);
 
         if (!WriteSendNotifyMsg()) {
             std::cout << "dbh send notify writer write failed. " << std::endl;
@@ -355,14 +355,14 @@ bool DalFastddsDbhReliableWriter::Write(void* msg)
     return true;
 }
 
-void DalFastddsDbhReliableWriter::GenUUID(uint8_t* ptr)
+void DalFastddsDbhReliableWriter::GenUUID(std::array<uint8_t, UUID_LEN>& uuid)
 {
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<uint8_t> dis(0, 255);
 
-    for (int i = 0; i < UUID_LEN; ++i) {
-        ptr[i] = dis(gen);
+    for (auto& byte : uuid) {
+        byte = dis(gen);
     }
 }
 

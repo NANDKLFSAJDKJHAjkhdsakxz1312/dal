@@ -68,7 +68,7 @@ static bool is_type_self_contained(const dalidl_message_type_support_t* type_sup
 
 dal_type_support_t* dal_create_type_support(void* type_support)
 {
-    if (!type_support) {
+    if (type_support == nullptr) {
         LOG_ERROR() << "TypeSupport is null. " << LOG_ENDL;
         return nullptr;
     }
@@ -81,21 +81,21 @@ dal_type_support_t* dal_create_type_support(void* type_support)
     }
 
     void* func = MsgLibLoader::getFunction(fqname);
-    if (!func) {
+    if (func == nullptr) {
         LOG_ERROR() << "Get function failed." << LOG_ENDL;
         return nullptr;
     }
 
     const dalidl_message_type_support_t* ts_handles =
         reinterpret_cast<const dalidl_message_type_support_t* (*)()>(func)();
-    if (!ts_handles) {
+    if (ts_handles == nullptr) {
         LOG_ERROR() << "Get message type supports failed." << LOG_ENDL;
         return nullptr;
     }
 
     const dalidl_message_type_support_t* ts_handle = get_message_typesupport_handle(
         ts_handles, dalidl_typesupport_introspection_cpp::typesupport_identifier);
-    if (!ts_handle) {
+    if (ts_handle == nullptr) {
         LOG_ERROR() << "Get message type support handle failed." << LOG_ENDL;
         return nullptr;
     }
@@ -123,8 +123,11 @@ dal_ret_t dal_delete_type_support(dal_type_support_t* ts)
         return DAL_RETCODE_BAD_PARAMETER;
 
     TopicSertypeManager::GetInstance()->RemoveTopicSerTypeByTypeName(ts->type_name_);
+    dal_strfree(ts->type_name_);
+    ts->type_name_ = nullptr;
+
     dal_type_support_free(ts);
-    reinterpret_cast<dal_type_support_t*>(ts)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 
@@ -181,8 +184,8 @@ dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
     }
 
     delete c_listener_impl;
+    c_listener_impl = nullptr;
     dal_topic_listener_free(listener);
-    reinterpret_cast<dal_topic_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -222,7 +225,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     }
 
     auto d_topic = dal_topic_allocate();
-    if (!d_topic) {
+    if (d_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -336,12 +339,11 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
 
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;
+    topic_impl = nullptr;
     dal_topic_free(topic);
-    reinterpret_cast<dal_topic_t*>(topic)->handle_ = nullptr;
 
     TopicSertypeManager::GetInstance()->RemoveTopicName(c_participant, topic_name);
     TopicSertypeManager::GetInstance()->DeleteTopicInfo(c_topic);
-
     TopicSertypeManager::GetInstance()->RemoveEntityFromParticipant(c_participant, c_topic);
 
     return DAL_RETCODE_OK;

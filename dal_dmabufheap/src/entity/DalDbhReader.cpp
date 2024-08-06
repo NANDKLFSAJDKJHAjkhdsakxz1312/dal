@@ -23,7 +23,7 @@
 DalDbhReader::DalDbhReader()
 {
     const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
-    if (env_var_value != nullptr && std::atoi(env_var_value) == 1) {
+    if ((env_var_value != nullptr) && (std::atoi(env_var_value) == 1)) {
         is_debug_print_enabled_ = true;
     }
 
@@ -35,31 +35,35 @@ DalDbhReader::DalDbhReader()
 
 DalDbhReader::~DalDbhReader()
 {
-    DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
-    for (const auto& pair : block_map_) {
-        auto block_ = pair.second;
-        if (block_ && block_->global_fd != -1) {
-            h->DestroyBlock(block_);
+    try {
+        DmaBufHeapManager* h = DmaBufHeapManager::GetInstance();
+        for (const auto& pair : block_map_) {
+            auto block_ = pair.second;
+            if ((block_ != nullptr) && (block_->global_fd != -1)) {
+                h->DestroyBlock(block_);
+            }
         }
+
+        DataWriterQos* writer_qos = static_cast<DataWriterQos*>(dds_dbh_recv_notify_writer_qos_);
+        delete writer_qos;
+        writer_qos = nullptr;
+
+        DataReaderQos* reader_qos = static_cast<DataReaderQos*>(dds_dbh_send_notify_reader_qos_);
+        delete reader_qos;
+        reader_qos = nullptr;
+
+        StatusMask* writer_status_mask =
+            static_cast<StatusMask*>(dds_dbh_recv_notify_writer_status_mask_);
+        delete writer_status_mask;
+        writer_status_mask = nullptr;
+
+        StatusMask* reader_status_mask =
+            static_cast<StatusMask*>(dds_dbh_send_notify_reader_status_mask_);
+        delete reader_status_mask;
+        reader_status_mask = nullptr;
+    } catch (const std::exception& e) {
+        LOG_ERROR_WITH_LOCATION() << "Exception: " << e.what() << std::endl;
     }
-
-    DataWriterQos* writer_qos = static_cast<DataWriterQos*>(dds_dbh_recv_notify_writer_qos_);
-    delete writer_qos;
-    writer_qos = nullptr;
-
-    DataReaderQos* reader_qos = static_cast<DataReaderQos*>(dds_dbh_send_notify_reader_qos_);
-    delete reader_qos;
-    reader_qos = nullptr;
-
-    StatusMask* writer_status_mask =
-        static_cast<StatusMask*>(dds_dbh_recv_notify_writer_status_mask_);
-    delete writer_status_mask;
-    writer_status_mask = nullptr;
-
-    StatusMask* reader_status_mask =
-        static_cast<StatusMask*>(dds_dbh_send_notify_reader_status_mask_);
-    delete reader_status_mask;
-    reader_status_mask = nullptr;
 }
 
 bool DalDbhReader::CreateDbhBuiltinEntities()

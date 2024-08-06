@@ -44,7 +44,7 @@ dal_create_domain_participant_listener(dal_domain_participant_listener_callbacks
         return nullptr;
     }
     listener->handle_ = (new DomainParticipantListenerImpl(callbacks));
-    if (!listener->handle_) {
+    if (listener->handle_ == nullptr) {
         LOG_ERROR() << "DomainParticipantListenerImpl memory allocation failed." << LOG_ENDL;
         dal_domain_participant_listener_free(listener);
         return nullptr;
@@ -55,7 +55,7 @@ dal_create_domain_participant_listener(dal_domain_participant_listener_callbacks
 
 dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener_t* listener)
 {
-    if (!listener || !listener->handle_) {
+    if ((listener  == nullptr) || (listener->handle_ == nullptr)) {
         LOG_ERROR_WITH_LOCATION() << "listener is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -69,8 +69,8 @@ dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
     dal_domain_participant_listener_free(listener);
-    reinterpret_cast<dal_domain_participant_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -89,7 +89,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     }
 
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
-    if (!participant) {
+    if (participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -238,8 +238,8 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     DalDomainParticipantImpl* participant_impl =
         reinterpret_cast<DalDomainParticipantImpl*>(participant->handle_);
     delete participant_impl;
+    participant_impl = nullptr;
     dal_domain_participant_free(participant);
-    reinterpret_cast<dal_domain_participant_t*>(participant)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }

@@ -31,7 +31,7 @@ DalDbhWriter::DalDbhWriter()
     }
 
     const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
-    if (env_var_value != nullptr && std::atoi(env_var_value) == 1) {
+    if ((env_var_value != nullptr) && (std::atoi(env_var_value) == 1)) {
         is_debug_print_enabled_ = true;
     }
 
@@ -87,7 +87,7 @@ bool DalDbhWriter::InitRingBuffer(void* msg)
         MessageTypeSupport_cpp* ts = reinterpret_cast<MessageTypeSupport_cpp*>(msg_ts_);
         estimated_size = ts->getEstimatedSerializedSize(msg, msg_ts_callbacks_);
         auto block_size = GetDbhBlockSize(estimated_size);
-        if (!ringbuffer_) {
+        if (ringbuffer_ == nullptr) {
             ringbuffer_ = new BufferDescriptorRingBuffer(RINGBUFFER_LEN);
         }
         if (!ringbuffer_->Init(block_size)) {
@@ -149,7 +149,7 @@ bool DalDbhWriter::CreateDbhBuiltinEntities()
 
 bool DalDbhWriter::SendCloseFdsDbhInfo()
 {
-    if (!ringbuffer_) {
+    if (ringbuffer_ == nullptr) {
         return true;
     }
     {
@@ -167,10 +167,9 @@ bool DalDbhWriter::SendCloseFdsDbhInfo()
             LOG_ERROR_WITH_LOCATION() << "write send info msg failed" << std::endl;
             return false;
         }
-
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-        return true;
     }
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    return true;
 }
 
 uint32_t DalDbhWriter::GetDbhBlockSize(uint32_t msg_size)
@@ -180,6 +179,6 @@ uint32_t DalDbhWriter::GetDbhBlockSize(uint32_t msg_size)
         return 0;
     }
 
-    uint32_t num_pages = (msg_size + page_size - 1) / page_size;
+    uint32_t num_pages = ((msg_size + page_size) - 1) / page_size;
     return num_pages * page_size;
 }

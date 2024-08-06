@@ -114,7 +114,7 @@ static dal_service_t* CreateDDSService(dal_domain_participant_t* participant,
     //! TODO: listener
     DataReader* req_reader = dal_part_impl->CSSubscriber()->create_datareader(
         req_topic_desc, f_rqos, nullptr, StatusMask::none());
-    if (!req_reader) {
+    if (req_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create request reader failed." << LOG_ENDL;
         return nullptr;
     }
@@ -123,7 +123,7 @@ static dal_service_t* CreateDDSService(dal_domain_participant_t* participant,
     //! TODO: listener
     DataWriter* resp_writer = dal_part_impl->CSPublisher()->create_datawriter(
         dynamic_cast<Topic*>(resp_topic_desc), f_wqos, nullptr, StatusMask::none());
-    if (!resp_writer) {
+    if (resp_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create response writer failed." << LOG_ENDL;
         return nullptr;
     }
@@ -133,7 +133,7 @@ static dal_service_t* CreateDDSService(dal_domain_participant_t* participant,
 
     // create dal_service
     dal_service_t* d_service = dal_service_allocate();
-    if (!d_service) {
+    if (d_service == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal_service_allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -249,7 +249,7 @@ static dal_service_t* CreateDBHService(dal_domain_participant_t* participant,
 
     // create dal_service
     dal_service_t* d_service = dal_service_allocate();
-    if (!d_service) {
+    if (d_service == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal_service_allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -267,7 +267,7 @@ static dal_service_t* CreateDalServiceByQos(dal_domain_participant_t* participan
                                             DataWriterQos& f_wqos)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return nullptr;
     }
@@ -350,7 +350,7 @@ dal_domain_participant_create_service_with_profile(dal_domain_participant_t* par
                                                    const char* response_writer_profile_name)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return nullptr;
     }
@@ -425,7 +425,7 @@ dal_ret_t dal_domain_participant_delete_service(dal_domain_participant_t* partic
                                                 dal_service_t* service)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -466,7 +466,7 @@ dal_ret_t dal_service_take_request(dal_service_t* service,
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    if (!request_header) {
+    if (request_header == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "request_header is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }

@@ -24,7 +24,7 @@
 DbhWriterRespReaderListener::DbhWriterRespReaderListener()
 {
     const char* env_var_value = std::getenv("DAL_DBH_DEBUG");
-    if (env_var_value != nullptr && std::atoi(env_var_value) == 1) {
+    if ((env_var_value != nullptr) && (std::atoi(env_var_value) == 1)) {
         is_debug_print_enabled_ = true;
     }
 }
@@ -33,7 +33,7 @@ DbhWriterRespReaderListener::~DbhWriterRespReaderListener() {}
 
 void DbhWriterRespReaderListener::on_data_available(DataReader* reader)
 {
-    if (!dbh_recv_notify_msg_ts_callbacks_) {
+    if (dbh_recv_notify_msg_ts_callbacks_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dbh recv notify msg typesupport callbacks is null."
                                   << std::endl;
         return;

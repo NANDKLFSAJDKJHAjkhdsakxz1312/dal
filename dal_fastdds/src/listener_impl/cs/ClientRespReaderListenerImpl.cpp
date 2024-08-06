@@ -40,7 +40,7 @@ void ClientRespReaderListenerImpl::on_data_available(DataReader* reader)
 void ClientRespReaderListenerImpl::on_subscription_matched(DataReader* reader,
                                                            const SubscriptionMatchedStatus& info)
 {
-    if (!dal_client_impl_)
+    if (dal_client_impl_ == nullptr)
         return;
 
     auto guid = eprosima::fastrtps::rtps::iHandle2GUID(info.last_publication_handle);
