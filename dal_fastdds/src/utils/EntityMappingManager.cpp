@@ -15,6 +15,8 @@
  */
 
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
+#include <mutex>
+#include <shared_mutex>
 
 
 void EntityMappingAddDataReader(DataReader* key, dal_datareader_t* value)
