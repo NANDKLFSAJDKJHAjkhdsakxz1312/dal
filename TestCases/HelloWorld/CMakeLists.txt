@@ -32,7 +32,9 @@ install(TARGETS
         dal_testcase_talker
         dal_testcase_listener
         dal_testcase_inner_proc_pubsub
-	    dal_testcase_service dal_testcase_client
+	    dal_testcase_service
+        dal_testcase_client
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/examples/bst-hanhai-dal-demo/HelloWorld)
-install(DIRECTORY ./conf
+install(DIRECTORY
+        ./conf
         DESTINATION ${CMAKE_INSTALL_BINDIR}/examples/bst-hanhai-dal-demo/HelloWorld)

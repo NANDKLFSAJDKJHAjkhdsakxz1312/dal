@@ -7,7 +7,6 @@ distinguished_name = req_distinguished_name
 [ req_distinguished_name ]
 countryName = CN
 stateOrProvinceName = Sichuan
-localityName = Chengdu
 organizationName = bst
 emailAddress = dal@bst.com
 commonName = AnyDomainParticipant

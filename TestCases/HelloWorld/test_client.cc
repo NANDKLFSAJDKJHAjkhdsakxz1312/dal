@@ -81,7 +81,7 @@ int main(int argc, char* argv[])
 #elif defined(__android_aarch64__)
     std::string prefix = "/vendor/etc/dal/conf/";
 #else
-    std::string prefix = "/usr/bin/autoplt/demos/bst-hanhai-dal-demo/HelloWorld/conf/";
+    std::string prefix = "/usr/bin/examples/bst-hanhai-dal-demo/HelloWorld/conf/";
 #endif
     std::string fastdds_conf_path = prefix + "dal_fastdds_profiles.xml";
     std::string cyclonedds_conf_path = prefix + "dal_cyclonedds_config.xml";

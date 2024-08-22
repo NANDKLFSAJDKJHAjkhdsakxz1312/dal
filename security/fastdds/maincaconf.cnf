@@ -67,7 +67,6 @@ string_mask = utf8only
 [ req_distinguished_name ]
 countryName = CN
 stateOrProvinceName = Sichuan
-localityName = Chengdu
 0.organizationName = bst
 commonName = Main CA
 emailAddress = dal@bst.com
