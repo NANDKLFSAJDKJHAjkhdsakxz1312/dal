@@ -1,0 +1,9 @@
+prompt              = no
+distinguished_name  = req_distinguished_name
+
+[ req_distinguished_name ]
+countryName          = CN
+stateOrProvinceName  = Sichuan
+organizationName     = bst
+emailAddress         = dal@bst.com
+commonName           = AnyDomainParticipant

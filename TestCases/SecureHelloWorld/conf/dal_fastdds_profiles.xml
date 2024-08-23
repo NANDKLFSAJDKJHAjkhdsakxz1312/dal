@@ -11,15 +11,15 @@
                         </property>
                         <property>
                             <name>dds.sec.auth.builtin.PKI-DH.identity_ca</name>
-                            <value>file://./certs/fastdds/maincacert.pem</value>
+                            <value>file:///usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/fastdds/maincacert.pem</value>
                         </property>
                         <property>
                             <name>dds.sec.auth.builtin.PKI-DH.identity_certificate</name>
-                            <value>file://./certs/fastdds/partcert.pem</value>
+                            <value>file:///usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/fastdds/partcert.pem</value>
                         </property>
                         <property>
                             <name>dds.sec.auth.builtin.PKI-DH.private_key</name>
-                            <value>file://./certs/fastdds/partkey.pem</value>
+                            <value>file:///usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/fastdds/partkey.pem</value>
                         </property>
                         <property>
                             <name>dds.sec.access.plugin</name>
@@ -27,15 +27,23 @@
                         </property>
                         <property>
                             <name>dds.sec.access.builtin.Access-Permissions.permissions_ca</name>
-                            <value>file://./certs/fastdds/maincacet.pem</value>
+                            <value>file:///usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/fastdds/maincacert.pem</value>
                         </property>
                         <property>
                             <name>dds.sec.access.builtin.Access-Permissions.governance</name>
-                            <value>file://./certs/fastdds/governance.smime</value>
+                            <value>file:///usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/fastdds/governance.smime</value>
                         </property>
                         <property>
                             <name>dds.sec.access.builtin.Access-Permissions.permissions</name>
-                            <value>file://./certs/fastdds/permissions.smime</value>
+                            <value>file:///usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/fastdds/permissions.smime</value>
+                        </property>
+                        <property>
+                            <name>dds.sec.crypto.plugin</name>
+                            <value>builtin.AES-GCM-GMAC</value>
+                        </property>                
+                        <property>                                                               
+                            <name>rtps.participant.rtps_protection_kind</name>
+                            <value>ENCRYPT</value>
                         </property>
                     </properties>
                 </propertiesPolicy>
