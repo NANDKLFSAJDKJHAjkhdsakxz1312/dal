@@ -462,3 +462,22 @@ prebuilt_etc {
     soc_specific: true,
     sub_dir: "dal/conf",
 }
+
+cc_library_headers {
+    name: "libdal_headers",
+    defaults: [
+        "msg_type_compile_conf",
+    ],
+    export_include_dirs: [
+        "dal/include",
+        "dal_msg/include/dcutils",
+        "dal_msg/include/dcpputils",
+        "dal_msg/include/dalidl",
+        "dal_msg/include/dalidl/dalidl_runtime_c",
+        "dal_msg/include/dalidl/dalidl_runtime_cpp",
+        "dal_msg/include/dalidl_typesupport",
+        "dal_msg/include/dalidl_typesupport_interface",
+        "dal_msg/include/dalidl_typesupport_introspection",
+    ],
+    vendor_available: true,
+}
