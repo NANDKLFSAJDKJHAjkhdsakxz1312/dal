@@ -2,7 +2,7 @@ import sys
 import os
 
 # Define the function for generating governance.xml and permissions.xml
-def fastdds_function(domain_id, topic_names, output_file):
+def gen_fastdds_gov_and_perms(domain_id, topic_names, output_doc):
     """
     Generate governance.xml and permissions.xml files based on the provided parameters.
     """
@@ -109,9 +109,9 @@ def fastdds_function(domain_id, topic_names, output_file):
         subscribe_topics_content=subscribe_topics_content
     )
 
-    # Write governance.xml and permissions.xml to output_file
-    governance_file_path = os.path.join(output_file, 'governance.xml')
-    permissions_file_path = os.path.join(output_file, 'permissions.xml')
+    # Write governance.xml and permissions.xml to output_doc
+    governance_file_path = os.path.join(output_doc, 'Governance.xml')
+    permissions_file_path = os.path.join(output_doc, 'Permissions.xml')
 
     with open(governance_file_path, 'w') as f:
         f.write(governance_xml_content)
@@ -119,11 +119,12 @@ def fastdds_function(domain_id, topic_names, output_file):
     with open(permissions_file_path, 'w') as f:
         f.write(permissions_xml_content)
 
-    print(f"Generated files:\n- {governance_file_path}\n- {permissions_file_path}")
+    # print(f"Generated files:\n- {governance_file_path}\n- {permissions_file_path}")
+    print("gen_xmls for fastdds succeed.")
 
     return True
 
-def cyclonedds_function(domain_id, topic_names, output_file):
+def gen_cyclonedds_gov_and_perms(domain_id, topic_names, output_doc):
     """
     Generate governance.xml and permissions.xml files based on the provided parameters.
     """
@@ -238,9 +239,9 @@ def cyclonedds_function(domain_id, topic_names, output_file):
         subscribe_topics_content=subscribe_topics_content
     )
 
-    # Write governance.xml and permissions.xml to output_file
-    governance_file_path = os.path.join(output_file, 'governance.xml')
-    permissions_file_path = os.path.join(output_file, 'permissions.xml')
+    # Write governance.xml and permissions.xml to output_doc
+    governance_file_path = os.path.join(output_doc, 'Governance.xml')
+    permissions_file_path = os.path.join(output_doc, 'Permissions.xml')
 
     with open(governance_file_path, 'w') as f:
         f.write(governance_xml_content)
@@ -248,12 +249,13 @@ def cyclonedds_function(domain_id, topic_names, output_file):
     with open(permissions_file_path, 'w') as f:
         f.write(permissions_xml_content)
 
-    print(f"Generated files:\n- {governance_file_path}\n- {permissions_file_path}")
+    # print(f"Generated files:\n- {governance_file_path}\n- {permissions_file_path}")
+    print("gen_xmls for cyclonedds succeed.")
 
     return True
 
 
-def rticonnextdds_function(domain_id, topic_names, output_file):
+def gen_rticonnextdds_gov_and_perms(domain_id, topic_names, output_doc):
     """
     Generate governance.xml and permissions.xml files based on the provided parameters.
     """
@@ -362,9 +364,9 @@ def rticonnextdds_function(domain_id, topic_names, output_file):
         subscribe_topics_content=subscribe_topics_content
     )
 
-    # Write governance.xml and permissions.xml to output_file
-    governance_file_path = os.path.join(output_file, 'governance.xml')
-    permissions_file_path = os.path.join(output_file, 'permissions.xml')
+    # Write governance.xml and permissions.xml to output_doc
+    governance_file_path = os.path.join(output_doc, 'Governance.xml')
+    permissions_file_path = os.path.join(output_doc, 'Permissions.xml')
 
     with open(governance_file_path, 'w') as f:
         f.write(governance_xml_content)
@@ -372,109 +374,7 @@ def rticonnextdds_function(domain_id, topic_names, output_file):
     with open(permissions_file_path, 'w') as f:
         f.write(permissions_xml_content)
 
-    print(f"Generated files:\n- {governance_file_path}\n- {permissions_file_path}")
+    # print(f"Generated files:\n- {governance_file_path}\n- {permissions_file_path}")
+    print("gen_xmls for rticonnextdds succeed.")
 
     return True
-
-
-# Dictionary to store directory names and corresponding functions
-dir_func_map = {
-        'fastdds': fastdds_function,
-        'cyclonedds': cyclonedds_function,
-        'rticonnextdds': rticonnextdds_function
-}
-
-def check_domain_id(domain_id):
-    """
-    Check the validity of the domain_id.
-    Currently, this function is a placeholder and always returns True.
-    """
-    return True
-
-def check_topic_name(topic_name):
-    """
-    Check the validity of the topic_name.
-    Currently, this function is a placeholder and always returns True.
-    """
-    return True
-
-def parse_param(args):
-    """
-    Parses command-line arguments into domain_id and topic_names.
-    Returns domain_id and a list of topic_names.
-    """
-    if len(args) < 2:
-        print("Please provide at least two arguments: domain_id and at least one topic_name.")
-        print("Usage: python main.py domain_id topic_name1 [topic_name2 ...]")
-        sys.exit(1)
-
-    domain_id = args[0]
-    topic_names = args[1:]
-
-    # Check domain_id and topic_names
-    if not check_domain_id(domain_id):
-        print(f"Error: Invalid domain_id: {domain_id}")
-        sys.exit(1)
-    for topic_name in topic_names:
-        if not check_topic_name(topic_name):
-            print(f"Error: Invalid topic_name: {topic_name}")
-            sys.exit(1)
-
-    return domain_id, topic_names
-
-def get_output_dir():
-    """
-    Determines the output directory for storing files.
-    Allows the user to choose the default or specify a custom path.
-    """
-    use_default = input("Use current directory for output? (Y/n): ").strip().lower()
-    if use_default == 'n':
-        custom_path = input("Please enter the desired directory path: ").strip()
-        if not os.path.exists(custom_path):
-            print(f"The directory {custom_path} does not exist. Exiting.")
-            sys.exit(1)
-        base_path = custom_path
-    else:
-        base_path = os.getcwd()
-
-    return base_path
-
-def get_unique_certs_dir(base_path):
-    """
-    Generates a unique directory name for certs by incrementing a number.
-    """
-    base_name = 'certs_'
-    num = 1
-    while True:
-        certs_dir = os.path.join(base_path, f"{base_name}{num:06d}")
-        if not os.path.exists(certs_dir):
-            os.makedirs(certs_dir, exist_ok=True)
-            return certs_dir
-        num += 1
-
-def main():
-    # Get command line arguments, excluding the script name
-    input_args = sys.argv[1:]
-    
-    # Parse the parameters
-    domain_id, topic_names = parse_param(input_args)
-    
-    # Determine and create the base output directory
-    base_dir = get_output_dir()
-    
-    # Generate a unique directory for certs
-    certs_dir = get_unique_certs_dir(base_dir)
-    print(f"Created base directory: {certs_dir}")
-    
-    global dir_func_map
-
-    for dir_name, func in dir_func_map.items():
-        # Create subdirectory path within the certs directory
-        subdir_path = os.path.join(certs_dir, dir_name)
-        os.makedirs(subdir_path, exist_ok=True)
-        
-        # Call the function with domain_id, topic_names, and subdirectory path
-        func(domain_id, topic_names, subdir_path)
-
-if __name__ == "__main__":
-    main()
