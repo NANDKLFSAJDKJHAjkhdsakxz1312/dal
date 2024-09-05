@@ -724,8 +724,8 @@ dal支持使用DDS原生的配置文件，其中
 
 dal支持3种配置QoS的方式（仅限fastdds和rticonnextdds。cyclonedds只支持通过代码配置QoS）：
 
-1. [env mode] 通过环境变量DAL_CONFIG_PATH，指定配置文件方式
-2. [api mode] 通过dal_load_config_from_path函数，指定配置文件路径
+1. [env mode] 通过环境变量`DAL_CONFIG_PATH`，指定配置文件方式
+2. [api mode] 通过`dal_load_config_from_path`函数，指定配置文件路径
 3. [code mode] 代码中设置QoS策略对象，传入创建entity的函数，设置QoS
 
 优先级为1 > 2 > 3。如果优先级高的方式生效，则优先级较低的方式就不会生效。
@@ -922,7 +922,7 @@ Dal针对上述步骤提供了解决方案。
 
 以1.4.2.0版本为例，在ADAS域安装包`bst-hanhai-dal-securiy_1.4.2.0-r0_aarch64.bpk`
 
-### 使用方法（TODO）
+### 证书生成工具
 
 进入目录（TODO）
 
@@ -1177,6 +1177,165 @@ ${工作目录}
 >```
 >python3 dal_security_gen.py gen_root_ca -h
 >```
+
+### 如何在Dal中使用
+
+#### dal_fastdds
+
+在dal_fastdds中使用，需要遵循以下步骤：
+
+1. 使用`证书生成工具`生成证书
+
+2. 编写dal_fastdds的QoS配置文件（参考“配置文件”章节），在需要应用Security的DomainParticipant的配置中传入证书。比如生成的证书保存在`/userdata`目录，并且创建`profile_name`为`MyDomainParticipant`的Domainparticipant，则参考如下：
+
+   ```xml
+   ...
+   <participant profile_name="MyDomainParticipant">
+       <rtps>
+           <propertiesPolicy>
+               <properties>
+                   <property>
+                       <name>dds.sec.auth.plugin</name>
+                       <value>builtin.PKI-DH</value>
+                   </property>
+                   <property>
+                       <name>dds.sec.auth.builtin.PKI-DH.identity_ca</name>
+                       <value>file:///userdata/fastdds/IdentityCaCert.pem</value>
+                   </property>
+                   <property>
+                       <name>dds.sec.auth.builtin.PKI-DH.identity_certificate</name>
+                       <value>file:///userdata/fastdds/PermissionsCaCert.pem</value>
+                   </property>
+                   <property>
+                       <name>dds.sec.auth.builtin.PKI-DH.private_key</name>
+                       <value>file:///userdata/fastdds/PartKey.pem</value>
+                   </property>
+                   <property>
+                       <name>dds.sec.access.plugin</name>
+                       <value>builtin.Access-Permissions</value>
+                   </property>
+                   <property>
+                       <name>dds.sec.access.builtin.Access-Permissions.permissions_ca</name>
+                       <value>file:///userdata/fastdds/PermissionsCaCert.pem</value>
+                   </property>
+                   <property>
+                       <name>dds.sec.access.builtin.Access-Permissions.governance</name>
+                       <value>file:///userdata/fastdds/Governance.p7s</value>
+                   </property>
+                   <property>
+                       <name>dds.sec.access.builtin.Access-Permissions.permissions</name>
+                       <value>file:///userdata/fastdds/Permissions.p7s</value>
+                   </property>
+                   <property>
+                       <name>dds.sec.crypto.plugin</name>
+                       <value>builtin.AES-GCM-GMAC</value>
+                   </property>                
+                   <property>                                                               
+                       <name>rtps.participant.rtps_protection_kind</name>
+                       <value>ENCRYPT</value>
+                   </property>
+               </properties>
+           </propertiesPolicy>
+       </rtps>
+   </participant>
+   ...
+   ```
+
+3. 使用`dal_create_domain_participant_with_profile`接口创建Domainparticipant，并且`profile_name`需要和QoS配置文件中指定的profile_name相同
+
+4. 环境变量`DAL_CONFIG_PATH`指定为QoS配置文件的路径，运行程序。
+
+#### dal_cyclonedds
+
+在dal_cyclonedds中使用，需要遵循以下步骤：
+
+1. 使用`证书生成工具`生成证书
+
+2. 编写dal_cyclonedds的QoS配置文件（参考“配置文件”章节），在需要应用Security的DomainParticipant的配置中传入证书。比如生成的证书保存在`/userdata`目录，则配置文件参考如下。注意，cyclonedds的配置文件不支持针对某个DomainParticipant生效，而是通过指定domain_id对整个domain生效。
+
+   ```xml
+   <?xml version="1.0" encoding="UTF-8" ?>
+   <CycloneDDS xmlns="https://cdds.io/config" 
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+   xsi:schemaLocation="https://cdds.io/config https://raw.githubusercontent.com/eclipse-cyclonedds/cyclonedds/master/etc/cyclonedds.xsd">
+       <Domain Id="any">
+           <Security>
+             <Authentication>
+               <Library initFunction="init_authentication" finalizeFunction="finalize_authentication" path="dds_security_auth"/>
+               <IdentityCA>file:/userdata/fastdds/IdentityCaCert.pem</IdentityCA>
+               <IdentityCertificate>file:/userdata/fastdds/PartCert.pem</IdentityCertificate>
+               <PrivateKey>file:/userdata/fastdds/PartKey.pem</PrivateKey>
+             </Authentication>
+             <Cryptographic>
+               <Library initFunction="init_crypto" finalizeFunction="finalize_crypto" path="dds_security_crypto"/>
+             </Cryptographic>
+             <AccessControl>
+               <Library initFunction="init_access_control" finalizeFunction="finalize_access_control" path="dds_security_ac"/>
+               <PermissionsCA>file:/userdata/fastdds/PermissionsCaCert.pem</PermissionsCA>
+               <Governance>file:/userdata/fastdds/Governance.p7s</Governance>
+               <Permissions>file:/userdata/fastdds/Permissions.p7s</Permissions>
+             </AccessControl>
+           </Security>
+       </Domain>
+   </CycloneDDS>
+   ```
+
+3. 环境变量`DAL_CONFIG_PATH`指定为QoS配置文件的路径，运行程序。
+
+#### dal_rticonnextdds
+
+在dal_rticonnextdds中使用，需要遵循以下步骤：
+
+1. 使用`证书生成工具`生成证书
+
+2. 编写dal_rticonnextdds的QoS配置文件（参考“配置文件”章节），在需要应用Security的DomainParticipant的配置中传入证书。比如生成的证书保存在`/userdata`目录，并且创建`profile_name`为`MyDomainParticipant`的Domainparticipant，则参考如下：
+
+   ```xml
+   ...
+   <qos_profile name="MyDomainParticipant" base_name="BuiltinQosLib::Generic.Security" is_default_qos="true">
+       <domain_participant_qos>
+           <participant_name>
+               <name>dal_testcase_participant_talker</name>
+           </participant_name>
+           <property>
+               <value>
+                   <!-- Certificate Authorities -->
+                   <element>
+                       <name>dds.sec.auth.identity_ca</name>
+                       <value>file:/userdata/fastdds/IdentityCaCert.pem</value>
+                   </element>
+                   <element>
+                       <name>dds.sec.access.permissions_ca</name>
+                       <value>file:/userdata/fastdds/PermissionsCaCert.pem</value>
+                   </element>
+                   <!-- Participant Public Certificate and Private Key -->
+                   <element>
+                       <name>dds.sec.auth.identity_certificate</name>
+                       <value>file:/userdata/fastdds/PartCert.pem</value>
+                   </element>
+                   <element>
+                       <name>dds.sec.auth.private_key</name>
+                       <value>file:/userdata/fastdds/PartKey.pem</value>
+                   </element>
+                   <!-- Signed Governance and Permissions files -->
+                   <element>
+                       <name>dds.sec.access.governance</name>
+                       <value>file:/userdata/fastdds/Governance.p7s</value>
+                   </element>
+                   <element>
+                       <name>dds.sec.access.permissions</name>
+                       <value>file:/userdata/fastdds/Permissions.p7s</value>
+                   </element>
+               </value>
+           </property>
+       </domain_participant_qos>
+   </qos_profile>
+   ...
+   ```
+
+3. 使用`dal_create_domain_participant_with_profile`接口创建Domainparticipant，并且`profile_name`需要和QoS配置文件中指定的profile_name相同
+
+4. 环境变量`DAL_CONFIG_PATH`指定为QoS配置文件的路径，运行程序。
 
 ## 可能遇到的问题
 
