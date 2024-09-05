@@ -67,7 +67,7 @@ def run_openssl_command(command):
     try:
         result = subprocess.run(command, check=True, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         # For Debug
-        print(f"Command succeeded: {command}")
+        # print(f"Command succeeded: {command}")
         if result.returncode != 0:
             print(f"Command failed with return code {result.returncode}")
             print(f"Error output: {result.stderr.decode()}")

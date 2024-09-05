@@ -26,9 +26,16 @@ dal
 
 Linux平台上，需要确保bst-hanhai-dal的包安装到单板或者sdk上，下面以1.4.2.0版本为例，该模块对应的软件包及其依赖包如下：
 
-| 普通包                                | 开发包                                    | demo包                                     | 代码生成工具包                                  | 依赖包                                                       |
-| ------------------------------------- | ----------------------------------------- | ------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------ |
-| bst-hanhai-dal_1.4.2.0-r0_aarch64.bpk | bst-hanhai-dal-dev_1.4.2.0-r0_aarch64.bpk | bst-hanhai-dal-demo_1.4.2.0-r0_aarch64.bpk | bst-hanhai-dal-generator_1.4.2.0-r0_aarch64.bpk | fastcdr (>= 1.0.21.0)                                                                                                        hanhai-cyclonedds (>= 0.10.3.0)                                                                                              hanhai-dal-rticonnextdds (>= 1.3.2.10)                                                                                       hanhai-fastdds (>= 2.6.2.4)                                                                                                  hanhai-libdmabufheap (>= 1.2.2.0)                                                                                                                                                                                                  libtinyxml2-7 (>= 7.0.1) |
+| 包类型         | 包名                                                         |
+| -------------- | ------------------------------------------------------------ |
+| 普通包         | bst-hanhai-dal_1.4.2.0-r0_aarch64.bpk                        |
+| 开发包         | bst-hanhai-dal-dev_1.4.2.0-r0_aarch64.bpk                    |
+| demo包         | bst-hanhai-dal-demo_1.4.2.0-r0_aarch64.bpk                   |
+| 代码生成工具包 | bst-hanhai-dal-generator_1.4.2.0-r0_aarch64.bpk              |
+| Security包     | bst-hanhai-dal-securiy_1.4.2.0-r0_aarch64.bpk                |
+| 依赖包         | fastcdr (>= 1.0.21.0)                                                                                                        hanhai-cyclonedds (>= 0.10.3.0)                                                                                              hanhai-dal-rticonnextdds (>= 1.3.2.10)                                                                                       hanhai-fastdds (>= 2.6.2.4)                                                                                                  hanhai-libdmabufheap (>= 1.2.2.0)                                                                                                                                                                                                  libtinyxml2-7 (>= 7.0.1) |
+
+
 
 ## 构建
 
@@ -886,6 +893,290 @@ dal支持3种配置QoS的方式（仅限fastdds和rticonnextdds。cyclonedds只�
    ```
 
 
+
+## Security
+
+DDS Security协议为DDS核心协议之一，为DDS提供能安全方面的支持，其主要功能包括身份认证，权限控制，加密，事件记录和数据标签。针对一般的DDS产品，使用Security功能需要执行以下几个步骤的操作：
+
+1. 编写IdentityCa和PermissionCa的配置文件，并生成各自的证书
+   1. IdentityCa：用于对Part.conf进行签名
+   2. PermissionCa：用于对Governance和Permission配置文件进行签名
+2. 编写用于配置Participant基本信息的Part.conf，并使用IdentityCa对其进行签名，获取Part证书和密钥
+3. 编写配置文件Governance.xml和Permissions.xml
+   1. Governance.xml：定义一系列保护规则
+   2. Permissions.xml：定义谁可以适用这套保护规则
+4. 使用PermissionCa对Governance.xml和Permissions.xml进行数字签名，获取签名后的文件PermissionCa.p7s和Permissions.p7s
+5. 将下列生成的文件传入DDS配置文件，使之生效
+   1. IdentityCa证书
+   2. PermissionCa证书
+   3. Part证书
+   4. Part密钥
+   5. PermissionCa.p7s
+   6. Permissions.p7s
+
+![image-20240905142625998](/home/majia/bst_repo/dal/doc/images/security_01.png)
+
+Dal针对上述步骤提供了解决方案。
+
+### 包安装
+
+以1.4.2.0版本为例，在ADAS域安装包`bst-hanhai-dal-securiy_1.4.2.0-r0_aarch64.bpk`
+
+### 使用方法（TODO）
+
+进入目录（TODO）
+
+#### 功能
+
+`dal-security-gen`提供5种功能：
+
+1. `gen_root_ca`：生成根证书和密钥
+2. `gen_part_ca`：生成Part证书和密钥
+3. `gen_xml`：生成Governance.xml和Permissions.xml
+4. `sign_xml`：对Governance.xml和Permissions.xml进行数字签名
+5. `gen_all`：一键生成功能（推荐）
+
+每个功能均需要传入`--output`参数，指定工作目录。**强烈建议在一次完整的生成过程中，所有功能均传入同一个工作目录**。
+
+##### gen_root_ca
+
+功能描述：指定IdentityCa.cnf配置文件和PermissionsCa.cnf配置文件，生成根证书IdentityCaCert.pem及其密钥IdentityCaKey.pem，PermissionsCaCert.pem及其密钥PermissionsCaKey.pem
+
+
+> ```shell
+> python3 dal_security_gen.py gen_root_ca --id_ca_cnf {IdentityCa.cnf路径} --perm_ca_cnf {PermissionsCa.cnf路径} --output {工作目录}
+> ```
+
+其中：
+
+- IdentityCa.cnf：IdentityCa的配置文件，可参考TODO/resource/IdentityCa.cnf进行修改
+- PermissionsCa.cnf：PermissionsCa的配置文件，可参考TODO/resource/PermissionsCa.cnf进行修改
+
+执行成功后，将生成目录和文件：
+
+```
+${工作目录}
+├── fastdds
+│   ├── IdentityCaCert.pem
+│   ├── IdentityCaKey.pem
+│   ├── PermissionsCaCert.pem
+│   └── PermissionsCaKey.pem
+├── cyclonedds
+│   ├── IdentityCaCert.pem
+│   ├── IdentityCaKey.pem
+│   ├── PermissionsCaCert.pem
+│   └── PermissionsCaKey.pem
+└── rticonnextdds
+    ├── IdentityCaCert.pem
+    ├── IdentityCaKey.pem
+    ├── PermissionsCaCert.pem
+    └── PermissionsCaKey.pem
+```
+
+##### gen_part_ca
+
+功能描述：指定存放根证书IdentityCa的路径，IdentityCa配置文件路径，以及Participant的配置文件Part.cnf，生成证书PartCert.pem和密钥PartKey.pem
+
+
+> ```shell
+> python3 dal_security_gen.py gen_part_ca --part_cnf {Part.cnf路径} --id_ca_cert_path {IdentityCa证书的路径} --id_ca_conf_path {IdentityCa.cnf路径} --output {工作目录}
+> ```
+
+其中：
+
+- IdentityCa.cnf：IdentityCa的配置文件，可参考TODO/resource/IdentityCa.cnf进行修改。需要和gen_root_ca功能传入的文件一致
+
+- IdentityCa证书的路径：指定为gen_root_ca的工作目录即可，其中需要包含
+
+  ```
+  ${工作目录}
+  ├── fastdds
+  │   ├── IdentityCaCert.pem
+  │   ├── IdentityCaKey.pem
+  ├── cyclonedds
+  │   ├── IdentityCaCert.pem
+  │   ├── IdentityCaKey.pem
+  └── rticonnextdds
+      ├── IdentityCaCert.pem
+      └── IdentityCaKey.pem
+  ```
+
+- Part.cnf：Participant在Security中的基本信息，可参考TODO/resource/part.cnf进行修改
+
+执行成功后，将生成目录和文件：
+
+```
+${工作目录}
+├── fastdds
+│   ├── PartCert.pem
+│   └── PartKey.pem
+├── cyclonedds
+│   ├── PartCert.pem
+│   └── PartKey.pem
+└── rticonnextdds
+    ├── PartCert.pem
+    └── PartKey.pem
+```
+
+##### gen_xmls
+
+功能描述：指定domain_id和topics，生成Governance.xml和Permissions.xml
+
+
+
+> ```shell
+> python3 dal_security_gen.py gen_xmls --domain_id {domain_id} --topics {topicA} {topicB} ... --output ${工作目录}
+> ```
+
+其中
+
+- domain_id：需要使用Security功能进行保护的domain id。可以配置为以下3种形式：
+  - 固定id：--domain_id 20
+  - 范围id：--domain_id 20-25
+  - 所有id：--domain_id *
+- topics：需要使用Security功能进行保护Topic。可以配置单个或多个Topic，如果配置多个Topic，用空格隔开即可
+  - Topic名可使用局部通配符：--topics Plane Hel*
+  - 可对所有Topic进行保护：--topics *
+
+执行成功后，将生成目录和文件：
+
+```
+${工作目录}
+├── fastdds
+│   ├── Governance.xml
+│   └── Permissions.xml
+├── cyclonedds
+│   ├── Governance.xml
+│   └── Permissions.xml
+└── rticonnextdds
+    ├── Governance.xml
+    └── Permissions.xml
+```
+
+##### sign_xmls
+
+功能描述：指定根证书PermissionsCaCert.pem及其密钥PermissionsCaKey.pem的存放目录，以及配置文件Governance.xml和Permissions.xml的存放目录，对Governance和Permissions进行签名，生成签名后的Governance.p7s和Permissions.p7s文件
+
+
+
+> ```shell
+> python3 dal_security_gen.py sign_xmls --perm_ca_cert_dir {perm证书的路径} --xmls_dir {xml配置文件的路径} --output {工作目录}
+> ```
+
+其中
+
+- perm证书的路径：需包含通过gen_part_ca生成的PermissionCa的证书和密钥
+
+  ```
+  ${perm证书的路径}
+  ├── fastdds
+  │   ├── PermissionsCaCert.pem
+  │   └── PermissionsCaKey.pem
+  ├── cyclonedds
+  │   ├── PermissionsCaCert.pem
+  │   └── PermissionsCaKey.pem
+  └── rticonnextdds
+      ├── PermissionsCaCert.pem
+      └── PermissionsCaKey.pem
+  ```
+
+- xml配置文件的路径：需包含通过gen_xmls生成的xml文件
+
+  ```
+  ${xml配置文件的路径}
+  ├── fastdds
+  │   ├── Governance.xml
+  │   └── Permissions.xml
+  ├── cyclonedds
+  │   ├── Governance.xml
+  │   └── Permissions.xml
+  └── rticonnextdds
+      ├── Governance.xml
+      └── Permissions.xml
+  ```
+
+执行成功后，将生成目录和文件：
+
+```
+${工作目录}
+├── fastdds
+│   ├── Governance.p7s
+│   └── Permissions.p7s
+├── cyclonedds
+│   ├── Governance.p7s
+│   └── Permissions.p7s
+└── rticonnextdds
+    ├── Governance.p7s
+    └── Permissions.p7s
+```
+
+##### gen_all
+
+功能描述：一键生成功能，将上述4种功能结合在一起，提供更加便捷的证书生成过程。
+
+
+
+> ```shell
+> python3 dal_security_gen.py gen_all --domain_id {domain_id} --topics {topicA} ${topicB} ... --output {工作目录}
+> ```
+
+IdentityCa.cnf和PermissionsCa.cnf使用默认文件：TODO/resource/IdentityCa.cnf和TODO/resource/PermissionsCa.cnf
+
+Part.cnf使用默认文件：TODO/resource/Part.cnf
+
+执行成功后，将生成目录和文件：
+
+```
+${工作目录}
+├── fastdds
+│   ├── IdentityCaCert.pem
+│   ├── IdentityCaKey.pem
+│   ├── PermissionsCaCert.pem
+│   ├── PermissionsCaKey.pem
+│   ├── PartCert.pem
+│   ├── PartKey.pem
+│   ├── Governance.xml
+│   ├── Permissions.xml
+│   ├── Governance.p7s
+│   └── Permissions.p7s
+├── cyclonedds
+│   ├── IdentityCaCert.pem
+│   ├── IdentityCaKey.pem
+│   ├── PermissionsCaCert.pem
+│   ├── PermissionsCaKey.pem
+│   ├── PartCert.pem
+│   ├── PartKey.pem
+│   ├── Governance.xml
+│   ├── Permissions.xml
+│   ├── Governance.p7s
+│   └── Permissions.p7s
+└── rticonnextdds
+    ├── IdentityCaCert.pem
+    ├── IdentityCaKey.pem
+    ├── PermissionsCaCert.pem
+    ├── PermissionsCaKey.pem
+    ├── PartCert.pem
+    ├── PartKey.pem
+    ├── Governance.xml
+    ├── Permissions.xml
+    ├── Governance.p7s
+    └── Permissions.p7s
+```
+
+
+#### 帮助
+
+针对dal-security-gen脚本，可使用`-h`参数查询功能：
+
+> ```
+> python3 dal_security_gen.py -h
+> ```
+
+针对各个功能，可使用`-h`参数查询每个功能详细使用方法，以gen_root_ca为例：
+
+>```
+>python3 dal_security_gen.py gen_root_ca -h
+>```
 
 ## 可能遇到的问题
 
