@@ -68,12 +68,8 @@ def gen_fastdds_gov_and_perms(domain_id, topic_names, output_doc):
                         <max>{max_id}</max>
                     </id_range>"""
     else:
-        domains_content_gov = f"""                <id_range>
-                    <id>{domain_id}</id>
-                </id_range>"""
-        domains_content_per = f"""                    <id_range>
-                        <id>{domain_id}</id>
-                    </id_range>"""
+        domains_content_gov = f"""                <id>{domain_id}</id>"""
+        domains_content_per = f"""                    <id>{domain_id}</id>"""
 
     # Generate topic_rules_content for governance.xml
     topic_rules_content = '\n'.join(
@@ -129,9 +125,8 @@ def gen_cyclonedds_gov_and_perms(domain_id, topic_names, output_doc):
     Generate governance.xml and permissions.xml files based on the provided parameters.
     """
     # Define the XML template for governance.xml
-    governance_xml_template = """<?xml version="1.0" encoding=\"utf-8\"?>"
-<dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:noNamespaceSchemaLocation="https://www.omg.org/spec/DDS-SECURITY/20170901/omg_shared_ca_governance.xsd">
+    governance_xml_template = """<?xml version="1.0" encoding=\"utf-8\"?>
+<dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://www.omg.org/spec/DDS-SECURITY/20170901/omg_shared_ca_governance.xsd">
     <domain_access_rules>
         <domain_rule>
             <domains>
@@ -147,18 +142,18 @@ def gen_cyclonedds_gov_and_perms(domain_id, topic_names, output_doc):
             </topic_access_rules>
         </domain_rule>
     </domain_access_rules>
-    </dds>"""
+</dds>"""
 
     # Define the XML template for permissions.xml
-    permissions_xml_template = """<?xml version="1.0" encoding="utf-8" ?>"
+    permissions_xml_template = """<?xml version="1.0" encoding="utf-8" ?>
 <dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="https://www.omg.org/spec/DDS-SECURITY/20170901/omg_shared_ca_permissions.xsd">
     <permissions>
         <grant name="ForAnyDomainParticipant">
             <subject_name>emailAddress=dal@bst.com,CN=AnyDomainParticipant,O=bst,ST=Sichuan,C=CN</subject_name>
             <validity>
-                <not_before>2020-06-01T13:00:00</not_before>
-                <not_after>2120-06-01T13:00:00</not_after>
+                <not_before>2020-01-01T01:00:00</not_before>
+                <not_after>2120-01-01T01:00:00</not_after>
             </validity>
             <allow_rule>
                 <domains>
@@ -198,12 +193,8 @@ def gen_cyclonedds_gov_and_perms(domain_id, topic_names, output_doc):
                         <max>{max_id}</max>
                     </id_range>"""
     else:
-        domains_content_gov = f"""                <id_range>
-                    <id>{domain_id}</id>
-                </id_range>"""
-        domains_content_per = f"""                    <id_range>
-                        <id>{domain_id}</id>
-                    </id_range>"""
+        domains_content_gov = f"""                <id>{domain_id}</id>"""
+        domains_content_per = f"""                    <id>{domain_id}</id>"""
 
     # Generate topic_rules_content for governance.xml
     topic_rules_content = '\n'.join(
@@ -323,12 +314,8 @@ def gen_rticonnextdds_gov_and_perms(domain_id, topic_names, output_doc):
                         <max>{max_id}</max>
                     </id_range>"""
     else:
-        domains_content_gov = f"""                <id_range>
-                    <id>{domain_id}</id>
-                </id_range>"""
-        domains_content_per = f"""                    <id_range>
-                        <id>{domain_id}</id>
-                    </id_range>"""
+        domains_content_gov = f"""                <id>{domain_id}</id>"""
+        domains_content_per = f"""                    <id>{domain_id}</id>"""
 
     # Generate topic_rules_content for governance.xml
     topic_rules_content = '\n'.join(

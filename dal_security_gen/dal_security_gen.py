@@ -13,10 +13,12 @@ DDS_FUNCTIONS = {
             "openssl req -nodes -x509 -days 36500 -sha256 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -config {perm_ca_cnf} -keyout {perm_key} -out {perm_cert}",
         ],
         "gen_part_ca": [
-            "mkdir tmp_files",
-            "openssl req -nodes -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -config {part_cnf} -keyout {part_key} -out tmp_files/partreq.pem",
-            "openssl x509 -req -days 36500 -CAcreateserial -in tmp_files/partreq.pem -CA {id_cert} -CAkey {id_key} -out {part_cert}",
-            "rm -rf tmp_files"
+            "touch IdentityCaIndex",
+            "openssl req -nodes -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -config {part_cnf} -keyout {part_key} -out {part_req}",
+            "openssl ca -batch -create_serial -days 36500 -config {id_cnf} -cert {id_cert} -keyfile {id_key} -in {part_req} -out {part_cert}",
+            "rm -rf *IdentityCaIndex*",
+            "rm -rf *IdentityCaSerial*",
+            "ls | grep -E '^[A-F0-9]{{40}}\\.pem$' | xargs rm -f",
         ],
         "gen_xmls": gen_fastdds_gov_and_perms,  # Handled by custom functions
         "sign_xmls": [
@@ -30,10 +32,8 @@ DDS_FUNCTIONS = {
             "openssl req -nodes -new -x509 -days 36500 -newkey rsa:2048 -config {perm_ca_cnf} -keyout {perm_key} -out {perm_cert}",
         ],
         "gen_part_ca": [
-            "mkdir tmp_files",
-            "openssl req -nodes -new -newkey rsa:2048 -config {part_cnf} -keyout {part_key} -out tmp_files/part.csr",
-            "openssl x509 -req -days 36500 -CAcreateserial -in tmp_files/part.csr -CA {id_cert} -CAkey {id_key} -out {part_cert}",
-            "rm -rf tmp_files"
+            "openssl req -nodes -new -newkey rsa:2048 -config {part_cnf} -keyout {part_key} -out {part_req}",
+            "openssl x509 -req -days 36500 -CAcreateserial -in {part_req} -CA {id_cert} -CAkey {id_key} -out {part_cert}",
         ],
         "gen_xmls": gen_cyclonedds_gov_and_perms,  # Handled by custom functions
         "sign_xmls": [
@@ -67,7 +67,7 @@ def run_openssl_command(command):
     try:
         result = subprocess.run(command, check=True, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         # For Debug
-        # print(f"Command succeeded: {command}")
+        print(f"Command succeeded: {command}")
         if result.returncode != 0:
             print(f"Command failed with return code {result.returncode}")
             print(f"Error output: {result.stderr.decode()}")
@@ -122,7 +122,8 @@ def parse_arguments():
     # Sub-parser for gen_part_ca
     parser_part_ca = subparsers.add_parser("gen_part_ca", help="Generate participant CA certificates")
     parser_part_ca.add_argument("--part_cnf", required=True, help="Path to Part.cnf file")
-    parser_part_ca.add_argument("--root_ca_path", required=True, help="Path to directory containing root CA certificates")
+    parser_part_ca.add_argument("--id_ca_cert_path", required=True, help="Path to directory containing Identity CA certificates")
+    parser_part_ca.add_argument("--id_ca_conf_path", required=True, help="Path to directory containing Identity CA config file")
     parser_part_ca.add_argument("--output", required=True, help="Output directory for participant CA documents")
 
     # Sub-parser for gen_xmls
@@ -168,10 +169,12 @@ def main():
                 args.command,
                 args.output,
                 part_cnf=args.part_cnf,
-                id_cert=os.path.join(args.root_ca_path, dds_type, "IdentityCaCert.pem"),
-                id_key=os.path.join(args.root_ca_path, dds_type, "IdentityCaKey.pem"),
+                id_cert=os.path.join(args.id_ca_cert_path, dds_type, "IdentityCaCert.pem"),
+                id_key=os.path.join(args.id_ca_cert_path, dds_type, "IdentityCaKey.pem"),
+                id_cnf=os.path.join(args.id_ca_conf_path, dds_type, "IdentityCa.Cnf"),
                 part_cert=os.path.join(args.output, dds_type, "PartCert.pem"),
-                part_key=os.path.join(args.output, dds_type, "PartKey.pem")
+                part_key=os.path.join(args.output, dds_type, "PartKey.pem"),
+                part_req=os.path.join(args.output, dds_type, "PartReq.pem"),
             )
     elif args.command == "gen_xmls":
         topics = args.topics  # List of topics
@@ -225,8 +228,10 @@ def main():
                 part_cnf=part_cnf,
                 id_cert=os.path.join(args.output, dds_type, "IdentityCaCert.pem"),
                 id_key=os.path.join(args.output, dds_type, "IdentityCaKey.pem"),
+                id_cnf=id_ca_cnf,
                 part_cert=os.path.join(args.output, dds_type, "PartCert.pem"),
-                part_key=os.path.join(args.output, dds_type, "PartKey.pem")
+                part_key=os.path.join(args.output, dds_type, "PartKey.pem"),
+                part_req=os.path.join(args.output, dds_type, "PartReq.pem")
             )
 
         # Step 3: Generate XML files
