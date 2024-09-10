@@ -26,6 +26,7 @@
 #include "dal_fastdds/utils/log.hpp"
 #include "dal_fastdds/utils/EntityGetter.hpp"
 #include "dal_fastdds/utils/EntityMappingManager.hpp"
+#include "dal_fastdds/utils/Fastdds_logger.hpp"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
 
@@ -81,6 +82,8 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
         return nullptr;
     }
+
+    init_fastdds_logger();
 
     DomainParticipantQos f_qos;
     d_ret = QosConverter::GetInstance()->ConvertParticipantQosFromDalToFastdds(qos, &f_qos);
@@ -139,6 +142,8 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
         return nullptr;
     }
+
+    init_fastdds_logger();
 
     // if user doesn't call api to load config file, we will try to load config file by env.
     if ((ConfigManager::GetInstance()->getConfigType() != ConfigManager::CONFIG_TYPE_SET_BY_API) &&
