@@ -51,7 +51,7 @@ public:
     dal_fastdds::GuidCountMap matched_readers_cnt_map_;
 
 private:
-    void GenUUID(uint8_t* ptr);
+    void GenUUID(std::array<uint8_t, UUID_LEN>& uuid);
 };
 
 #endif  // _DAL_FASTDDS_DBH_RELIABLE_WRITER_HPP_

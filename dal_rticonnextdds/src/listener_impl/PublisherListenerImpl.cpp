@@ -83,7 +83,7 @@ void PublisherListenerImpl::on_offered_deadline_missed(
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -105,7 +105,7 @@ void PublisherListenerImpl::on_liveliness_lost(void* listener_data,
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -125,7 +125,7 @@ void PublisherListenerImpl::on_offered_incompatible_qos(
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -147,7 +147,7 @@ void PublisherListenerImpl::on_publication_matched(void* listener_data,
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 

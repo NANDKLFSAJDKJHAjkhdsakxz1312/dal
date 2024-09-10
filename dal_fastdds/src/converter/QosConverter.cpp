@@ -187,7 +187,7 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
     for (XMLElement* flow_controller = root->FirstChildElement("flow_controller"); flow_controller;
          flow_controller = flow_controller->NextSiblingElement("flow_controller")) {
         auto topic_name = flow_controller->FirstChildElement("topic_name");
-        if (!topic_name) {
+        if (topic_name == nullptr) {
             LOG_ERROR_WITH_LOCATION()
                 << "No <topic_name> in element <flow_controllers>, flow controller is not working."
                 << LOG_ENDL;
@@ -196,7 +196,7 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
         }
 
         auto scheduler = flow_controller->FirstChildElement("scheduler");
-        if (!scheduler) {
+        if (scheduler == nullptr) {
             LOG_ERROR_WITH_LOCATION()
                 << "No <scheduler> in element <flow_controllers>, flow controller is not working."
                 << LOG_ENDL;
@@ -205,7 +205,7 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
         }
 
         auto max_bytes_per_period = flow_controller->FirstChildElement("max_bytes_per_period");
-        if (!max_bytes_per_period) {
+        if (max_bytes_per_period == nullptr) {
             LOG_ERROR_WITH_LOCATION() << "No <max_bytes_per_period> in element <flow_controllers>, "
                                          "flow controller is not working."
                                       << LOG_ENDL;
@@ -214,7 +214,7 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
         }
 
         auto period_ms = flow_controller->FirstChildElement("period_ms");
-        if (!period_ms) {
+        if (period_ms == nullptr) {
             LOG_ERROR_WITH_LOCATION()
                 << "No <period_ms> in element <flow_controllers>, flow controller is not working."
                 << LOG_ENDL;

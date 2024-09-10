@@ -32,7 +32,7 @@ void TopicListenerImpl::on_inconsistent_topic(Topic* topic, InconsistentTopicSta
         return;
 
     dal_topic_t* dal_topic = EntityMappingGetTopic(topic);
-    if (!dal_topic) {
+    if (dal_topic == nullptr) {
         return;
     }
 

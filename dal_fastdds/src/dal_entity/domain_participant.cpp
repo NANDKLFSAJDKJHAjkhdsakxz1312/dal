@@ -57,9 +57,10 @@ dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    delete reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
+    auto handle = reinterpret_cast<DomainParticipantListenerImpl*>(listener->handle_);
+    delete handle;
+    handle = nullptr;
     dal_domain_participant_listener_free(listener);
-    reinterpret_cast<dal_domain_participant_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -237,9 +238,9 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     EntityMappingRemoveDomainParticipant(f_participant);
 
     delete participant_impl;
-
+    participant_impl = nullptr;
     dal_domain_participant_free(participant);
-    reinterpret_cast<dal_domain_participant_t*>(participant)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 

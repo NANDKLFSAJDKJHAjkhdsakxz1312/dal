@@ -120,7 +120,7 @@ static dal_client_t* CreateDDSClient(dal_domain_participant_t* participant,
                                                         f_wqos,
                                                         client_impl->req_writer_listener_,
                                                         StatusMask::publication_matched());
-    if (!req_writer) {
+    if (req_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create request writer failed." << LOG_ENDL;
         return nullptr;
     }
@@ -131,7 +131,7 @@ static dal_client_t* CreateDDSClient(dal_domain_participant_t* participant,
                                                          f_rqos,
                                                          client_impl->resp_reader_listener_,
                                                          StatusMask::subscription_matched());
-    if (!resp_reader) {
+    if (resp_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create response reader failed." << LOG_ENDL;
         return nullptr;
     }
@@ -141,7 +141,7 @@ static dal_client_t* CreateDDSClient(dal_domain_participant_t* participant,
 
     // create dal_client
     dal_client_t* d_client = dal_client_allocate();
-    if (!d_client) {
+    if (d_client == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal_client_allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -257,7 +257,7 @@ static dal_client_t* CreateDBHClient(dal_domain_participant_t* participant,
 
     // create dal_client
     dal_client_t* d_client = dal_client_allocate();
-    if (!d_client) {
+    if (d_client == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal_client_allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -275,7 +275,7 @@ static dal_client_t* CreateDalClientByQos(dal_domain_participant_t* participant,
                                           DataReaderQos& f_rqos)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return nullptr;
     }
@@ -358,7 +358,7 @@ dal_domain_participant_create_client_with_profile(dal_domain_participant_t* part
                                                   const char* response_reader_profile_name)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return nullptr;
     }
@@ -433,7 +433,7 @@ dal_ret_t dal_domain_participant_delete_client(dal_domain_participant_t* partici
                                                dal_client_t* client)
 {
     DomainParticipant* f_participant = get_fastdds_domain_participant(participant);
-    if (!f_participant) {
+    if (f_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get fastdds domain participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -527,7 +527,7 @@ dal_ret_t dal_client_take_response(dal_client_t* client,
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    if (!taken) {
+    if (taken == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "taken is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -655,7 +655,7 @@ dal_ret_t dal_client_check_server_is_available(dal_client_t* client, bool* avail
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    if (!available) {
+    if (available == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "available is null." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }

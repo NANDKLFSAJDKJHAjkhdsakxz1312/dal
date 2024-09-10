@@ -28,8 +28,13 @@ DalFastddsDbhBestEffortWriter::DalFastddsDbhBestEffortWriter() {}
 
 DalFastddsDbhBestEffortWriter::~DalFastddsDbhBestEffortWriter()
 {
-    if (!SendCloseFdsDbhInfo()) {
-        LOG_ERROR_WITH_LOCATION() << "SendCloseFdsDbhInfo failed" << std::endl;
+    try {
+        if (!SendCloseFdsDbhInfo()) {
+            LOG_ERROR_WITH_LOCATION() << "SendCloseFdsDbhInfo failed" << std::endl;
+        }
+    }
+    catch (const std::exception& e) {
+        LOG_ERROR_WITH_LOCATION() << "Exception: " << e.what() << std::endl;
     }
 
     if (!is_builtin_entities_created_.load())
@@ -60,7 +65,7 @@ dalidl_typesupport_fastrtps_cpp__get_message_type_support_handle__dal_builtin__m
 
 bool DalFastddsDbhBestEffortWriter::CreateDbhTopic()
 {
-    if (origin_topic_name_.length() == 0 || origin_topic_name_ == "") {
+    if ((origin_topic_name_.length() == 0) || (origin_topic_name_ == "")) {
         LOG_ERROR_WITH_LOCATION() << "origin topic name is empty" << std::endl;
         return false;
     }
@@ -69,7 +74,7 @@ bool DalFastddsDbhBestEffortWriter::CreateDbhTopic()
     dds_dbh_recv_notify_topic_name_ = origin_topic_name_ + "_dbh_recv_notify";
     dds_dbh_info_topic_name_ = origin_topic_name_ + "_dbh_info";
 
-    if (!dds_participant_) {
+    if (dds_participant_ == nullptr) {
         return false;
     }
 
@@ -88,7 +93,7 @@ bool DalFastddsDbhBestEffortWriter::CreateDbhTopic()
     send_notify_ts->register_type(fastdds_participant_);
     dds_dbh_send_notify_topic_ = fastdds_participant_->create_topic(
         dds_dbh_send_notify_topic_name_, send_notify_type_name, TOPIC_QOS_DEFAULT);
-    if (!dds_dbh_send_notify_topic_)
+    if (dds_dbh_send_notify_topic_ == nullptr)
         return false;
 
     // We don't load lib but call func directly.
@@ -102,7 +107,7 @@ bool DalFastddsDbhBestEffortWriter::CreateDbhTopic()
     dbh_info_ts->register_type(fastdds_participant_);
     dds_dbh_info_topic_ = fastdds_participant_->create_topic(
         dds_dbh_info_topic_name_, dbh_info_type_name, TOPIC_QOS_DEFAULT);
-    if (!dds_dbh_info_topic_)
+    if (dds_dbh_info_topic_ == nullptr)
         return false;
 
     return true;
@@ -212,12 +217,12 @@ bool DalFastddsDbhBestEffortWriter::Write(void* msg)
             fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
 
         const message_type_support_callbacks_t* callbacks =
-        reinterpret_cast<const message_type_support_callbacks_t*>(msg_ts_callbacks_);
+            reinterpret_cast<const message_type_support_callbacks_t*>(msg_ts_callbacks_);
         MessageTypeSupport_cpp* ts = reinterpret_cast<MessageTypeSupport_cpp*>(msg_ts_);
 
         if (ts->serializeROSmessage(msg, ser, callbacks)) {
             payload.encapsulation =
-                ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS ? CDR_BE : CDR_LE;
+                (ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS) ? CDR_BE : CDR_LE;
             payload.length = (uint32_t)ser.getSerializedDataLength();
         } else {
             LOG_ERROR_WITH_LOCATION() << "serializeROSmessage failed." << std::endl;

@@ -33,7 +33,7 @@
 
 dal_type_support_t* dal_create_type_support(void* type_support)
 {
-    if (!type_support) {
+    if (type_support == nullptr) {
         LOG_ERROR() << "TypeSupport is null. " << LOG_ENDL;
         return nullptr;
     }
@@ -46,14 +46,14 @@ dal_type_support_t* dal_create_type_support(void* type_support)
     }
 
     void* func = MsgLibLoader::getFunction(fqname);
-    if (!func) {
+    if (func == nullptr) {
         LOG_ERROR() << "Get function failed." << LOG_ENDL;
         return nullptr;
     }
 
     const dalidl_message_type_support_t* ts_handles =
         reinterpret_cast<const dalidl_message_type_support_t* (*)()>(func)();
-    if (!ts_handles) {
+    if (ts_handles == nullptr) {
         LOG_ERROR() << "Get message type supports failed." << LOG_ENDL;
         return nullptr;
     }
@@ -86,7 +86,7 @@ dal_ret_t dal_delete_type_support(dal_type_support_t* ts)
     }
     dal_strfree(ts->type_name_);
     dal_type_support_free(ts);
-    reinterpret_cast<dal_type_support_t*>(ts)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 
@@ -116,7 +116,7 @@ dal_ret_t dal_type_support_register_type(dal_type_support_t* ts,
     }
 
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -158,8 +158,8 @@ dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
     }
 
     delete r_listener_impl;
+    r_listener_impl = nullptr;
     dal_topic_listener_free(listener);
-    reinterpret_cast<dal_topic_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -179,19 +179,19 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
     }
 
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     auto tsImpl = MsgLibLoader::typeSupportMap_[type_name];
-    if (!tsImpl) {
+    if (tsImpl == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "type support is null." << LOG_ENDL;
         return nullptr;
     }
 
     auto d_topic = dal_topic_allocate();
-    if (!d_topic) {
+    if (d_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -227,7 +227,7 @@ dal_topic_t* dal_domain_participant_create_topic(dal_domain_participant_t* parti
                                            r_mask);
 
     delete r_qos;
-    if (!r_topic) {
+    if (r_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         dal_topic_free(d_topic);
         return nullptr;
@@ -259,19 +259,19 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
     }
 
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     auto tsImpl = MsgLibLoader::typeSupportMap_[type_name];
-    if (!tsImpl) {
+    if (tsImpl == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "type support is null." << LOG_ENDL;
         return nullptr;
     }
 
     auto d_topic = dal_topic_allocate();
-    if (!d_topic) {
+    if (d_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal topic allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -311,7 +311,7 @@ dal_topic_t* dal_domain_participant_create_topic_with_profile(dal_domain_partici
                                            r_mask);
 
     delete r_qos;
-    if (!r_topic) {
+    if (r_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create topic failed." << LOG_ENDL;
         dal_topic_free(d_topic);
         return nullptr;
@@ -326,13 +326,13 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
                                               dal_topic_t* topic)
 {
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
     DDS_Topic* r_topic = get_rtidds_topic(topic);
-    if (!r_topic) {
+    if (r_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "rtidds topic is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -347,8 +347,8 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
 
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;
+    topic_impl = nullptr;
     dal_topic_free(topic);
-    reinterpret_cast<dal_topic_t*>(topic)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }

@@ -65,8 +65,8 @@ dal_ret_t dal_delete_publisher_listener(dal_publisher_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
     dal_publisher_listener_free(listener);
-    reinterpret_cast<dal_publisher_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -79,13 +79,13 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     dal_publisher_t* d_pub = dal_publisher_allocate();
-    if (!d_pub) {
+    if (d_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -114,7 +114,7 @@ dal_publisher_t* dal_domain_participant_create_publisher(dal_domain_participant_
         r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, c_mask);
 
     delete r_qos;
-    if (!r_pub) {
+    if (r_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
         dal_publisher_free(d_pub);
         return nullptr;
@@ -139,13 +139,13 @@ dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* p
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return nullptr;
     }
 
     dal_publisher_t* d_pub = dal_publisher_allocate();
-    if (!d_pub) {
+    if (d_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal publisher allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -178,7 +178,7 @@ dal_domain_participant_create_publisher_with_profile(dal_domain_participant_t* p
         r_participant, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, c_mask);
 
     delete r_qos;
-    if (!r_pub) {
+    if (r_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create publisher failed." << LOG_ENDL;
         dal_publisher_free(d_pub);
         return nullptr;
@@ -193,13 +193,13 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
                                                   dal_publisher_t* pub)
 {
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
     DDS_Publisher* r_pub = get_rtidds_publisher(pub);
-    if (!r_pub) {
+    if (r_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds publisher failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -214,8 +214,8 @@ dal_ret_t dal_domain_participant_delete_publisher(dal_domain_participant_t* part
 
     DalPublisherImpl* pub_impl = reinterpret_cast<DalPublisherImpl*>(pub->handle_);
     delete pub_impl;
+    pub_impl = nullptr;
     dal_publisher_free(pub);
-    reinterpret_cast<dal_publisher_t*>(pub)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -254,8 +254,8 @@ dal_ret_t dal_delete_datawriter_listener(dal_datawriter_listener_t* listener)
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
     dal_datawriter_listener_free(listener);
-    reinterpret_cast<dal_datawriter_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -292,19 +292,19 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
     DDS_Publisher* r_pub = get_rtidds_publisher(pub);
-    if (!r_pub) {
+    if (r_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds publisher failed." << LOG_ENDL;
         return nullptr;
     }
 
     DDS_Topic* r_topic = get_rtidds_topic(topic);
-    if (!r_topic) {
+    if (r_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "rtidds topic is invalid." << LOG_ENDL;
         return nullptr;
     }
 
     dal_datawriter_t* d_writer = dal_datawriter_allocate();
-    if (!d_writer) {
+    if (d_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -359,7 +359,7 @@ dal_datawriter_t* dal_publisher_create_datawriter(dal_publisher_t* pub,
     DDS_DataWriter* r_writer = DDS_Publisher_create_datawriter(
         r_pub, r_topic, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
     delete r_qos;
-    if (!r_writer) {
+    if (r_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
         dal_datawriter_free(d_writer);
         return nullptr;
@@ -384,19 +384,19 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
     dal_ret_t d_ret = DAL_RETCODE_OK;
 
     DDS_Publisher* r_pub = get_rtidds_publisher(pub);
-    if (!r_pub) {
+    if (r_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds publisher failed." << LOG_ENDL;
         return nullptr;
     }
 
     DDS_Topic* r_topic = get_rtidds_topic(topic);
-    if (!r_topic) {
+    if (r_topic == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "rtidds topic is invalid." << LOG_ENDL;
         return nullptr;
     }
 
     dal_datawriter_t* d_writer = dal_datawriter_allocate();
-    if (!d_writer) {
+    if (d_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal datawriter allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -455,7 +455,7 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
     DDS_DataWriter* r_writer = DDS_Publisher_create_datawriter(
         r_pub, r_topic, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
     delete r_qos;
-    if (!r_writer) {
+    if (r_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create datawriter failed." << LOG_ENDL;
         dal_datawriter_free(d_writer);
         return nullptr;
@@ -469,13 +469,13 @@ dal_datawriter_t* dal_publisher_create_datawriter_with_profile(dal_publisher_t* 
 dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t* writer)
 {
     DDS_Publisher* r_pub = get_rtidds_publisher(pub);
-    if (!r_pub) {
+    if (r_pub == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds publisher failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
     DDS_DataWriter* r_writer = get_rtidds_datawriter(writer);
-    if (!r_writer) {
+    if (r_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "rtidds datawriter is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -490,8 +490,8 @@ dal_ret_t dal_publisher_delete_datawriter(dal_publisher_t* pub, dal_datawriter_t
 
     DalDataWriterImpl* writer_impl = reinterpret_cast<DalDataWriterImpl*>(writer->handle_);
     delete writer_impl;
+    writer_impl = nullptr;
     dal_datawriter_free(writer);
-    reinterpret_cast<dal_datawriter_t*>(writer)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -501,7 +501,7 @@ dal_ret_t dal_datawriter_write(dal_datawriter_t* writer,
                                dal_instance_handle_t handle = DAL_HANDLE_NIL)
 {
     DDS_DataWriter* r_writer = get_rtidds_datawriter(writer);
-    if (!r_writer) {
+    if (r_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "rtidds datawriter is invalid." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -537,7 +537,7 @@ dal_guid_t dal_datawriter_get_guid(dal_datawriter_t* writer)
     DDS_InstanceHandle_t r_ins_handle;
 
     DDS_DataWriter* r_writer = get_rtidds_datawriter(writer);
-    if (!r_writer) {
+    if (r_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "rtidds datawriter is invalid." << LOG_ENDL;
         return d_guid;
     }

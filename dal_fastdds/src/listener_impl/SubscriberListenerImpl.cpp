@@ -33,7 +33,7 @@ void SubscriberListenerImpl::on_data_on_readers(Subscriber* sub)
         return;
 
     dal_subscriber_t* dal_sub = EntityMappingGetSubscriber(sub);
-    if (!dal_sub) {
+    if (dal_sub == nullptr) {
         return;
     }
 
@@ -47,7 +47,7 @@ void SubscriberListenerImpl::on_sample_lost(DataReader* reader, const SampleLost
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -64,7 +64,7 @@ void SubscriberListenerImpl::on_data_available(DataReader* reader)
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -79,7 +79,7 @@ void SubscriberListenerImpl::on_sample_rejected(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -98,7 +98,7 @@ void SubscriberListenerImpl::on_liveliness_changed(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -117,7 +117,7 @@ void SubscriberListenerImpl::on_requested_deadline_missed(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -136,7 +136,7 @@ void SubscriberListenerImpl::on_requested_incompatible_qos(
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -155,7 +155,7 @@ void SubscriberListenerImpl::on_subscription_matched(DataReader* reader,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 

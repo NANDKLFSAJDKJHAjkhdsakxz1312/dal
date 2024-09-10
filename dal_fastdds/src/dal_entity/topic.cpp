@@ -95,10 +95,12 @@ dal_ret_t dal_delete_type_support(dal_type_support_t* ts)
     if ((ts == nullptr) || (ts->handle_ == nullptr))
         return DAL_RETCODE_BAD_PARAMETER;
 
-    delete reinterpret_cast<TypeSupport*>(ts->handle_);
+    auto handle = reinterpret_cast<TypeSupport*>(ts->handle_);
+    delete handle;
+    handle = nullptr;
     dal_strfree(ts->type_name_);
     dal_type_support_free(ts);
-    reinterpret_cast<dal_type_support_t*>(ts)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 
@@ -153,9 +155,10 @@ dal_ret_t dal_delete_topic_listener(dal_topic_listener_t* listener)
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
-    delete reinterpret_cast<TopicListenerImpl*>(listener->handle_);
+    auto handle = reinterpret_cast<TopicListenerImpl*>(listener->handle_);
+    delete handle;
+    handle = nullptr;
     dal_topic_listener_free(listener);
-    reinterpret_cast<dal_topic_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -346,8 +349,8 @@ dal_ret_t dal_domain_participant_delete_topic(dal_domain_participant_t* particip
 
     auto topic_impl = reinterpret_cast<DalTopicImpl*>(topic->handle_);
     delete topic_impl;
+    topic_impl = nullptr;
     dal_topic_free(topic);
-    reinterpret_cast<dal_topic_t*>(topic)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }

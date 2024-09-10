@@ -28,9 +28,7 @@ DalDomainParticipantImpl::DalDomainParticipantImpl(DomainParticipant* fastdds_pa
     is_cs_pubsub_ready_.store(false);
 }
 
-DalDomainParticipantImpl::~DalDomainParticipantImpl()
-{
-}
+DalDomainParticipantImpl::~DalDomainParticipantImpl() {}
 
 bool DalDomainParticipantImpl::Clear()
 {
@@ -61,21 +59,21 @@ bool DalDomainParticipantImpl::CreateCSPubSub()
     if (is_cs_pubsub_ready_.load())
         return true;
 
-    if (!fastdds_participant_) {
+    if (fastdds_participant_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "domain participant is null" << LOG_ENDL;
         return false;
     }
 
     cs_pub_ =
         fastdds_participant_->create_publisher(PUBLISHER_QOS_DEFAULT, nullptr, StatusMask::none());
-    if (!cs_pub_) {
+    if (cs_pub_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create cs publisher failed" << LOG_ENDL;
         return false;
     }
 
     cs_sub_ = fastdds_participant_->create_subscriber(
         SUBSCRIBER_QOS_DEFAULT, nullptr, StatusMask::none());
-    if (!cs_sub_) {
+    if (cs_sub_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create cs subscriber failed" << LOG_ENDL;
         return false;
     }
@@ -89,7 +87,7 @@ bool DalDomainParticipantImpl::DeleteCSPubSub()
     if (!is_cs_pubsub_ready_.load())
         return true;
 
-    if (!fastdds_participant_) {
+    if (fastdds_participant_ == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "domain participant is null" << LOG_ENDL;
         return false;
     }

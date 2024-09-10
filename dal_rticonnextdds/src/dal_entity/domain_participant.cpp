@@ -77,8 +77,8 @@ dal_ret_t dal_delete_domain_participant_listener(dal_domain_participant_listener
     }
 
     delete listener_impl;
+    listener_impl = nullptr;
     dal_domain_participant_listener_free(listener);
-    reinterpret_cast<dal_domain_participant_listener_t*>(listener)->handle_ = nullptr;
 
     return DAL_RETCODE_OK;
 }
@@ -99,7 +99,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     }
 
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
-    if (!participant) {
+    if (participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -141,7 +141,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
         factory, domain_id, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
 
     delete r_qos;
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         return nullptr;
@@ -151,7 +151,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
 
     DalDomainParticipantImpl* participant_impl =
         new DalDomainParticipantImpl(r_participant, r_listener_impl);
-    if (!participant_impl) {
+    if (participant_impl == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant_impl failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         delete_rtidds_participant(r_participant);
@@ -189,7 +189,7 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
     }
 
     dal_domain_participant_t* participant = dal_domain_participant_allocate();
-    if (!participant) {
+    if (participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "dal domain_participant allocate failed." << LOG_ENDL;
         return nullptr;
     }
@@ -243,7 +243,7 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
         factory, domain_id, r_qos, r_listener_impl ? r_listener_impl->getListener() : NULL, r_mask);
 
     delete r_qos;
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         return nullptr;
@@ -253,7 +253,7 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
 
     DalDomainParticipantImpl* participant_impl =
         new DalDomainParticipantImpl(r_participant, r_listener_impl);
-    if (!participant_impl) {
+    if (participant_impl == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant_impl failed." << LOG_ENDL;
         dal_domain_participant_free(participant);
         delete_rtidds_participant(r_participant);
@@ -274,7 +274,7 @@ dal_create_domain_participant_with_profile(dal_domain_id domain_id,
 dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
 {
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }
@@ -294,8 +294,9 @@ dal_ret_t dal_delete_domain_participant(dal_domain_participant_t* participant)
     EntityMappingRemoveDomainParticipant(r_participant);
 
     delete participant_impl;
+    participant_impl = nullptr;
     dal_domain_participant_free(participant);
-    reinterpret_cast<dal_domain_participant_t*>(participant)->handle_ = nullptr;
+
     return DAL_RETCODE_OK;
 }
 
@@ -304,7 +305,7 @@ dal_guid_t dal_domain_participant_get_guid(dal_domain_participant_t* participant
     dal_guid_t d_guid = { };
     DDS_InstanceHandle_t r_ins_handle;
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return d_guid;
     }
@@ -334,7 +335,7 @@ dal_ret_t dal_domain_participant_listener_set_participant_monitor_callback(
 dal_ret_t dal_domain_participant_delete_contained_entities(dal_domain_participant_t* participant)
 {
     DDS_DomainParticipant* r_participant = get_rtidds_domain_participant(participant);
-    if (!r_participant) {
+    if (r_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "get rtidds participant failed." << LOG_ENDL;
         return DAL_RETCODE_BAD_PARAMETER;
     }

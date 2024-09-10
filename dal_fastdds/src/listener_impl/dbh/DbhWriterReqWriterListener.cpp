@@ -38,7 +38,7 @@ void DbhWriterReqWriterListener::on_publication_matched(DataWriter* writer,
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         dal_datawriter_t* dal_writer_tmp = dal_datawriter_allocate();
         dal_writer = EntityMappingGetOrAddDataWriter(writer, dal_writer_tmp);
         if (dal_writer_tmp != dal_writer) {

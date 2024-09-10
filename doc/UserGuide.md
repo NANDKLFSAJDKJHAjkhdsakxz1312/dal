@@ -30,6 +30,8 @@ Linux平台上，需要确保bst-hanhai-dal的包安装到单板或者sdk上，�
 | ------------------------------------- | ----------------------------------------- | ------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------ |
 | bst-hanhai-dal_1.4.2.0-r0_aarch64.bpk | bst-hanhai-dal-dev_1.4.2.0-r0_aarch64.bpk | bst-hanhai-dal-demo_1.4.2.0-r0_aarch64.bpk | bst-hanhai-dal-generator_1.4.2.0-r0_aarch64.bpk | fastcdr (>= 1.0.21.0)                                                                                                        hanhai-cyclonedds (>= 0.10.3.0)                                                                                              hanhai-dal-rticonnextdds (>= 1.3.2.10)                                                                                       hanhai-fastdds (>= 2.6.2.4)                                                                                                  hanhai-libdmabufheap (>= 1.2.2.0)                                                                                                                                                                                                  libtinyxml2-7 (>= 7.0.1) |
 
+使用dal的应用程序，需要依赖`libdal.so`共享库，引入dal头文件和自定义消息类型的头文件，可参考dal提供的demo：`TestCases/HelloWorld`
+
 ## 构建
 
 在该项目路径下，执行
@@ -612,7 +614,9 @@ int main(int argc, char* argv[])
 
 ### 优先级
 
-当前目录下的dal实现层共享库 > `${LD_LIBRARY_PATH}`/dal实现层共享库。比如用户如果指定`DAL_IMPLEMENTATION=cyclonedds`，且在`/userdata/user`下执行`dal_testcase_listener`程序，则有限会查找`/userdata/user`是否存在`libdal_cyclonedds.so`共享库，没有的话再去查找``${LD_LIBRARY_PATH}``下是否有此共享库。如果都没找到，进程将会直接结束。
+> 当前目录下的dal实现层共享库 > `${LD_LIBRARY_PATH}`/dal实现层共享库。
+
+比如用户如果指定`DAL_IMPLEMENTATION=cyclonedds`，且在`/userdata/user`下执行`dal_testcase_listener`程序，则会优先查找`/userdata/user`是否存在`libdal_cyclonedds.so`共享库，没有的话再去查找``${LD_LIBRARY_PATH}``下是否有此共享库。如果都没找到，进程将会直接结束。
 
 ### 当前支持
 

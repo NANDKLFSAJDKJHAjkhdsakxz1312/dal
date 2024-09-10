@@ -70,7 +70,7 @@ int string_seq_clear(StringSeq_t* str_seq)
 int string_seq_expansion(StringSeq_t* str_seq, uint64_t capacity)
 {
     dal_string_t* _new_handle = (dal_string_t*)malloc(sizeof(dal_string_t) * capacity);
-    if (!_new_handle) {
+    if (_new_handle == NULL) {
         return -1;
     }
     if (str_seq->strs != NULL) {

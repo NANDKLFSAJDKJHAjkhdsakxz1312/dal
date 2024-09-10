@@ -106,7 +106,7 @@ dal_domain_participant_t* dal_create_domain_participant(dal_domain_id domain_id,
     DomainParticipantFactory* factory = DomainParticipantFactory::get_instance();
     DomainParticipant* g_participant =
         factory->create_participant(domain_id, *g_qos, nullptr, mask);
-    if (!g_participant) {
+    if (g_participant == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create domain_participant failed." << LOG_ENDL;
         dal_domain_participant_free(d_participant);
         return nullptr;

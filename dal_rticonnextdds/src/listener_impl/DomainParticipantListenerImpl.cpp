@@ -244,7 +244,7 @@ void DomainParticipantListenerImpl::on_inconsistent_topic(void* listener_data,
         return;
 
     dal_topic_t* dal_topic = EntityMappingGetTopic(topic);
-    if (!dal_topic) {
+    if (dal_topic == nullptr) {
         return;
     }
 
@@ -265,7 +265,7 @@ void DomainParticipantListenerImpl::on_offered_deadline_missed(
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -287,7 +287,7 @@ void DomainParticipantListenerImpl::on_liveliness_lost(void* listener_data,
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -307,7 +307,7 @@ void DomainParticipantListenerImpl::on_offered_incompatible_qos(
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -328,7 +328,7 @@ void DomainParticipantListenerImpl::on_publication_matched(
         return;
 
     dal_datawriter_t* dal_writer = EntityMappingGetDataWriter(writer);
-    if (!dal_writer) {
+    if (dal_writer == nullptr) {
         return;
     }
 
@@ -348,7 +348,7 @@ void DomainParticipantListenerImpl::on_data_on_readers(void* listener_data, DDS_
         return;
 
     dal_subscriber_t* dal_sub = EntityMappingGetSubscriber(sub);
-    if (!dal_sub) {
+    if (dal_sub == nullptr) {
         return;
     }
 
@@ -366,7 +366,7 @@ void DomainParticipantListenerImpl::on_sample_lost(void* listener_data,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -385,7 +385,7 @@ void DomainParticipantListenerImpl::on_data_available(void* listener_data, DDS_D
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -403,7 +403,7 @@ void DomainParticipantListenerImpl::on_sample_rejected(void* listener_data,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -424,7 +424,7 @@ void DomainParticipantListenerImpl::on_liveliness_changed(void* listener_data,
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -445,7 +445,7 @@ void DomainParticipantListenerImpl::on_requested_deadline_missed(
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -466,7 +466,7 @@ void DomainParticipantListenerImpl::on_requested_incompatible_qos(
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 
@@ -487,7 +487,7 @@ void DomainParticipantListenerImpl::on_subscription_matched(
         return;
 
     dal_datareader_t* dal_reader = EntityMappingGetDataReader(reader);
-    if (!dal_reader) {
+    if (dal_reader == nullptr) {
         return;
     }
 

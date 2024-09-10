@@ -32,7 +32,7 @@ StatusConverter* StatusConverter::GetInstance()
 dal_ret_t StatusConverter::ConvertInconsistentTopicStatusFromFastddsToDal(
     const InconsistentTopicStatus* f_status, dal_inconsistent_topic_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -45,7 +45,7 @@ dal_ret_t
 StatusConverter::ConvertSampleLostStatusFromFastddsToDal(const SampleLostStatus* f_status,
                                                          dal_sample_lost_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -58,7 +58,7 @@ dal_ret_t
 StatusConverter::ConvertSampleRejectedStatusFromFastddsToDal(const SampleRejectedStatus* f_status,
                                                              dal_sample_rejected_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -89,7 +89,7 @@ dal_ret_t
 StatusConverter::ConvertLivelinessLostStatusFromFastddsToDal(const LivelinessLostStatus* f_status,
                                                              dal_liveliness_lost_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -101,7 +101,7 @@ StatusConverter::ConvertLivelinessLostStatusFromFastddsToDal(const LivelinessLos
 dal_ret_t StatusConverter::ConvertLivelinessChangedStatusFromFastddsToDal(
     const LivelinessChangedStatus* f_status, dal_liveliness_changed_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -118,7 +118,7 @@ dal_ret_t StatusConverter::ConvertLivelinessChangedStatusFromFastddsToDal(
 dal_ret_t StatusConverter::ConvertOfferedDeadlineMissedStatusFromFastddsToDal(
     const OfferedDeadlineMissedStatus* f_status, dal_offered_deadline_missed_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -133,7 +133,7 @@ dal_ret_t StatusConverter::ConvertOfferedDeadlineMissedStatusFromFastddsToDal(
 dal_ret_t StatusConverter::ConvertRequestedDeadlineMissedStatusFromFastddsToDal(
     const RequestedDeadlineMissedStatus* f_status, dal_requested_deadline_missed_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -202,7 +202,7 @@ static dal_qos_policy_e convertToDalQosPolicy(QosPolicyId_t policy)
 dal_ret_t StatusConverter::ConvertOfferedIncompatibleQosStatusFromFastddsToDal(
     const OfferedIncompatibleQosStatus* f_status, dal_offered_incompatible_qos_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -217,7 +217,7 @@ dal_ret_t StatusConverter::ConvertRequestedIncompatibleQosStatusFromFastddsToDal
     const RequestedIncompatibleQosStatus* f_status,
     dal_requested_incompatible_qos_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -231,7 +231,7 @@ dal_ret_t StatusConverter::ConvertRequestedIncompatibleQosStatusFromFastddsToDal
 dal_ret_t StatusConverter::ConvertPublicationMatchedStatusFromFastddsToDal(
     const PublicationMatchedStatus* f_status, dal_publication_matched_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
@@ -248,7 +248,7 @@ dal_ret_t StatusConverter::ConvertPublicationMatchedStatusFromFastddsToDal(
 dal_ret_t StatusConverter::ConvertSubscriptionMatchedStatusFromFastddsToDal(
     const SubscriptionMatchedStatus* f_status, dal_subscription_matched_status_t* d_status)
 {
-    if (f_status == nullptr || d_status == nullptr) {
+    if ((f_status == nullptr) || (d_status == nullptr)) {
         return DAL_RETCODE_BAD_PARAMETER;
     }
 
