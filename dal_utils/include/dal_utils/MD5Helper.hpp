@@ -20,6 +20,7 @@
 #include <iostream>
 #include <unordered_map>
 #include <dlfcn.h>
+#include <cstdint>
 
 namespace dal_utils {
 
