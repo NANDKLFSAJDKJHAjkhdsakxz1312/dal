@@ -1,0 +1,68 @@
+MIME-Version: 1.0
+Content-Type: multipart/signed; protocol="application/x-pkcs7-signature"; micalg="sha-256"; boundary="----DBFDFA53A3C6F14F6C67615ECFE34D80"
+
+This is an S/MIME signed message
+
+------DBFDFA53A3C6F14F6C67615ECFE34D80
+Content-Type: text/plain
+
+<dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://www.omg.org/spec/DDS-Security/20170801/omg_shared_ca_permissions.xsd">
+    <permissions>
+        <grant name="ForAnyDomainParticipant">
+            <subject_name>emailAddress=dal@bst.com, CN=AnyDomainParticipant, O=bst, ST=Sichuan, C=CN</subject_name>
+            <validity>
+                <not_before>2020-06-01T13:00:00</not_before>
+                <not_after>2120-06-01T13:00:00</not_after>
+            </validity>
+            <allow_rule>
+                <domains>
+                    <id_range>
+                        <min>0</min>
+                        <max>255</max>
+                    </id_range>
+                </domains>
+                <publish>
+                    <topics>
+                        <topic>*</topic>
+                    </topics>
+                </publish>
+                <subscribe>
+                    <topics>
+                        <topic>*</topic>
+                    </topics>
+                </subscribe>
+            </allow_rule>
+            <default>DENY</default>
+        </grant>
+    </permissions>
+</dds>
+
+------DBFDFA53A3C6F14F6C67615ECFE34D80
+Content-Type: application/x-pkcs7-signature; name="smime.p7s"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="smime.p7s"
+
+MIIDuQYJKoZIhvcNAQcCoIIDqjCCA6YCAQExDzANBglghkgBZQMEAgEFADALBgkq
+hkiG9w0BBwGgggG3MIIBszCCAVkCFDM5eck8IuqxRp+Mvm6bvs6jiTLeMAoGCCqG
+SM49BAMCMFsxCzAJBgNVBAYTAkNOMRAwDgYDVQQIDAdTaWNodWFuMQwwCgYDVQQK
+DANic3QxEDAOBgNVBAMMB01haW4gQ0ExGjAYBgkqhkiG9w0BCQEWC2RhbEBic3Qu
+Y29tMCAXDTI0MDcwMzE2MjM1N1oYDzIxMjQwNjA5MTYyMzU3WjBbMQswCQYDVQQG
+EwJDTjEQMA4GA1UECAwHU2ljaHVhbjEMMAoGA1UECgwDYnN0MRAwDgYDVQQDDAdN
+YWluIENBMRowGAYJKoZIhvcNAQkBFgtkYWxAYnN0LmNvbTBZMBMGByqGSM49AgEG
+CCqGSM49AwEHA0IABNoB6Y1qtQRWT2mYe+R/7cecgOdqaV0BdXpkG/30togNGgWc
+4Pgz7qC/Z/Iz8+tVJJ5N6uQKjR+gmd2akSOE4CIwCgYIKoZIzj0EAwIDSAAwRQIg
+KFQ+p7sadjJLamF9Nxfy/Q4T9vrv1gPi+ESO1M3YkrQCIQDa7sq1fH0JSlPWk52L
+m4SCafwoTlXW+P/tRq5AmEPo/DGCAcYwggHCAgEBMHMwWzELMAkGA1UEBhMCQ04x
+EDAOBgNVBAgMB1NpY2h1YW4xDDAKBgNVBAoMA2JzdDEQMA4GA1UEAwwHTWFpbiBD
+QTEaMBgGCSqGSIb3DQEJARYLZGFsQGJzdC5jb20CFDM5eck8IuqxRp+Mvm6bvs6j
+iTLeMA0GCWCGSAFlAwQCAQUAoIHkMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEw
+HAYJKoZIhvcNAQkFMQ8XDTI0MDcwMzE2MjM1OFowLwYJKoZIhvcNAQkEMSIEIIC4
+Y9vh6535CJWU2l4ToAVKqY5AvmsWhnr0rglw3l6fMHkGCSqGSIb3DQEJDzFsMGow
+CwYJYIZIAWUDBAEqMAsGCWCGSAFlAwQBFjALBglghkgBZQMEAQIwCgYIKoZIhvcN
+AwcwDgYIKoZIhvcNAwICAgCAMA0GCCqGSIb3DQMCAgFAMAcGBSsOAwIHMA0GCCqG
+SIb3DQMCAgEoMAoGCCqGSM49BAMCBEYwRAIgCL5GurpTUt/+dLmI8dSGvuLyKw79
+U2UE5ewXuk4evxMCIG02WbwReC2i/hKNHiXUp0MOOXIL2byw+8jjBaox11Rb
+
+------DBFDFA53A3C6F14F6C67615ECFE34D80--
+

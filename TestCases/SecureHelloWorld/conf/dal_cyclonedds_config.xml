@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CycloneDDS xmlns="https://cdds.io/config" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="https://cdds.io/config https://raw.githubusercontent.com/eclipse-cyclonedds/cyclonedds/master/etc/cyclonedds.xsd">
+    <Domain Id="any">
+        <Security>
+          <Authentication>
+            <Library initFunction="init_authentication" finalizeFunction="finalize_authentication" path="dds_security_auth"/>
+            <IdentityCA>file:/usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/cyclonedds/identity_ca_cert.pem</IdentityCA>
+            <IdentityCertificate>file:/usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/cyclonedds/part_cert.pem</IdentityCertificate>
+            <PrivateKey>file:/usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/cyclonedds/part_priv_key.pem</PrivateKey>
+          </Authentication>
+          <Cryptographic>
+            <Library initFunction="init_crypto" finalizeFunction="finalize_crypto" path="dds_security_crypto"/>
+          </Cryptographic>
+          <AccessControl>
+            <Library initFunction="init_access_control" finalizeFunction="finalize_access_control" path="dds_security_ac"/>
+            <PermissionsCA>file:/usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/cyclonedds/permissions_ca_cert.pem</PermissionsCA>
+            <Governance>file:/usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/cyclonedds/governance.p7s</Governance>
+            <Permissions>file:/usr/bin/examples/bst-hanhai-dal-demo/SecureHelloWorld/certs/cyclonedds/permissions.p7s</Permissions>
+          </AccessControl>
+        </Security>
+    </Domain>
+</CycloneDDS>
