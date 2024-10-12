@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.5)
 
 project(dal_fastdds)
 
-
-set(PKG_CONFIG_EXECUTABLE "/usr/bin/pkg-config" CACHE FILEPATH "pkg-config executable")
 find_package(PkgConfig) 
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64" OR CMAKE_HOST_SYSTEM_PROCESSOR  MATCHES "aarch64")
 else()
