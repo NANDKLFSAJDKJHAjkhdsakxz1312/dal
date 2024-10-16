@@ -114,7 +114,10 @@ static dal_service_t* CreateDDSService(dal_domain_participant_t* participant,
     // create req_reader
     //! TODO: listener
     DataReader* req_reader = dal_part_impl->CSSubscriber()->create_datareader(
-        req_topic_desc, f_rqos, nullptr, StatusMask::none());
+        req_topic_desc,
+        f_rqos,
+        service_impl->req_reader_listener_,
+        StatusMask::subscription_matched());
     if (req_reader == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create request reader failed." << LOG_ENDL;
         return nullptr;
@@ -123,7 +126,10 @@ static dal_service_t* CreateDDSService(dal_domain_participant_t* participant,
     // create resp_writer
     //! TODO: listener
     DataWriter* resp_writer = dal_part_impl->CSPublisher()->create_datawriter(
-        dynamic_cast<Topic*>(resp_topic_desc), f_wqos, nullptr, StatusMask::none());
+        dynamic_cast<Topic*>(resp_topic_desc),
+        f_wqos,
+        service_impl->resp_writer_listener_,
+        StatusMask::publication_matched());
     if (resp_writer == nullptr) {
         LOG_ERROR_WITH_LOCATION() << "create response writer failed." << LOG_ENDL;
         return nullptr;
@@ -508,7 +514,6 @@ dal_ret_t dal_service_take_request(dal_service_t* service,
                 const GUID_t& client_req_writer_guid = info_seq[0].sample_identity.writer_guid();
                 service_impl->resp_writer_listener_->endpoint_add_reader_and_writer(
                     client_resp_reader_guid, client_req_writer_guid);
-
                 auto ts = dynamic_cast<dal_fastrtps_shared_cpp::TypeSupport*>(
                     service_impl->req_fastdds_type_.get());
                 eprosima::fastcdr::Cdr deser(*req.buffer_,
@@ -600,7 +605,6 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
         (uint32_t)(request_header->sequence_number & 0xFFFFFFFF00000000 >> 32);
     wparams.related_sample_identity().sequence_number().low =
         (int32_t)(request_header->sequence_number & 0xFFFFFFFF);
-
     constexpr uint8_t entity_id_is_reader_bit = 0x04;
     const eprosima::fastrtps::rtps::GUID_t& related_guid =
         wparams.related_sample_identity().writer_guid();
@@ -618,6 +622,7 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
                 service_impl->GetRespWriter()->get_qos().reliability().max_blocking_time;
             auto max_blocking_time = std::chrono::seconds(writer_max_blocking_time.seconds) +
                                      std::chrono::nanoseconds(writer_max_blocking_time.nanosec);
+            
             ClientPresentStatus ret =
                 listener->check_for_subscription(related_guid, max_blocking_time);
             if (ClientPresentStatus::GONE == ret) {
