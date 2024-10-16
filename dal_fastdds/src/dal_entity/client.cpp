@@ -481,7 +481,7 @@ dal_ret_t dal_client_send_request(dal_client_t* client, void* request)
         wparams.related_sample_identity().writer_guid() = client_impl->GetRespReader()->guid();
 
         dal_fastrtps_shared_cpp::SerializedData sdata;
-        sdata.is_cdr_buffer = false;
+        sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
         sdata.data = const_cast<void*>(request);
         sdata.impl = client_impl->req_ts_;
 
@@ -543,9 +543,9 @@ dal_ret_t dal_client_take_response(dal_client_t* client,
 #endif
         resp.buffer_.reset(new eprosima::fastcdr::FastBuffer());
         dal_fastrtps_shared_cpp::SerializedData sdata;
-        sdata.is_cdr_buffer = true;
+        sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_CDR_BUFFER;
         sdata.data = resp.buffer_.get();
-        sdata.impl = nullptr;  // not used when is_cdr_buffer is true
+        sdata.impl = nullptr;  // not used when type is FASTRTPS_SERIALIZED_DATA_TYPE_CDR_BUFFER
 
         eprosima::fastdds::dds::StackAllocatedSequence<void*, 1> data_values;
         const_cast<void**>(data_values.buffer())[0] = &sdata;
@@ -560,8 +560,7 @@ dal_ret_t dal_client_take_response(dal_client_t* client,
                     auto raw_type_support = dynamic_cast<dal_fastrtps_shared_cpp::TypeSupport*>(
                         client_impl->resp_fastdds_type_.get());
                     eprosima::fastcdr::Cdr deser(*resp.buffer_,
-                                                 eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
-                                                 eprosima::fastcdr::Cdr::DDS_CDR);
+                                                 eprosima::fastcdr::Cdr::DEFAULT_ENDIAN);
                     if (raw_type_support->deserializeROSmessage(
                             deser, response, client_impl->resp_ts_)) {
                         request_header->source_timestamp = info_seq[0].source_timestamp.to_ns();

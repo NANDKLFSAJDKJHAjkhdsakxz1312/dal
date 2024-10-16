@@ -1,6 +1,10 @@
 @# Included from dalidl_typesupport_cpp/resource/idl__type_support.cpp.em
 @{
-from dalidl_cmake import convert_camel_case_to_lower_case_underscore
+from dalidl_generator_c import idl_structure_type_to_c_typename
+from dalidl_generator_type_description import GET_DESCRIPTION_FUNC
+from dalidl_generator_type_description import GET_HASH_FUNC
+from dalidl_generator_type_description import GET_SOURCES_FUNC
+from dalidl_pycommon import convert_camel_case_to_lower_case_underscore
 include_parts = [package_name] + list(interface_path.parents[0].parts) + [
     'detail', convert_camel_case_to_lower_case_underscore(interface_path.stem)]
 include_base = '/'.join(include_parts)

@@ -56,14 +56,14 @@ dcutils_strdup(const char * str, dcutils_allocator_t allocator);
  * The returned string should be deallocated using the given allocator when
  * it is no longer needed.
  *
- * The string_length given does not include the null terminating character.
- * Therefore a string_length of 0 will still result in a duplicated string, but
+ * The max_length given does not include the null terminating character.
+ * Therefore a max_length of 0 will still result in a duplicated string, but
  * the string will be an empty string of strlen 0, but it still must be
  * deallocated.
  * All returned strings are null terminated.
  *
  * \param[in] str null terminated c string to be duplicated
- * \param[in] string_length length of the string to duplicate
+ * \param[in] max_length maximum length of the string to duplicate
  * \param[in] allocator the allocator to use for allocation
  * \return duplicated string, or
  * \return `NULL` if there is an error.
@@ -71,7 +71,7 @@ dcutils_strdup(const char * str, dcutils_allocator_t allocator);
 
 DCUTILS_WARN_UNUSED
 char *
-dcutils_strndup(const char * str, size_t string_length, dcutils_allocator_t allocator);
+dcutils_strndup(const char * str, size_t max_length, dcutils_allocator_t allocator);
 
 #ifdef __cplusplus
 }

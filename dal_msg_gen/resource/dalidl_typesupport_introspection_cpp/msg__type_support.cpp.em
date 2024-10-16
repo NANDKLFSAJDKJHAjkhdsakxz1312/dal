@@ -1,5 +1,9 @@
 @# Included from dalidl_typesupport_introspection_cpp/resource/idl__type_support.cpp.em
 @{
+from dalidl_generator_c import idl_structure_type_to_c_typename
+from dalidl_generator_type_description import GET_DESCRIPTION_FUNC
+from dalidl_generator_type_description import GET_HASH_FUNC
+from dalidl_generator_type_description import GET_SOURCES_FUNC
 from dalidl_parser.definition import AbstractGenericString
 from dalidl_parser.definition import AbstractNestedType
 from dalidl_parser.definition import AbstractSequence
@@ -9,7 +13,7 @@ from dalidl_parser.definition import Array
 from dalidl_parser.definition import BasicType
 from dalidl_parser.definition import BoundedSequence
 from dalidl_parser.definition import NamespacedType
-from dalidl_cmake import convert_camel_case_to_lower_case_underscore
+from dalidl_pycommon import convert_camel_case_to_lower_case_underscore
 
 include_parts = [package_name] + list(interface_path.parents[0].parts) + [
     'detail', convert_camel_case_to_lower_case_underscore(interface_path.stem)]
@@ -199,6 +203,8 @@ for index, member in enumerate(message.structure.members):
         print('    0,  // upper bound of string')
         # const dalidl_message_type_support_t * members_
         print('    ::dalidl_typesupport_introspection_cpp::get_message_type_support_handle<%s>(),  // members of sub message' % '::'.join(type_.namespaced_name()))
+    # bool is_key_
+    print('    %s,  // is key' % ('true' if member.has_annotation('key') else 'false'))
     # bool is_array_
     print('    %s,  // is array' % ('true' if isinstance(member.type, AbstractNestedType) else 'false'))
     # size_t array_size_
@@ -237,6 +243,11 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMembers @(message.st
   "@(message.structure.namespaced_type.name)",  // message name
   @(len(message.structure.members)),  // number of fields
   sizeof(@('::'.join([package_name] + list(interface_path.parents[0].parts) + [message.structure.namespaced_type.name]))),
+@[  if message.structure.has_any_member_with_annotation('key') ]@
+  true,  // has_any_key_member_
+@[  else]@
+  false,  // has_any_key_member_
+@[  end if]@
   @(message.structure.namespaced_type.name)_message_member_array,  // message members
   @(message.structure.namespaced_type.name)_init_function,  // function to initialize message memory (memory has to be allocated)
   @(message.structure.namespaced_type.name)_fini_function  // function to terminate message instance (will not free memory)
@@ -246,6 +257,9 @@ static const dalidl_message_type_support_t @(message.structure.namespaced_type.n
   ::dalidl_typesupport_introspection_cpp::typesupport_identifier,
   &@(message.structure.namespaced_type.name)_message_members,
   get_message_typesupport_handle_function,
+  nullptr,
+  nullptr,
+  nullptr,
 };
 
 }  // namespace dalidl_typesupport_introspection_cpp

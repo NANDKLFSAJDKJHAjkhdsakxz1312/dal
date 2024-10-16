@@ -17,7 +17,7 @@
 #ifndef DALIDL_TYPESUPPORT_C__TYPE_SUPPORT_MAP_H_
 #define DALIDL_TYPESUPPORT_C__TYPE_SUPPORT_MAP_H_
 
-#include <cstddef>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C"

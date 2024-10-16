@@ -35,6 +35,11 @@ class GenerateFastRTPSCppTypesupport(GenerateCommandExtension):
         include_paths,
         output_path
     ):
+        print("============================")
+        print("============================")
+        print("============================")
+        print("============================")
+        print("============================")
         generated_files = []
 
         package_share_path = pathlib.Path(

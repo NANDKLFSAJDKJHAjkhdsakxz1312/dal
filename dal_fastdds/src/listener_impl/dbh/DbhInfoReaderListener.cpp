@@ -37,7 +37,7 @@ void DbhInfoReaderListener::on_data_available(DataReader* reader)
 {
     SampleInfoSeq info_seq{1};
     dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
+    sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     sdata.data = &dbh_info_msg_;
     sdata.impl = dbh_info_ts_callbacks_;
     eprosima::fastdds::dds::StackAllocatedSequence<void*, 1> data_values;

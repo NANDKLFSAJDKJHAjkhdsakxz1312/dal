@@ -20,6 +20,19 @@
 #include <stdio.h>
 #include <string.h>
 
+dalidl_message_type_support_t dalidl_get_zero_initialized_message_type_support_handle(void)
+{
+  static dalidl_message_type_support_t null_message_type_support = {
+    .typesupport_identifier = NULL,
+    .data = NULL,
+    .func = NULL,
+    .get_type_hash_func = NULL,
+    .get_type_description_func = NULL,
+    .get_type_description_sources_func = NULL
+  };
+  return null_message_type_support;
+}
+
 const dalidl_message_type_support_t * get_message_typesupport_handle(
   const dalidl_message_type_support_t * handle, const char * identifier)
 {

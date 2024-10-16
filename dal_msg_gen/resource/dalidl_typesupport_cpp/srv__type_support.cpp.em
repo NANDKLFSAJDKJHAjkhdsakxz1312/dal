@@ -16,7 +16,22 @@ TEMPLATE(
 }@
 
 @{
-from dalidl_cmake import convert_camel_case_to_lower_case_underscore
+TEMPLATE(
+    'msg__type_support.cpp.em',
+    package_name=package_name, interface_path=interface_path,
+    message=service.event_message, include_directives=include_directives,
+    type_supports=type_supports)
+}@
+
+@{
+from dalidl_generator_c import idl_structure_type_to_c_typename
+from dalidl_generator_type_description import GET_DESCRIPTION_FUNC
+from dalidl_generator_type_description import GET_HASH_FUNC
+from dalidl_generator_type_description import GET_SOURCES_FUNC
+from dalidl_parser.definition import SERVICE_EVENT_MESSAGE_SUFFIX
+from dalidl_parser.definition import SERVICE_REQUEST_MESSAGE_SUFFIX
+from dalidl_parser.definition import SERVICE_RESPONSE_MESSAGE_SUFFIX
+from dalidl_pycommon import convert_camel_case_to_lower_case_underscore
 include_parts = [package_name] + list(interface_path.parents[0].parts) + [
     'detail', convert_camel_case_to_lower_case_underscore(interface_path.stem)]
 include_base = '/'.join(include_parts)
@@ -24,11 +39,11 @@ include_base = '/'.join(include_parts)
 header_files = [
     'cstddef',
     'dal_msg/dalidl_runtime_c/service_type_support_struct.h',
+    'dalidl_typesupport_cpp/service_type_support.hpp',
     include_base + '__struct.hpp',
 ]
 if len(type_supports) != 1:
     header_files.append('dalidl_typesupport_cpp/identifier.hpp')
-header_files.append('dalidl_typesupport_cpp/service_type_support.hpp')
 if len(type_supports) != 1:
     header_files += [
         'dalidl_typesupport_c/type_support_map.h',
@@ -113,6 +128,14 @@ static const dalidl_service_type_support_t @(service.namespaced_type.name)_servi
   ::dalidl_typesupport_cpp::typesupport_identifier,
   reinterpret_cast<const type_support_map_t *>(&_@(service.namespaced_type.name)_service_typesupport_map),
   ::dalidl_typesupport_cpp::get_service_typesupport_handle_function,
+  ::dalidl_typesupport_cpp::get_message_type_support_handle<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))@(SERVICE_REQUEST_MESSAGE_SUFFIX)>(),
+  ::dalidl_typesupport_cpp::get_message_type_support_handle<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))@(SERVICE_RESPONSE_MESSAGE_SUFFIX)>(),
+  ::dalidl_typesupport_cpp::get_message_type_support_handle<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))@(SERVICE_EVENT_MESSAGE_SUFFIX)>(),
+  &::dalidl_typesupport_cpp::service_create_event_message<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))>,
+  &::dalidl_typesupport_cpp::service_destroy_event_message<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))>,
+  &@(idl_structure_type_to_c_typename(service.namespaced_type))__@(GET_HASH_FUNC),
+  &@(idl_structure_type_to_c_typename(service.namespaced_type))__@(GET_DESCRIPTION_FUNC),
+  &@(idl_structure_type_to_c_typename(service.namespaced_type))__@(GET_SOURCES_FUNC),
 };
 
 }  // namespace dalidl_typesupport_cpp
@@ -153,3 +176,18 @@ get_service_type_support_handle<@('::'.join([package_name] + list(interface_path
 }
 
 }  // namespace dalidl_typesupport_cpp
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+ROSIDL_TYPESUPPORT_CPP_PUBLIC
+const dalidl_service_type_support_t *
+ROSIDL_TYPESUPPORT_INTERFACE__SERVICE_SYMBOL_NAME(dalidl_typesupport_cpp, @(', '.join([package_name] + list(interface_path.parents[0].parts) + [service.namespaced_type.name])))() {
+  return ::dalidl_typesupport_cpp::get_service_type_support_handle<@('::'.join([package_name] + list(interface_path.parents[0].parts) + [service.namespaced_type.name]))>();
+}
+
+#ifdef __cplusplus
+}
+#endif

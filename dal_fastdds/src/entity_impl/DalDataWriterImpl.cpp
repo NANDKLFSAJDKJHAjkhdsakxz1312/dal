@@ -72,7 +72,7 @@ void DalDataWriterImpl::SetTypeSupport(const void* type_support)
 ReturnCode_t DalDataWriterImpl::DDSWrite(void* data, const InstanceHandle_t& instance_handle)
 {
     dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
+    sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     sdata.data = static_cast<void*>(data);
     sdata.impl = type_support_;
 

@@ -14,7 +14,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// \file
+/// @file
 
 #ifndef DCUTILS__MACROS_H_
 #define DCUTILS__MACROS_H_
@@ -32,7 +32,7 @@ extern "C"
 #define DCUTILS_WARN_UNUSED _Check_return_
 #endif
 
-/// @cond Doxygen_Suppress
+/// \cond Doxygen_Suppress
 // This block either sets DCUTILS_THREAD_LOCAL or DCUTILS_THREAD_LOCAL_PTHREAD.
 #if defined _WIN32 || defined __CYGWIN__
 // Windows or Cygwin
@@ -66,6 +66,8 @@ extern "C"
   #define DCUTILS_THREAD_LOCAL _Thread_local
 #endif
 
+// Helper macros for nested macro expansion
+#define DCUTILS_EXPAND(x) x
 #define DCUTILS_STRINGIFY_IMPL(x) #x
 #define DCUTILS_STRINGIFY(x) DCUTILS_STRINGIFY_IMPL(x)
 
@@ -142,6 +144,19 @@ extern "C"
  * No op since Windows doesn't support providing branch prediction information.
  */
 # define DCUTILS_UNLIKELY(x) (x)
+#endif  // _WIN32
+
+// Provide the compiler a hint about an argument being nonnull when possible.
+#ifndef _WIN32
+# define DCUTILS_NONNULL __attribute__((__nonnull__))
+# define DCUTILS_NONNULL_ARGS(...) __attribute__((__nonnull__(__VA_ARGS__)))
+# define DCUTILS_RETURNS_NONNULL __attribute__((__returns_nonnull__))
+# define DCUTILS_HAS_NONNULL 1
+#else
+# define DCUTILS_NONNULL
+# define DCUTILS_NONNULL_ARGS(...)
+# define DCUTILS_RETURNS_NONNULL
+# define DCUTILS_HAS_NONNULL 0
 #endif  // _WIN32
 
 #if defined DCUTILS_ENABLE_FAULT_INJECTION

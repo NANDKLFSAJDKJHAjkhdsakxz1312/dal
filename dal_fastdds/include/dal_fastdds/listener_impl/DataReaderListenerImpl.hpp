@@ -33,7 +33,7 @@ public:
 
     void on_sample_lost(DataReader* reader, const SampleLostStatus& status) override;
 
-    void on_data_available(DataReader* reader);
+    void on_data_available(DataReader* reader) override;
 
     void on_sample_rejected(DataReader* reader, const SampleRejectedStatus& status) override;
 

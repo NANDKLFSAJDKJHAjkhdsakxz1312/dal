@@ -15,6 +15,7 @@
  */
 
 #include <gtest/gtest.h>
+#include <thread>
 #include "dal/domain_participant.h"
 #include "dal/publisher.h"
 #include "dal/subscriber.h"

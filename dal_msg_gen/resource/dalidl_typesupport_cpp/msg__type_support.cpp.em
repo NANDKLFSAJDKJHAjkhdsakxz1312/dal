@@ -1,6 +1,10 @@
 @# Included from dalidl_typesupport_cpp/resource/idl__type_support.cpp.em
 @{
-from dalidl_cmake import convert_camel_case_to_lower_case_underscore
+from dalidl_generator_c import idl_structure_type_to_c_typename
+from dalidl_generator_type_description import GET_DESCRIPTION_FUNC
+from dalidl_generator_type_description import GET_HASH_FUNC
+from dalidl_generator_type_description import GET_SOURCES_FUNC
+from dalidl_pycommon import convert_camel_case_to_lower_case_underscore
 include_parts = [package_name] + list(interface_path.parents[0].parts) + [
     'detail', convert_camel_case_to_lower_case_underscore(interface_path.stem)]
 include_base = '/'.join(include_parts)
@@ -97,6 +101,9 @@ static const dalidl_message_type_support_t @(message.structure.namespaced_type.n
   ::dalidl_typesupport_cpp::typesupport_identifier,
   reinterpret_cast<const type_support_map_t *>(&_@(message.structure.namespaced_type.name)_message_typesupport_map),
   ::dalidl_typesupport_cpp::get_message_typesupport_handle_function,
+  nullptr,
+  nullptr,
+  nullptr,
 };
 
 }  // namespace dalidl_typesupport_cpp

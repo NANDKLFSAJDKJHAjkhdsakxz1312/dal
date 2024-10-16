@@ -221,7 +221,7 @@ bool DalFastddsDbhReliableWriter::WriteSendInfoMsg()
 {
     InstanceHandle_t f_handle;
     dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
+    sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     sdata.data = static_cast<void*>(&dbh_info_msg_);
     sdata.impl = dbh_info_ts_callbacks_;
 
@@ -237,7 +237,7 @@ bool DalFastddsDbhReliableWriter::WriteSendNotifyMsg()
 {
     InstanceHandle_t f_handle;
     dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
+    sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     sdata.data = static_cast<void*>(&dbh_send_notify_msg_);
     sdata.impl = dbh_send_notify_msg_ts_callbacks_;
 
@@ -273,8 +273,7 @@ bool DalFastddsDbhReliableWriter::Write(void* msg)
         payload.data = reinterpret_cast<uint8_t*>(block_tmp_.ptr);
         eprosima::fastcdr::FastBuffer fastbuffer(reinterpret_cast<char*>(payload.data),
                                                  payload.max_size);
-        eprosima::fastcdr::Cdr ser(
-            fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
+        eprosima::fastcdr::Cdr ser(fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,);
 
         MessageTypeSupport_cpp* ts = reinterpret_cast<MessageTypeSupport_cpp*>(msg_ts_);
         if (ts->serializeROSmessage(msg, ser, msg_ts_callbacks_)) {

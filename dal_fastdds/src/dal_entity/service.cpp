@@ -38,6 +38,7 @@
 
 using namespace eprosima::fastdds::dds;
 using namespace dal_fastdds;
+
 static dal_service_t* CreateDDSService(dal_domain_participant_t* participant,
                                        const char* service_name,
                                        const char* request_reader_type_name,
@@ -486,7 +487,7 @@ dal_ret_t dal_service_take_request(dal_service_t* service,
         }
 
         dal_fastrtps_shared_cpp::SerializedData sdata;
-        sdata.is_cdr_buffer = true;
+        sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_CDR_BUFFER;
         sdata.data = req.buffer_;
         sdata.impl = nullptr;
 
@@ -511,8 +512,7 @@ dal_ret_t dal_service_take_request(dal_service_t* service,
                 auto ts = dynamic_cast<dal_fastrtps_shared_cpp::TypeSupport*>(
                     service_impl->req_fastdds_type_.get());
                 eprosima::fastcdr::Cdr deser(*req.buffer_,
-                                             eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
-                                             eprosima::fastcdr::Cdr::DDS_CDR);
+                                             eprosima::fastcdr::Cdr::DEFAULT_ENDIAN);
                 if (ts->deserializeROSmessage(deser, request, service_impl->req_ts_)) {
                     // set header
                     dal_fastdds::copy_from_fastrtps_guid_to_byte_array(
@@ -610,7 +610,7 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
 #ifdef DAL_ENABLE_DMABUFHEAP
     if (service_impl->type_ == DalServiceImpl::ServiceType::DDS_SERVICE) {
 #endif
-        if (related_guid.entityId.value[3] & entity_id_is_reader_bit != 0) {
+        if ((related_guid.entityId.value[3] & entity_id_is_reader_bit) != 0) {
             // Related guid is a reader, so it is the response subscription guid.
             // Wait for the response writer to be matched with it.
             auto listener = service_impl->resp_writer_listener_;
@@ -629,7 +629,7 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
         }
 
         dal_fastrtps_shared_cpp::SerializedData sdata;
-        sdata.is_cdr_buffer = false;
+        sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
         sdata.data = const_cast<void*>(response);
         sdata.impl = service_impl->resp_ts_;
         if (service_impl->GetRespWriter()->write(&sdata, wparams)) {

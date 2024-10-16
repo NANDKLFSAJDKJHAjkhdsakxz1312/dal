@@ -38,6 +38,8 @@ typedef struct dalidl_typesupport_introspection_c__ServiceMembers_s
   const dalidl_typesupport_introspection_c__MessageMembers * request_members_;
   /// A pointer to the introspection information structure for the response interface.
   const dalidl_typesupport_introspection_c__MessageMembers * response_members_;
+  /// A pointer to the introspection information structure for the event interface.
+  const dalidl_typesupport_introspection_c__MessageMembers * event_members_;
 } dalidl_typesupport_introspection_c__ServiceMembers;
 
 #endif  // DALIDL_TYPESUPPORT_INTROSPECTION_C__SERVICE_INTROSPECTION_H_

@@ -44,9 +44,10 @@ public:
   bool deserializeROSmessage(
     eprosima::fastcdr::Cdr & deser, void * ros_message, const void * impl) const override;
 
-protected:
+
   TypeSupport();
 
+protected:
   void set_members(const message_type_support_callbacks_t * members);
 
 private:

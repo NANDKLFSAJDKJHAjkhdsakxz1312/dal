@@ -1,6 +1,13 @@
 @# Included from dalidl_typesupport_fastrtps_cpp/resource/idl__type_support.cpp.em
 @{
-from dalidl_cmake import convert_camel_case_to_lower_case_underscore
+from dalidl_generator_c import idl_structure_type_to_c_typename
+from dalidl_generator_type_description import GET_DESCRIPTION_FUNC
+from dalidl_generator_type_description import GET_HASH_FUNC
+from dalidl_generator_type_description import GET_SOURCES_FUNC
+from dalidl_parser.definition import SERVICE_EVENT_MESSAGE_SUFFIX
+from dalidl_parser.definition import SERVICE_REQUEST_MESSAGE_SUFFIX
+from dalidl_parser.definition import SERVICE_RESPONSE_MESSAGE_SUFFIX
+from dalidl_pycommon import convert_camel_case_to_lower_case_underscore
 
 include_parts = [package_name] + list(interface_path.parents[0].parts) + [
     'detail', convert_camel_case_to_lower_case_underscore(interface_path.stem)]
@@ -10,19 +17,30 @@ include_base = '/'.join(include_parts)
 TEMPLATE(
     'msg__type_support.cpp.em',
     package_name=package_name, interface_path=interface_path, message=service.request_message,
-    include_directives=include_directives)
+    include_directives=include_directives,
+    forward_declared_types=forward_declared_types)
 }@
 
 @{
 TEMPLATE(
     'msg__type_support.cpp.em',
     package_name=package_name, interface_path=interface_path, message=service.response_message,
-    include_directives=include_directives)
+    include_directives=include_directives,
+    forward_declared_types=forward_declared_types)
+}@
+
+@{
+  TEMPLATE(
+    'msg__type_support.cpp.em',
+    package_name=package_name, interface_path=interface_path, message=service.event_message,
+    include_directives=include_directives,
+    forward_declared_types=forward_declared_types)
 }@
 
 @{
 header_files = [
     'dal_msg/error_handling.h',
+    'dalidl_typesupport_cpp/service_type_support.hpp',
     'dalidl_typesupport_fastrtps_cpp/identifier.hpp',
     'dalidl_typesupport_fastrtps_cpp/service_type_support.h',
     'dalidl_typesupport_fastrtps_cpp/service_type_support_decl.hpp',
@@ -49,15 +67,32 @@ namespace typesupport_fastrtps_cpp
 static service_type_support_callbacks_t _@(service.namespaced_type.name)__callbacks = {
   "@('::'.join([package_name] + list(interface_path.parents[0].parts)))",
   "@(service.namespaced_type.name)",
-  DALIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(dalidl_typesupport_fastrtps_cpp, @(', '.join([package_name] + list(interface_path.parents[0].parts))), @(service.namespaced_type.name)_Request)(),
-  DALIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(dalidl_typesupport_fastrtps_cpp, @(', '.join([package_name] + list(interface_path.parents[0].parts))), @(service.namespaced_type.name)_Response)(),
+  ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(dalidl_typesupport_fastrtps_cpp, @(', '.join([package_name] + list(interface_path.parents[0].parts))), @(service.namespaced_type.name + SERVICE_REQUEST_MESSAGE_SUFFIX))(),
+  ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(dalidl_typesupport_fastrtps_cpp, @(', '.join([package_name] + list(interface_path.parents[0].parts))), @(service.namespaced_type.name + SERVICE_RESPONSE_MESSAGE_SUFFIX))(),
 };
 
-static dalidl_service_type_support_t _@(service.namespaced_type.name)__handle = {
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+static const dalidl_service_type_support_t _@(service.namespaced_type.name)__handle{
   dalidl_typesupport_fastrtps_cpp::typesupport_identifier,
   &_@(service.namespaced_type.name)__callbacks,
   get_service_typesupport_handle_function,
+  ::dalidl_typesupport_fastrtps_cpp::get_message_type_support_handle<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))@(SERVICE_REQUEST_MESSAGE_SUFFIX)>(),
+  ::dalidl_typesupport_fastrtps_cpp::get_message_type_support_handle<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))@(SERVICE_RESPONSE_MESSAGE_SUFFIX)>(),
+  ::dalidl_typesupport_fastrtps_cpp::get_message_type_support_handle<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))@(SERVICE_EVENT_MESSAGE_SUFFIX)>(),
+  &::dalidl_typesupport_cpp::service_create_event_message<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))>,
+  &::dalidl_typesupport_cpp::service_destroy_event_message<@('::'.join([package_name, *interface_path.parents[0].parts, service.namespaced_type.name]))>,
+  &@(idl_structure_type_to_c_typename(service.namespaced_type))__@(GET_HASH_FUNC),
+  &@(idl_structure_type_to_c_typename(service.namespaced_type))__@(GET_DESCRIPTION_FUNC),
+  &@(idl_structure_type_to_c_typename(service.namespaced_type))__@(GET_SOURCES_FUNC),
 };
+
+#ifdef __cplusplus
+}
+#endif
 
 }  // namespace typesupport_fastrtps_cpp
 @[  for ns in reversed(service.namespaced_type.namespaces)]@

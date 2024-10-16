@@ -15,6 +15,9 @@
 #ifndef DALIDL_RUNTIME_C__MESSAGE_TYPE_SUPPORT_STRUCT_H_
 #define DALIDL_RUNTIME_C__MESSAGE_TYPE_SUPPORT_STRUCT_H_
 
+#include "dal_msg/dalidl_runtime_c/type_description/type_description__struct.h"
+#include "dal_msg/dalidl_runtime_c/type_description/type_source__struct.h"
+#include "dal_msg/dalidl_runtime_c/type_hash.h"
 #include "dal_msg/dalidl_runtime_c/visibility_control.h"
 #include "dalidl_typesupport_interface/macros.h"
 
@@ -28,6 +31,15 @@ typedef struct dalidl_message_type_support_t dalidl_message_type_support_t;
 typedef const dalidl_message_type_support_t * (* dalidl_message_typesupport_handle_function)(
   const dalidl_message_type_support_t *, const char *);
 
+typedef const dalidl_type_hash_t *
+(* dalidl_message_get_type_hash_function)(const dalidl_message_type_support_t *);
+
+typedef const dalidl_runtime_c__type_description__TypeDescription *
+(* dalidl_message_get_type_description_function)(const dalidl_message_type_support_t *);
+
+typedef const dalidl_runtime_c__type_description__TypeSource__Sequence *
+(* dalidl_message_get_type_description_sources_function)(const dalidl_message_type_support_t *);
+
 /// Contains dalidl message type support data
 struct dalidl_message_type_support_t
 {
@@ -37,7 +49,17 @@ struct dalidl_message_type_support_t
   const void * data;
   /// Pointer to the message type support handler function
   dalidl_message_typesupport_handle_function func;
+  /// Pointer to function to get the hash of the message's description
+  dalidl_message_get_type_hash_function get_type_hash_func;
+  /// Pointer to function to get the description of the type
+  dalidl_message_get_type_description_function get_type_description_func;
+  /// Pointer to function to get the text of the sources that defined the description of the type
+  dalidl_message_get_type_description_sources_function get_type_description_sources_func;
 };
+
+/// Return a dalidl_message_type_support_t struct with members set to `NULL`.
+DALIDL_GENERATOR_C_PUBLIC
+dalidl_message_type_support_t dalidl_get_zero_initialized_message_type_support_handle(void);
 
 /// Get the message type support handle specific to this identifier.
 /**

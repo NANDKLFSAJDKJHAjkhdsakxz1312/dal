@@ -21,6 +21,7 @@ extern "C"
 
 #include "dcutils/strdup.h"
 
+#include <limits.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -33,25 +34,25 @@ dcutils_strdup(const char * str, dcutils_allocator_t allocator)
 {
   DCUTILS_CAN_RETURN_WITH_ERROR_OF(NULL);
 
-  if (NULL == str) {
-    return NULL;
-  }
-  return dcutils_strndup(str, strlen(str), allocator);
+  return dcutils_strndup(str, SIZE_MAX, allocator);
 }
 
 char *
-dcutils_strndup(const char * str, size_t string_length, dcutils_allocator_t allocator)
+dcutils_strndup(const char * str, size_t max_length, dcutils_allocator_t allocator)
 {
   DCUTILS_CAN_RETURN_WITH_ERROR_OF(NULL);
 
   if (NULL == str) {
     return NULL;
   }
+  DCUTILS_CHECK_ALLOCATOR(&allocator, return NULL);
+  char * p = memchr(str, '\0', max_length);
+  size_t string_length = p == NULL ? max_length : (size_t)(p - str);
   char * new_string = allocator.allocate(string_length + 1, allocator.state);
   if (NULL == new_string) {
     return NULL;
   }
-  memcpy(new_string, str, string_length + 1);
+  memcpy(new_string, str, string_length);
   new_string[string_length] = '\0';
   return new_string;
 }

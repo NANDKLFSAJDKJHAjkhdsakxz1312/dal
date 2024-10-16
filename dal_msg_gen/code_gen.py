@@ -16,6 +16,7 @@
 
 import sys
 
+from dalidl_generator_c import generate_c_from_dict as dalidl_generator_c_gen
 from dalidl_generator_cpp import generate_cpp_from_dict as dalidl_generator_cpp_gen
 from dalidl_typesupport_cpp import generate_cpp_from_dict as dalidl_typesupport_cpp_gen
 from dalidl_typesupport_fastrtps_cpp import generate_cpp_from_dict as dalidl_typesupport_fastrtps_cpp_gen
@@ -26,6 +27,32 @@ from path_helper import check_directory
 
 arg_typesupports = ['dalidl_typesupport_fastrtps_cpp', 'dalidl_typesupport_introspection_cpp']
 
+dalidl_generator_c_arg_dict = {
+	"package_name": "${PKG_NAME}",
+	"output_dir": "${CURRENT_DIR}/build/${PKG_NAME}/dalidl_generator_c/${PKG_NAME}",
+	"template_dir": "${CURRENT_DIR}/resource/dalidl_generator_c",
+	"idl_tuples": [],
+	"target_dependencies": [
+		"${CURRENT_DIR}/resource/dalidl_generator_c/action__type_support.c.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/action__type_support.h.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/empty__description.c.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/full__description.c.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/idl__description.c.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/idl__functions.c.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/idl__functions.h.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/idl__struct.h.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/idl__type_support.c.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/idl__type_support.h.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/idl.h.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/msg__functions.c.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/msg__functions.h.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/msg__struct.h.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/msg__type_support.h.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/srv__type_support.c.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_c/srv__type_support.h.em",
+	]
+}
+
 dalidl_generator_cpp_arg_dict = {
 	"package_name": "${PKG_NAME}",
 	"output_dir": "${CURRENT_DIR}/build/${PKG_NAME}/dalidl_generator_cpp/${PKG_NAME}",
@@ -35,16 +62,20 @@ dalidl_generator_cpp_arg_dict = {
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/action__builder.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/action__struct.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/action__traits.hpp.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_cpp/action__type_support.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/idl.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/idl__builder.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/idl__struct.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/idl__traits.hpp.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_cpp/idl__type_support.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/msg__builder.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/msg__struct.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/msg__traits.hpp.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_cpp/msg__type_support.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/srv__builder.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/srv__struct.hpp.em",
 		"${CURRENT_DIR}/resource/dalidl_generator_cpp/srv__traits.hpp.em",
+		"${CURRENT_DIR}/resource/dalidl_generator_cpp/srv__type_support.hpp.em",
 	]
 }
 
@@ -117,6 +148,7 @@ def code_gen(path):
         print("Error! no .idl file exist in msg directory.")
         return 1
 
+    # update_path(dalidl_generator_c_arg_dict, pkg_name, pkg_parent_dir, idl_filenames)
     update_path(dalidl_generator_cpp_arg_dict, pkg_name, pkg_parent_dir, idl_filenames)
     update_path(dalidl_typesupport_cpp_arg_dict, pkg_name, pkg_parent_dir, idl_filenames)
     update_path(dalidl_typesupport_fastrtps_cpp_arg_dict, pkg_name, pkg_parent_dir, idl_filenames)
@@ -126,8 +158,15 @@ def code_gen(path):
     # formatted_dict = json.dumps(dalidl_typesupport_cpp_arg_dict, indent=4)
     # print(formatted_dict)
 
-    gen_files_generator = dalidl_generator_cpp_gen(dalidl_generator_cpp_arg_dict)
-    if len(gen_files_generator) != 0:
+    # gen_files_generator_c = dalidl_generator_c_gen(dalidl_generator_c_arg_dict)
+    # if len(gen_files_generator_c) != 0:
+    #     print("[dalidl_generator_c] generate code succeed.", )
+    # else:
+    #     print("[dalidl_generator_c] generate code failed!" , end='\n', file=sys.stderr, flush=True)
+    #     return 1
+
+    gen_files_generator_cpp = dalidl_generator_cpp_gen(dalidl_generator_cpp_arg_dict)
+    if len(gen_files_generator_cpp) != 0:
         print("[dalidl_generator_cpp] generate code succeed.", )
     else:
         print("[dalidl_generator_cpp] generate code failed!" , end='\n', file=sys.stderr, flush=True)

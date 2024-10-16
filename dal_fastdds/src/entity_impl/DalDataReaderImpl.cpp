@@ -74,7 +74,7 @@ ReturnCode_t DalDataReaderImpl::DDSTake(void* data, SampleInfoSeq& info)
     std::lock_guard<std::mutex> lock(mutex_);
 
     dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
+    sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     sdata.data = data;
     sdata.impl = type_support_;
 
@@ -89,7 +89,7 @@ ReturnCode_t DalDataReaderImpl::DDSRead(void* data, SampleInfoSeq& info)
     std::lock_guard<std::mutex> lock(mutex_);
 
     dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
+    sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     sdata.data = data;
     sdata.impl = type_support_;
 

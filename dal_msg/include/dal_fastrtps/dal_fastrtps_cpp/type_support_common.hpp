@@ -41,6 +41,19 @@ using TypeSupport_cpp = dal_fastrtps_cpp::TypeSupport;
 using RequestTypeSupport_cpp = dal_fastrtps_cpp::RequestTypeSupport;
 using ResponseTypeSupport_cpp = dal_fastrtps_cpp::ResponseTypeSupport;
 
+inline std::string
+_create_type_name(
+  std::string message_namespace,
+  std::string message_name)
+{
+  std::ostringstream ss;
+  if (!message_namespace.empty()) {
+    ss << message_namespace << "::";
+  }
+  ss << "dds_::" << message_name << "_";
+  return ss.str();
+}
+
 inline std::string _create_type_name(const message_type_support_callbacks_t* members)
 {
     if (!members) {
@@ -48,7 +61,6 @@ inline std::string _create_type_name(const message_type_support_callbacks_t* mem
         return "";
     }
 
-    std::ostringstream ss;
     std::string message_namespace(members->message_namespace_);
     std::string message_name(members->message_name_);
 
@@ -61,11 +73,7 @@ inline std::string _create_type_name(const message_type_support_callbacks_t* mem
         return message_name;
     }
 
-    if (!message_namespace.empty()) {
-        ss << message_namespace << "::";
-    }
-    ss << "dds_::" << message_name << "_";
-    return ss.str();
+    return _create_type_name(message_namespace, message_name);
 }
 
 #endif  // TYPE_SUPPORT_COMMON_HPP_

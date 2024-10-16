@@ -49,4 +49,16 @@
     typesupport_name, get_action_type_support_handle, \
     package_name, interface_type, action_name)
 
+#define DALIDL_TYPESUPPORT_INTERFACE__SERVICE_CREATE_EVENT_MESSAGE_SYMBOL_NAME( \
+    typesupport_name, package_name, interface_type, service_name) \
+  DALIDL_TYPESUPPORT_INTERFACE__SYMBOL_NAME( \
+    typesupport_name, create_service_event_message, \
+    package_name, interface_type, service_name)
+
+#define DALIDL_TYPESUPPORT_INTERFACE__SERVICE_DESTROY_EVENT_MESSAGE_SYMBOL_NAME( \
+    typesupport_name, package_name, interface_type, service_name) \
+  DALIDL_TYPESUPPORT_INTERFACE__SYMBOL_NAME( \
+    typesupport_name, destroy_service_event_message, \
+    package_name, interface_type, service_name)
+
 #endif  // DALIDL_TYPESUPPORT_INTERFACE__MACROS_H_

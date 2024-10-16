@@ -14,8 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from dalidl_cmake import generate_files
-from dalidl_cmake import generate_files_from_dict
+from dalidl_pycommon import generate_files
+from dalidl_pycommon import generate_files_from_dict
 
 
 def generate_cpp(generator_arguments_file: str):

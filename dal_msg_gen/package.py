@@ -32,7 +32,14 @@ def package(path):
 
     cmake_dir = build_dir_abs + "/" + pkg_name
 
-    cmd = "cd " + cmake_dir + " &&" + "rm -rf build/" + " && " + "mkdir build" + " && " + "cd build" + " && " + "cmake .." + " && " + "make -j2"
+    cmd = "cd " + cmake_dir + " && " \
+      "rm -rf build/ && " \
+      "mkdir build && " \
+      "cd build && " \
+      "cmake -DCMAKE_C_COMPILER=aarch64-bst-linux-clang " \
+      "-DCMAKE_CXX_COMPILER=aarch64-bst-linux-clang++ .. && " \
+      "make -j2"
+
     ret = subprocess.run(cmd, shell=True, encoding="utf-8")
     if ret.returncode == 0:
         print("generating shared lib succeed.")

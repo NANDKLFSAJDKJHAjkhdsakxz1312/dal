@@ -17,8 +17,6 @@
 import sys
 from ast import literal_eval
 
-from dalidl_cmake import generate_files
-from dalidl_cmake import generate_files_from_dict
 from dalidl_parser.definition import AbstractGenericString
 from dalidl_parser.definition import AbstractNestedType
 from dalidl_parser.definition import AbstractSequence
@@ -30,7 +28,8 @@ from dalidl_parser.definition import BoundedSequence
 from dalidl_parser.definition import FLOATING_POINT_TYPES
 from dalidl_parser.definition import NamespacedType
 from dalidl_parser.definition import UnboundedSequence
-
+from dalidl_pycommon import generate_files
+from dalidl_pycommon import generate_files_from_dict
 
 def generate_cpp(generator_arguments_file):
     mapping = {
@@ -38,6 +37,7 @@ def generate_cpp(generator_arguments_file):
         'idl__builder.hpp.em': 'detail/%s__builder.hpp',
         'idl__struct.hpp.em': 'detail/%s__struct.hpp',
         'idl__traits.hpp.em': 'detail/%s__traits.hpp',
+        'idl__type_support.hpp.em': 'detail/%s__type_support.hpp',
     }
     return generate_files( 
         generator_arguments_file, mapping,
@@ -49,6 +49,7 @@ def generate_cpp_from_dict(generator_arguments_json):
         'idl__builder.hpp.em': 'detail/%s__builder.hpp',
         'idl__struct.hpp.em': 'detail/%s__struct.hpp',
         'idl__traits.hpp.em': 'detail/%s__traits.hpp',
+        'idl__type_support.hpp.em': 'detail/%s__type_support.hpp',
     }
     return generate_files_from_dict( 
         generator_arguments_json, mapping,

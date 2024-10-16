@@ -32,11 +32,11 @@ public:
     explicit SubscriberListenerImpl(dal_subscriber_listener_callbacks_t callbacks);
     ~SubscriberListenerImpl() override;
 
-    void on_data_on_readers(Subscriber* sub);
+    void on_data_on_readers(Subscriber* sub) override;
 
     void on_sample_lost(DataReader* reader, const SampleLostStatus& status) override;
 
-    void on_data_available(DataReader* reader);
+    void on_data_available(DataReader* reader) override;
 
     void on_sample_rejected(DataReader* reader, const SampleRejectedStatus& status) override;
 

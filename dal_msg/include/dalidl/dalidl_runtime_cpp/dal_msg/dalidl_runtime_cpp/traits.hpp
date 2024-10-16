@@ -19,6 +19,7 @@
 
 #include <codecvt>
 #include <iomanip>
+#include <iosfwd>
 #include <string>
 #include <type_traits>
 
@@ -116,7 +117,7 @@ inline void value_to_yaml(const std::string & value, std::ostream & out)
     if (pos == std::string::npos) {
       pos = value.size();
     }
-    out.write(&value[index], pos - index);
+    out.write(&value[index], static_cast<std::streamsize>(pos - index));
     if (pos >= value.size()) {
       break;
     }
@@ -126,28 +127,25 @@ inline void value_to_yaml(const std::string & value, std::ostream & out)
   out << "\"";
 }
 
-inline void value_to_yaml(const std::u16string & value, std::ostream & out)
+inline void new_value_to_yaml(const std::u16string &value, std::ostream &out)
 {
-  out << "\"";
-  std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> convert;
-  auto flags = out.flags();
-  size_t index = 0;
-  while (index < value.size()) {
-    uint_least16_t character = static_cast<uint_least16_t>(value[index]);
-    if (!(character & 0xff80)) {  // ASCII
-      std::string character_as_string = convert.to_bytes(character);
-      out << std::hex << character_as_string.c_str();
-    } else if (!(character & 0xff00)) {  // only 1 byte set
-      out << "\\x" << std::hex << std::setw(2) << std::setfill('0') << \
-        character;
-    } else {
-      out << "\\u" << std::hex << std::setw(4) << std::setfill('0') << \
-        character;
+    out << "\"";
+    auto flags = out.flags();
+    size_t index = 0;
+
+    while (index < value.size()) {
+        uint_least16_t character = static_cast<uint_least16_t>(value[index]);
+        if (character <= 0x7F) {  // ASCII
+            out << static_cast<char>(character);
+        } else if (character <= 0xFF) {  // 1 byte UTF-16
+            out << "\\x" << std::hex << std::setw(2) << std::setfill('0') << character;
+        } else {  // 2 byte UTF-16
+            out << "\\u" << std::hex << std::setw(4) << std::setfill('0') << character;
+        }
+        index += 1;
     }
-    index += 1;
-  }
-  out.flags(flags);
-  out << "\"";
+    out.flags(flags);
+    out << "\"";
 }
 
 template<typename T>

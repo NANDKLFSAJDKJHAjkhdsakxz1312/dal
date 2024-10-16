@@ -201,7 +201,7 @@ bool DalFastddsDbhReliableReader::RecvDbhSendNotifyMsg(void* sample_info)
     DataReader* reader = reinterpret_cast<DataReader*>(dds_dbh_send_notify_reader_);
 
     dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
+    sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     sdata.data = &dbh_send_notify_msg_;
     sdata.impl = dbh_send_notify_msg_ts_callbacks_;
     eprosima::fastdds::dds::StackAllocatedSequence<void*, 1> data_values;
@@ -263,8 +263,7 @@ bool DalFastddsDbhReliableReader::GetMsgFromDbhBlock(void* msg)
 
     eprosima::fastcdr::FastBuffer fastbuffer((char*)curr_block_->ptr,
                                              dbh_send_notify_msg_.msg_size);
-    eprosima::fastcdr::Cdr deser(
-        fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
+    eprosima::fastcdr::Cdr deser(fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN);
     const message_type_support_callbacks_t* callbacks =
         reinterpret_cast<const message_type_support_callbacks_t*>(msg_ts_callbacks_);
     MessageTypeSupport_cpp* ts = reinterpret_cast<MessageTypeSupport_cpp*>(msg_ts_);
@@ -281,7 +280,7 @@ bool DalFastddsDbhReliableReader::SendDbhRecvNotifyMsg()
 {
     InstanceHandle_t f_handle;
     dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
+    sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     sdata.data = static_cast<void*>(&dbh_recv_notify_msg_);
     sdata.impl = dbh_recv_notify_msg_ts_callbacks_;
 

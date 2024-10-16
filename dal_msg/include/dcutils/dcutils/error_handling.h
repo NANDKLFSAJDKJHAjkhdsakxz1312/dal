@@ -247,6 +247,76 @@ dcutils_get_error_string(void);
 void
 dcutils_reset_error(void);
 
+/// Set the error message using DCUTILS_SET_ERROR_MSG and append the previous error.
+/**
+ * If there is no previous error, has same behavior as DCUTILS_SET_ERROR_MSG.
+ * \param[in] msg The error message to be set.
+ */
+#define DCUTILS_SET_ERROR_MSG_AND_APPEND_PREV_ERROR(msg) \
+  do { \
+    dcutils_error_string_t error_string = dcutils_get_error_string(); \
+    dcutils_reset_error(); \
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING( \
+      DCUTILS_EXPAND(msg ": %s"), error_string.str); \
+  } while (0)
+
+/// Set the error message with DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING and append the previous
+/// error.
+/**
+ * This function sets the error message using the given format string, and appends and resets the
+ * latest error string.
+ * The resulting formatted string is silently truncated at DCUTILS_ERROR_MESSAGE_MAX_LENGTH.
+ *
+ * If there is no previous error, has same behavior as DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING.
+ *
+ * \param[in] format_string The string to be used as the format of the error message.
+ * \param[in] ... Arguments for the format string.
+ */
+#define DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING_AND_APPEND_PREV_ERROR(format_string, ...) \
+  do { \
+    dcutils_error_string_t error_string = dcutils_get_error_string(); \
+    dcutils_reset_error(); \
+    DCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING( \
+      DCUTILS_EXPAND(format_string ": %s"), __VA_ARGS__, error_string.str); \
+  } while (0)
+
+/// Write the given msg out to stderr, limiting the buffer size in the `fwrite`, appending the
+/// previous error.
+/**
+ * This will reset the previous error, if it exists.
+ * If there is no previous error, has same behavior as DCUTILS_SAFE_FWRITE_TO_STDERR.
+ */
+#define DCUTILS_SAFE_FWRITE_TO_STDERR_AND_APPEND_PREV_ERROR(msg) \
+  do { \
+    dcutils_error_string_t error_string = dcutils_get_error_string(); \
+    dcutils_reset_error(); \
+    DCUTILS_SAFE_FWRITE_TO_STDERR(msg); \
+    DCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING(": %s", error_string.str); \
+  } while (0)
+
+/// Set the error message to stderr using a format string and format arguments, appending the
+/// previous error.
+/**
+ * This function sets the error message to stderr using the given format string, appending and
+ * resetting the previous error.
+ * The resulting formatted string is silently truncated at DCUTILS_ERROR_MESSAGE_MAX_LENGTH.
+ *
+ * This will reset the previous error, if it exists.
+ * If there is no previous error, has same behavior as
+ * DCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING.
+ *
+ * \param[in] format_string The string to be used as the format of the error message.
+ * \param[in] ... Arguments for the format string.
+ */
+#define DCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING_AND_APPEND_PREV_ERROR(format_string, ...) \
+  do { \
+    dcutils_error_string_t error_string = dcutils_get_error_string(); \
+    dcutils_reset_error(); \
+    DCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING(format_string, __VA_ARGS__); \
+    DCUTILS_SAFE_FWRITE_TO_STDERR_WITH_FORMAT_STRING(": %s", error_string.str); \
+  } while (0)
+
+
 #ifdef __cplusplus
 }
 #endif

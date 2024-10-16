@@ -654,7 +654,7 @@ dal_ret_t dal_datawriter_write_with_params(dal_datawriter_t* writer,
     WriteParamsConverter::GetInstance()->ConvertWriteParamsFromDalToFastdds(write_params,
                                                                             &f_params);
     dal_fastrtps_shared_cpp::SerializedData sdata;
-    sdata.is_cdr_buffer = false;
+    sdata.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     sdata.data = static_cast<void*>(data);
     sdata.impl = writer->type_support_impl_;
 
