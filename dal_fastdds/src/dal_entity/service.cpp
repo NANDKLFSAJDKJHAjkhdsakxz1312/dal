@@ -645,7 +645,7 @@ dal_service_send_response(dal_service_t* service, dal_request_id_t* request_head
         return DAL_RETCODE_ERROR;
 #ifdef DAL_ENABLE_DMABUFHEAP
     } else if (service_impl->type_ == DalServiceImpl::ServiceType::DBH_SERVICE) {
-        if (related_guid.entityId.value[3] & entity_id_is_reader_bit != 0) {
+        if ((related_guid.entityId.value[3] & entity_id_is_reader_bit) != 0) {
             // Related guid is a reader, so it is the response subscription guid.
             // Wait for the response writer to be matched with it.
             DataWriter* writer = reinterpret_cast<DataWriter*>(

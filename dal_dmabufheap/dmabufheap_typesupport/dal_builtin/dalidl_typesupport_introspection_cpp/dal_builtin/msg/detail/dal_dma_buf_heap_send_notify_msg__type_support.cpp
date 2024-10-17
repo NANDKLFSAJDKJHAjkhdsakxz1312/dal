@@ -81,6 +81,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeap
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -98,6 +99,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeap
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -115,6 +117,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeap
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -132,6 +135,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeap
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -149,6 +153,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeap
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT32,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -166,6 +171,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember DalDmaBufHeap
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_UINT8,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     true,  // is array
     16,  // array size
     false,  // is upper bound
@@ -185,6 +191,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMembers DalDmaBufHea
   "DalDmaBufHeapSendNotifyMsg",  // message name
   6,  // number of fields
   sizeof(dal_builtin::msg::DalDmaBufHeapSendNotifyMsg),
+  false,  // has_any_key_member_
   DalDmaBufHeapSendNotifyMsg_message_member_array,  // message members
   DalDmaBufHeapSendNotifyMsg_init_function,  // function to initialize message memory (memory has to be allocated)
   DalDmaBufHeapSendNotifyMsg_fini_function  // function to terminate message instance (will not free memory)
@@ -194,6 +201,9 @@ static const dalidl_message_type_support_t DalDmaBufHeapSendNotifyMsg_message_ty
   ::dalidl_typesupport_introspection_cpp::typesupport_identifier,
   &DalDmaBufHeapSendNotifyMsg_message_members,
   get_message_typesupport_handle_function,
+  nullptr,
+  nullptr,
+  nullptr,
 };
 
 }  // namespace dalidl_typesupport_introspection_cpp

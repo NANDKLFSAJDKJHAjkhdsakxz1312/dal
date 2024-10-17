@@ -13,7 +13,7 @@ extern "C"
 {
 #endif
 // Forward declare the get type support functions for this type.
-DALIDL_GENERATOR_CPP_PUBLIC_@(package_name)
+// DALIDL_GENERATOR_CPP_PUBLIC_@(package_name)
 const dalidl_message_type_support_t *
   DALIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(
   dalidl_typesupport_cpp,

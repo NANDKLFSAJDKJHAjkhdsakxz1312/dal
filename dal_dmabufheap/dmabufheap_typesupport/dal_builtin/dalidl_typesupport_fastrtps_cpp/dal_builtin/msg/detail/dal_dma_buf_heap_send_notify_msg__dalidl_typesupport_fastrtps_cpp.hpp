@@ -5,6 +5,7 @@
 #ifndef DAL_BUILTIN__MSG__DETAIL__DAL_DMA_BUF_HEAP_SEND_NOTIFY_MSG__DALIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 #define DAL_BUILTIN__MSG__DETAIL__DAL_DMA_BUF_HEAP_SEND_NOTIFY_MSG__DALIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 
+#include <cstddef>
 #include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
 #include "dalidl_typesupport_interface/macros.h"
 #include "dal_builtin/msg/detail/dal_dma_buf_heap_send_notify_msg__struct.hpp"
@@ -57,6 +58,25 @@ get_serialized_size(
 size_t
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal_builtin
 max_serialized_size_DalDmaBufHeapSendNotifyMsg(
+  bool & full_bounded,
+  bool & is_plain,
+  size_t current_alignment);
+
+bool
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal_builtin
+cdr_serialize_key(
+  const dal_builtin::msg::DalDmaBufHeapSendNotifyMsg & ros_message,
+  eprosima::fastcdr::Cdr &);
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal_builtin
+get_serialized_size_key(
+  const dal_builtin::msg::DalDmaBufHeapSendNotifyMsg & ros_message,
+  size_t current_alignment);
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal_builtin
+max_serialized_size_key_DalDmaBufHeapSendNotifyMsg(
   bool & full_bounded,
   bool & is_plain,
   size_t current_alignment);

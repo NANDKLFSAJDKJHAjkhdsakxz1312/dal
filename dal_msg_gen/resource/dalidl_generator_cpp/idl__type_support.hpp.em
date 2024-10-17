@@ -25,7 +25,6 @@ include_directives = set()
 
 #include "dalidl_typesupport_interface/macros.h"
 
-#include "@(package_name)/msg/dalidl_generator_cpp__visibility_control.hpp"
 
 @#######################################################################
 @# Handle message

@@ -5,6 +5,7 @@
 #ifndef MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__DALIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 #define MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__DALIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 
+#include <cstddef>
 #include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
 #include "dalidl_typesupport_interface/macros.h"
 #include "my_package/msg/detail/all_type_under__struct.hpp"
@@ -57,6 +58,25 @@ get_serialized_size(
 size_t
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
 max_serialized_size_AllTypeUnder(
+  bool & full_bounded,
+  bool & is_plain,
+  size_t current_alignment);
+
+bool
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
+cdr_serialize_key(
+  const my_package::msg::AllTypeUnder & ros_message,
+  eprosima::fastcdr::Cdr &);
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
+get_serialized_size_key(
+  const my_package::msg::AllTypeUnder & ros_message,
+  size_t current_alignment);
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
+max_serialized_size_key_AllTypeUnder(
   bool & full_bounded,
   bool & is_plain,
   size_t current_alignment);

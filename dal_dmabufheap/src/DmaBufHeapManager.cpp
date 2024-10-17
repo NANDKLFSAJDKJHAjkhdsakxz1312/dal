@@ -14,7 +14,6 @@ DmaBufHeapManager* DmaBufHeapManager::instance_ = nullptr;
 DmaBufHeapManager::DmaBufHeapManager()
 {
     heap_fd_ = -1;
-    std::cout << device_path_ << std::endl;
     if (0 != dmabuf_heap_open(const_cast<char*>(device_path_.c_str()), &heap_fd_)) {
         std::cout << "[DmaBufHeapManager::DmaBufHeapManager] dmabuf_heap_open failed, please inmod "
                      "ipc device."

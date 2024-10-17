@@ -2,6 +2,9 @@
 // with input from my_package:msg/AllTypeUnder.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "my_package/msg/all_type_under.hpp"
+
+
 #ifndef MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__TRAITS_HPP_
 #define MY_PACKAGE__MSG__DETAIL__ALL_TYPE_UNDER__TRAITS_HPP_
 

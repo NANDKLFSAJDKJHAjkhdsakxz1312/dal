@@ -4,6 +4,7 @@
 #include "my_package/msg/detail/all_type_under__dalidl_typesupport_fastrtps_cpp.hpp"
 #include "my_package/msg/detail/all_type_under__struct.hpp"
 
+#include <cstddef>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -26,6 +27,7 @@ namespace msg
 namespace typesupport_fastrtps_cpp
 {
 
+
 bool
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
 cdr_serialize(
@@ -34,10 +36,12 @@ cdr_serialize(
 {
   // Member: name
   cdr << ros_message.name;
+
   // Member: un_int_arr
   {
     cdr << ros_message.un_int_arr;
   }
+
   return true;
 }
 
@@ -58,6 +62,7 @@ cdr_deserialize(
   return true;
 }
 
+
 size_t
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
 get_serialized_size(
@@ -75,10 +80,10 @@ get_serialized_size(
   current_alignment += padding +
     eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
     (ros_message.name.size() + 1);
+
   // Member: un_int_arr
   {
     size_t array_size = ros_message.un_int_arr.size();
-
     current_alignment += padding +
       eprosima::fastcdr::Cdr::alignment(current_alignment, padding);
     size_t item_size = sizeof(ros_message.un_int_arr[0]);
@@ -88,6 +93,7 @@ get_serialized_size(
 
   return current_alignment - initial_alignment;
 }
+
 
 size_t
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
@@ -100,17 +106,123 @@ max_serialized_size_AllTypeUnder(
 
   const size_t padding = 4;
   const size_t wchar_size = 4;
+  size_t last_member_size = 0;
+  (void)last_member_size;
   (void)padding;
   (void)wchar_size;
 
   full_bounded = true;
   is_plain = true;
 
+  // Member: name
+  {
+    size_t array_size = 1;
+    full_bounded = false;
+    is_plain = false;
+    for (size_t index = 0; index < array_size; ++index) {
+      current_alignment += padding +
+        eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+        1;
+    }
+  }
+  // Member: un_int_arr
+  {
+    size_t array_size = 0;
+    full_bounded = false;
+    is_plain = false;
+    current_alignment += padding +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, padding);
+    last_member_size = array_size * sizeof(uint32_t);
+    current_alignment += array_size * sizeof(uint32_t) +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
+  }
+
+  size_t ret_val = current_alignment - initial_alignment;
+  if (is_plain) {
+    // All members are plain, and type is not empty.
+    // We still need to check that the in-memory alignment
+    // is the same as the CDR mandated alignment.
+    using DataType = my_package::msg::AllTypeUnder;
+    is_plain =
+      (
+      offsetof(DataType, un_int_arr) +
+      last_member_size
+      ) == ret_val;
+  }
+
+  return ret_val;
+}
+
+bool
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
+cdr_serialize_key(
+  const my_package::msg::AllTypeUnder & ros_message,
+  eprosima::fastcdr::Cdr & cdr)
+{
+  // Member: name
+  cdr << ros_message.name;
+
+  // Member: un_int_arr
+  {
+    cdr << ros_message.un_int_arr;
+  }
+
+  return true;
+}
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
+get_serialized_size_key(
+  const my_package::msg::AllTypeUnder & ros_message,
+  size_t current_alignment)
+{
+  size_t initial_alignment = current_alignment;
+
+  const size_t padding = 4;
+  const size_t wchar_size = 4;
+  (void)padding;
+  (void)wchar_size;
+
+  // Member: name
+  current_alignment += padding +
+    eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+    (ros_message.name.size() + 1);
+
+  // Member: un_int_arr
+  {
+    size_t array_size = ros_message.un_int_arr.size();
+    current_alignment += padding +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, padding);
+    size_t item_size = sizeof(ros_message.un_int_arr[0]);
+    current_alignment += array_size * item_size +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
+  }
+
+  return current_alignment - initial_alignment;
+}
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_my_package
+max_serialized_size_key_AllTypeUnder(
+  bool & full_bounded,
+  bool & is_plain,
+  size_t current_alignment)
+{
+  size_t initial_alignment = current_alignment;
+
+  const size_t padding = 4;
+  const size_t wchar_size = 4;
+  size_t last_member_size = 0;
+  (void)last_member_size;
+  (void)padding;
+  (void)wchar_size;
+
+  full_bounded = true;
+  is_plain = true;
 
   // Member: name
   {
     size_t array_size = 1;
-
     full_bounded = false;
     is_plain = false;
     for (size_t index = 0; index < array_size; ++index) {
@@ -127,13 +239,27 @@ max_serialized_size_AllTypeUnder(
     is_plain = false;
     current_alignment += padding +
       eprosima::fastcdr::Cdr::alignment(current_alignment, padding);
-
+    last_member_size = array_size * sizeof(uint32_t);
     current_alignment += array_size * sizeof(uint32_t) +
       eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
   }
 
-  return current_alignment - initial_alignment;
+  size_t ret_val = current_alignment - initial_alignment;
+  if (is_plain) {
+    // All members are plain, and type is not empty.
+    // We still need to check that the in-memory alignment
+    // is the same as the CDR mandated alignment.
+    using DataType = my_package::msg::AllTypeUnder;
+    is_plain =
+      (
+      offsetof(DataType, un_int_arr) +
+      last_member_size
+      ) == ret_val;
+  }
+
+  return ret_val;
 }
+
 
 static bool _AllTypeUnder__cdr_serialize(
   const void * untyped_ros_message,
@@ -184,13 +310,17 @@ static message_type_support_callbacks_t _AllTypeUnder__callbacks = {
   _AllTypeUnder__cdr_serialize,
   _AllTypeUnder__cdr_deserialize,
   _AllTypeUnder__get_serialized_size,
-  _AllTypeUnder__max_serialized_size
+  _AllTypeUnder__max_serialized_size,
+  nullptr
 };
 
 static dalidl_message_type_support_t _AllTypeUnder__handle = {
   dalidl_typesupport_fastrtps_cpp::typesupport_identifier,
   &_AllTypeUnder__callbacks,
   get_message_typesupport_handle_function,
+  nullptr,
+  nullptr,
+  nullptr,
 };
 
 }  // namespace typesupport_fastrtps_cpp
@@ -203,6 +333,7 @@ namespace dalidl_typesupport_fastrtps_cpp
 {
 
 template<>
+// DALIDL_TYPESUPPORT_FASTRTPS_CPP_EXPORT_my_package
 const dalidl_message_type_support_t *
 get_message_type_support_handle<my_package::msg::AllTypeUnder>()
 {

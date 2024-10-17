@@ -7,5 +7,6 @@
 #include "dal_builtin/msg/detail/dal_dma_buf_heap_send_notify_msg__struct.hpp"
 #include "dal_builtin/msg/detail/dal_dma_buf_heap_send_notify_msg__builder.hpp"
 #include "dal_builtin/msg/detail/dal_dma_buf_heap_send_notify_msg__traits.hpp"
+#include "dal_builtin/msg/detail/dal_dma_buf_heap_send_notify_msg__type_support.hpp"
 
 #endif  // DAL_BUILTIN__MSG__DAL_DMA_BUF_HEAP_SEND_NOTIFY_MSG_HPP_

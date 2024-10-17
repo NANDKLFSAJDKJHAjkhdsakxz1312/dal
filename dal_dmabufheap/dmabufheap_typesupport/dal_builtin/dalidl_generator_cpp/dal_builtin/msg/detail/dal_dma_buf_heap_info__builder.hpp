@@ -2,6 +2,9 @@
 // with input from dal_builtin:msg/DalDmaBufHeapInfo.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "dal_builtin/msg/dal_dma_buf_heap_info.hpp"
+
+
 #ifndef DAL_BUILTIN__MSG__DETAIL__DAL_DMA_BUF_HEAP_INFO__BUILDER_HPP_
 #define DAL_BUILTIN__MSG__DETAIL__DAL_DMA_BUF_HEAP_INFO__BUILDER_HPP_
 

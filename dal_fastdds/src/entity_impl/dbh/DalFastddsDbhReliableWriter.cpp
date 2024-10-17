@@ -273,13 +273,13 @@ bool DalFastddsDbhReliableWriter::Write(void* msg)
         payload.data = reinterpret_cast<uint8_t*>(block_tmp_.ptr);
         eprosima::fastcdr::FastBuffer fastbuffer(reinterpret_cast<char*>(payload.data),
                                                  payload.max_size);
-        eprosima::fastcdr::Cdr ser(fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,);
+        eprosima::fastcdr::Cdr ser(fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN);
 
         MessageTypeSupport_cpp* ts = reinterpret_cast<MessageTypeSupport_cpp*>(msg_ts_);
         if (ts->serializeROSmessage(msg, ser, msg_ts_callbacks_)) {
             payload.encapsulation =
                 (ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS) ? CDR_BE : CDR_LE;
-            payload.length = (uint32_t)ser.getSerializedDataLength();
+            payload.length = (uint32_t)ser.get_serialized_data_length();
         } else {
             LOG_ERROR_WITH_LOCATION() << "serializeROSmessage failed." << std::endl;
             return false;

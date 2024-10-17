@@ -222,7 +222,7 @@ bool DalFastddsDbhBestEffortWriter::Write(void* msg)
         if (ts->serializeROSmessage(msg, ser, callbacks)) {
             payload.encapsulation =
                 (ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS) ? CDR_BE : CDR_LE;
-            payload.length = (uint32_t)ser.getSerializedDataLength();
+            payload.length = (uint32_t)ser.get_serialized_data_length();
         } else {
             LOG_ERROR_WITH_LOCATION() << "serializeROSmessage failed." << std::endl;
             return false;

@@ -7,5 +7,6 @@
 #include "dal_builtin/msg/detail/dal_dma_buf_heap_info__struct.hpp"
 #include "dal_builtin/msg/detail/dal_dma_buf_heap_info__builder.hpp"
 #include "dal_builtin/msg/detail/dal_dma_buf_heap_info__traits.hpp"
+#include "dal_builtin/msg/detail/dal_dma_buf_heap_info__type_support.hpp"
 
 #endif  // DAL_BUILTIN__MSG__DAL_DMA_BUF_HEAP_INFO_HPP_
