@@ -31,8 +31,6 @@
 #include "dal_utils/MsgLibLoader.hpp"
 
 #include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
-#include "dalidl_typesupport_introspection_cpp/identifier.hpp"
-#include "dalidl_typesupport_introspection_cpp/message_introspection.hpp"
 #include "MessageTypeSupport.hpp"
 #include "serdata.hpp"
 #include "TypeSupport2.hpp"

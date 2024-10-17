@@ -16,6 +16,7 @@
 
 #include "dal/allocator.h"
 #include "dal/client.h"
+#include "dal_cyclonedds/utils/log.hpp"
 
 dal_client_t* dal_domain_participant_create_client(dal_domain_participant_t* participant,
                                                    const char* service_name,
@@ -24,6 +25,7 @@ dal_client_t* dal_domain_participant_create_client(dal_domain_participant_t* par
                                                    dal_datawriter_qos_t* request_writer_qos,
                                                    dal_datareader_qos_t* response_reader_qos)
 {
+    LOG_ERROR() << "server/client mode is not supported in dal_cyclonedds yet." << LOG_ENDL;
     return nullptr;
 }
 
@@ -37,6 +39,7 @@ dal_domain_participant_create_client_with_profile(dal_domain_participant_t* part
                                                   const char* request_writer_profile_name,
                                                   const char* response_reader_profile_name)
 {
+    LOG_ERROR() << "server/client mode is not supported in dal_cyclonedds yet." << LOG_ENDL;
     return nullptr;
 }
 
