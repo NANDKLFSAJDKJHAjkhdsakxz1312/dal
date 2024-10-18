@@ -72,6 +72,9 @@ static const dalidl_message_type_support_t Mjtype_message_type_support_handle = 
   ::dalidl_typesupport_cpp::typesupport_identifier,
   reinterpret_cast<const type_support_map_t *>(&_Mjtype_message_typesupport_map),
   ::dalidl_typesupport_cpp::get_message_typesupport_handle_function,
+  nullptr,
+  nullptr,
+  nullptr,
 };
 
 }  // namespace dalidl_typesupport_cpp

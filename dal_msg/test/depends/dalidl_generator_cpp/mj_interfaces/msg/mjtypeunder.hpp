@@ -7,5 +7,6 @@
 #include "mj_interfaces/msg/detail/mjtypeunder__struct.hpp"
 #include "mj_interfaces/msg/detail/mjtypeunder__builder.hpp"
 #include "mj_interfaces/msg/detail/mjtypeunder__traits.hpp"
+#include "mj_interfaces/msg/detail/mjtypeunder__type_support.hpp"
 
 #endif  // MJ_INTERFACES__MSG__MJTYPEUNDER_HPP_

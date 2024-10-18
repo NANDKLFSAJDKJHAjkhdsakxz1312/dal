@@ -30,11 +30,11 @@ int main()
     eprosima::fastcdr::FastBuffer fastbuffer(reinterpret_cast<char*>(payload.data),
                                              payload.max_size);
     eprosima::fastcdr::Cdr ser(
-        fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
+        fastbuffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN);
     if (mts->serializeROSmessage(&msg, ser, callbacks)) {
         payload.encapsulation =
             ser.endianness() == eprosima::fastcdr::Cdr::BIG_ENDIANNESS ? CDR_BE : CDR_LE;
-        payload.length = (uint32_t)ser.getSerializedDataLength();
+        payload.length = (uint32_t)ser.get_serialized_data_length();
 
         std::cout << "serialize msg size: " << payload.length << std::endl;
     }
@@ -45,7 +45,7 @@ int main()
     eprosima::fastcdr::FastBuffer fastbuffer2(reinterpret_cast<char*>(payload.data),
                                               payload.length);
     eprosima::fastcdr::Cdr deser(
-        fastbuffer2, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN, eprosima::fastcdr::Cdr::DDS_CDR);
+        fastbuffer2, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN);
     if (mts->deserializeROSmessage(deser, &msg_deserialized, callbacks)) {
         std::cout << "deserialize msg succeed:\n"
                   << "\tstr : " << msg_deserialized.str << "\n"

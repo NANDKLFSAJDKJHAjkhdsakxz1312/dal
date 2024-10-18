@@ -45,6 +45,20 @@ add_library(dal_cyclonedds SHARED
     src/utils/ParticipantGuidMap.cpp
     src/config_manager/ConfigManager.cpp)
 
+set(INCLUDE_DIRS
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dcutils
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dcpputils
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl/dalidl_runtime_cpp
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport_interface
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport_fastrtps
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dalidl_typesupport_introspection
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal
+    ${PROJECT_SOURCE_DIR}/../dal_msg/include/dal_cyclonedds/dal_cyclonedds_cpp
+)
+
+target_include_directories(dal_cyclonedds PRIVATE ${INCLUDE_DIRS})
 target_link_libraries(dal_cyclonedds dal_typesupport_cyclonedds_depends dal_utils ddsc)
 
 add_subdirectory(test)

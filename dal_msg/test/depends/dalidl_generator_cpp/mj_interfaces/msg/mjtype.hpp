@@ -7,5 +7,6 @@
 #include "mj_interfaces/msg/detail/mjtype__struct.hpp"
 #include "mj_interfaces/msg/detail/mjtype__builder.hpp"
 #include "mj_interfaces/msg/detail/mjtype__traits.hpp"
+#include "mj_interfaces/msg/detail/mjtype__type_support.hpp"
 
 #endif  // MJ_INTERFACES__MSG__MJTYPE_HPP_

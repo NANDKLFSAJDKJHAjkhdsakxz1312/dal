@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include <iostream>
 
 #include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
 #include "dal_connextdds/type_support.hpp"

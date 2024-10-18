@@ -2,6 +2,9 @@
 // with input from mj_interfaces:msg/Mjtypeunder.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "mj_interfaces/msg/mjtypeunder.hpp"
+
+
 #ifndef MJ_INTERFACES__MSG__DETAIL__MJTYPEUNDER__STRUCT_HPP_
 #define MJ_INTERFACES__MSG__DETAIL__MJTYPEUNDER__STRUCT_HPP_
 

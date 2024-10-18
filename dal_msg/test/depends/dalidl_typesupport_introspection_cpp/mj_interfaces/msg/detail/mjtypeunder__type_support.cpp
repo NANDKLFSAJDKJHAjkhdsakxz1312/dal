@@ -88,6 +88,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember Mjtypeunder_m
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -105,6 +106,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember Mjtypeunder_m
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     true,  // is array
     0,  // array size
     false,  // is upper bound
@@ -124,6 +126,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMembers Mjtypeunder_
   "Mjtypeunder",  // message name
   2,  // number of fields
   sizeof(mj_interfaces::msg::Mjtypeunder),
+  false,  // has_any_key_member_
   Mjtypeunder_message_member_array,  // message members
   Mjtypeunder_init_function,  // function to initialize message memory (memory has to be allocated)
   Mjtypeunder_fini_function  // function to terminate message instance (will not free memory)
@@ -133,6 +136,9 @@ static const dalidl_message_type_support_t Mjtypeunder_message_type_support_hand
   ::dalidl_typesupport_introspection_cpp::typesupport_identifier,
   &Mjtypeunder_message_members,
   get_message_typesupport_handle_function,
+  nullptr,
+  nullptr,
+  nullptr,
 };
 
 }  // namespace dalidl_typesupport_introspection_cpp

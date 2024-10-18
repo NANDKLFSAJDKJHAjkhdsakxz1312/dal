@@ -16,6 +16,7 @@
 
 #include "dal/allocator.h"
 #include "dal/service.h"
+#include "dal_rticonnextdds/utils/log.hpp"
 
 dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* participant,
                                                      const char* service_name,

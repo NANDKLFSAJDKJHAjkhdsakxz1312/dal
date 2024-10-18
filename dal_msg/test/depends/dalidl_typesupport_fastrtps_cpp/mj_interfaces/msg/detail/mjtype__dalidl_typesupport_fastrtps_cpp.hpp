@@ -5,6 +5,7 @@
 #ifndef MJ_INTERFACES__MSG__DETAIL__MJTYPE__DALIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 #define MJ_INTERFACES__MSG__DETAIL__MJTYPE__DALIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 
+#include <cstddef>
 #include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
 #include "dalidl_typesupport_interface/macros.h"
 #include "mj_interfaces/msg/detail/mjtype__struct.hpp"
@@ -57,6 +58,25 @@ get_serialized_size(
 size_t
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_mj_interfaces
 max_serialized_size_Mjtype(
+  bool & full_bounded,
+  bool & is_plain,
+  size_t current_alignment);
+
+bool
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_mj_interfaces
+cdr_serialize_key(
+  const mj_interfaces::msg::Mjtype & ros_message,
+  eprosima::fastcdr::Cdr &);
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_mj_interfaces
+get_serialized_size_key(
+  const mj_interfaces::msg::Mjtype & ros_message,
+  size_t current_alignment);
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_mj_interfaces
+max_serialized_size_key_Mjtype(
   bool & full_bounded,
   bool & is_plain,
   size_t current_alignment);

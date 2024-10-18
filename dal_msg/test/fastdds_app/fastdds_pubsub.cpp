@@ -128,7 +128,7 @@ int main(int argc, char **argv)
 
     std::cout << typeid(mj_type).name() << std::endl;
     dal_fastrtps_shared_cpp::SerializedData data;
-    data.is_cdr_buffer = false;
+    data.type = dal_fastrtps_shared_cpp::FASTRTPS_SERIALIZED_DATA_TYPE_ROS_MESSAGE;
     data.data = static_cast<void *>(&mj_type);
     data.impl = callbacks;
     while (1)

@@ -14,6 +14,7 @@ target_include_directories(mj_interfaces__dalidl_typesupport_cpp PUBLIC
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcutils
     ${PROJECT_SOURCE_DIR}/depends/dalidl_generator_cpp
 )
 
@@ -28,6 +29,7 @@ target_include_directories(mj_interfaces__dalidl_typesupport_fastrtps_cpp PUBLIC
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_fastrtps
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcutils
     ${PROJECT_SOURCE_DIR}/depends/dalidl_generator_cpp
     ${PROJECT_SOURCE_DIR}/depends/dalidl_typesupport_fastrtps_cpp
 )
@@ -43,6 +45,7 @@ target_include_directories(mj_interfaces__dalidl_typesupport_introspection_cpp P
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl/dalidl_runtime_cpp
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_interface
     ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dalidl_typesupport_introspection
+    ${PROJECT_SOURCE_DIR}/../../dal_msg/include/dcutils
     ${PROJECT_SOURCE_DIR}/depends/dalidl_generator_cpp
     ${PROJECT_SOURCE_DIR}/depends/dalidl_typesupport_introspection_cpp
 )
