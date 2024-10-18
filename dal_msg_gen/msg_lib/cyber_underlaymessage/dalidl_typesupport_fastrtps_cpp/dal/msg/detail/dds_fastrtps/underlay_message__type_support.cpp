@@ -4,6 +4,7 @@
 #include "dal/msg/detail/underlay_message__dalidl_typesupport_fastrtps_cpp.hpp"
 #include "dal/msg/detail/underlay_message__struct.hpp"
 
+#include <cstddef>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -26,6 +27,7 @@ namespace msg
 namespace typesupport_fastrtps_cpp
 {
 
+
 bool
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
 cdr_serialize(
@@ -34,18 +36,25 @@ cdr_serialize(
 {
   // Member: timestamp
   cdr << ros_message.timestamp;
+
   // Member: seq
   cdr << ros_message.seq;
+
   // Member: data
   cdr << ros_message.data;
+
   // Member: datatype
   cdr << ros_message.datatype;
+
   // Member: seq_num
   cdr << ros_message.seq_num;
+
   // Member: sender_id
   cdr << ros_message.sender_id;
+
   // Member: spare_id
   cdr << ros_message.spare_id;
+
   return true;
 }
 
@@ -79,6 +88,7 @@ cdr_deserialize(
   return true;
 }
 
+
 size_t
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
 get_serialized_size(
@@ -98,30 +108,36 @@ get_serialized_size(
     current_alignment += item_size +
       eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
   }
+
   // Member: seq
   {
     size_t item_size = sizeof(ros_message.seq);
     current_alignment += item_size +
       eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
   }
+
   // Member: data
   current_alignment += padding +
     eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
     (ros_message.data.size() + 1);
+
   // Member: datatype
   current_alignment += padding +
     eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
     (ros_message.datatype.size() + 1);
+
   // Member: seq_num
   {
     size_t item_size = sizeof(ros_message.seq_num);
     current_alignment += item_size +
       eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
   }
+
   // Member: sender_id
   current_alignment += padding +
     eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
     (ros_message.sender_id.size() + 1);
+
   // Member: spare_id
   current_alignment += padding +
     eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
@@ -129,6 +145,7 @@ get_serialized_size(
 
   return current_alignment - initial_alignment;
 }
+
 
 size_t
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
@@ -141,17 +158,206 @@ max_serialized_size_UnderlayMessage(
 
   const size_t padding = 4;
   const size_t wchar_size = 4;
+  size_t last_member_size = 0;
+  (void)last_member_size;
   (void)padding;
   (void)wchar_size;
 
   full_bounded = true;
   is_plain = true;
 
+  // Member: timestamp
+  {
+    size_t array_size = 1;
+    last_member_size = array_size * sizeof(uint32_t);
+    current_alignment += array_size * sizeof(uint32_t) +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
+  }
+  // Member: seq
+  {
+    size_t array_size = 1;
+    last_member_size = array_size * sizeof(uint32_t);
+    current_alignment += array_size * sizeof(uint32_t) +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
+  }
+  // Member: data
+  {
+    size_t array_size = 1;
+    full_bounded = false;
+    is_plain = false;
+    for (size_t index = 0; index < array_size; ++index) {
+      current_alignment += padding +
+        eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+        1;
+    }
+  }
+  // Member: datatype
+  {
+    size_t array_size = 1;
+    full_bounded = false;
+    is_plain = false;
+    for (size_t index = 0; index < array_size; ++index) {
+      current_alignment += padding +
+        eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+        1;
+    }
+  }
+  // Member: seq_num
+  {
+    size_t array_size = 1;
+    last_member_size = array_size * sizeof(uint64_t);
+    current_alignment += array_size * sizeof(uint64_t) +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint64_t));
+  }
+  // Member: sender_id
+  {
+    size_t array_size = 1;
+    full_bounded = false;
+    is_plain = false;
+    for (size_t index = 0; index < array_size; ++index) {
+      current_alignment += padding +
+        eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+        1;
+    }
+  }
+  // Member: spare_id
+  {
+    size_t array_size = 1;
+    full_bounded = false;
+    is_plain = false;
+    for (size_t index = 0; index < array_size; ++index) {
+      current_alignment += padding +
+        eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+        1;
+    }
+  }
+
+  size_t ret_val = current_alignment - initial_alignment;
+  if (is_plain) {
+    // All members are plain, and type is not empty.
+    // We still need to check that the in-memory alignment
+    // is the same as the CDR mandated alignment.
+    using DataType = dal::msg::UnderlayMessage;
+    is_plain =
+      (
+      offsetof(DataType, spare_id) +
+      last_member_size
+      ) == ret_val;
+  }
+
+  return ret_val;
+}
+
+bool
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
+cdr_serialize_key(
+  const dal::msg::UnderlayMessage & ros_message,
+  eprosima::fastcdr::Cdr & cdr)
+{
+  // Member: timestamp
+  cdr << ros_message.timestamp;
+
+  // Member: seq
+  cdr << ros_message.seq;
+
+  // Member: data
+  cdr << ros_message.data;
+
+  // Member: datatype
+  cdr << ros_message.datatype;
+
+  // Member: seq_num
+  cdr << ros_message.seq_num;
+
+  // Member: sender_id
+  cdr << ros_message.sender_id;
+
+  // Member: spare_id
+  cdr << ros_message.spare_id;
+
+  return true;
+}
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
+get_serialized_size_key(
+  const dal::msg::UnderlayMessage & ros_message,
+  size_t current_alignment)
+{
+  size_t initial_alignment = current_alignment;
+
+  const size_t padding = 4;
+  const size_t wchar_size = 4;
+  (void)padding;
+  (void)wchar_size;
+
+  // Member: timestamp
+  {
+    size_t item_size = sizeof(ros_message.timestamp);
+    current_alignment += item_size +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
+  }
+
+  // Member: seq
+  {
+    size_t item_size = sizeof(ros_message.seq);
+    current_alignment += item_size +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
+  }
+
+  // Member: data
+  current_alignment += padding +
+    eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+    (ros_message.data.size() + 1);
+
+  // Member: datatype
+  current_alignment += padding +
+    eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+    (ros_message.datatype.size() + 1);
+
+  // Member: seq_num
+  {
+    size_t item_size = sizeof(ros_message.seq_num);
+    current_alignment += item_size +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
+  }
+
+  // Member: sender_id
+  current_alignment += padding +
+    eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+    (ros_message.sender_id.size() + 1);
+
+  // Member: spare_id
+  current_alignment += padding +
+    eprosima::fastcdr::Cdr::alignment(current_alignment, padding) +
+    (ros_message.spare_id.size() + 1);
+
+  return current_alignment - initial_alignment;
+}
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
+max_serialized_size_key_UnderlayMessage(
+  bool & full_bounded,
+  bool & is_plain,
+  size_t current_alignment)
+{
+  size_t initial_alignment = current_alignment;
+
+  const size_t padding = 4;
+  const size_t wchar_size = 4;
+  size_t last_member_size = 0;
+  (void)last_member_size;
+  (void)padding;
+  (void)wchar_size;
+
+  full_bounded = true;
+  is_plain = true;
 
   // Member: timestamp
   {
     size_t array_size = 1;
-
+    last_member_size = array_size * sizeof(uint32_t);
     current_alignment += array_size * sizeof(uint32_t) +
       eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
   }
@@ -159,7 +365,7 @@ max_serialized_size_UnderlayMessage(
   // Member: seq
   {
     size_t array_size = 1;
-
+    last_member_size = array_size * sizeof(uint32_t);
     current_alignment += array_size * sizeof(uint32_t) +
       eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
   }
@@ -167,7 +373,6 @@ max_serialized_size_UnderlayMessage(
   // Member: data
   {
     size_t array_size = 1;
-
     full_bounded = false;
     is_plain = false;
     for (size_t index = 0; index < array_size; ++index) {
@@ -180,7 +385,6 @@ max_serialized_size_UnderlayMessage(
   // Member: datatype
   {
     size_t array_size = 1;
-
     full_bounded = false;
     is_plain = false;
     for (size_t index = 0; index < array_size; ++index) {
@@ -193,7 +397,7 @@ max_serialized_size_UnderlayMessage(
   // Member: seq_num
   {
     size_t array_size = 1;
-
+    last_member_size = array_size * sizeof(uint64_t);
     current_alignment += array_size * sizeof(uint64_t) +
       eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint64_t));
   }
@@ -201,7 +405,6 @@ max_serialized_size_UnderlayMessage(
   // Member: sender_id
   {
     size_t array_size = 1;
-
     full_bounded = false;
     is_plain = false;
     for (size_t index = 0; index < array_size; ++index) {
@@ -214,7 +417,6 @@ max_serialized_size_UnderlayMessage(
   // Member: spare_id
   {
     size_t array_size = 1;
-
     full_bounded = false;
     is_plain = false;
     for (size_t index = 0; index < array_size; ++index) {
@@ -224,8 +426,22 @@ max_serialized_size_UnderlayMessage(
     }
   }
 
-  return current_alignment - initial_alignment;
+  size_t ret_val = current_alignment - initial_alignment;
+  if (is_plain) {
+    // All members are plain, and type is not empty.
+    // We still need to check that the in-memory alignment
+    // is the same as the CDR mandated alignment.
+    using DataType = dal::msg::UnderlayMessage;
+    is_plain =
+      (
+      offsetof(DataType, spare_id) +
+      last_member_size
+      ) == ret_val;
+  }
+
+  return ret_val;
 }
+
 
 static bool _UnderlayMessage__cdr_serialize(
   const void * untyped_ros_message,
@@ -276,13 +492,17 @@ static message_type_support_callbacks_t _UnderlayMessage__callbacks = {
   _UnderlayMessage__cdr_serialize,
   _UnderlayMessage__cdr_deserialize,
   _UnderlayMessage__get_serialized_size,
-  _UnderlayMessage__max_serialized_size
+  _UnderlayMessage__max_serialized_size,
+  nullptr
 };
 
 static dalidl_message_type_support_t _UnderlayMessage__handle = {
   dalidl_typesupport_fastrtps_cpp::typesupport_identifier,
   &_UnderlayMessage__callbacks,
   get_message_typesupport_handle_function,
+  nullptr,
+  nullptr,
+  nullptr,
 };
 
 }  // namespace typesupport_fastrtps_cpp
@@ -295,6 +515,7 @@ namespace dalidl_typesupport_fastrtps_cpp
 {
 
 template<>
+// DALIDL_TYPESUPPORT_FASTRTPS_CPP_EXPORT_dal
 const dalidl_message_type_support_t *
 get_message_type_support_handle<dal::msg::UnderlayMessage>()
 {

@@ -43,6 +43,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember UnderlayMessa
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -60,6 +61,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember UnderlayMessa
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_INT32,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -77,6 +79,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember UnderlayMessa
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -94,6 +97,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMember UnderlayMessa
     ::dalidl_typesupport_introspection_cpp::ROS_TYPE_STRING,  // type
     0,  // upper bound of string
     nullptr,  // members of sub message
+    false,  // is key
     false,  // is array
     0,  // array size
     false,  // is upper bound
@@ -113,6 +117,7 @@ static const ::dalidl_typesupport_introspection_cpp::MessageMembers UnderlayMess
   "UnderlayMessage",  // message name
   4,  // number of fields
   sizeof(dal::msg::UnderlayMessage),
+  false,  // has_any_key_member_
   UnderlayMessage_message_member_array,  // message members
   UnderlayMessage_init_function,  // function to initialize message memory (memory has to be allocated)
   UnderlayMessage_fini_function  // function to terminate message instance (will not free memory)
@@ -122,6 +127,9 @@ static const dalidl_message_type_support_t UnderlayMessage_message_type_support_
   ::dalidl_typesupport_introspection_cpp::typesupport_identifier,
   &UnderlayMessage_message_members,
   get_message_typesupport_handle_function,
+  nullptr,
+  nullptr,
+  nullptr,
 };
 
 }  // namespace dalidl_typesupport_introspection_cpp

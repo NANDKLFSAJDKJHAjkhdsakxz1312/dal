@@ -2,6 +2,9 @@
 // with input from dal:msg/UnderlayMessage.idl
 // generated code does not contain a copyright notice
 
+// IWYU pragma: private, include "dal/msg/underlay_message.hpp"
+
+
 #ifndef DAL__MSG__DETAIL__UNDERLAY_MESSAGE__TRAITS_HPP_
 #define DAL__MSG__DETAIL__UNDERLAY_MESSAGE__TRAITS_HPP_
 

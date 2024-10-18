@@ -5,6 +5,7 @@
 #ifndef DAL__MSG__DETAIL__UNDERLAY_MESSAGE__DALIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 #define DAL__MSG__DETAIL__UNDERLAY_MESSAGE__DALIDL_TYPESUPPORT_FASTRTPS_CPP_HPP_
 
+#include <cstddef>
 #include "dal_msg/dalidl_runtime_c/message_type_support_struct.h"
 #include "dalidl_typesupport_interface/macros.h"
 #include "dal/msg/detail/underlay_message__struct.hpp"
@@ -57,6 +58,25 @@ get_serialized_size(
 size_t
 DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
 max_serialized_size_UnderlayMessage(
+  bool & full_bounded,
+  bool & is_plain,
+  size_t current_alignment);
+
+bool
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
+cdr_serialize_key(
+  const dal::msg::UnderlayMessage & ros_message,
+  eprosima::fastcdr::Cdr &);
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
+get_serialized_size_key(
+  const dal::msg::UnderlayMessage & ros_message,
+  size_t current_alignment);
+
+size_t
+DALIDL_TYPESUPPORT_FASTRTPS_CPP_PUBLIC_dal
+max_serialized_size_key_UnderlayMessage(
   bool & full_bounded,
   bool & is_plain,
   size_t current_alignment);
