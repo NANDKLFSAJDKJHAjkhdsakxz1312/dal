@@ -24,6 +24,7 @@ dal_service_t* dal_domain_participant_create_service(dal_domain_participant_t* p
                                                      dal_datareader_qos_t* request_reader_qos,
                                                      dal_datawriter_qos_t* response_writer_qos)
 {
+    LOG_ERROR() << "server/client mode is not supported in dal_rticonnextdds yet." << LOG_ENDL;
     return nullptr;
 }
 
@@ -37,6 +38,7 @@ dal_domain_participant_create_service_with_profile(dal_domain_participant_t* par
                                                    const char* request_reader_profile_name,
                                                    const char* response_writer_profile_name)
 {
+    LOG_ERROR() << "server/client mode is not supported in dal_rticonnextdds yet." << LOG_ENDL;
     return nullptr;
 }
 

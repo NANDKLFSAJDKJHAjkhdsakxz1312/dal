@@ -166,9 +166,9 @@ dal_msg_ret_t DAL_Connext_MessageTypeSupport::serialize(
   eprosima::fastcdr::Cdr cdr_stream(
     cdr_buffer,
     eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
-    eprosima::fastcdr::Cdr::DDS_CDR);
-  cdr_stream.setDDSCdrPlFlag(
-    eprosima::fastcdr::Cdr::DDSCdrPlFlag::DDS_CDR_WITHOUT_PL);
+    eprosima::fastcdr::CdrVersion::XCDRv1);
+  cdr_stream.set_encoding_flag(
+    eprosima::fastcdr::EncodingAlgorithmFlag::PLAIN_CDR);
 
   DAL_CONNEXT_LOG_TRACE_A(
     "[type support] %s serialize: "
@@ -233,7 +233,7 @@ dal_msg_ret_t DAL_Connext_MessageTypeSupport::serialize(
     return DAL_RET_ERROR;
   }
 
-  to_buffer->buffer_length = cdr_stream.getSerializedDataLength();
+  to_buffer->buffer_length = cdr_stream.get_serialized_data_length();
 
   DAL_CONNEXT_LOG_DEBUG_A(
     "[type support] %s serialized: "
@@ -261,7 +261,7 @@ DAL_Connext_MessageTypeSupport::deserialize(
   eprosima::fastcdr::Cdr cdr_stream(
     cdr_buffer,
     eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
-    eprosima::fastcdr::Cdr::DDS_CDR);
+    eprosima::fastcdr::CdrVersion::XCDRv1);
 
   DAL_CONNEXT_LOG_TRACE_A(
     "[type support] %s deserialize: "
@@ -344,7 +344,7 @@ DAL_Connext_MessageTypeSupport::deserialize(
     return DAL_RET_ERROR;
   }
 
-  size_out = cdr_stream.getSerializedDataLength();
+  size_out = cdr_stream.get_serialized_data_length();
 
   DAL_CONNEXT_LOG_DEBUG_A(
     "[type support] %s deserialized: "

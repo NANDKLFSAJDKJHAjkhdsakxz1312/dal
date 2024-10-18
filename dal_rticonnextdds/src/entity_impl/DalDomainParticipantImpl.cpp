@@ -38,7 +38,7 @@ DDS_DomainParticipant* DalDomainParticipantImpl::RtiddsDomainParticipant()
 
 dal_ret_t DalDomainParticipantImpl::SetDomainFromConf(DDS_DomainParticipant* domain_from_conf)
 {
-    if (domain_from_conf < 0) {
+    if (domain_from_conf == nullptr) {
         return DAL_RETCODE_ERROR;
     }
     this->domain_from_conf_ = domain_from_conf;
