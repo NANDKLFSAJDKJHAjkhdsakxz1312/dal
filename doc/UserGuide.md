@@ -918,7 +918,7 @@ DDS Security协议为DDS核心协议之一，为DDS提供能安全方面的支�
    5. PermissionCa.p7s
    6. Permissions.p7s
 
-![image-20240905142625998](.//images/security_01.png)
+![image-20240905142625998](./images/security_01.png)
 
 Dal针对上述步骤提供了解决方案。
 
