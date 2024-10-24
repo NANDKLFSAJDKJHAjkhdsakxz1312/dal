@@ -7,7 +7,6 @@
 
 #include "dalidl_typesupport_interface/macros.h"
 
-#include "my_package/msg/dalidl_generator_cpp__visibility_control.hpp"
 
 #include "dalidl_typesupport_cpp/message_type_support.hpp"
 
@@ -16,7 +15,7 @@ extern "C"
 {
 #endif
 // Forward declare the get type support functions for this type.
-DALIDL_GENERATOR_CPP_PUBLIC_my_package
+// DALIDL_GENERATOR_CPP_PUBLIC_my_package
 const dalidl_message_type_support_t *
   DALIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(
   dalidl_typesupport_cpp,

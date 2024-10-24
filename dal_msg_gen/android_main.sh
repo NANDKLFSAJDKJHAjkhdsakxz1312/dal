@@ -49,7 +49,7 @@ else
 fi
 
 # 定义目标目录
-TARGET_DIR="./dal_msg_gen/build/libs/${PKG_NAME}"
+TARGET_DIR="./dal_msg_gen/build/${PKG_NAME}/libs"
 
 # 如果目录不存在则创建
 [ -d "$TARGET_DIR" ] || mkdir -p "$TARGET_DIR"
