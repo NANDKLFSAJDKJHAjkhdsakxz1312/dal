@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_cyclonedds/utils/DomainConfigMap.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(map_test, test_domain_config_map)
 {
@@ -31,4 +32,15 @@ TEST(map_test, test_domain_config_map)
 
     map->DeleteDomainConfig(25);
     EXPECT_EQ(map->GetDomainConfig(25), -1);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

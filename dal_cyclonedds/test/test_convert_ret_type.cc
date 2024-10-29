@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_cyclonedds/converter/RetTypeConverter.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(ret_type_convert, test_ret_type_convert)
 {
@@ -58,4 +59,15 @@ TEST(ret_type_convert, test_ret_type_convert)
     EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromCycloneddsToDal(
                   DDS_RETCODE_ILLEGAL_OPERATION),
               DAL_RETCODE_ILLEGAL_OPERATION);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

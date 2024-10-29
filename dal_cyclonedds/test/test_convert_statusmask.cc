@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_cyclonedds/converter/StatusMaskConverter.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(StatusMaskConverter, test_ConvertStatusMaskFromDalToCyclonedds)
 {
@@ -38,4 +39,15 @@ TEST(StatusMaskConverter, test_ConvertStatusMaskFromDalToCyclonedds)
     StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToCyclonedds(
         DAL_DATA_AVAILABLE_STATUS, &mask);
     EXPECT_EQ(mask, DDS_DATA_AVAILABLE_STATUS);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

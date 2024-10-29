@@ -19,6 +19,7 @@
 #include "dal_cyclonedds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "dal_cyclonedds/converter/GuidConverter.hpp"
 #include <dds/dds.h>
+#include "ScopedEnvVar.hpp"
 
 TEST(GuidConverter, ConvertGuidFromCycloneddsToDal)
 {
@@ -45,4 +46,15 @@ TEST(GuidConverter, ConvertGuidFromCycloneddsToDal)
     memcpy(c_entityid_value, (uint8_t*)&c_guid_s.entityid.u, ENTITYID_SIZE);
     ret = memcmp(c_entityid_value, d_guid.entity_id.value, ENTITYID_SIZE);
     EXPECT_EQ(0, ret);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

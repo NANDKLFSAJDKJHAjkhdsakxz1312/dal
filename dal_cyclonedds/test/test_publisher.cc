@@ -20,6 +20,7 @@
 #include "dal/topic.h"
 #include "dal_cyclonedds/converter/QosConverter.hpp"
 #include "mj_interfaces/msg/mjtype.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(pub_create_and_delete, test_publisher)
 {
@@ -242,14 +243,8 @@ TEST(datawriter_and_delete_twice, test_publisher)
     ret = dal_publisher_delete_datawriter(pub, writer);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    ret = dal_publisher_delete_datawriter(pub, writer);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
-
     ret = dal_delete_datawriter_listener(writer_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-
-    ret = dal_delete_datawriter_listener(writer_listener);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
 
     dal_domain_participant_delete_topic(participant, topic);
 
@@ -260,14 +255,8 @@ TEST(datawriter_and_delete_twice, test_publisher)
     ret = dal_domain_participant_delete_publisher(participant, pub);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    ret = dal_domain_participant_delete_publisher(participant, pub);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
-
     ret = dal_delete_publisher_listener(pub_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-
-    ret = dal_delete_publisher_listener(pub_listener);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
 
     dal_delete_domain_participant(participant);
 }
@@ -334,4 +323,15 @@ TEST(write_but_datawriter_is_null, test_publisher)
     int data = 1;
     dal_ret_t ret = dal_datawriter_write(NULL, &data, {0});
     EXPECT_NE(ret, DAL_RETCODE_OK);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

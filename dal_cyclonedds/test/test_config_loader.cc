@@ -21,13 +21,13 @@
 #include "dds/dds.h"
 #include "dds/ddsi/ddsi_xqos.h"
 #include "dds/ddsrt/environ.h"
+#include "ScopedEnvVar.hpp"
 
 TEST(config_loader_api_takes_effect, config_loader)
 {
     dds_return_t c_ret;
     dal_ret_t ret = DAL_RETCODE_ERROR;
 
-    setenv("DAL_CONFIG_PATH", "./dal_cyclonedds_config_2.xml", 1);
     ret = dal_load_config_from_path("./dal_cyclonedds_config.xml", nullptr);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     EXPECT_STREQ(getenv("CYCLONEDDS_URI"), "./dal_cyclonedds_config.xml");
@@ -138,4 +138,15 @@ TEST(config_loader_not_takes_effect, config_loader)
     EXPECT_EQ(dds_delete(domain_from_conf), DDS_RETCODE_OK);
 
     dds_delete_qos(p_qos);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

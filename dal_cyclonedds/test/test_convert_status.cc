@@ -17,6 +17,7 @@
 #include <gtest/gtest.h>
 #include "dal/qos_policy.h"
 #include "dal_cyclonedds/converter/StatusConverter.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(ConvertInconsistentTopicStatusFromCycloneddsToDal, StatusConverter)
 {
@@ -160,4 +161,15 @@ TEST(ConvertSubscriptionMatchedStatusFromCycloneddsToDal, StatusConverter)
     EXPECT_EQ(d_status.total_count_change, c_status.total_count_change);
     EXPECT_EQ(d_status.current_count, c_status.current_count);
     EXPECT_EQ(d_status.current_count_change, c_status.current_count_change);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

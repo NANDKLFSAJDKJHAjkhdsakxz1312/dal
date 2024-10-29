@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_cyclonedds/utils/ParticipantGuidMap.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(map_test, test_participant_guid_map)
 {
@@ -41,4 +42,15 @@ TEST(map_test, test_participant_guid_map)
     ParticipantGuidMapErase(DalGuidForMap(guid_1));
     std::string name_1_t;
     EXPECT_EQ(ParticipantGuidMapFind(DalGuidForMap(guid_1), name_1_t), false);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

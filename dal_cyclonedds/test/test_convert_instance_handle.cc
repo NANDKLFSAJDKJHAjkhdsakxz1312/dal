@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_cyclonedds/converter/InstanceHandleConverter.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(test_convert_instance_handle_from_fastdds_to_dal, instance_handle_convert_default)
 {
@@ -45,4 +46,15 @@ TEST(test_convert_instance_handle_from_dal_to_fastdds, instance_handle_convert_d
     EXPECT_EQ(d_ins.segment_1_, 0x44556677);
     EXPECT_EQ(d_ins.segment_2_, 0);
     EXPECT_EQ(d_ins.segment_3_, 0);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

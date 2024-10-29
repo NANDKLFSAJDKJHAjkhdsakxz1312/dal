@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_cyclonedds/converter/QosConverter.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(ConvertParticipantQosFromDalToCyclonedds_default, QosConverter)
 {
@@ -456,4 +457,15 @@ TEST(ConvertPartitionQos, QosConverter)
     EXPECT_EQ(0, strcmp(c_partitions[1], d_str_seq_get.strs[1]));
 
     dds_delete_qos(c_qos);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

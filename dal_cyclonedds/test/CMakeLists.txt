@@ -2,7 +2,8 @@ cmake_minimum_required(VERSION 3.10)
 
 project(dal-cyclonedds-test)
 
-include_directories(${PROJECT_SOURCE_DIR}/test_resource/dalidl_generator_cpp)
+include_directories(${PROJECT_SOURCE_DIR})
+include_directories(${PROJECT_SOURCE_DIR}/dalidl_generator_cpp/)
 
 add_executable(dal_cyclonedds_test_convert_statusmask
     test_convert_statusmask.cc)

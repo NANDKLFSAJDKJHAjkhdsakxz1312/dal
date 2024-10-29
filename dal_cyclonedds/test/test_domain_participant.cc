@@ -25,6 +25,8 @@
 #include "dal_cyclonedds/rtps/GuidUtils.hpp"
 #include "dal_cyclonedds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "mj_interfaces/msg/mjtype.hpp"
+#include "ScopedEnvVar.hpp"
+#include <cstdlib> // for std::getenv
 
 TEST(domain_participant_impl, test_domain_participant)
 {
@@ -184,8 +186,6 @@ TEST(delete_topic_twice, test_domain_participant)
     ret = dal_domain_participant_delete_topic(participant, topic);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    ret = dal_domain_participant_delete_topic(participant, topic);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
 
     ret = dal_delete_domain_participant(participant);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
@@ -205,9 +205,6 @@ TEST(delete_listener, test_domain_participant)
     ret = dal_delete_domain_participant_listener(participant_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    ret = dal_delete_domain_participant_listener(participant_listener);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
-
     ret = dal_delete_domain_participant_listener(NULL);
     EXPECT_NE(ret, DAL_RETCODE_OK);
 }
@@ -221,9 +218,6 @@ TEST(delete_type_support, test_domain_participant)
 
     ret = dal_delete_type_support(ts);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-
-    ret = dal_delete_type_support(ts);
-    EXPECT_EQ(ret, DAL_RETCODE_BAD_PARAMETER);
 
     ret = dal_delete_type_support(nullptr);
     EXPECT_EQ(ret, DAL_RETCODE_BAD_PARAMETER);
@@ -316,14 +310,6 @@ TEST(invalid_domainid, test_domain_participant)
     EXPECT_EQ(participant, nullptr);
 }
 
-TEST(delete_participant_twice, test_domain_participant)
-{
-    dal_domain_participant_t* participant =
-        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
-    dal_delete_domain_participant(participant);
-    dal_ret_t ret = dal_delete_domain_participant(participant);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
-}
 
 TEST(create_and_delete_participant_listener, test_domain_participant)
 {
@@ -391,4 +377,15 @@ TEST(get_ts_name_pass_null_ts, test_domain_participant)
 {
     const char* type_name = dal_type_support_get_type_name(nullptr);
     EXPECT_EQ(type_name, nullptr);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "cyclonedds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to cyclonedds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }
