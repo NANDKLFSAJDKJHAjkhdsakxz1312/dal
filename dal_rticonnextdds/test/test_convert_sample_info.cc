@@ -90,3 +90,14 @@ TEST(test_sample_info_convert, sample_info_convert)
               DAL_RETCODE_OK);
     EXPECT_EQ(dest.valid_data, 0);
 }
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "rticonnextdds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to rticonnextdds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+}

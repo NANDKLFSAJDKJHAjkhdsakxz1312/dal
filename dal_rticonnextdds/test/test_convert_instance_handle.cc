@@ -68,3 +68,14 @@ TEST(test_convert_instance_handle_from_dal_to_rtidds, instance_handle_convert)
     EXPECT_EQ(d_ins.segment_2_, 0);
     EXPECT_EQ(d_ins.segment_3_, 0);
 }
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "rticonnextdds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to rticonnextdds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+}

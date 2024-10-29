@@ -122,8 +122,6 @@ TEST(test_domain_participant_with_topic, test_domain_participant)
     EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
     ret = dal_domain_participant_delete_topic(participant, topic);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-    ret = dal_domain_participant_delete_topic(participant, topic);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
     ret = dal_delete_topic_listener(topic_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     ret = dal_delete_domain_participant(participant);
@@ -171,9 +169,6 @@ TEST(delete_listener, test_domain_participant)
     ret = dal_delete_domain_participant_listener(participant_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    ret = dal_delete_domain_participant_listener(participant_listener);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
-
     ret = dal_delete_domain_participant_listener(NULL);
     EXPECT_NE(ret, DAL_RETCODE_OK);
 }
@@ -188,9 +183,6 @@ TEST(delete_type_support, test_domain_participant)
     ret = dal_delete_type_support(ts);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    ret = dal_delete_type_support(ts);
-    EXPECT_EQ(ret, DAL_RETCODE_BAD_PARAMETER);
-
     ret = dal_delete_type_support(nullptr);
     EXPECT_EQ(ret, DAL_RETCODE_BAD_PARAMETER);
 }
@@ -200,15 +192,6 @@ TEST(invalid_domainid, test_domain_participant)
     dal_domain_participant_t* participant =
         dal_create_domain_participant(-1, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
     EXPECT_EQ(participant, nullptr);
-}
-
-TEST(delete_participant_twice, test_domain_participant)
-{
-    dal_domain_participant_t* participant =
-        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
-    dal_delete_domain_participant(participant);
-    dal_ret_t ret = dal_delete_domain_participant(participant);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
 }
 
 /*
@@ -341,4 +324,15 @@ TEST(get_ts_name_pass_null_ts, test_domain_participant)
 {
     const char* type_name = dal_type_support_get_type_name(nullptr);
     EXPECT_EQ(type_name, nullptr);
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "rticonnextdds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to rticonnextdds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

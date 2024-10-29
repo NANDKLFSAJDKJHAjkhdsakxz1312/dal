@@ -319,7 +319,7 @@ TEST(config_loader_api_takes_effect, config_loader)
     ret = dal_load_config_from_path("./DAL_RTI_USER_QOS_PROFILES.xml", nullptr);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    test_config_loader;
+    test_config_loader();
 }
 
 TEST(config_loader_env_takes_effect, config_loader)
@@ -330,5 +330,16 @@ TEST(config_loader_env_takes_effect, config_loader)
     ret = dal_load_config_from_path("./DAL_RTI_USER_QOS_PROFILES_wrong.xml", nullptr);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    test_config_loader;
+    test_config_loader();
+}
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "rticonnextdds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to rticonnextdds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

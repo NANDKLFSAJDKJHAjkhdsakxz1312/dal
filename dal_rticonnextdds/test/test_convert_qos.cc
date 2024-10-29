@@ -431,3 +431,14 @@ TEST(ConvertDataReaderQosFromDalToRtidds, QosConverter)
     EXPECT_EQ(r_qos.reader_data_lifecycle.autopurge_disposed_samples_delay.sec, 55);
     EXPECT_EQ(r_qos.reader_data_lifecycle.autopurge_disposed_samples_delay.nanosec, 66);
 }
+
+int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "rticonnextdds") != 0) {
+        std::cout << "DAL_IMPLEMENTATION should be set to rticonnextdds." << std::endl;
+        return -1;
+    }
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+}

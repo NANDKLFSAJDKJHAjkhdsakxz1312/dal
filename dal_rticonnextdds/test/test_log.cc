@@ -22,3 +22,4 @@ TEST(print_error_log, test_log)
     LOG_ERROR() << "test error log" << LOG_ENDL;
     LOG_ERROR_WITH_LOCATION() << "test error log with location" << LOG_ENDL;
 }
+
