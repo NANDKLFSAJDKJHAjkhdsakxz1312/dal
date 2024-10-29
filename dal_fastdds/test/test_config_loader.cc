@@ -346,3 +346,9 @@ TEST(config_loader_env_takes_effect, test_config_loader)
 
     test_config_loader();
 }
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
+}

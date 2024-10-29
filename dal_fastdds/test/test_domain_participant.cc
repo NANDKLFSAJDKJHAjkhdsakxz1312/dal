@@ -25,6 +25,7 @@
 #include <fastdds/dds/topic/TopicDataType.hpp>
 #include <fastdds/dds/domain/DomainParticipantListener.hpp>
 #include "mj_interfaces/msg/mjtype.hpp"
+#include "ScopedEnvVar.hpp"
 
 using namespace eprosima::fastdds::dds;
 
@@ -302,4 +303,10 @@ TEST(get_ts_name_pass_null_ts, test_domain_participant)
 {
     const char* type_name = dal_type_support_get_type_name(nullptr);
     EXPECT_EQ(type_name, nullptr);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }

@@ -17,6 +17,7 @@
 #include <gtest/gtest.h>
 #include "dal_fastdds/converter/StatusMaskConverter.hpp"
 #include <fastdds/dds/core/status/StatusMask.hpp>
+#include "ScopedEnvVar.hpp"
 
 TEST(convert_statusmask, test_convert_statusmask)
 {
@@ -24,4 +25,10 @@ TEST(convert_statusmask, test_convert_statusmask)
     EXPECT_EQ(StatusMaskConverter::GetInstance()->ConvertStatusMaskFromDalToFastdds(0x00000001 << 8u, &mask), DAL_RETCODE_OK);
     EXPECT_TRUE(mask.is_active(StatusMask(0x00000001 << 8u)));
     EXPECT_FALSE(mask.is_active(StatusMask(0x00000001 << 7u)));
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }

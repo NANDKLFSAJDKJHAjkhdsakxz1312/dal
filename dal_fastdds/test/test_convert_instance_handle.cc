@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_fastdds/converter/InstanceHandleConverter.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(test_convert_instance_handle_from_fastdds_to_dal, instance_handle_convert_default)
 {
@@ -73,4 +74,10 @@ TEST(test_convert_instance_handle_from_dal_to_fastdds, instance_handle_convert_d
     EXPECT_EQ(d_ins.segment_1_, 0x44556677);
     EXPECT_EQ(d_ins.segment_2_, 0x8899AABB);
     EXPECT_EQ(d_ins.segment_3_, 0xCCDDEEFF);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }

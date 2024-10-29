@@ -24,6 +24,7 @@
 #include <fastdds/dds/core/status/IncompatibleQosStatus.hpp>
 #include <fastdds/dds/core/status/LivelinessChangedStatus.hpp>
 #include <fastdds/dds/core/status/SampleRejectedStatus.hpp>
+#include "ScopedEnvVar.hpp"
 
 TEST(inconsistent_topic_status_convert, test_convert_status)
 {
@@ -75,4 +76,10 @@ TEST(offered_incompatible_qos_status_convert, test_convert_status)
     EXPECT_EQ(hstatus.total_count_change, fstatus.total_count_change);
     EXPECT_NE(hstatus.last_policy_id, DAL_TIMEBASEDFILTER_QOS_POLICY_ID);
     EXPECT_EQ(hstatus.last_policy_id, DAL_ENTITYFACTORY_QOS_POLICY_ID);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }

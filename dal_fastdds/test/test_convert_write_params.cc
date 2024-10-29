@@ -15,13 +15,12 @@
  */
 
 #include <gtest/gtest.h>
-
 #include "dal/domain_participant.h"
 #include "dal_fastdds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "dal_fastdds/converter/GuidConverter.hpp"
 #include "dal_fastdds/converter/WriteParamsConverter.hpp"
-
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
+#include "ScopedEnvVar.hpp"
 
 using namespace eprosima::fastrtps::rtps;
 
@@ -85,4 +84,10 @@ TEST(test_convert_guid_from_dal_to_fastdds, convert_write_params)
                      ENTITYID_SIZE));
     EXPECT_EQ(f_params.sample_identity().sequence_number().high, 112233);
     EXPECT_EQ(f_params.sample_identity().sequence_number().low, 445566);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }

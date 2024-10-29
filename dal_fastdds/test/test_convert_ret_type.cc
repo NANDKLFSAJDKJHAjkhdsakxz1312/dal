@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_fastdds/converter/RetTypeConverter.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(ret_type_convert, test_ret_type_convert)
 {
@@ -58,4 +59,10 @@ TEST(ret_type_convert, test_ret_type_convert)
     EXPECT_EQ(RetTypeConverter::GetInstance()->ConvertRetFromFastddsToDal(
                   ReturnCode_t::ReturnCodeValue::RETCODE_ILLEGAL_OPERATION),
               DAL_RETCODE_ILLEGAL_OPERATION);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }

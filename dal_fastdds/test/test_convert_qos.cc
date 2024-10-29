@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_fastdds/converter/QosConverter.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(participant_qos_convert_default, test_convert_qos)
 {
@@ -437,4 +438,10 @@ TEST(datareader_qos_convert, test_convert_qos)
     EXPECT_EQ(f_qos.reader_data_lifecycle().autopurge_no_writer_samples_delay.nanosec, 44);
     EXPECT_EQ(f_qos.reader_data_lifecycle().autopurge_disposed_samples_delay.seconds, 55);
     EXPECT_EQ(f_qos.reader_data_lifecycle().autopurge_disposed_samples_delay.nanosec, 66);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }

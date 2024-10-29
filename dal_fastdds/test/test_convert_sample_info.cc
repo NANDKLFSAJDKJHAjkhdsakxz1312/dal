@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 #include "dal_fastdds/converter/SampleInfoConverter.hpp"
+#include "ScopedEnvVar.hpp"
 
 TEST(test_sample_info_convert, sample_info_convert)
 {
@@ -89,4 +90,10 @@ TEST(test_sample_info_convert, sample_info_convert)
     ASSERT_EQ(SampleInfoConverter::GetInstance()->ConvertSampleInfoFromFastddsToDal(&dest, &src),
               DAL_RETCODE_OK);
     EXPECT_EQ(dest.valid_data, 0);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }

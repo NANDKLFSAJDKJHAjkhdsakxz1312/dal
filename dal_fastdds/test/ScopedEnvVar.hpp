@@ -29,4 +29,24 @@ private:
     std::optional<std::string> old_value_;
 };
 
+class EnvVarEnvironment : public ::testing::Environment {
+public:
+    EnvVarEnvironment(const std::string& name, const std::string& value)
+        : name_(name), value_(value) {}
+
+    // 在所有测试运行前调用，设置环境变量
+    void SetUp() override {
+        setenv(name_.c_str(), value_.c_str(), 1);
+    }
+
+    // 在所有测试运行后调用，清除环境变量
+    void TearDown() override {
+        unsetenv(name_.c_str());
+    }
+
+private:
+    std::string name_;
+    std::string value_;
+};
+
 #endif // SCOPED_ENV_VAR_HPP

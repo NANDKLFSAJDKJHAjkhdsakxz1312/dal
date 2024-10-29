@@ -19,6 +19,7 @@
 #include "dal_fastdds/entity_impl/DalDomainParticipantImpl.hpp"
 #include "dal_fastdds/converter/GuidConverter.hpp"
 #include <fastdds/dds/domain/DomainParticipantFactory.hpp>
+#include "ScopedEnvVar.hpp"
 
 TEST(test_domain_participant_guid, guid_convert_default)
 {
@@ -34,4 +35,10 @@ TEST(test_domain_participant_guid, guid_convert_default)
 
     ret = memcmp(f_guid.entityId.value, guid.entity_id.value, ENTITYID_SIZE);
     EXPECT_EQ(0, ret);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }

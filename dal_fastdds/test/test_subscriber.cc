@@ -21,6 +21,7 @@
 #include "dal_fastdds/converter/QosConverter.hpp"
 #include <fastdds/dds/topic/TopicDataType.hpp>
 #include "mj_interfaces/msg/mjtype.hpp"
+#include "ScopedEnvVar.hpp"
 
 using namespace eprosima::fastdds::dds;
 
@@ -134,4 +135,10 @@ TEST(sub_and_reader_created_with_created_default_qos, test_publisher)
     dal_delete_participant_qos(part_qos);
     dal_delete_subscriber_qos(sub_qos);
     dal_delete_datareader_qos(reader_qos);
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
+    return RUN_ALL_TESTS();
 }
