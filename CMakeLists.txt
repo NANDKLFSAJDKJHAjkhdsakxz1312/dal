@@ -46,7 +46,7 @@ endif()
 add_subdirectory(TestCases)
 
 if (DAL_ENABLE_DMABUFHEAP)
-add_subdirectory(dal_dmabufheap)
+    add_subdirectory(dal_dmabufheap)
 endif()
 
 set ( PackageName "Dal" )

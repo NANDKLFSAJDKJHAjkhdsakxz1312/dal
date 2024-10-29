@@ -1,0 +1,8 @@
+{
+    "Topics": {
+        "DmabufHeap": ["HelloWorldTopic"]
+    },
+    "Services": {
+    	"DmabufHeap": ["HelloWorldService"]
+    }
+}
