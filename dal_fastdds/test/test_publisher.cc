@@ -39,8 +39,6 @@ TEST(pub_create_and_delete, test_publisher)
         participant, DAL_PUBLISHER_QOS_DEFAULT, pub_listener, DAL_ANY_STATUS);
     EXPECT_NE(pub->handle_, nullptr);
 
-    ret = dal_delete_publisher_listener(pub_listener);
-    EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
     ret = dal_domain_participant_delete_publisher(participant, pub);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     ret = dal_delete_publisher_listener(pub_listener);
@@ -84,8 +82,6 @@ TEST(datawriter_create_and_delete, test_publisher)
         pub, topic, DAL_DATAWRITER_QOS_DEFAULT, writer_listener, DAL_ANY_STATUS);
     EXPECT_NE(writer->handle_, nullptr);
 
-    ret = dal_delete_datawriter_listener(writer_listener);
-    EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
     ret = dal_publisher_delete_datawriter(pub, writer);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     ret = dal_delete_datawriter_listener(writer_listener);

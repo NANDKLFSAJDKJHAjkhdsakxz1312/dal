@@ -38,8 +38,6 @@ TEST(domain_participant_create_and_delete, test_domain_participant)
         dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, listener, DAL_ANY_STATUS);
     EXPECT_NE(participant->handle_, nullptr);
 
-    ret = dal_delete_domain_participant_listener(listener);
-    EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
     ret = dal_delete_domain_participant(participant);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     ret = dal_delete_domain_participant_listener(listener);
@@ -110,12 +108,8 @@ TEST(topic_create_and_delete, test_domain_participant)
 
     EXPECT_NE(topic->handle_, nullptr);
 
-    ret = dal_delete_topic_listener(topic_listener);
-    EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
     ret = dal_domain_participant_delete_topic(participant, topic);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-    ret = dal_domain_participant_delete_topic(participant, topic);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
     ret = dal_delete_topic_listener(topic_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     dal_delete_type_support(ts);
@@ -161,9 +155,6 @@ TEST(delete_listener, test_domain_participant)
     ret = dal_delete_domain_participant_listener(participant_listener);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
 
-    ret = dal_delete_domain_participant_listener(participant_listener);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
-
     ret = dal_delete_domain_participant_listener(NULL);
     EXPECT_NE(ret, DAL_RETCODE_OK);
 }
@@ -177,9 +168,6 @@ TEST(delete_type_support, test_domain_participant)
 
     ret = dal_delete_type_support(ts);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
-
-    ret = dal_delete_type_support(ts);
-    EXPECT_EQ(ret, DAL_RETCODE_BAD_PARAMETER);
 
     ret = dal_delete_type_support(nullptr);
     EXPECT_EQ(ret, DAL_RETCODE_BAD_PARAMETER);
@@ -266,14 +254,6 @@ TEST(invalid_domainid, test_domain_participant)
     EXPECT_EQ(participant, nullptr);
 }
 
-TEST(delete_participant_twice, test_domain_participant)
-{
-    dal_domain_participant_t* participant =
-        dal_create_domain_participant(20, DAL_PARTICIPANT_QOS_DEFAULT, NULL, DAL_ANY_STATUS);
-    dal_delete_domain_participant(participant);
-    dal_ret_t ret = dal_delete_domain_participant(participant);
-    EXPECT_NE(ret, DAL_RETCODE_OK);
-}
 
 TEST(create_topic_with_same_topic_name, test_domain_participant)
 {

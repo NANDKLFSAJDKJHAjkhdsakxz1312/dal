@@ -34,6 +34,7 @@
 #include "test_resource/HelloWorldPubSubTypes.h"
 #include "dal_fastdds/config_manager/ConfigManager.hpp"
 #include "mj_interfaces/msg/mjtype.hpp"
+#include "ScopedEnvVar.hpp"
 
 using namespace eprosima::fastdds::dds;
 
@@ -138,6 +139,9 @@ TEST(config_loader_writer_reader_qos_policy_check, test_config_loader)
 
 TEST(config_loader_flow_controller_check, test_config_loader)
 {
+    ScopedEnvVar scopedEnv("DAL_FASTDDS_FLOW_CONTROLLER_CONFIG_PATH",
+        "fastdds_flowcontroller_profiles.xml");
+
     dal_ret_t ret = DAL_RETCODE_ERROR;
     DomainParticipant* participant_;
 
@@ -170,7 +174,7 @@ TEST(config_loader_wrong_path_in_api_but_right_env, test_config_loader)
     EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
               ConfigManager::ConfigType::CONFIG_TYPE_NOT_SET);
 
-    setenv("DAL_CONFIG_PATH", "fastdds_profiles.xml", 1);
+    ScopedEnvVar scopedEnv("DAL_CONFIG_PATH", "fastdds_profiles.xml");
     ret = dal_load_config_from_path("fastdds_profiles_wrong.xml", nullptr);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),
@@ -332,8 +336,9 @@ TEST(config_loader_api_takes_effect, test_config_loader)
 
 TEST(config_loader_env_takes_effect, test_config_loader)
 {
+    ScopedEnvVar scopedEnv("DAL_CONFIG_PATH", "dal_fastdds_profiles.xml");
+
     dal_ret_t ret = DAL_RETCODE_ERROR;
-    setenv("DAL_CONFIG_PATH", "dal_fastdds_profiles.xml", 1);
     ret = dal_load_config_from_path("dal_fastdds_profiles_wrong.xml", nullptr);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     EXPECT_EQ(ConfigManager::GetInstance()->getConfigType(),

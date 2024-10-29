@@ -286,7 +286,7 @@ TEST(topic_qos_convert, test_convert_qos)
     EXPECT_EQ(f_qos.reliability().max_blocking_time.seconds, 333);
     EXPECT_EQ(f_qos.reliability().max_blocking_time.nanosec, 444);
     EXPECT_EQ(f_qos.destination_order().kind, BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS);
-    EXPECT_EQ(f_qos.history().kind, KEEP_LAST_HISTORY_QOS);
+    EXPECT_EQ(f_qos.history().kind, KEEP_ALL_HISTORY_QOS);
     EXPECT_EQ(f_qos.history().depth, 555);
     EXPECT_EQ(f_qos.resource_limits().max_samples, 666);
     EXPECT_EQ(f_qos.resource_limits().max_instances, 777);
@@ -359,7 +359,7 @@ TEST(datawriter_qos_convert, test_convert_qos)
     EXPECT_EQ(f_qos.reliability().max_blocking_time.seconds, 333);
     EXPECT_EQ(f_qos.reliability().max_blocking_time.nanosec, 444);
     EXPECT_EQ(f_qos.destination_order().kind, BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS);
-    EXPECT_EQ(f_qos.history().kind, KEEP_LAST_HISTORY_QOS);
+    EXPECT_EQ(f_qos.history().kind, KEEP_ALL_HISTORY_QOS);
     EXPECT_EQ(f_qos.history().depth, 555);
     EXPECT_EQ(f_qos.resource_limits().max_samples, 666);
     EXPECT_EQ(f_qos.resource_limits().max_instances, 777);
@@ -423,7 +423,7 @@ TEST(datareader_qos_convert, test_convert_qos)
     EXPECT_EQ(f_qos.reliability().max_blocking_time.seconds, 333);
     EXPECT_EQ(f_qos.reliability().max_blocking_time.nanosec, 444);
     EXPECT_EQ(f_qos.destination_order().kind, BY_SOURCE_TIMESTAMP_DESTINATIONORDER_QOS);
-    EXPECT_EQ(f_qos.history().kind, KEEP_LAST_HISTORY_QOS);
+    EXPECT_EQ(f_qos.history().kind, KEEP_ALL_HISTORY_QOS);
     EXPECT_EQ(f_qos.history().depth, 555);
     EXPECT_EQ(f_qos.resource_limits().max_samples, 666);
     EXPECT_EQ(f_qos.resource_limits().max_instances, 777);

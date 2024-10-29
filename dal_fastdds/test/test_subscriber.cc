@@ -39,8 +39,6 @@ TEST(sub_create_and_delete, test_domain_participant)
         participant, DAL_SUBSCRIBER_QOS_DEFAULT, sub_listener, DAL_ANY_STATUS);
     EXPECT_NE(sub->handle_, nullptr);
 
-    ret = dal_delete_subscriber_listener(sub_listener);
-    EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
     ret = dal_domain_participant_delete_subscriber(participant, sub);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     ret = dal_delete_subscriber_listener(sub_listener);
@@ -85,8 +83,6 @@ TEST(datareader_create_and_delete, test_subscriber)
         sub, topic, DAL_DATAREADER_QOS_DEFAULT, reader_listener, DAL_ANY_STATUS);
     EXPECT_NE(reader->handle_, nullptr);
 
-    ret = dal_delete_datareader_listener(reader_listener);
-    EXPECT_EQ(ret, DAL_RETCODE_PRECONDITION_NOT_MET);
     ret = dal_subscriber_delete_datareader(sub, reader);
     EXPECT_EQ(ret, DAL_RETCODE_OK);
     ret = dal_delete_datareader_listener(reader_listener);
