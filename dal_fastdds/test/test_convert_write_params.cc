@@ -87,7 +87,11 @@ TEST(test_convert_guid_from_dal_to_fastdds, convert_write_params)
 }
 
 int main(int argc, char **argv) {
+    const char* dalImpl = std::getenv("DAL_IMPLEMENTATION");
+    if (dalImpl && std::strcmp(dalImpl, "fastdds") != 0) {
+        std::cerr << "Error: DAL_IMPLEMENTATION must be empty or set to 'fastdds'." << std::endl;
+        return -1;
+    }
     ::testing::InitGoogleTest(&argc, argv);
-    ::testing::AddGlobalTestEnvironment(new EnvVarEnvironment("DAL_IMPLEMENTATION", "fastdds"));
     return RUN_ALL_TESTS();
 }
