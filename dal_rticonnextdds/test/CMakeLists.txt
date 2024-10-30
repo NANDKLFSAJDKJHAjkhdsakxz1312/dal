@@ -77,4 +77,6 @@ install(TARGETS
 
 install(DIRECTORY ./test_resource/
         DESTINATION ${CMAKE_INSTALL_BINDIR}/dal_rticonnextdds/test
-        FILES_MATCHING PATTERN "*.xml")
+        FILES_MATCHING
+        PATTERN "*.xml"
+        PATTERN "*.sh")

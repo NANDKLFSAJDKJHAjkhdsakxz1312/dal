@@ -81,4 +81,6 @@ install(TARGETS
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/dal/dal_fastdds/test)
 install(DIRECTORY ./test_resource/
         DESTINATION ${CMAKE_INSTALL_BINDIR}/dal/dal_fastdds/test
-        FILES_MATCHING PATTERN "*.xml")
+        FILES_MATCHING
+        PATTERN "*.xml"
+        PATTERN "*.sh")
