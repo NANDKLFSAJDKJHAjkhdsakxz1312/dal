@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include <cstring>
 #include <gtest/gtest.h>
 #include "dal/domain_participant.h"
 #include "dal_fastdds/entity_impl/DalDomainParticipantImpl.hpp"

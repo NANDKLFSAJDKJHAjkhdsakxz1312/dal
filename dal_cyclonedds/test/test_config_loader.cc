@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include <cstring>
 #include <cstdlib>
 #include <gtest/gtest.h>
 #include "dal/config_loader.h"

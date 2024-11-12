@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include <cstring>
 #include <chrono>
 #include <thread>
 #include <gtest/gtest.h>

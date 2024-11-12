@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include <cstring>
 #include <gtest/gtest.h>
 #include "dal/qos_policy.h"
 #include "dal_cyclonedds/converter/StatusConverter.hpp"
