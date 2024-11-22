@@ -86,7 +86,8 @@ int main(int argc, char* argv[])
         return -1;
     }
 
-    setenv("DAL_TOPIC_TYPE_CONF", "dbh_conf.json", 1);
+    setenv("DAL_TOPIC_TYPE_CONF",
+        "/usr/bin/examples/bst-hanhai-dal-demo/HelloWorld/conf/dbh_conf.json", 1);
 
     dal_load_config_from_path(conf_file_path_map.at(dal_get_identifier()), nullptr);
     // create participant

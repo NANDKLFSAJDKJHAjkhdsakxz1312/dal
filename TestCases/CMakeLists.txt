@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.5)
 project(TestCases)
 
 add_subdirectory(HelloWorld)
-# add_subdirectory(SecureHelloWorld)
+add_subdirectory(SecureHelloWorld)
 
 install(DIRECTORY
         ./HelloWorld
