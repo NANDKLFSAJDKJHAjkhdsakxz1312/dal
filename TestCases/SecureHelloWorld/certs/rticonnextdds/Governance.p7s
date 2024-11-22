@@ -1,67 +1,65 @@
 MIME-Version: 1.0
-Content-Type: multipart/signed; protocol="application/x-pkcs7-signature"; micalg="sha-256"; boundary="----2D3070C5508E378587CD71439D50C3DB"
+Content-Type: multipart/signed; protocol="application/x-pkcs7-signature"; micalg="sha-256"; boundary="----84461E600D199CAF78ECD736B916D77A"
 
 This is an S/MIME signed message
 
-------2D3070C5508E378587CD71439D50C3DB
+------84461E600D199CAF78ECD736B916D77A
 Content-Type: text/plain
 
 <?xml version="1.0" encoding="UTF-8"?>
 <dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:noNamespaceSchemaLocation="http://community.rti.com/schema/6.1.1/dds_security_governance.xsd">
-  <domain_access_rules>
-    <domain_rule>
-      <domains>
-        <id_range>
-          <min>0</min>
-        </id_range>
-      </domains>
-      <allow_unauthenticated_participants>FALSE</allow_unauthenticated_participants>
-      <enable_join_access_control>TRUE</enable_join_access_control>
-      <discovery_protection_kind>ENCRYPT</discovery_protection_kind>
-      <liveliness_protection_kind>ENCRYPT</liveliness_protection_kind>
-      <rtps_protection_kind>ENCRYPT</rtps_protection_kind>
-      <topic_access_rules>
-        <topic_rule>
-          <topic_expression>*</topic_expression>
-          <enable_discovery_protection>TRUE</enable_discovery_protection>
-          <enable_liveliness_protection>FALSE</enable_liveliness_protection>
-          <enable_read_access_control>TRUE</enable_read_access_control>
-          <enable_write_access_control>TRUE</enable_write_access_control>
-          <metadata_protection_kind>ENCRYPT</metadata_protection_kind>
-          <data_protection_kind>ENCRYPT</data_protection_kind>
-        </topic_rule>
-      </topic_access_rules>
-    </domain_rule>
-  </domain_access_rules>
-</dds>
-
-------2D3070C5508E378587CD71439D50C3DB
+    xsi:noNamespaceSchemaLocation="http://community.rti.com/schema/6.1.1/dds_security_permissions.xsd">
+    <domain_access_rules>
+        <domain_rule>
+            <domains>
+                <id>20</id>
+            </domains>
+            <allow_unauthenticated_participants>FALSE</allow_unauthenticated_participants>
+            <enable_join_access_control>TRUE</enable_join_access_control>
+            <discovery_protection_kind>ENCRYPT</discovery_protection_kind>
+            <liveliness_protection_kind>ENCRYPT</liveliness_protection_kind>
+            <rtps_protection_kind>ENCRYPT</rtps_protection_kind>
+            <topic_access_rules>
+                <topic_rule>
+                    <topic_expression>HelloWorldTopic</topic_expression>
+                    <enable_discovery_protection>TRUE</enable_discovery_protection>
+                    <enable_liveliness_protection>FALSE</enable_liveliness_protection>
+                    <enable_read_access_control>TRUE</enable_read_access_control>
+                    <enable_write_access_control>TRUE</enable_write_access_control>
+                    <metadata_protection_kind>ENCRYPT</metadata_protection_kind>
+                    <data_protection_kind>ENCRYPT</data_protection_kind>
+                </topic_rule>
+            </topic_access_rules>
+        </domain_rule>
+    </domain_access_rules>
+    </dds>
+------84461E600D199CAF78ECD736B916D77A
 Content-Type: application/x-pkcs7-signature; name="smime.p7s"
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="smime.p7s"
 
-MIIDzAYJKoZIhvcNAQcCoIIDvTCCA7kCAQExDzANBglghkgBZQMEAgEFADALBgkq
-hkiG9w0BBwGgggHDMIIBvzCCAWUCFGYG4tGuoOQrp+SKwcsMGlzuEHswMAoGCCqG
-SM49BAMCMGExCzAJBgNVBAYTAkNOMRAwDgYDVQQIDAdTaWNodWFuMQwwCgYDVQQK
-DANic3QxFzAVBgNVBAMMDlBlcm1pc3Npb25zIENBMRkwFwYJKoZIhvcNAQkBFgpk
-YWxAYnN0LmFpMCAXDTI0MDcwNDE1NTM1M1oYDzIxMjQwNjEwMTU1MzUzWjBhMQsw
-CQYDVQQGEwJDTjEQMA4GA1UECAwHU2ljaHVhbjEMMAoGA1UECgwDYnN0MRcwFQYD
-VQQDDA5QZXJtaXNzaW9ucyBDQTEZMBcGCSqGSIb3DQEJARYKZGFsQGJzdC5haTBZ
-MBMGByqGSM49AgEGCCqGSM49AwEHA0IABFZhnvzpdKZZqw1WhTAUEo1Op7euwvqc
-Kl2Wy7ZNqLus6laqEm4dcAhNqhQE6bq66Sr720NIGXDqzgQHA7AHhyMwCgYIKoZI
-zj0EAwIDSAAwRQIgUYgjOo41TSmCpdJlvSaErLyk3fOSMv75gGYGOtXXN4QCIQDI
-ZRNzk6f/NOzqZcBryUppL1fAUhafgIRjzREnlqIlqzGCAc0wggHJAgEBMHkwYTEL
-MAkGA1UEBhMCQ04xEDAOBgNVBAgMB1NpY2h1YW4xDDAKBgNVBAoMA2JzdDEXMBUG
-A1UEAwwOUGVybWlzc2lvbnMgQ0ExGTAXBgkqhkiG9w0BCQEWCmRhbEBic3QuYWkC
-FGYG4tGuoOQrp+SKwcsMGlzuEHswMA0GCWCGSAFlAwQCAQUAoIHkMBgGCSqGSIb3
-DQEJAzELBgkqhkiG9w0BBwEwHAYJKoZIhvcNAQkFMQ8XDTI0MDcwNDE1NTM1M1ow
-LwYJKoZIhvcNAQkEMSIEIOX+Dd8ebQFP6HUK66arFiEDkgWDDDgOBX5ygXge1ELM
-MHkGCSqGSIb3DQEJDzFsMGowCwYJYIZIAWUDBAEqMAsGCWCGSAFlAwQBFjALBglg
-hkgBZQMEAQIwCgYIKoZIhvcNAwcwDgYIKoZIhvcNAwICAgCAMA0GCCqGSIb3DQMC
-AgFAMAcGBSsOAwIHMA0GCCqGSIb3DQMCAgEoMAoGCCqGSM49BAMCBEcwRQIgevbY
-cIHNmZQzSsq6bDWMSQE0kwO5yUafDL1JWF5Mb7gCIQDGKH5Vr+Eqyjz6theitylW
-MnZSn41UOw2rwWEM1XD3Gw==
+MIIEBQYJKoZIhvcNAQcCoIID9jCCA/ICAQExDzANBglghkgBZQMEAgEFADALBgkq
+hkiG9w0BBwGgggH7MIIB9zCCAZ2gAwIBAgIUIh8JPv6i8qxh1reBpRxGul0Az0kw
+CgYIKoZIzj0EAwIwYjELMAkGA1UEBhMCQ04xEDAOBgNVBAgMB1NpY2h1YW4xDDAK
+BgNVBAoMA2JzdDEXMBUGA1UEAwwOUGVybWlzc2lvbnMgQ0ExGjAYBgkqhkiG9w0B
+CQEWC2RhbEBic3QuY29tMCAXDTI0MDIyNzIzNTkzOVoYDzIxMjQwMjAzMjM1OTM5
+WjBiMQswCQYDVQQGEwJDTjEQMA4GA1UECAwHU2ljaHVhbjEMMAoGA1UECgwDYnN0
+MRcwFQYDVQQDDA5QZXJtaXNzaW9ucyBDQTEaMBgGCSqGSIb3DQEJARYLZGFsQGJz
+dC5jb20wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAAQY7L9T/O6At7QQRmFExBLm
+qTxmh/cX2Fptg5ar37+lrgWR7ZpXirs5YjR3yC77jv4ijBkdX6HL51SPJh7rfjoU
+oy8wLTAMBgNVHRMEBTADAQH/MB0GA1UdDgQWBBSLV6A5/aTvjiuMATZFZyQdyRE2
+EjAKBggqhkjOPQQDAgNIADBFAiA2ZlvAB99cJcjr+WU78TUNYKNjKns3F11y8NLB
++v5O+gIhAI1EogCYyLmZloEFUvDtNqmPilhu8xao3H6oYJXF88yhMYIBzjCCAcoC
+AQEwejBiMQswCQYDVQQGEwJDTjEQMA4GA1UECAwHU2ljaHVhbjEMMAoGA1UECgwD
+YnN0MRcwFQYDVQQDDA5QZXJtaXNzaW9ucyBDQTEaMBgGCSqGSIb3DQEJARYLZGFs
+QGJzdC5jb20CFCIfCT7+ovKsYda3gaUcRrpdAM9JMA0GCWCGSAFlAwQCAQUAoIHk
+MBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEwHAYJKoZIhvcNAQkFMQ8XDTI0MDIy
+NzIzNTkzOVowLwYJKoZIhvcNAQkEMSIEIDPk0t7i0yRrYtRBZtlf025/DQ4mDvRu
+j94xRn7XuUGNMHkGCSqGSIb3DQEJDzFsMGowCwYJYIZIAWUDBAEqMAsGCWCGSAFl
+AwQBFjALBglghkgBZQMEAQIwCgYIKoZIhvcNAwcwDgYIKoZIhvcNAwICAgCAMA0G
+CCqGSIb3DQMCAgFAMAcGBSsOAwIHMA0GCCqGSIb3DQMCAgEoMAoGCCqGSM49BAMC
+BEcwRQIhAPNU+NbRRc/P90LHHu6xUOKNEp8bSODPDBw6qd6MEK6yAiAyCECL2CX6
+qwr988QYgYQf2/FZJZ+aStfd+IWwimOsaA==
 
-------2D3070C5508E378587CD71439D50C3DB--
+------84461E600D199CAF78ECD736B916D77A--
 

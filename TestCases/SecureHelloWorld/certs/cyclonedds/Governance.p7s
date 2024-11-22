@@ -1,0 +1,76 @@
+MIME-Version: 1.0
+Content-Type: multipart/signed; protocol="application/x-pkcs7-signature"; micalg="sha-256"; boundary="----9A9640946B24C67B01EA6A4255796254"
+
+This is an S/MIME signed message
+
+------9A9640946B24C67B01EA6A4255796254
+Content-Type: text/plain
+
+<?xml version="1.0" encoding="utf-8"?>
+<dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://www.omg.org/spec/DDS-SECURITY/20170901/omg_shared_ca_governance.xsd">
+    <domain_access_rules>
+        <domain_rule>
+            <domains>
+                <id>20</id>
+            </domains>
+            <allow_unauthenticated_participants>false</allow_unauthenticated_participants>
+            <enable_join_access_control>true</enable_join_access_control>
+            <discovery_protection_kind>ENCRYPT</discovery_protection_kind>
+            <liveliness_protection_kind>ENCRYPT</liveliness_protection_kind>
+            <rtps_protection_kind>ENCRYPT</rtps_protection_kind>
+            <topic_access_rules>
+                <topic_rule>
+                    <topic_expression>HelloWorldTopic</topic_expression>
+                    <enable_discovery_protection>true</enable_discovery_protection>
+                    <enable_liveliness_protection>false</enable_liveliness_protection>
+                    <enable_read_access_control>true</enable_read_access_control>
+                    <enable_write_access_control>true</enable_write_access_control>
+                    <metadata_protection_kind>ENCRYPT</metadata_protection_kind>
+                    <data_protection_kind>ENCRYPT</data_protection_kind>
+                </topic_rule>
+            </topic_access_rules>
+        </domain_rule>
+    </domain_access_rules>
+</dds>
+------9A9640946B24C67B01EA6A4255796254
+Content-Type: application/x-pkcs7-signature; name="smime.p7s"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="smime.p7s"
+
+MIIGTwYJKoZIhvcNAQcCoIIGQDCCBjwCAQExDzANBglghkgBZQMEAgEFADALBgkq
+hkiG9w0BBwGgggOHMIIDgzCCAmugAwIBAgIUXs4Ox5NOUsdHQ8eguj/rz8ezR9ww
+DQYJKoZIhvcNAQELBQAwYjELMAkGA1UEBhMCQ04xEDAOBgNVBAgMB1NpY2h1YW4x
+DDAKBgNVBAoMA2JzdDEXMBUGA1UEAwwOUGVybWlzc2lvbnMgQ0ExGjAYBgkqhkiG
+9w0BCQEWC2RhbEBic3QuY29tMCAXDTI0MDIyNzIzNTkzOFoYDzIxMjQwMjAzMjM1
+OTM4WjBiMQswCQYDVQQGEwJDTjEQMA4GA1UECAwHU2ljaHVhbjEMMAoGA1UECgwD
+YnN0MRcwFQYDVQQDDA5QZXJtaXNzaW9ucyBDQTEaMBgGCSqGSIb3DQEJARYLZGFs
+QGJzdC5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC5eGrWOfq7
+bnKJVf57mMiS23oD1euHo8UpPys64uwxY+1PWTIrgeNidi3SWr88BWqOahMjxxSZ
+go3qgduiaJiq8TIqZ8k4/t+J+Qci36Es9CZfiq3zf+T5TiiibOKvlCdYzhqEiD3X
+fh0uRNVwl8txcH+hbF5/a+5tE9aS2hAEfu87ko7d+vaUntCJvZzt1AAU+xY1+R4Q
+MwGcYIHs5yT+25UXxuqA1wk18tRrsAHx7ChxgcXoEJ0S/+o2JoJpTOgijm2oMqvW
+5NHojwqE0AWv7m/iDG+xNyTqu5dbSOAk6gv1VXpxPVxREv+9tHPQh/o2tUAWwR/E
+grsBw/ztTuJhAgMBAAGjLzAtMAwGA1UdEwQFMAMBAf8wHQYDVR0OBBYEFIkfuG+G
+yLCPL9YwCe7g6lq2ozvuMA0GCSqGSIb3DQEBCwUAA4IBAQBaKskeWHHCtMClew/C
+3U1PWqiYmroFsjjcz5H/RGrwGluGX5DjE60mCDUW2cRjFaezMUccbs+KCBswXCOp
+tEr6R46/xRgo/8F9gaxsp/6A8UvqvRgQPE+nJky8PyhJ4Xko9fwTniflvJiOJKiR
+fnJrDFRqYaebq1MyhSqIZG0VFTzYseg7Tm07ENrq0+HygGyQY+v8GWoqkhFfpuSt
+XzyA8n7aitExwPoKCma69AdS7EBR220nFjJ3qfJmjMEFNG/QmWie98DkRZxA4uti
+LXZO09pJBZeFwqsF3mLD54+RN7MCItsmWIREDYfRntFQZ3yek4jLMovViYwWkWmM
+VcBEMYICjDCCAogCAQEwejBiMQswCQYDVQQGEwJDTjEQMA4GA1UECAwHU2ljaHVh
+bjEMMAoGA1UECgwDYnN0MRcwFQYDVQQDDA5QZXJtaXNzaW9ucyBDQTEaMBgGCSqG
+SIb3DQEJARYLZGFsQGJzdC5jb20CFF7ODseTTlLHR0PHoLo/68/Hs0fcMA0GCWCG
+SAFlAwQCAQUAoIHkMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEwHAYJKoZIhvcN
+AQkFMQ8XDTI0MDIyNzIzNTkzOVowLwYJKoZIhvcNAQkEMSIEIL5KKi7Y8zCi1GBy
+uo7fm1N9I9rj7nMpRJYm2Trmcd4+MHkGCSqGSIb3DQEJDzFsMGowCwYJYIZIAWUD
+BAEqMAsGCWCGSAFlAwQBFjALBglghkgBZQMEAQIwCgYIKoZIhvcNAwcwDgYIKoZI
+hvcNAwICAgCAMA0GCCqGSIb3DQMCAgFAMAcGBSsOAwIHMA0GCCqGSIb3DQMCAgEo
+MA0GCSqGSIb3DQEBAQUABIIBAKU0tApntCy8wcmequ0vo2rySBx2HR6/+CAoVNON
+IQhIb684/28WxNvNhBoaJBJZIawWwxVV/e046kSIIMqQY3daqvp//gzJ3mIA1cWh
+wEKKdIGcb61mHba6y5l85i+sjwcx3h2HbB28oi1GGKdgqqqHoWSqWIOrJGKFYZc3
+9/g9QbROPumU8z/DoG028T6d85GCe5+O+UcdUmKVipVTC7917pn2AVhnu/M4GkUN
+luTs5rBMDvNpTQMU6Ewh//iaY/skS3ZYSCo2jlt9ixE90mAtLMGQPFcuo33zlLjg
+OUbSgOfIRUZD7dSu9NSE9AGa9106yM4yidDd4OY/Lcr0o9c=
+
+------9A9640946B24C67B01EA6A4255796254--
+

@@ -9,23 +9,20 @@
             </validity>
             <allow_rule>
                 <domains>
-                    <id_range>
-                        <min>0</min>
-                        <max>255</max>
-                    </id_range>
+                    <id>20</id>
                 </domains>
                 <publish>
                     <topics>
-                        <topic>*</topic>
+                        <topic>HelloWorldTopic</topic>
                     </topics>
                 </publish>
                 <subscribe>
                     <topics>
-                        <topic>*</topic>
+                        <topic>HelloWorldTopic</topic>
                     </topics>
                 </subscribe>
             </allow_rule>
             <default>DENY</default>
         </grant>
     </permissions>
-</dds>
+    </dds>
