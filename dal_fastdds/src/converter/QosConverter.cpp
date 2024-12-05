@@ -223,12 +223,12 @@ void QosConverter::LoadFlowControlProfilesFromPathToParticipantQos(DomainPartici
         }
 
         auto topic_name_str = std::string(topic_name->GetText());
-        auto it = fc_names.find(topic_name_str);
-        if (it != fc_names.end()) {
-            LOG_INFO() << "flow controller name [" << topic_name_str << "] has already been used."
-                       << LOG_ENDL;
-            continue;
-        }
+        // auto it = fc_names.find(topic_name_str);
+        // if (it != fc_names.end()) {
+        //     LOG_INFO() << "flow controller name [" << topic_name_str << "] has already been used."
+        //                << LOG_ENDL;
+        //     continue;
+        // }
 
         auto result = fc_names.insert(topic_name_str);
 
